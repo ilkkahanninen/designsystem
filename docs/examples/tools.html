@@ -769,9 +769,15 @@ async function runTests() {
   check("one panel starts open and one closed, as marked up", playback.open && !notes.open && $("#p-gain").checkVisibility() && !$("#p-notes").checkVisibility());
   check("the heading row is the target, at least 24 px high (P5.3)", box($("summary", notes)).height >= 24 && near(box($("summary", notes)).width, box(notes).width, 1));
   $("summary", notes).click();
+  // Sampled on every frame: on a busy machine the turn may start late, and one reading at a fixed time misses it.
+  let turning = "90deg";
+  for (const start = performance.now(); performance.now() - start < 600; ) {
+    await new Promise((r) => requestAnimationFrame(r));
+    const now = getComputedStyle($("summary svg", notes)).rotate;
+    if (now !== "90deg" && now !== "-90deg") turning = now;
+    if (now === "-90deg") break;
+  }
   await wait(60);
-  const turning = getComputedStyle($("summary svg", notes)).rotate;
-  await wait(300); // the arrow takes the move duration to turn over
   check("the arrow follows the heading, which starts at the pane's edge like the other headings", near(box($("h3", notes)).left, box($(".ds-panel__title", panels[0])).left) && box($("summary svg", notes)).left > box($("h3", notes)).right);
   check("the arrow turns over in motion, not in one step (P4.10)", turning !== "90deg" && turning !== "-90deg", turning);
   check("a press opens the panel and turns its arrow from down to up", notes.open && $("#p-notes").checkVisibility() && getComputedStyle($("summary svg", notes)).rotate === "-90deg" && getComputedStyle($("summary svg", playback)).rotate === "-90deg");

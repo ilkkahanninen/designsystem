@@ -53,6 +53,16 @@ const RUNS = [
 
 // Audited as touch screens at 500 px. One more at 900 px: a tablet.
 const TOUCH = [
+  // A page that asks before it is left, as one with unsaved changes does. The screens after it must still run.
+  {
+    name: "asks-before-leaving",
+    path: "/docs/examples/page.html?view=overview",
+    enforced: true,
+    setup: async (page) => {
+      await page.eval("addEventListener('beforeunload', (e) => e.preventDefault())");
+      await page.click("h1"); // the browser asks only after the user has done something on the page
+    },
+  },
   { name: "page-overview", path: "/docs/examples/page.html?view=overview", enforced: true },
   { name: "page-sheet", path: "/docs/examples/page.html?view=sheet", enforced: true },
   ...["page", "tool"].flatMap((shell) =>

@@ -401,6 +401,14 @@ function checkComponents(root, add) {
     if (skipped(el) || !shown(el)) continue;
     if (!fromSystem(el)) add("components", "A7", "P12.5", el, "not a design system component: no ds- class on it or on its wrapper");
   }
+  // A select without the arrow that says it opens. The native arrow is taken away by the component's styles,
+  // so the wrapper has to hold the set's own. Found on the second app, where a page left the icon out and the
+  // box read as a text box.
+  for (const select of root.querySelectorAll(".ds-select > select")) {
+    if (skipped(select) || !shown(select)) continue;
+    const arrow = select.parentElement.querySelector(":scope > svg.ds-icon");
+    if (!arrow || !shown(arrow)) add("components", "I7", "P12.1", select, "a select with no arrow: put the selector icon after it inside ds-select, or it reads as a text box");
+  }
   // A form that saves by itself, with no way to send it when scripts are off. Found on the first app, whose
   // autosave forms had no button at all.
   for (const form of root.querySelectorAll("form[data-ds-autosave]")) {

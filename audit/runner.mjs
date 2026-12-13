@@ -93,6 +93,12 @@ export async function launch() {
         if (data.error) fail(new Error(data.error.message));
         else done(data.result);
       }
+      // A page with unsaved changes asks before it is left, and the next screen would wait for an
+      // answer for ever. Leaving is what the run means to do. Any other dialog of the browser's own
+      // (alert, confirm, prompt) is dismissed: a page under test should use the system's dialog.
+      if (data.method === "Page.javascriptDialogOpening") {
+        socket.send(JSON.stringify({ id: ++id, method: "Page.handleJavaScriptDialog", params: { accept: data.params.type === "beforeunload" } }));
+      }
     };
     // Every call has a time limit: a page that hangs must fail its screen, not stall the whole run.
     const send = (method, params = {}) =>
@@ -239,6 +245,9 @@ export async function runScreens({ base, out, screens, widths = [500, 900, 1300,
           await send("Emulation.setTouchEmulationEnabled", touch ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
           await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: screen.scheme ?? "light" }, { name: "prefers-reduced-motion", value: "reduce" }] });
           await send("Page.navigate", { url: "about:blank" });
+          // The page before may have asked whether to leave. Go on only when it has been left, or the
+          // next address is lost to that question.
+          await page.wait("location.href === 'about:blank'", 15000);
           if (screen.before) await screen.before();
           await send("Page.navigate", { url: base + screen.path });
           await page.wait("document.readyState === 'complete'", 15000);

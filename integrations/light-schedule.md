@@ -54,6 +54,20 @@ This log holds what the work found about the design system. It says nothing abou
 | Remotes at 1700 px | One column of sheets left the last two fifths of the window empty for two windows' height | App decision | Two columns of rooms from 1600 px, read down the first and then the second |
 | Visual tests | A screen that changed something on the stand-in device left it changed for the screens after it, so a picture depended on which screens ran before | App decision | Each screen's `before` puts back what earlier screens changed. The playbook says so |
 
+### 3. The form for one program
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| The form | A select had no arrow, because the page left the icon out of `ds-select`. It read as a text box, and the audit passed it | Audit should have caught it | A new check (I7) with a planted fault. On its first run it found the same slip in the reference page's own in-place example, which is fixed. Two templates of the first app have it too, to fix when its pin next moves |
+| Visual tests | A page with unsaved changes asks before it is left. The run stopped there: every screen after it failed with the browser not answering | Fault | The runner answers that question and waits until the page has been left. Any other dialog of the browser's own is dismissed |
+| The system's own tests | A motion test read a turning arrow once, 60 ms after the press. On a busy machine the turn had not started, and the test failed three runs in a row | Fault | The test samples every frame until the turn ends |
+| The form | The old page kept Save off until something changed, and showed errors in a notice above the buttons | App decision | Save is always on. A refused form has the error summary and a message at each field |
+| The form | “Update scene now” is unavailable while there are unsaved changes | App decision | It keeps its label, and a line under the buttons says why (P10.9) |
+| The form | The name was a large borderless box that doubled as the page's heading | App decision | A heading with the saved name, and a Name field with a label and a hint |
+| The form | Creating a scene was a row of unlabelled controls under a link | App decision | A folding panel with two labelled fields. Enter in the name creates the scene and does not send the form around it |
+| The form | Delete asked through the browser's own confirm box | App decision | The system's dialog, with the verb on the button. It is not the destructive variant: a program is quick to make again (P2.10) |
+| The form | Results showed as notices in the page | App decision | The status line |
+
 ### Tried and kept
 
 - **The scripts on markup that arrives late.** The shell, the forms, the combobox, the dialog and the status line all worked on pages a framework drew after load, with no call from the app.
@@ -62,7 +76,7 @@ This log holds what the work found about the design system. It says nothing abou
 
 ## Left open
 
-- **The rest of the app:** the editor of one program, and the page with the drawn day track.
+- **The rest of the app:** the page with the drawn day track.
 - **A status message with an action.** Undo after an action lives in the row it belongs to, because the status line holds words only.
 - **A date field.** The app uses the browser's own date box at a width of its own. The system has no rule for dates yet.
 - **Touch on a device.** The emulation measures sizes. It does not show a stuck hover or an on-screen keyboard.

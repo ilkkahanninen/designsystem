@@ -183,6 +183,7 @@ P13.3, P9.1, P9.4, and [`icons/README.md`](../icons/README.md).
 - [ ] **I3 Look.** Icons in one row have the same visual weight. One that looks bolder or smaller than its neighbours is from another set or at another size.
 - [ ] **I4 Measure.** An icon in a line of text sits a whole number of pixels below the baseline and does not make its line taller.
 - [ ] **I5 Measure.** One concept has one icon across the app, and one icon has one meaning.
+- [ ] **I7 Script.** Every select shows the set's arrow, so it never reads as a text box. `audit/audit.js` reports one without.
 - [ ] **I6 Measure.** An icon takes the text colour of its label. A coloured icon carries a status, with one exception: the icon for a kind of record beside the record's name may take the accent (`ds-icon--accent`). Every kind takes the same accent (P13.5).
 
 ## J. States

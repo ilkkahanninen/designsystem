@@ -140,7 +140,7 @@ The second app, a [light schedule](light-schedule.md), is a single-page app buil
 
 - **Wiring.** The entry script imports the design system through an alias to the pinned folder, and an environment variable points the alias at a working copy. The main README lists the imports.
 - **The second layout.** A bundle has one stylesheet for every page. Move the old stylesheet and the pages that still need it into one part that loads only when such a page opens. Fence the old rules inside one class, and point the old colour variables at tokens so that an old page follows the theme of the new shell around it.
-- **The visual tests.** [`audit/runner.mjs`](../audit/runner.mjs) is the browser. The app's script starts the real server with fixed content and a clock that starts at the same moment on every run, in the server and in the page. A screen's `before` puts the server in the state the screen shows, and puts back whatever an earlier screen changed, so no picture depends on which screens ran before it.
+- **The visual tests.** [`audit/runner.mjs`](../audit/runner.mjs) is the browser. The app's script starts the real server with fixed content and a clock that starts at the same moment on every run, in the server and in the page. A screen's `before` puts the server in the state the screen shows, and puts back whatever an earlier screen changed, so no picture depends on which screens ran before it. A page that asks before it is left is answered by the runner, so a screen may end with unsaved changes.
 - **The plain stylesheet test** reads the style blocks of the component files too. They are the app's own stylesheet.
 
 And it added two things to try in the first slice of any app:
