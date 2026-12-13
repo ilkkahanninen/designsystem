@@ -43,6 +43,15 @@ Density, accent and theme, as the main README lists them. Also two things that s
 - Give the app's build a switch that takes the three folders from a working copy of the design system instead of the pinned one. Every gap is tried this way before it is committed.
 - **Add a second page layout beside the old one.** The new layout loads only the design system and the app's new stylesheet. The old layout keeps the old stylesheet and script to itself. A page moves by changing which layout it extends, and nothing bleeds between the two.
 - **Guard the new stylesheet with a plain test on the first day:** no `.ds-` selector, no colour written out, no variable that isn't `--ds-*`, and colours, type, radii and gaps as tokens. Plant a fault to see it fire. In Tablekeeper this test was written last. It should have been first.
+- **Add the app to your `apps.local.json`,** so that [`scripts/check-apps.mjs`](../scripts/check-apps.mjs) runs its checks whenever the design system changes (step 6).
+
+The wiring changes how the app is built and shipped, so prove all of that now, in the first slice, while one page has moved and little can be wrong:
+
+- **Build the image or package the app ships as,** start it, and fetch a page, the stylesheet and a font from it. A build that ignores or excludes a folder by a bare name, such as `dist` or `fonts`, leaves out the design system's folder of that name too.
+- **Run the deploy as a dry run** and read what it would copy and delete. The second app's copy to its server left out the design system's built stylesheets. That was found after the last slice, and would have been found here.
+- **Run the app's CI on the branch,** if it has one. A pinned folder needs a checkout step that the old workflow did not.
+- **Turn scripts off and finish one task** on the first page that has moved. See step 5.
+- **Run the narrow screens as touch screens.**
 
 ### 3. Add the visual tests before changing any screen
 
@@ -84,10 +93,15 @@ Taking the screenshots has three traps:
 
 ### 6. Commit in this order
 
-1. Commit the design system and publish it.
-2. Move the app's pin to that commit.
-3. Run the app's whole check against the pinned copy. The runs before this used the working copy.
-4. Commit the app.
+1. **Run every other app against the working copy:** `node scripts/check-apps.mjs`. The slice's own runs covered one app. A new audit check, a changed width or a renamed class reaches all of them. What fails is fixed here if the change was wrong, or noted for that app if the change found a real fault in it.
+2. Commit the design system and publish it.
+3. Move the app's pin to that commit.
+4. Run the app's whole check against the pinned copy. The runs before this used the working copy.
+5. Commit the app.
+
+The first run of this script, after the second app was finished, found 171 findings on 26 screens of the first app. All came from one check the second app had added: a select with no arrow.
+
+An app that is not being worked on keeps its old pin until someone moves it. `check-apps.mjs` says what waits for it when that day comes. Move the pins of finished apps now and then, so the distance stays small.
 
 Between the first and the last of these, the app as it normally runs serves the old pinned files. A page that needs a new script gets nothing for it, and the browser reports a blocked module. Run the app against the working copy until the pin has moved.
 
@@ -154,7 +168,7 @@ Its last slice, a page with a drawing of its own, added three more:
 - **Data colours get one named exception.** A colour that is data, such as the light a schedule sets, is written inline, and the token check reports it. Allow it by selector with the reason, and build everything round it from tokens.
 - **Search the server for visible copy.** A list of events shows sentences the server wrote. The audit reads them on the page, but only in the states a screen shows.
 - **Delete the old layout in the slice that moves the last page.** Nothing loads it from then on, and the list of excused files ends empty.
-- **Run the deploy as a dry run first.** A copy or an ignore file that leaves out every `dist` or `fonts` folder leaves out the design system's too. Name the app's own folder by its full path.
+- **Run the deploy as a dry run first.** A copy or an ignore file that leaves out every `dist` or `fonts` folder leaves out the design system's too. Name the app's own folder by its full path. This now belongs to the first slice (step 2).
 
 ## What a log holds
 

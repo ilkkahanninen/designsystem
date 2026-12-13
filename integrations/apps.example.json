@@ -1,0 +1,15 @@
+{
+  "apps": [
+    {
+      "name": "a-gradle-app",
+      "dir": "../a-gradle-app",
+      "run": "./gradlew check --offline -q -PdesignSystem={ds}",
+      "timeoutMinutes": 20
+    },
+    {
+      "name": "a-node-app",
+      "dir": "../a-node-app",
+      "run": "npm test && npm run test:visual"
+    }
+  ]
+}

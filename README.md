@@ -50,6 +50,7 @@ In priority order, it must work for:
 | [`scripts/build-components.mjs`](scripts/build-components.mjs) | Builds and checks the component stylesheet |
 | [`scripts/build-docs.mjs`](scripts/build-docs.mjs) | Builds the reference page from `tokens/README.md`, `icons/README.md`, `components/README.md` and their example fragments, and checks every link |
 | [`scripts/test-components.mjs`](scripts/test-components.mjs) | Runs the self-tests of the reference page and the example screens in headless Chrome, at several window sizes |
+| [`scripts/check-apps.mjs`](scripts/check-apps.mjs) | Runs the checks of every app that uses the design system against this working copy, before a change is published. The apps are named in `apps.local.json`, which is not committed. [`integrations/apps.example.json`](integrations/apps.example.json) shows its form |
 | [`scripts/check-copy.mjs`](scripts/check-copy.mjs) | Checks the visible copy of the reference page and the example screens for em dashes, semicolons, centre dots, straight quotes, emoji and marketing voice |
 
 ## Integrating into an app
