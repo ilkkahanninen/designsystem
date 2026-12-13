@@ -91,6 +91,16 @@ One page shows the day as a lane of four steps with handles to drag, and under i
 | The app | The old layout, stylesheet and font had no page left | App decision | Deleted in this slice, with the list of files the styles test excused |
 | The deploy | The app is copied to its server with every folder named `dist` left out. That also left out the design system's `dist`, which holds its built stylesheets, and the build on the server would have failed. A dry run of the copy showed it before anything moved | Fault | The exclusion names only the app's own build folder. The image build on the server and the running app were checked after the copy |
 
+### 5. The first identity
+
+The app took the system's first identity on 2026-12-13: a page of warm grey, headings in Barlow Condensed, pills and an ink header. Only the pin moved, and one thing in the app's own drawings.
+
+| Finding | Kind | What happened |
+|---|---|---|
+| A drawn track became a pill and its rounded end cut the first label on a phone | App decision, and a rule the system lacked | The app's tracks used the control's radius, which was 8 px and is now a pill. A track with a time scale is a drawing, not a control of one line. The tracks and the tip over a handle take `--ds-radius-box`. The handles stay pills. `tokens/README.md` now says which radius a drawing takes |
+| The audit passed the cut label | Audit should have caught it | The label is inside the track's box, and the box's own corner hides part of it. No check compares text with a rounded corner. Found by eye on the phone picture |
+| The toggle buttons for the kind of day read as chips | Left open | They are buttons in a toolbar, and with pills they look like the system's new chips without a radio button. Moving them to `ds-choices--row` is the app's next step |
+
 ### Tried and kept
 
 - **The scripts on markup that arrives late.** The shell, the forms, the combobox, the dialog and the status line all worked on pages a framework drew after load, with no call from the app.
@@ -101,7 +111,7 @@ One page shows the day as a lane of four steps with handles to drag, and under i
 
 ## Left open
 
-- **One of several, as buttons.** The app chooses the kind of day and the date with toggle buttons in a toolbar. The system has no control for a choice of one among a few that looks like buttons.
+- **One of several, as buttons.** The app chooses the kind of day and the date with toggle buttons in a toolbar. The system has chips for this since 2026-12-13 (`ds-choices--row`), and the app has not moved to them.
 - **A handle on a drawing.** The lane's start handles and the tracks' brightness handles are the app's own, built from tokens. The system has no handle to offer.
 - **A number field.** Minutes and percentages are text boxes with the number keys. The system has no rule for steppers.
 - **States no screen shows:** a program with an error of its own, and a test that failed.

@@ -7,7 +7,7 @@ The first app to take the design system into use. Tablekeeper is a prep tool for
 | Decision | Choice | By |
 |---|---|---|
 | Density | Comfortable | Owner |
-| Accent | Violet | Owner |
+| Accent | Green since 2026-12-13. Violet before | Owner |
 | Theme | Light only for now. The app has no theme setting. | Claude, to be confirmed |
 | Delivery | A git submodule pinned to one commit of the public repository | Owner |
 | Visual checks | The audit on every screen at 500, 900 and 1300 px in CI. Screenshots are saved, not compared. | Owner |
@@ -190,6 +190,16 @@ The ideas were checked against the research map first, then built as variants on
 | The full fixture | The audit read straight apostrophes in the campaign's own names as the interface's copy | App decision | The fixture is ours, so it has real apostrophes. A user's text will not. See Left open |
 | Inspiration | A game's class text says "unleash", which the copy check reads as marketing voice | App decision | An exception for the game's rule texts, with its reason |
 | Reference page | Its own list style reached into an example and indented the list in a sheet | Fault | The reference's list style stops at an example |
+
+### After the integration: the first identity
+
+The app took the system's first identity on 2026-12-13, and its accent changed from violet to green on the same day. The app changed one line, the accent's stylesheet in the shell.
+
+| Finding | Kind | What happened |
+|---|---|---|
+| A change of accent was one line | Tried and kept | The greys, the header's ink, links, the selection, the kind icons' tiles and the places on the map all followed, because each comes from the accent's stylesheet. All 70 screens stayed clean |
+| The new look needed no change in the app | Tried and kept | Rows of tick boxes became chips, row names lost their underline and the title lost its box with the markup the app already had |
+| A green accent beside the green of a success | Left open | The green accent and the success colour are one hue in the palette, so the primary button and a success note differ only by the note's icon and words. No screen of the app shows both, and no rule says which accents sit too near a status colour |
 
 ## What the design system gained
 

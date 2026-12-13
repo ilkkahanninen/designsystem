@@ -159,6 +159,7 @@ P13.3, P13.4, P13.11, P13.14.
 - [ ] **G7 Measure.** One border width for rules and control outlines, and one thicker width for focus, selection and emphasis.
 - [ ] **G10 Measure.** A bar that stays in the window (the header, the status line, the navigation) is on top of the page that scrolls under it. No table header or selected row is drawn over it.
 - [ ] **G8 Look.** The focus ring is the same on every control, is not clipped by a scrolling container and does not cover the neighbouring control's content.
+- [ ] **G11 Look.** No label or mark is cut by its container's rounded corner. Look at the first and last label in every pill and every rounded drawing at phone width: a pill's end takes more room than a box's corner, and a drawing is no control of one line (P13.4).
 
 ## H. Restraint
 
