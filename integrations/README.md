@@ -154,6 +154,7 @@ Its last slice, a page with a drawing of its own, added three more:
 - **Data colours get one named exception.** A colour that is data, such as the light a schedule sets, is written inline, and the token check reports it. Allow it by selector with the reason, and build everything round it from tokens.
 - **Search the server for visible copy.** A list of events shows sentences the server wrote. The audit reads them on the page, but only in the states a screen shows.
 - **Delete the old layout in the slice that moves the last page.** Nothing loads it from then on, and the list of excused files ends empty.
+- **Run the deploy as a dry run first.** A copy or an ignore file that leaves out every `dist` or `fonts` folder leaves out the design system's too. Name the app's own folder by its full path.
 
 ## What a log holds
 

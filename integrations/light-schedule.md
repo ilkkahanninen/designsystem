@@ -89,6 +89,7 @@ One page shows the day as a lane of four steps with handles to drag, and under i
 | The programs | Each row carried a tag that said its scene was up to date | App decision | Dropped. A row has words only when something is out of the ordinary: off, fading or an error |
 | The page | Save and Revert were unavailable until something changed | App decision | Both are always on, and say so when nothing has changed (P10.9) |
 | The app | The old layout, stylesheet and font had no page left | App decision | Deleted in this slice, with the list of files the styles test excused |
+| The deploy | The app is copied to its server with every folder named `dist` left out. That also left out the design system's `dist`, which holds its built stylesheets, and the build on the server would have failed. A dry run of the copy showed it before anything moved | Fault | The exclusion names only the app's own build folder. The image build on the server and the running app were checked after the copy |
 
 ### Tried and kept
 
@@ -104,7 +105,6 @@ One page shows the day as a lane of four steps with handles to drag, and under i
 - **A handle on a drawing.** The lane's start handles and the tracks' brightness handles are the app's own, built from tokens. The system has no handle to offer.
 - **A number field.** Minutes and percentages are text boxes with the number keys. The system has no rule for steppers.
 - **States no screen shows:** a program with an error of its own, and a test that failed.
-- **The image build.** It has not been run since the design system became a folder it copies.
 - **A status message with an action.** Undo after an action lives in the row it belongs to, because the status line holds words only.
 - **A date field.** The app uses the browser's own date box at a width of its own. The system has no rule for dates yet.
 - **Touch on a device.** The emulation measures sizes. It does not show a stuck hover or an on-screen keyboard.
