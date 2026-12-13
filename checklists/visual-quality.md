@@ -56,7 +56,7 @@ B3  tools screen, dark, 1300 px
 - [ ] **A5 Script.** The copy passes: `node scripts/check-copy.mjs <file.html>` (P9.13, P9.15, P13.6).
 - [ ] **A6 Script.** The components' own tests pass, when a component was changed: `node scripts/test-components.mjs`.
 - [ ] **A7 Measure.** The page loads the whole component stylesheet. A control that looks unstyled, or a toolbar with no separators, usually means a missing file and not a design fault.
-- [ ] **A8 Script.** The page audit reports nothing: `audit()` from [`audit/audit.js`](../audit/audit.js), run on the rendered page at each width. It answers A3, A4, A7, F1, F2, K1 and L5 in full. It also catches the measurable part of C1, C4, C10, D4, D5, E1 to E4, E6, E11, F11, G1, H3, H10 and L3, which still need a look for what a script can't judge. An exception needs a reason, and the result lists each one.
+- [ ] **A8 Script.** The page audit reports nothing: `audit()` from [`audit/audit.js`](../audit/audit.js), run on the rendered page at each width. It answers A3, A4, A7, F1, F2, K1 and L5 in full. It also catches the measurable part of C1, C4, C10, D4, D5, E10 (a word broken in the middle), G10, I1 (an icon that draws nothing), E1 to E4, E6, E11, F11, G1, H3, H10 and L3, which still need a look for what a script can't judge. An exception needs a reason, and the result lists each one.
 
 ## B. Grid and alignment
 
@@ -153,6 +153,7 @@ P13.3, P13.4, P13.11, P13.14.
 - [ ] **G5 Measure.** Borders never stack. Where two bordered things meet there is one line, not two. A table uses row rules, or stripes, or cell borders, and only one of them (P13.2).
 - [ ] **G6 Measure.** A shadow does one of three jobs (P13.11). A large one is under a surface that floats over the page: a menu, a tooltip, a dialog, a list that opens. The small control shadow is under a button with a surface, a select, a checkbox or a radio, and is gone when the control is pressed, on or unavailable. The small inner shadow is inside a text box that can be typed in. Nothing else has one: no pane, section or row.
 - [ ] **G7 Measure.** One border width for rules and control outlines, and one thicker width for focus, selection and emphasis.
+- [ ] **G10 Measure.** A bar that stays in the window (the header, the status line, the navigation) is on top of the page that scrolls under it. No table header or selected row is drawn over it.
 - [ ] **G8 Look.** The focus ring is the same on every control, is not clipped by a scrolling container and does not cover the neighbouring control's content.
 
 ## H. Restraint

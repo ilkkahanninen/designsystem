@@ -32,7 +32,7 @@
     position: absolute;
     inset-block-start: var(--ds-space-8);
     inset-inline-start: var(--ds-space-8);
-    z-index: 3;
+    z-index: 4; /* above the shell's bars */
     padding: var(--ds-space-8) var(--ds-space-12);
     border-radius: var(--ds-radius-control);
     background: var(--ds-color-bg-raised);
@@ -50,6 +50,7 @@
   .ds-shell {
     --_bar-size: 3.5rem;
     --_rail-size: 4.5rem;
+    --_rail-max: 6.5rem;
     --_side-size: 14rem;
     display: grid;
     grid-template: "header header" auto "nav main" minmax(0, 1fr) "status status" auto / auto minmax(0, 1fr);
@@ -116,6 +117,23 @@
     gap: var(--ds-gap-group);
   }
   .ds-page > :is(p, ul, ol, dl) { max-inline-size: var(--ds-text-measure-max); }
+  /* The page's heading with the page's own actions beside it. The heading takes the room, the actions
+     keep to the end, and on a narrow page they go under it. */
+  .ds-page__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--ds-gap-related) var(--ds-gap-group);
+  }
+  .ds-page__header > :first-child { flex: 1 1 20ch; min-inline-size: 0; }
+  .ds-page__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-gap-related);
+    min-block-size: calc(var(--ds-text-line-heading-1) + var(--ds-space-12)); /* level with a title field */
+  }
+
   /* A section of the page: its heading, then its content, close together. Sections sit a section gap
      apart, so a heading is closer to what it heads than to what is above it (P7.1, P7.2). */
   .ds-page__section {
@@ -139,7 +157,8 @@
     grid-area: status;
     position: sticky;
     inset-block-end: 0;
-    z-index: 1;
+    /* The shell's bars sit above what scrolls under them: a table's sticky header is 1, a splitter 2. */
+    z-index: 3;
     padding-block-end: env(safe-area-inset-bottom, 0px);
     border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
     background: var(--ds-color-bg-canvas);
@@ -168,7 +187,10 @@
     inset-block-start: 0;
     align-self: start;
     box-sizing: border-box;
-    inline-size: var(--_rail-size);
+    /* As wide as its longest label, within limits: a label of one long word is never broken in the middle. */
+    inline-size: max-content;
+    min-inline-size: var(--_rail-size);
+    max-inline-size: var(--_rail-max);
     block-size: 100%;
     max-block-size: 100vh;
     max-block-size: 100dvh;
@@ -232,8 +254,10 @@
     }
     .ds-shell:not(.ds-shell--tool) > .ds-nav {
       inset-block: auto 0;
-      z-index: 1;
+      z-index: 3;
       inline-size: auto;
+      min-inline-size: 0;
+      max-inline-size: none;
       block-size: auto;
       padding: 0 0 env(safe-area-inset-bottom, 0px);
       overflow: visible;
@@ -258,7 +282,7 @@
 
   /* Large and up: room for a list with the label beside the icon. */
   @media (min-width: 75em) {
-    .ds-nav { inline-size: var(--_side-size); }
+    .ds-nav { inline-size: var(--_side-size); max-inline-size: none; }
     .ds-nav__item {
       flex-direction: row;
       justify-content: flex-start;

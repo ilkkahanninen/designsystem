@@ -82,6 +82,13 @@
   .ds-table--wrap :is(th, td) { white-space: normal; vertical-align: top; }
   /* In running text: the first and last cells drop their outer padding, so the table's text starts
      at the same edge as the paragraphs around it. */
+  /* A row that matters less now, such as an archived record: quieter text. The reason is in a cell or a
+     name too, so it doesn't rest on colour (P8.3). <tr class="ds-table__row--muted"> */
+  .ds-table__row--muted > :is(th, td),
+  .ds-table__row--muted a { color: var(--ds-color-fg-muted); }
+  /* A row that belongs to the row above it: its first cell starts one step in (P7.2). */
+  .ds-table__row--child > :is(th, td):first-child { padding-inline-start: calc(var(--ds-pad-cell-inline) + var(--ds-space-24)); }
+
   /* A short table on a wide page: as wide as its columns need, so the cells of a row stay close enough
      to read as one row (P7.1). The columns get more room between them in return. */
   .ds-table--fit { inline-size: auto; }

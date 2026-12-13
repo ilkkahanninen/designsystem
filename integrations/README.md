@@ -21,6 +21,7 @@ The rules of the loop are in the main [README](../README.md#integrating-into-an-
    - Where the system lacks something, stop and add it in the design system, with tests and a reference entry. Log it.
    - Run the audit until clean. Then set the slice's screens to "enforced".
    - Review the screenshots against [`checklists/visual-quality.md`](../checklists/visual-quality.md). A fault a script could have caught becomes an audit check.
+   - With a menu or dialog open, take the screenshot of the window as it is: resizing the window closes a menu.
    - Take each screenshot in a window as tall as the page. In a shorter window a bar that sticks to the bottom, such as the status line, lies across the middle of the picture and hides what is under it.
    - Run one build at a time in the app's folder. A second copy of the app started from the same folder can replace the design system files under the running tests.
    - A new audit check is first run on the design system's own pages. If it fires on screens that are right as they are, it is a matter for the eye and goes in the checklist, not the audit.

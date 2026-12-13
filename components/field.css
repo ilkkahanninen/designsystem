@@ -178,6 +178,34 @@
      lifted off it (P13.11). An unavailable or read-only box is flat. */
   .ds-input:where(:not(:disabled, :read-only)) { box-shadow: var(--ds-shadow-well); }
 
+  /* The page's title as a field: a text box in the heading's type, for a title that is edited in place.
+     <h1><input class="ds-input ds-input--heading" aria-label="Song name" value="Night drive"></h1> */
+  .ds-input--heading {
+    min-block-size: calc(var(--ds-text-line-heading-1) + var(--ds-space-12));
+    /* Room for a long title, and no wider: a box across a wide page reads as a search bar (P10.4). */
+    max-inline-size: min(100%, 32em);
+    font-family: var(--ds-text-family-heading-1);
+    font-size: var(--ds-text-size-heading-1);
+    font-weight: var(--ds-text-weight-heading);
+    line-height: var(--ds-text-line-heading-1);
+  }
+
+  /* Autosave (autosave.js). A field whose change was just saved: a brief highlight that fades (P4.5).
+     Zero under reduced motion (P1.7). */
+  :is(.ds-input, .ds-select > select)[data-ds-saved] {
+    animation: ds-field-saved var(--ds-motion-duration-highlight) var(--ds-motion-easing-standard);
+  }
+  @keyframes ds-field-saved {
+    from { background-color: var(--ds-color-highlight-bg); }
+  }
+  /* A change that was not saved: marked as an error is, until a later save succeeds (P2.9). The status
+     line says why, with its icon, so the mark doesn't rest on colour (P8.3). */
+  .ds-input[data-ds-save-failed],
+  .ds-select > select[data-ds-save-failed] {
+    border-color: var(--ds-color-danger-border);
+    box-shadow: inset 0 0 0 var(--ds-border-width-thin) var(--ds-color-danger-border);
+  }
+
   /* An error: a thicker border in the danger colour, next to the message and its icon (P8.3). */
   .ds-input[aria-invalid="true"],
   .ds-select > select[aria-invalid="true"] {

@@ -80,3 +80,24 @@ The home page and the list of random tables moved with the shell, since the camp
 | Home, Tables | An empty name was refused with a bare line of text on an empty page | App decision | The server returns the page with the error summary and the error at the field. A file that can't be imported is reported the same way. |
 | All | A full-page screenshot showed the status line across the middle of a long page, hiding a line of text | Test | The test makes the window as tall as the page before the screenshot. In the playbook. |
 | All | While a second copy of the app was started from the same folder, its build replaced the design system files under the running tests | Test | Noted in the playbook: one build at a time in an app's folder. |
+
+#### 3. The campaign page
+
+The page with a table for each kind of page in the campaign. Twenty-five screens are enforced. Ten of them are this page: two games, the Create menu, Find, the More menu, the Delete dialog and its page, a filter typed in, a name saved and a name refused.
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| Campaign | The name saves as you leave it. The old page flashed the field green and said nothing. | Gap | New `autosave.js`: the field is marked for a second, the status region says "Name saved.", and a failed save marks the field and alerts with the reason (P2.9, P4.5, P1.5). It follows htmx by itself. Ten tests on the reference page. |
+| Campaign | The title is edited in place | Gap | New `ds-input--heading`: a text box in the heading's type, inside the `h1`. It keeps its edge. |
+| Campaign | The first version of that title box ran across the whole page. The audit passed it. | Fault | The box is at most 32 em wide. Left to the eye (checklist L6). |
+| Campaign | A title with the page's actions beside it | Gap | New `ds-page__header` and `ds-page__actions` |
+| Campaign | A dead character's row is greyed, and a minor location sits under its landmark | Gap | New `ds-table__row--muted` and `ds-table__row--child` |
+| Campaign | Delete asked through the browser's own confirm box | None | The Confirm dialog as written: the menu's link leads to a page that asks the same question, and the script opens the dialog instead |
+| Campaign | An empty name was dropped without a word | App decision | The server refuses it with status 422 and the reason, which autosave shows |
+| Campaign | The More button's icon was missing: the template named an icon the sprite doesn't have. The audit passed it. | Audit gap | New audit check `icons` (I1): every icon's symbol is in its sprite. It also found a wrong icon name on the audit's own faults page. Planted fault. |
+| Campaign, at 900 px | The rail broke "Inspiration" after its tenth letter. The audit passed it. | Fault, audit gap | The rail is as wide as its longest label, from 72 to 104 px. The audit's `overflow` check now reports a word broken in the middle (E10). Planted fault. |
+| Campaign, at 500 px | A table's sticky header was drawn over the navigation bar at the bottom of the window. Seen in a screenshot. | Fault, audit gap | The shell's bars stack above what scrolls under them. New audit check `layers` (G10), proven on Tablekeeper with the old order put back. New checklist item G10. Planted fault. |
+| Campaign, at 500 px | The audit measured a link at the foot of the page against the navigation bar fixed under it | Audit fault | A bar that stays in the window is a layer of its own, as an open menu is. Planted as a case that must pass. |
+| All, with a menu open | Making the window taller for the screenshot closed the menu | Test | With a menu or dialog open the screenshot is of the window as it is. In the playbook. |
+| Campaign | Each table's Create button said only "Create" | App decision | "Create landmark", "Create NPC": the type's name as it reads in a sentence |
+| Campaign | Print was a link beside the type line, which the navigation now makes redundant | App decision | Print moved into the More menu, and says it opens a PDF in a new tab |

@@ -7,6 +7,7 @@
 import "./status.js";
 import "./tooltip.js";
 import "./forms.js";
+import "./autosave.js";
 import "./combobox.js";
 import "./panes.js";
 import "./keys.js";

@@ -28,12 +28,14 @@ export const CHECKS = {
   tokens: "the page's own CSS takes colours, type, radii and spacing from tokens, and restyles no component",
   components: "every control and table is a design system component",
   targets: "every target is at least 24 by 24 px",
-  overflow: "nothing overflows the window sideways, and no text is clipped",
+  overflow: "nothing overflows the window sideways, no text is clipped, and no word is broken in the middle",
   names: "controls have names, fields have labels, headings don't skip a level, ids are unique",
   type: "no capitals for multi-word text, nothing smaller than the caption size, prose within its measure",
   effects: "nothing moves at rest, and no gradient decorates",
   spacing: "a heading, a form or a table never touches the block above or below it",
   hierarchy: "one primary button in a view",
+  icons: "every icon draws something",
+  layers: "a bar that stays in the window is on top of the page that scrolls under it",
 };
 
 // ---------------------------------------------------------------- copy rules (shared with scripts/check-copy.mjs)
@@ -401,6 +403,19 @@ function checkComponents(root, add) {
 
 const TARGETS = "a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=option], [role=tab], [role=separator][tabindex], [tabindex]:not([tabindex='-1'])";
 
+// The layer a target is pressed in. An open menu or dialog covers the page under it, and a bar that
+// stays put while the page scrolls meets the page's content at one scroll position only. Neither shares
+// a press with what is under it.
+function layerOf(el) {
+  const top = el.closest(":popover-open, dialog:modal");
+  if (top) return top;
+  for (let node = el; node && node !== document.documentElement; node = node.parentElement) {
+    const position = getComputedStyle(node).position;
+    if (position === "fixed" || position === "sticky") return node;
+  }
+  return null;
+}
+
 function checkTargets(root, add) {
   const targets = [];
   for (const el of root.querySelectorAll(TARGETS)) {
@@ -420,8 +435,7 @@ function checkTargets(root, add) {
       if (Math.min(r.width, r.height) < 8 - 0.01) add("targets", "L3", "P5.1", el, `splitter is ${Math.round(Math.min(r.width, r.height))} px across, needs 8`);
       continue;
     }
-    // What is on top: an open menu or dialog covers the page under it, so the two never share a press.
-    targets.push({ el, area, r, layer: el.closest(":popover-open, dialog:modal") });
+    targets.push({ el, area, r, layer: layerOf(el) });
   }
   for (const { el, area, r, layer } of targets) {
     if (r.width >= 24 - 0.01 && r.height >= 24 - 0.01) continue;
@@ -454,6 +468,29 @@ function checkOverflow(root, add) {
     const s = getComputedStyle(el);
     if (!/hidden|clip/.test(s.overflowX) || s.textOverflow === "ellipsis" || el.clientWidth <= 1) continue;
     if (el.scrollWidth > el.clientWidth + 1) add("overflow", "E11", "P1.6", el, `text is clipped: ${el.scrollWidth - el.clientWidth} px of it is cut off with no ellipsis`);
+  }
+  // A word broken in the middle: the box is too narrow for it, and a rule that lets words break anywhere
+  // hid that (E10). Only where such a rule is on, since elsewhere a word can't break.
+  for (const el of root.querySelectorAll("*")) {
+    if (!ownText(el) || skipped(el) || !shown(el)) continue;
+    const s = getComputedStyle(el);
+    if (s.overflowWrap === "normal" && s.wordBreak === "normal") continue;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let reported = false;
+    for (let node = walker.nextNode(); node && !reported; node = walker.nextNode()) {
+      if (node.parentElement !== el) continue;
+      for (const match of node.data.matchAll(/[\p{L}\p{N}]{2,}/gu)) {
+        const range = document.createRange();
+        range.setStart(node, match.index);
+        range.setEnd(node, match.index + match[0].length);
+        const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+        if (tops.size > 1) {
+          add("overflow", "E10", "P1.6", el, `the word "${match[0]}" is broken across ${tops.size} lines: its box is too narrow for it`);
+          reported = true;
+          break;
+        }
+      }
+    }
   }
 }
 
@@ -575,6 +612,65 @@ function checkEffects(root, add) {
   }
 }
 
+// An icon that draws nothing: its <use> names a symbol the sprite doesn't have, or the sprite isn't there.
+// The control it sits in then looks empty (I1). The sprite is read once and the symbol looked up in it:
+// asking the browser what the icon measures depends on when it is asked.
+const sprites = new Map(); // address → the ids in it, or null when it can't be read from here
+function symbolsIn(address) {
+  if (sprites.has(address)) return sprites.get(address);
+  let ids = null;
+  try {
+    const request = new XMLHttpRequest();
+    request.open("GET", address, false); // the audit answers at once, so it waits for the file
+    request.send();
+    ids = request.status >= 200 && request.status < 300 ? new Set([...request.responseText.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])) : new Set();
+  } catch { /* another origin, or a page opened as a file: it can't be checked from here */ }
+  sprites.set(address, ids);
+  return ids;
+}
+function checkIcons(root, add) {
+  for (const use of root.querySelectorAll("svg use")) {
+    const svg = use.ownerSVGElement;
+    if (!svg || skipped(svg) || !shown(svg)) continue;
+    const [file, id] = (use.getAttribute("href") ?? use.getAttribute("xlink:href") ?? "").split("#");
+    if (!id) continue;
+    const ids = file ? symbolsIn(new URL(file, document.baseURI).href) : null;
+    const found = file ? ids === null || ids.has(id) : Boolean(document.getElementById(id));
+    if (!found) add("icons", "I1", "P13.3", svg, `the icon draws nothing: "${id}" is not in ${file ? "the sprite" : "the page"}`);
+  }
+}
+
+// A bar that stays in the window while the page scrolls must stay on top of the page (G10). Sampled at
+// six points: what is drawn there is the bar, or something else that stays in the window, or an open
+// menu or dialog. A table's sticky header in a scrolling region, or a selected row, must pass under it.
+function sticksToWindow(el) {
+  const position = getComputedStyle(el).position;
+  if (position === "fixed") return true;
+  if (position !== "sticky") return false;
+  for (let up = el.parentElement; up && up !== document.documentElement; up = up.parentElement) {
+    const s = getComputedStyle(up);
+    if (/auto|scroll|hidden/.test(s.overflowX + s.overflowY)) return false; // it sticks inside that box, not to the window
+  }
+  return true;
+}
+function checkLayers(root, add) {
+  const inWindowBar = (node) => { for (let up = node; up && up !== document.documentElement; up = up.parentElement) if (sticksToWindow(up)) return true; return false; };
+  for (const el of root.querySelectorAll("*")) {
+    if (skipped(el) || !shown(el) || !sticksToWindow(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8) continue;
+    let covering = null;
+    for (const fx of [0.1, 0.5, 0.9]) for (const fy of [0.25, 0.75]) {
+      const x = r.left + r.width * fx, y = r.top + r.height * fy;
+      if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) continue;
+      const top = document.elementFromPoint(x, y);
+      if (!top || el.contains(top) || top.contains(el) || top.closest(":popover-open, dialog") || inWindowBar(top)) continue;
+      covering = top;
+    }
+    if (covering) add("layers", "G10", "P13.1", el, `${nameOf(covering)} is drawn over this bar: the bar needs a higher z-index than what scrolls under it`);
+  }
+}
+
 // One primary button in a view (D4). A view is the page, an open dialog or menu, or a part the caller
 // names with `views`, such as each example on a page of examples or each pane of a tool.
 function checkHierarchy(root, add, { views = "" } = {}) {
@@ -587,7 +683,7 @@ function checkHierarchy(root, add, { views = "" } = {}) {
   }
 }
 
-const RUN = { hierarchy: checkHierarchy, spacing: checkSpacing, loaded: checkLoaded, grid: checkGrid, boxes: checkBoxes, copy: checkCopy, contrast: checkContrast, tokens: checkTokens, components: checkComponents, targets: checkTargets, overflow: checkOverflow, names: checkNames, type: checkType, effects: checkEffects };
+const RUN = { layers: checkLayers, icons: checkIcons, hierarchy: checkHierarchy, spacing: checkSpacing, loaded: checkLoaded, grid: checkGrid, boxes: checkBoxes, copy: checkCopy, contrast: checkContrast, tokens: checkTokens, components: checkComponents, targets: checkTargets, overflow: checkOverflow, names: checkNames, type: checkType, effects: checkEffects };
 
 /**
  * Audits the page as it is drawn now. Run it once the page has finished loading its fonts and data,

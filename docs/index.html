@@ -50,6 +50,7 @@
 <li><a href="#button">Button</a></li>
 <li><a href="#icon-button">Icon button</a></li>
 <li><a href="#form-and-field">Form and Field</a></li>
+<li><a href="#autosave">Autosave</a></li>
 <li><a href="#error-message-and-error-summary">Error message and Error summary</a></li>
 <li><a href="#radio-group-and-checkbox">Radio group and Checkbox</a></li>
 <li><a href="#combobox">Combobox</a></li>
@@ -470,6 +471,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td><a href="#icon-button">Icon button</a></td><td><code>button.css</code></td><td>P1.2, P5.3, P6.9, P9.1</td></tr>
 <tr><td><a href="#form-and-field">Form and Field</a></td><td><code>field.css</code>, <code>forms.js</code></td><td>P9.5, P10.1, P10.4, P10.5, P10.8, P10.9</td></tr>
 <tr><td><a href="#error-message-and-error-summary">Error message and Error summary</a></td><td><code>field.css</code>, <code>error-summary.css</code>, <code>forms.js</code></td><td>P8.3, P9.7, P10.2, P10.3</td></tr>
+<tr><td><a href="#autosave">Autosave</a></td><td><code>field.css</code>, <code>autosave.js</code></td><td>P1.5, P2.9, P4.3, P4.5</td></tr>
 <tr><td><a href="#radio-group-and-checkbox">Radio group and Checkbox</a></td><td><code>choice.css</code></td><td>P5.3, P10.6</td></tr>
 <tr><td><a href="#combobox">Combobox</a></td><td><code>combobox.css</code>, <code>combobox.js</code></td><td>P10.6</td></tr>
 <tr><td><a href="#tooltip">Tooltip</a></td><td><code>tooltip.css</code>, <code>tooltip.js</code></td><td>P6.1, P9.3</td></tr>
@@ -497,7 +499,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 &lt;script type="module" src="/components/all.js"&gt;&lt;/script&gt;</code></pre>
 <ul>
 <li><code>dist/components.css</code> is every stylesheet here in one file, built by <code>node scripts/build-components.mjs</code>.</li>
-<li><code>all.js</code> loads the twelve behaviour scripts. Each also loads by itself: <code>tooltip.js</code>, <code>status.js</code>, <code>forms.js</code>, <code>combobox.js</code>, <code>panes.js</code>, <code>keys.js</code>, <code>menu.js</code>, <code>toolbar.js</code>, <code>dialog.js</code>, <code>palette.js</code>, <code>table.js</code>, <code>panel.js</code>.</li>
+<li><code>all.js</code> loads the thirteen behaviour scripts. Each also loads by itself: <code>tooltip.js</code>, <code>status.js</code>, <code>forms.js</code>, <code>autosave.js</code>, <code>combobox.js</code>, <code>panes.js</code>, <code>keys.js</code>, <code>menu.js</code>, <code>toolbar.js</code>, <code>dialog.js</code>, <code>palette.js</code>, <code>table.js</code>, <code>panel.js</code>.</li>
 <li>They are plain modules with no outside dependencies. A few import each other: <code>status.js</code> for announcements, <code>keys.js</code> for shortcuts, <code>forms.js</code> for field errors. Each watches the document, so content swapped in later needs little or no set-up.</li>
 <li>Without JavaScript, every control still works and keeps its accessible name, and forms validate on the server. Tooltips, announcements, live validation, the combobox’s type-ahead, pane resizing, shortcuts, the palette, arrow keys in menus and toolbars, and the table’s selection count are missing.</li>
 </ul>
@@ -759,6 +761,38 @@ node scripts/build-tokens.mjs --check</code></pre>
   &lt;select id="key" name="key"&gt;…&lt;/select&gt;
   &lt;svg class="ds-icon" aria-hidden="true"&gt;&lt;use href="/dist/icons.svg#selector"/&gt;&lt;/svg&gt;
 &lt;/span&gt;</code></pre>
+<h3 id="autosave">Autosave</h3>
+<div class="ref-example" data-example="autosave">
+<div class="example">
+  <p class="caption">Change a field and leave it. The field is marked for a second and the status line confirms. With the box ticked the save fails: the field stays marked and the status line says why.</p>
+  <form class="ds-form" data-ds-autosave id="x-autosave" novalidate>
+    <!-- On a real page the title field sits inside the page's h1. This page has its own. -->
+    <input class="ds-input ds-input--heading" id="x-autosave-title" name="title" aria-label="Song name" value="Night drive" autocomplete="off">
+    <div class="ds-field">
+      <label class="ds-field__label" for="x-autosave-composer">Composer</label>
+      <input class="ds-input" id="x-autosave-composer" name="composer" value="M. Salo" autocomplete="off">
+    </div>
+    <label class="ds-choice"><input type="checkbox" id="x-autosave-down" name="down"> <span>The server is down</span></label>
+  </form>
+</div>
+</div>
+<pre class="ref-code" data-language="html" tabindex="0"><code>&lt;form class="ds-form" data-ds-autosave hx-post="/songs/3" hx-trigger="change" hx-swap="none"&gt;
+  &lt;h1&gt;&lt;input class="ds-input ds-input--heading" name="title" aria-label="Song name" value="Night drive"&gt;&lt;/h1&gt;
+  &lt;div class="ds-field"&gt;
+    &lt;label class="ds-field__label" for="composer"&gt;Composer&lt;/label&gt;
+    &lt;input class="ds-input" id="composer" name="composer" value="M. Salo"&gt;
+  &lt;/div&gt;
+&lt;/form&gt;</code></pre>
+<p>A form that saves by itself has no Save button, so <code>autosave.js</code> shows how each save went (P2.9). The app sends the save.</p>
+<ul>
+<li><strong>Saved:</strong> the field that changed is marked for a second (P4.5), and the status region says “Changes saved.” (P1.5). <code>data-ds-autosave-saved</code> on the form or a field gives other words.</li>
+<li><strong>Failed:</strong> the field stays marked until a later save of it succeeds, and the status region says why, as an alert. The text stays in the field.</li>
+<li><strong>Slow:</strong> after a second with no answer the status region says the save is on its way (P4.3).</li>
+<li><strong>With htmx</strong> there is nothing more to write. Requests from inside <code>data-ds-autosave</code> are followed. A save the server refuses answers with an error status, such as 422, and a short reason as plain text.</li>
+<li><strong>Without htmx,</strong> dispatch <code>ds:saving</code>, <code>ds:saved</code> or <code>ds:save-failed</code> (with <code>detail.message</code>) on the field that changed.</li>
+<li><strong>A title edited in place</strong> is a text box in the heading’s type, inside the heading: <code>ds-input ds-input--heading</code>, with an <code>aria-label</code>. It keeps its edge, so it reads as a field (P8.1), and is wide enough for a long title without spanning a wide page.</li>
+<li><strong>Not for a form with a Save button,</strong> and not for an action that can’t be undone.</li>
+</ul>
 <h3 id="error-message-and-error-summary">Error message and Error summary</h3>
 <div class="ref-example" data-example="form">
 <div class="example">
@@ -1057,6 +1091,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <tr><td>Large and up, from 1200 px</td><td>A list at the side, icon beside label</td><td>The same</td></tr>
 </tbody></table></div>
 <ul>
+<li><strong>The page’s heading and its own actions</strong> share <code>ds-page__header</code>: the heading, or the form that holds a title field, then <code>ds-page__actions</code>. On a narrow page the actions go under the heading.</li>
 <li><strong>A section of a page</strong> is <code>ds-page__section</code> inside <code>ds-page</code>: its heading, then its content, close together. Sections sit further apart than a heading sits from its content, so each heading reads with what it heads (P7.1, P7.2).</li>
 <li><strong><code>ds-caption</code></strong> is secondary text in the caption size: a note under a table, the legal lines at the foot of a page.</li>
 <li><strong>The navigation is optional.</strong> A shell without it, such as a sign-in page, is the header, the content and the status line.</li>
@@ -1514,6 +1549,8 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li>A selected row has a tint and a bar on its leading edge (P7.4). A row with <code>aria-current="true"</code> looks the same: the one row the page is about, such as the current session.</li>
 </ul></li>
 <li><strong>Columns</strong> keep their order (P6.4). A <code>menuitemcheckbox</code> with <code>data-ds-col-toggle="samples:size"</code> shows and hides one, and the choice is remembered (P2.8). Rows that arrive later are covered too.</li>
+<li><strong>A row that matters less now,</strong> such as an archived record, is <code>ds-table__row--muted</code>. Say why in a cell or in the name too (P8.3).</li>
+<li><strong>A row that belongs to the row above it</strong> is <code>ds-table__row--child</code>: its first cell starts one step in.</li>
 <li><strong>Editing in place:</strong> put an <code>input</code> with class <code>ds-table__input</code> and its own <code>aria-label</code> in the cell. It fills the cell, keeps the row’s height and covers no other row (P7.10). Saving is the app’s.</li>
 <li><strong>A table is rows and rules, never a box:</strong> no outer border, no radius, no zebra stripes (P13.14).</li>
 </ul>

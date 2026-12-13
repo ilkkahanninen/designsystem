@@ -346,6 +346,32 @@ export async function runTests({ state, $ }) {
   escape();
   await wait(50);
 
+  // Autosave
+  {
+    const title = document.getElementById("x-autosave-title"), composer = document.getElementById("x-autosave-composer"), down = document.getElementById("x-autosave-down");
+    const status = () => document.querySelector(".ds-status [role=status]").textContent.trim();
+    const alertText = () => document.querySelector(".ds-status [role=alert]").textContent.trim();
+    const change = async (field, value) => { field.value = value; field.dispatchEvent(new Event("change", { bubbles: true })); await wait(400); };
+    check("the title field is a text box in the page heading's type", getComputedStyle(title).fontSize === getComputedStyle(document.querySelector("h1")).fontSize &&
+      getComputedStyle(title).borderTopWidth === "1px" && title.getBoundingClientRect().height === 40, `${getComputedStyle(title).fontSize} ${title.getBoundingClientRect().height}`);
+    await change(composer, "A. Virta");
+    check("a saved field is marked, and the status line says so", composer.hasAttribute("data-ds-saved") && status() === "Changes saved.", status());
+    check("the mark is the change highlight, fading", getComputedStyle(composer).animationName === "ds-field-saved");
+    await wait(900);
+    check("the mark goes after a second", !composer.hasAttribute("data-ds-saved"));
+    down.checked = true;
+    await change(title, "Night drive 2");
+    check("a failed save marks the field and alerts with the reason", title.hasAttribute("data-ds-save-failed") && alertText().startsWith("Not saved.") && title.value === "Night drive 2", alertText());
+    check("the failed field has the danger edge", getComputedStyle(title).borderTopColor === getComputedStyle(document.querySelector("#x-autosave")).getPropertyValue("--ds-color-danger-border").trim() || getComputedStyle(title).borderTopColor !== getComputedStyle(composer).borderTopColor);
+    down.checked = false;
+    await change(title, "Night drive");
+    check("a later save that succeeds clears the mark", !title.hasAttribute("data-ds-save-failed") && status() === "Changes saved.");
+    const outside = document.getElementById("name");
+    outside?.dispatchEvent(new CustomEvent("ds:saved", { bubbles: true }));
+    check("a field outside an autosave form is left alone", !outside || !outside.hasAttribute("data-ds-saved"));
+    announce("");
+  }
+
   // The command palette asks the server while the user types
   {
     const opener = document.getElementById("x-palette-button");

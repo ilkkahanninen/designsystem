@@ -36,6 +36,14 @@
   /* An open menu right on top of a small link: the link is covered, so the two don't share a press. */
   .planted-under { anchor-name: --planted-under; }
   .planted-over { position: absolute; position-anchor: --planted-under; inset: auto; inset-block-start: anchor(top); inset-inline-start: anchor(left); margin: 0; }
+  /* A bar fixed in the window, right under a small link: the page scrolls and the bar doesn't. */
+  .planted-beside { anchor-name: --planted-beside; }
+  .planted-bar { position: fixed; position-anchor: --planted-beside; inset: auto; inset-block-start: anchor(bottom); inset-inline-start: anchor(left); }
+  /* A fixed bar, and ordinary content placed over it with a higher stacking level. */
+  .planted-anchor { anchor-name: --planted-layers; }
+  .planted-under-bar { position: fixed; position-anchor: --planted-layers; inset: auto; inset-block-start: anchor(bottom); inset-inline-start: anchor(left); inline-size: anchor-size(width); background: var(--ds-color-bg-surface); }
+  .planted-on-top { position: relative; z-index: 1; background: var(--ds-color-bg-canvas); }
+  .planted-narrow { inline-size: var(--ds-space-48); overflow-wrap: anywhere; }
   .planted-small { display: inline-block; inline-size: var(--ds-space-16); block-size: var(--ds-space-16); overflow: hidden; }
   /* overflow: wider than the window, and text cut off */
   .planted-wide { inline-size: 200vw; block-size: var(--ds-space-8); }
@@ -111,9 +119,11 @@
 </section>
 
 <section data-expect="none">
-  <h2>Small targets under an open menu</h2>
+  <h2>Small targets under an open menu, and next to a bar that stays put</h2>
   <p>The legal marks are text: © 2026 Example, Tracker™ and Mixer®.</p>
   <p><a class="planted-under" href="#under">Night drive</a></p>
+  <p><a class="planted-beside" href="#beside">Harbour theme</a></p>
+  <div class="planted-bar"><button type="button" class="ds-button">Save song</button></div>
   <div class="ds-menu planted-over" id="planted-over" role="menu" aria-label="Song" popover="manual">
     <button type="button" class="ds-menu__item" role="menuitem">Rename</button>
     <button type="button" class="ds-menu__item" role="menuitem">Duplicate</button>
@@ -128,6 +138,23 @@
 <section data-expect="none" data-view>
   <h2>One primary button, and plain ones</h2>
   <p><button type="button" class="ds-button ds-button--primary">Save song</button> <button type="button" class="ds-button">Export song</button></p>
+</section>
+
+<section data-expect="layers G10">
+  <h2>Content drawn over a bar that stays put</h2>
+  <p class="planted-anchor">A line of text with a bar fixed over it.</p>
+  <div class="planted-under-bar"><span>The bar</span></div>
+  <div class="planted-on-top">Scrolling content with a stacking level above the bar’s.</div>
+</section>
+
+<section data-expect="icons I1">
+  <h2>An icon that isn’t in the sprite</h2>
+  <p><button type="button" class="ds-icon-button" aria-label="More"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#no-such-icon"/></svg></button></p>
+</section>
+
+<section data-expect="overflow E10">
+  <h2>A word broken in the middle</h2>
+  <p class="planted-narrow">Inspiration</p>
 </section>
 
 <section data-expect="targets L3">
@@ -147,7 +174,7 @@
 
 <section data-expect="names A7 P9.1 control with no name">
   <h2>A button with no name</h2>
-  <p><button type="button" class="ds-icon-button"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#save"/></svg></button></p>
+  <p><button type="button" class="ds-icon-button"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#device-floppy"/></svg></button></p>
 </section>
 
 <section data-expect="names A7 P9.1 field with no label">
@@ -220,6 +247,9 @@ if (new URLSearchParams(location.search).has("test")) {
     await document.fonts.ready;
     await new Promise((r) => setTimeout(r, 300));
     document.getElementById("planted-over").showPopover();
+    // What is drawn over a bar can only be asked of the part of the page in the window.
+    document.querySelector(".planted-under-bar").scrollIntoView({ block: "center" });
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     const result = audit({ views: "[data-view]", allow: [{ check: "contrast", selector: "#allowed-faint", reason: "a planted fault that the caller allows" }] });
 
     // Faults in the page's own CSS have no element: each is expected by what its message names.

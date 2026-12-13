@@ -14,6 +14,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 | [Icon button](#icon-button) | `button.css` | P1.2, P5.3, P6.9, P9.1 |
 | [Form and Field](#form-and-field) | `field.css`, `forms.js` | P9.5, P10.1, P10.4, P10.5, P10.8, P10.9 |
 | [Error message and Error summary](#error-message-and-error-summary) | `field.css`, `error-summary.css`, `forms.js` | P8.3, P9.7, P10.2, P10.3 |
+| [Autosave](#autosave) | `field.css`, `autosave.js` | P1.5, P2.9, P4.3, P4.5 |
 | [Radio group and Checkbox](#radio-group-and-checkbox) | `choice.css` | P5.3, P10.6 |
 | [Combobox](#combobox) | `combobox.css`, `combobox.js` | P10.6 |
 | [Tooltip](#tooltip) | `tooltip.css`, `tooltip.js` | P6.1, P9.3 |
@@ -44,7 +45,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 ```
 
 - `dist/components.css` is every stylesheet here in one file, built by `node scripts/build-components.mjs`.
-- `all.js` loads the twelve behaviour scripts. Each also loads by itself: `tooltip.js`, `status.js`, `forms.js`, `combobox.js`, `panes.js`, `keys.js`, `menu.js`, `toolbar.js`, `dialog.js`, `palette.js`, `table.js`, `panel.js`.
+- `all.js` loads the thirteen behaviour scripts. Each also loads by itself: `tooltip.js`, `status.js`, `forms.js`, `autosave.js`, `combobox.js`, `panes.js`, `keys.js`, `menu.js`, `toolbar.js`, `dialog.js`, `palette.js`, `table.js`, `panel.js`.
 - They are plain modules with no outside dependencies. A few import each other: `status.js` for announcements, `keys.js` for shortcuts, `forms.js` for field errors. Each watches the document, so content swapped in later needs little or no set-up.
 - Without JavaScript, every control still works and keeps its accessible name, and forms validate on the server. Tooltips, announcements, live validation, the combobox's type-ahead, pane resizing, shortcuts, the palette, arrow keys in menus and toolbars, and the table's selection count are missing.
 
@@ -181,6 +182,30 @@ Controls: `<input class="ds-input">`, `<textarea class="ds-input">`, and a selec
   <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#selector"/></svg>
 </span>
 ```
+
+## Autosave
+
+<!-- example: autosave -->
+
+```html
+<form class="ds-form" data-ds-autosave hx-post="/songs/3" hx-trigger="change" hx-swap="none">
+  <h1><input class="ds-input ds-input--heading" name="title" aria-label="Song name" value="Night drive"></h1>
+  <div class="ds-field">
+    <label class="ds-field__label" for="composer">Composer</label>
+    <input class="ds-input" id="composer" name="composer" value="M. Salo">
+  </div>
+</form>
+```
+
+A form that saves by itself has no Save button, so `autosave.js` shows how each save went (P2.9). The app sends the save.
+
+- **Saved:** the field that changed is marked for a second (P4.5), and the status region says "Changes saved." (P1.5). `data-ds-autosave-saved` on the form or a field gives other words.
+- **Failed:** the field stays marked until a later save of it succeeds, and the status region says why, as an alert. The text stays in the field.
+- **Slow:** after a second with no answer the status region says the save is on its way (P4.3).
+- **With htmx** there is nothing more to write. Requests from inside `data-ds-autosave` are followed. A save the server refuses answers with an error status, such as 422, and a short reason as plain text.
+- **Without htmx,** dispatch `ds:saving`, `ds:saved` or `ds:save-failed` (with `detail.message`) on the field that changed.
+- **A title edited in place** is a text box in the heading's type, inside the heading: `ds-input ds-input--heading`, with an `aria-label`. It keeps its edge, so it reads as a field (P8.1), and is wide enough for a long title without spanning a wide page.
+- **Not for a form with a Save button,** and not for an action that can't be undone.
 
 ## Error message and Error summary
 
@@ -402,6 +427,7 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
 | Medium and expanded | A rail at the side, icon above label | The same |
 | Large and up, from 1200 px | A list at the side, icon beside label | The same |
 
+- **The page's heading and its own actions** share `ds-page__header`: the heading, or the form that holds a title field, then `ds-page__actions`. On a narrow page the actions go under the heading.
 - **A section of a page** is `ds-page__section` inside `ds-page`: its heading, then its content, close together. Sections sit further apart than a heading sits from its content, so each heading reads with what it heads (P7.1, P7.2).
 - **`ds-caption`** is secondary text in the caption size: a note under a table, the legal lines at the foot of a page.
 - **The navigation is optional.** A shell without it, such as a sign-in page, is the header, the content and the status line.
@@ -795,6 +821,8 @@ Designed around four tasks: find, compare, open or edit one row, and act on reco
   - The count stays visible and is announced (P7.5). Controls with `data-ds-needs-selection` are unavailable while nothing is selected.
   - A selected row has a tint and a bar on its leading edge (P7.4). A row with `aria-current="true"` looks the same: the one row the page is about, such as the current session.
 - **Columns** keep their order (P6.4). A `menuitemcheckbox` with `data-ds-col-toggle="samples:size"` shows and hides one, and the choice is remembered (P2.8). Rows that arrive later are covered too.
+- **A row that matters less now,** such as an archived record, is `ds-table__row--muted`. Say why in a cell or in the name too (P8.3).
+- **A row that belongs to the row above it** is `ds-table__row--child`: its first cell starts one step in.
 - **Editing in place:** put an `input` with class `ds-table__input` and its own `aria-label` in the cell. It fills the cell, keeps the row's height and covers no other row (P7.10). Saving is the app's.
 - **A table is rows and rules, never a box:** no outer border, no radius, no zebra stripes (P13.14).
 

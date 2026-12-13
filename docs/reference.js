@@ -210,6 +210,15 @@ document.fonts.ready.then(renderTokens);
 // ?focus=<id> moves keyboard focus to an element, to show its focus ring and tooltip.
 if (params.get("focus")) document.getElementById(params.get("focus"))?.focus();
 // ?show=errors sends the demo form empty. ?show=list types into the combobox.
+// Autosave: this page has no server, so a change "saves" after a moment, or fails when the box is ticked.
+document.getElementById("x-autosave")?.addEventListener("change", (event) => {
+  const field = event.target;
+  if (!field.matches(".ds-input")) return;
+  field.dispatchEvent(new CustomEvent("ds:saving", { bubbles: true }));
+  const down = document.getElementById("x-autosave-down").checked;
+  setTimeout(() => field.dispatchEvent(new CustomEvent(down ? "ds:save-failed" : "ds:saved", { bubbles: true, detail: down ? { message: "" } : undefined })), 200);
+});
+
 if (params.get("show") === "errors") demo.requestSubmit(demo.querySelector("[type=submit]"));
 if (params.get("show") === "list") setTimeout(() => { const c = $("f-country"); c.focus(); c.value = "un"; c.dispatchEvent(new Event("input", { bubbles: true })); }, 100);
 
