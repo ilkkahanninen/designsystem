@@ -82,6 +82,10 @@
   .ds-table--wrap :is(th, td) { white-space: normal; vertical-align: top; }
   /* In running text: the first and last cells drop their outer padding, so the table's text starts
      at the same edge as the paragraphs around it. */
+  /* A short table on a wide page: as wide as its columns need, so the cells of a row stay close enough
+     to read as one row (P7.1). The columns get more room between them in return. */
+  .ds-table--fit { inline-size: auto; }
+  .ds-table--fit :is(th, td):not(:last-child) { padding-inline-end: var(--ds-space-32); }
   .ds-table--flush :is(th, td):first-child { padding-inline-start: 0; }
   .ds-table--flush :is(th, td):last-child { padding-inline-end: 0; }
   .ds-table > caption {

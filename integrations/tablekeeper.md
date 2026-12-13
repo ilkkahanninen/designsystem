@@ -58,3 +58,25 @@ Seven screens are enforced: each form, each with its errors, and the user menu o
 | User menu | Must open before the script loads | None | `popovertarget` already does it. Now said in the menu's rules. |
 | All three | Page titles joined the page and the app with a centre dot, which the copy rules exclude | App decision | "Log in \| Tablekeeper". The design system has no rule for a title's separator yet. |
 | All three | A real server form: a full page load, the error summary focused on arrival, and the same page with no script | None | Works as written. This settles part of open question 4. The htmx swap is still to be tried, on the node page. |
+
+#### 2. The shell: navigation, Find, the Create menu, and the first pages inside it
+
+The home page and the list of random tables moved with the shell, since the campaign's navigation only shows on a campaign's pages. Fifteen screens are enforced. The tables page with the Create menu open and with Find open are among them.
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| Every campaign page | Find searched the campaign's pages on the server as you type. The command palette listed only what is on the page. | Gap | The palette takes a source: `data-ds-palette-source` on its opener. It asks the server while the user types and lists the links it gets back. Nine tests on the reference page. |
+| Find | Typing a page's name listed twelve "Create" commands first, each matching one letter somewhere. Seen in the screenshot. | Fault | With a source the list is in three parts: at most four commands that match at the start of a word, the server's results, then the other commands. The last part waits for the answer, so nothing moves under the pointer. |
+| Find | "Create: Room" was followed by the menu's name, "Create" | Fault | The palette leaves out the place when the name starts with it |
+| Every campaign page | The old header held a trail: app, campaign, page | Gap | New Breadcrumb component, first in the page's content. The app's name is left out, and so is the page itself when the heading under it says the same. |
+| Home, Tables | Sections of a page (a table, then "New campaign", then "Import campaign") had one even gap, so no heading belonged to its form | Gap | New `ds-page__section`: a heading close to its content, sections further apart |
+| Home | Import takes a file. The system had no file control. | Gap | New `ds-file`: the native control, with its button drawn as a secondary button |
+| Home | Three lines of legal text at the foot | Gap | New `ds-caption` for secondary text in the caption size |
+| Home | The audit called © an emoji | Audit fault | The legal marks © ® ™ are text. Planted on the faults page as a case that must pass. |
+| Tables, with Find open | The audit measured links under the open dialog against the rows of the dialog | Audit fault | Two targets crowd each other only in the same layer: the page, or one open menu or dialog. Planted as a case that must pass. |
+| Tables, Home | Two primary buttons: Create in the header and the form's own. The audit passed it. | Fault, audit gap | Create is a plain button. New audit check `hierarchy` (D4): one primary button in a view. A caller names the views of a page with `views`. Planted fault. |
+| Home, Tables | A table of two short columns stretched over 1,250 px, its cells 490 px apart. The audit passed it. | Gap | New `ds-table--fit`: as wide as its columns need. Not automated: a check for wide gaps also fired on our own tool screens, where a name at the start and numbers at the end is the convention. Checklist item L6 now names the case. |
+| Home, Tables | The node types and the map had icons in the old set under other names. Two concepts were missing. | Gap | New icon concepts `map` and `filter`. The app maps its old names to the design system's until the modules are renamed in the clean-up. |
+| Home, Tables | An empty name was refused with a bare line of text on an empty page | App decision | The server returns the page with the error summary and the error at the field. A file that can't be imported is reported the same way. |
+| All | A full-page screenshot showed the status line across the middle of a long page, hiding a line of text | Test | The test makes the window as tall as the page before the screenshot. In the playbook. |
+| All | While a second copy of the app was started from the same folder, its build replaced the design system files under the running tests | Test | Noted in the playbook: one build at a time in an app's folder. |

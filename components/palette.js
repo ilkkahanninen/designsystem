@@ -19,6 +19,18 @@
 //   import { registerCommands } from "/components/palette.js";
 //   registerCommands([{ name: "Zoom to fit", keywords: "view all", shortcut: "Mod+0", group: "View", run: () => zoomToFit() }]);
 //
+// Things to go to that the page can't list, such as every record, come from the server:
+//   <button type="button" data-ds-palette-open data-ds-palette-source="/songs/find?q={q}" data-ds-palette-source-label="Songs">
+// While the user types, the palette asks that address, with {q} replaced by the text, and expects a
+// fragment of links: <a href="/songs/3">Night drive</a>. Each link becomes a result under the label,
+// after the commands, and picking one goes to its address. A link may start with an icon
+// (svg.ds-icon), which the result shows too. Nothing is asked while the box is empty.
+//
+// With a source, what is typed more often names a record than a command, so the list is in three parts:
+// "Commands", at most four, each matching at the start of a word. Then the server's results under their
+// label. Then "More commands", the rest. The last part waits for the server's answer, so nothing moves
+// down under the pointer when the answer arrives.
+//
 // The list
 //   - with nothing typed: the commands used most recently, then every command in the page's order
 //   - while typing: the best matches first. A match can be the start of the name, the start of a
@@ -32,6 +44,7 @@ import { announce } from "./status.js";
 const RECENT_KEY = "ds-palette:recent";
 const RECENT_MAX = 5;
 const LIMIT = 50; // results shown while typing
+const LEAD = 4; // commands listed before the server's results
 const extra = []; // commands with no control
 
 let dialog = null;
@@ -39,6 +52,12 @@ let input = null;
 let results = null;
 let shown = []; // the commands in the list, in order
 let active = -1;
+// Results from the server, for the text they were asked for.
+const SOURCE_DELAY = 150; // ms after the last keystroke, so a word is one request
+let remote = { query: "", groups: [] };
+let asked = ""; // the text the last request was for
+let asking = null; // its AbortController
+let askTimer = 0;
 
 const fold = (text) => String(text ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 const words = (text) => fold(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
@@ -114,16 +133,20 @@ function search(query, commands, recent) {
   const scored = [];
   commands.forEach((command, order) => {
     let score = command.folded.startsWith(whole) ? 100 : 0;
+    // Strong: the name starts with what was typed, or every typed word starts one of its words.
+    let strong = true;
     for (const token of tokens) {
       const s = fit(token, command);
       if (!s) return;
+      if (s < 80) strong = false;
       score += s;
     }
+    strong ||= command.folded.startsWith(whole);
     const used = recent.indexOf(command.name);
     if (used >= 0) score += RECENT_MAX - used; // a tie goes to the command used last
-    scored.push({ command, score, order });
+    scored.push({ command, score, order, strong });
   });
-  return scored.sort((a, b) => b.score - a.score || a.order - b.order).slice(0, LIMIT).map((entry) => entry.command);
+  return scored.sort((a, b) => b.score - a.score || a.order - b.order).slice(0, LIMIT);
 }
 
 function readRecent() {
@@ -170,6 +193,42 @@ function build() {
   document.body.append(dialog);
 }
 
+const sources = () => [...document.querySelectorAll("[data-ds-palette-source]")]
+  .map((el) => ({ url: el.getAttribute("data-ds-palette-source"), label: el.getAttribute("data-ds-palette-source-label") || "Results" }))
+  .filter((source, i, all) => source.url && all.findIndex((other) => other.url === source.url) === i);
+
+// Asks every source for the text, a moment after the last keystroke. An answer for text the user has
+// already changed is dropped.
+function ask(query) {
+  clearTimeout(askTimer);
+  asking?.abort();
+  asked = query;
+  asking = null;
+  const list = sources();
+  if (!query || list.length === 0) return;
+  const controller = new AbortController();
+  asking = controller;
+  askTimer = setTimeout(async () => {
+    const groups = await Promise.all(list.map(async ({ url, label }) => {
+      try {
+        const response = await fetch(url.replace("{q}", encodeURIComponent(query)), { signal: controller.signal, headers: { Accept: "text/html" } });
+        if (!response.ok) throw new Error(String(response.status));
+        const page = new DOMParser().parseFromString(await response.text(), "text/html");
+        return { label, items: [...page.querySelectorAll("a[href]")].map((a) => {
+          const href = new URL(a.getAttribute("href"), document.baseURI).href;
+          return { name: a.textContent.trim().replace(/\s+/g, " "), icon: a.querySelector("svg.ds-icon"), remote: true, run: () => location.assign(href) };
+        }).filter((item) => item.name) };
+      } catch (error) {
+        return { label, items: [], failed: error.name !== "AbortError" };
+      }
+    }));
+    if (controller.signal.aborted || asking !== controller) return;
+    asking = null;
+    remote = { query, groups };
+    if (dialog?.open && input.value.trim() === query) render(true);
+  }, SOURCE_DELAY);
+}
+
 function optionFor(command, index) {
   const li = document.createElement("li");
   li.className = "ds-palette__option";
@@ -177,10 +236,12 @@ function optionFor(command, index) {
   li.setAttribute("role", "option");
   li.setAttribute("aria-selected", "false");
   li.dataset.index = String(index);
+  if (command.icon) li.append(document.importNode(command.icon, true));
   const name = document.createElement("span");
   name.textContent = command.name;
   li.append(name);
-  if (command.group && command.group !== command.name) {
+  // Where the command lives, unless its name already starts with that: "Create: Room" needs no "Create" after it.
+  if (command.group && !fold(command.name).startsWith(fold(command.group))) {
     const where = document.createElement("span");
     where.className = "ds-palette__where";
     where.textContent = command.group;
@@ -194,8 +255,10 @@ function optionFor(command, index) {
   return li;
 }
 
-function render() {
+function render(keepActive = false) {
   const commands = collect();
+  // When the server's answer redraws the list, the highlight stays on the same row, wherever that row now is.
+  const was = keepActive === true ? shown[active] : null;
   const recent = readRecent();
   const query = input.value.trim();
   results.textContent = "";
@@ -220,9 +283,30 @@ function render() {
     }
     results.append(ul);
   };
-  if (query) {
-    section("", search(query, commands, recent));
+  const fromServer = sources().length > 0;
+  let failed = [];
+  if (query && !fromServer) {
+    section("", search(query, commands, recent).map((entry) => entry.command));
+  } else if (query) {
+    const found = search(query, commands, recent);
+    const answered = remote.query === query;
+    // Until the answer comes, the last answer stays in its place, so the list doesn't blink at every letter.
+    const groups = remote.groups.map((group) => ({ ...group, items: group.items.slice(0, LIMIT) })).filter((group) => group.items.length);
+    if (groups.length === 0) {
+      // Nothing from the server to go around. Before the first answer only the leading commands show.
+      const list = answered ? found : found.filter((entry) => entry.strong).slice(0, LEAD);
+      section("Commands", list.map((entry) => entry.command));
+    } else {
+      const lead = found.filter((entry) => entry.strong).slice(0, LEAD);
+      section("Commands", lead.map((entry) => entry.command));
+      for (const group of groups) section(group.label, group.items);
+      section("More commands", found.filter((entry) => !lead.includes(entry)).map((entry) => entry.command));
+    }
+    if (answered) failed = remote.groups.filter((group) => group.failed).map((group) => group.label);
+    if (asked !== query) ask(query);
   } else {
+    ask("");
+    remote = { query: "", groups: [] };
     const byName = new Map(commands.map((command) => [command.name, command]));
     const used = recent.map((name) => byName.get(name)).filter(Boolean);
     section("Recent", used);
@@ -231,15 +315,23 @@ function render() {
   }
   results.id = "ds-palette-list";
   results.setAttribute("role", "listbox");
-  results.setAttribute("aria-label", "Commands");
-  if (shown.length === 0) {
+  results.setAttribute("aria-label", fromServer ? "Results" : "Commands");
+  const waiting = fromServer && query && remote.query !== query;
+  if (shown.length === 0 && !waiting) {
     results.removeAttribute("role");
     const empty = document.createElement("p");
     empty.className = "ds-palette__empty";
-    empty.textContent = query ? `No command matches “${query}”` : "This page has no commands";
+    empty.textContent = query ? (fromServer ? `Nothing matches “${query}”` : `No command matches “${query}”`) : "This page has no commands";
     results.append(empty);
   }
-  setActive(shown.length ? 0 : -1);
+  for (const label of failed) {
+    const note = document.createElement("p");
+    note.className = "ds-palette__empty";
+    note.textContent = `${label} couldn’t be searched. Check the connection, then type again.`;
+    results.append(note);
+  }
+  const kept = was ? shown.findIndex((command) => command.name === was.name && Boolean(command.remote) === Boolean(was.remote)) : -1;
+  setActive(kept >= 0 ? kept : shown.length ? 0 : -1, kept < 0);
 }
 
 function setActive(index, scroll = true) {
@@ -274,7 +366,7 @@ function onKeydown(event) {
 function run(index) {
   const command = shown[index];
   if (!command) return;
-  remember(command.name);
+  if (!command.remote) remember(command.name); // "Recent" holds commands, which stay. A record may be gone tomorrow.
   // Close first: focus goes back to where it was, and a command that opens a dialog starts from there.
   dialog.close();
   command.run();
@@ -287,6 +379,12 @@ export function openPalette() {
   if (dialog.open) return;
   if (document.querySelector("dialog:modal")) return; // a decision is waiting: it comes first
   input.value = "";
+  remote = { query: "", groups: [] };
+  // The box says what it searches: commands, and what the server offers.
+  const what = ["commands", ...sources().map((source) => source.label.toLowerCase())];
+  const label = `Search ${what.length > 1 ? what.slice(0, -1).join(", ") + " and " + what.at(-1) : what[0]}`;
+  input.setAttribute("aria-label", label);
+  input.placeholder = label;
   dialog.showModal();
   render();
   input.focus();

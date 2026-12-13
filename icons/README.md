@@ -73,7 +73,7 @@ The "Lucide name before" column is for migrating a private game, retrotracker an
 | hide | `eye-off` |  | components | `eye-off` |
 | calendar | `calendar` | yes | components, tablekeeper | `calendar` |
 | clock | `clock` | yes | components | `clock` |
-| filter | `filter` | yes | components, tablekeeper | `funnel` |
+| filter | `filter` | yes | tablekeeper | `filter` |
 | sort | `arrows-sort` |  | components | `arrow-up-down` |
 | drag-handle | `grip-vertical` |  | components | `grip-vertical` |
 | spinner | `loader-2` |  | components | `loader-circle` |
@@ -158,4 +158,5 @@ The "Lucide name before" column is for migrating a private game, retrotracker an
 | landmark | `building-bank` |  | a private game | `landmark` |
 | gauge | `gauge` | yes | a private game | `gauge` |
 | atom | `atom` |  | a private game | `atom` |
+| map | `map` |  | tablekeeper | `map` |
 <!-- concepts:end -->

@@ -3,6 +3,7 @@
 
 import { formatShortcut } from "../components/keys.js";
 import { announce } from "../components/status.js";
+import { registerCommands } from "../components/palette.js";
 import { audit, report as auditReport, restraint, offGrid, describe as describeGrid } from "../audit/audit.js";
 
 export async function runTests({ state, $ }) {
@@ -345,6 +346,56 @@ export async function runTests({ state, $ }) {
   escape();
   await wait(50);
 
+  // The command palette asks the server while the user types
+  {
+    const opener = document.getElementById("x-palette-button");
+    const type = async (text, ms = 500) => {
+      const box = document.querySelector("dialog.ds-palette input");
+      box.value = text;
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+      await wait(ms);
+    };
+    const options = () => [...document.querySelectorAll("dialog.ds-palette [role=option]")].map((o) => o.textContent.trim());
+    opener.click();
+    await wait(50);
+    const box = document.querySelector("dialog.ds-palette input");
+    check("the palette's box says it also searches what the server offers", box?.getAttribute("aria-label") === "Search commands and songs", box?.getAttribute("aria-label"));
+    check("with nothing typed, the server is not asked", !options().includes("Harbour theme"));
+    await type("harb");
+    check("typing lists the server's links under their label", options().includes("Harbour theme") &&
+      [...document.querySelectorAll("dialog.ds-palette .ds-palette__group-label")].some((l) => l.textContent === "Songs"), options().join(" | "));
+    check("a result from the server shows the link's icon", Boolean(document.querySelector("dialog.ds-palette [role=option] > svg.ds-icon")));
+    await type("duplicat");
+    check("a command that matches at the start of a word comes before the server's results", options()[0]?.startsWith("Duplicate") && options().includes("Night drive"), options().join(" | "));
+    await type("up");
+    check("a command that matches only inside a word comes after them, under More commands", options()[0] === "Harbour theme" && options().at(-1)?.startsWith("Duplicate") &&
+      [...document.querySelectorAll("dialog.ds-palette .ds-palette__group-label")].map((l) => l.textContent).join() === "Songs,More commands", options().join(" | "));
+    const forget = registerCommands(["one", "two", "three", "four", "five", "six"].map((n) => ({ name: `Zebra ${n}`, run() {} })));
+    await type("zebra");
+    check("at most four commands come before the server's results", options().indexOf("Harbour theme") === 4 && options().filter((o) => o.startsWith("Zebra")).length === 6, options().join(" | "));
+    forget();
+    await type("duplicat");
+    box.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    const moved = box.getAttribute("aria-activedescendant");
+    await type("duplicate", 500);
+    check("a keystroke starts the highlight at the top again, and the server's answer doesn't move it", moved !== "ds-palette-option-0" && box.getAttribute("aria-activedescendant") === "ds-palette-option-0");
+    await type("harb");
+    history.replaceState(null, "", location.pathname + location.search);
+    box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    await wait(100);
+    check("Enter on a result from the server goes to its address", location.hash === "#x-palette-button" && !document.querySelector("dialog.ds-palette[open]"), location.hash);
+    history.replaceState(null, "", location.pathname + location.search);
+    check("a record is not remembered under Recent", !(localStorage.getItem("ds-palette:recent") ?? "").includes("Harbour"));
+    const source = opener.getAttribute("data-ds-palette-source");
+    opener.setAttribute("data-ds-palette-source", "examples/no-such-file.html?q={q}");
+    opener.click();
+    await wait(50);
+    await type("harb", 700);
+    check("a source that fails says so", [...document.querySelectorAll("dialog.ds-palette .ds-palette__empty")].some((p) => p.textContent.startsWith("Songs couldn’t be searched")), document.querySelector("dialog.ds-palette .ds-palette__results")?.textContent.slice(0, 120));
+    document.querySelector("dialog.ds-palette").close();
+    opener.setAttribute("data-ds-palette-source", source);
+  }
+
   // Restraint (P13.14)
   const found = restraint();
   check("no box sits inside another box", found.nested.length === 0, found.nested.slice(0, 3).join(", "));
@@ -354,7 +405,8 @@ export async function runTests({ state, $ }) {
   check("every box sits on whole pixels down the page (P13.1)", offPixel.length === 0, `${offPixel.length}: ${describeGrid(offPixel)}`);
 
   // The whole audit, as an app runs it (audit/audit.js)
-  const audited = audit();
+  // Each example is a view of its own. The Button example shows the two unavailable states of one button side by side.
+  const audited = audit({ views: ".example", allow: [{ check: "hierarchy", selector: "[aria-describedby='why-save']", reason: "two states of one primary button, shown side by side" }] });
   check("the audit finds nothing on this page", audited.ok, auditReport(audited, 4));
 
   results.push({ name: "all tests ran", pass: true, detail: "" });

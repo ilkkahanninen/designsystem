@@ -56,6 +56,7 @@
 <li><a href="#tooltip">Tooltip</a></li>
 <li><a href="#status-region">Status region</a></li>
 <li><a href="#app-shell">App shell</a></li>
+<li><a href="#breadcrumb">Breadcrumb</a></li>
 <li><a href="#panes">Panes</a></li>
 <li><a href="#splitter">Splitter</a></li>
 <li><a href="#list-detail">List-detail</a></li>
@@ -367,7 +368,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td>hide</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#eye-off"/></svg><code>eye-off</code></span></td><td></td><td>components</td><td><code>eye-off</code></td></tr>
 <tr><td>calendar</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#calendar"/></svg><code>calendar</code></span></td><td>yes</td><td>components, tablekeeper</td><td><code>calendar</code></td></tr>
 <tr><td>clock</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#clock"/></svg><code>clock</code></span></td><td>yes</td><td>components</td><td><code>clock</code></td></tr>
-<tr><td>filter</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#filter"/></svg><code>filter</code></span></td><td>yes</td><td>components, tablekeeper</td><td><code>funnel</code></td></tr>
+<tr><td>filter</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#filter"/></svg><code>filter</code></span></td><td>yes</td><td>tablekeeper</td><td><code>filter</code></td></tr>
 <tr><td>sort</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#arrows-sort"/></svg><code>arrows-sort</code></span></td><td></td><td>components</td><td><code>arrow-up-down</code></td></tr>
 <tr><td>drag-handle</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#grip-vertical"/></svg><code>grip-vertical</code></span></td><td></td><td>components</td><td><code>grip-vertical</code></td></tr>
 <tr><td>spinner</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#loader-2"/></svg><code>loader-2</code></span></td><td></td><td>components</td><td><code>loader-circle</code></td></tr>
@@ -452,6 +453,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td>landmark</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#building-bank"/></svg><code>building-bank</code></span></td><td></td><td>a private game</td><td><code>landmark</code></td></tr>
 <tr><td>gauge</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#gauge"/></svg><code>gauge</code></span></td><td>yes</td><td>a private game</td><td><code>gauge</code></td></tr>
 <tr><td>atom</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#atom"/></svg><code>atom</code></span></td><td></td><td>a private game</td><td><code>atom</code></td></tr>
+<tr><td>map</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#map"/></svg><code>map</code></span></td><td></td><td>tablekeeper</td><td><code>map</code></td></tr>
 </tbody></table></div>
 </section>
 <section class="ref-part" aria-labelledby="components">
@@ -472,6 +474,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td><a href="#combobox">Combobox</a></td><td><code>combobox.css</code>, <code>combobox.js</code></td><td>P10.6</td></tr>
 <tr><td><a href="#tooltip">Tooltip</a></td><td><code>tooltip.css</code>, <code>tooltip.js</code></td><td>P6.1, P9.3</td></tr>
 <tr><td><a href="#app-shell">App shell</a></td><td><code>shell.css</code></td><td>P1.5, P7.7, P7.11, P7.13</td></tr>
+<tr><td><a href="#breadcrumb">Breadcrumb</a></td><td><code>breadcrumb.css</code></td><td>P7.7, P5.1</td></tr>
 <tr><td><a href="#panes">Panes</a></td><td><code>panes.css</code></td><td>P7.2, P7.13, P7.14</td></tr>
 <tr><td><a href="#splitter">Splitter</a></td><td><code>panes.css</code>, <code>panes.js</code></td><td>P1.4, P2.8, P5.3, P7.14</td></tr>
 <tr><td><a href="#list-detail">List-detail</a></td><td><code>panes.css</code></td><td>P2.8, P7.15</td></tr>
@@ -750,6 +753,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong><code>novalidate</code> on the form.</strong> The browser’s own error bubbles disappear on their own and can’t be styled or listed.</li>
 <li><strong>Submit stays enabled</strong> (P10.9). <code>forms.js</code> marks the button busy for a native submit and ignores a second one. With htmx, add <code>hx-disabled-elt="find button[type=submit]"</code> and <code>hx-indicator</code> on the same button.</li>
 </ul>
+<p>A file is the native control with the class <code>ds-file</code>: <code>&lt;input class="ds-file" type="file" id="backup" name="file" accept=".json"&gt;</code>. Its own button looks like a secondary button, and the browser writes the chosen file’s name beside it.</p>
 <p>Controls: <code>&lt;input class="ds-input"&gt;</code>, <code>&lt;textarea class="ds-input"&gt;</code>, and a select in its wrapper, for lists too long for a radio group and too short for a combobox:</p>
 <pre class="ref-code" data-language="html" tabindex="0"><code>&lt;span class="ds-select"&gt;
   &lt;select id="key" name="key"&gt;…&lt;/select&gt;
@@ -1053,6 +1057,8 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <tr><td>Large and up, from 1200 px</td><td>A list at the side, icon beside label</td><td>The same</td></tr>
 </tbody></table></div>
 <ul>
+<li><strong>A section of a page</strong> is <code>ds-page__section</code> inside <code>ds-page</code>: its heading, then its content, close together. Sections sit further apart than a heading sits from its content, so each heading reads with what it heads (P7.1, P7.2).</li>
+<li><strong><code>ds-caption</code></strong> is secondary text in the caption size: a note under a table, the legal lines at the foot of a page.</li>
 <li><strong>The navigation is optional.</strong> A shell without it, such as a sign-in page, is the header, the content and the status line.</li>
 <li><strong>A page’s content goes in <code>ds-page</code>:</strong> one column, with the page heading and each block a group gap apart. Put it on the main element, <code>&lt;main class="ds-shell__main ds-page"&gt;</code>, or on a block inside it. The base stylesheet gives headings and paragraphs no margins, so a container always sets the space between blocks (P7.1, P12.7).</li>
 <li><strong>A tool keeps its navigation at the side at every width.</strong> Its parts collapse and stay in place (P7.13, P6.4).</li>
@@ -1062,6 +1068,34 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong>The status line stays in view</strong> at the bottom of the window (P1.5, P11.8). On a compact page it sits above the navigation bar.</li>
 <li><strong>Safe areas:</strong> with <code>viewport-fit=cover</code> the shell keeps clear of a notch and the home indicator.</li>
 <li><strong>One <code>h1</code> per page,</strong> in the first pane.</li>
+</ul>
+<h3 id="breadcrumb">Breadcrumb</h3>
+<div class="ref-example" data-example="breadcrumb">
+<div class="example">
+  <p class="caption">Where the page sits. The last item is the page itself, so it is text.</p>
+  <nav class="ds-breadcrumb" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="#breadcrumb">Winter campaign</a></li>
+      <li><a href="#breadcrumb">Tables</a></li>
+      <li aria-current="page">Weather</li>
+    </ol>
+  </nav>
+</div>
+</div>
+<pre class="ref-code" data-language="html" tabindex="0"><code>&lt;nav class="ds-breadcrumb" aria-label="Breadcrumb"&gt;
+  &lt;ol&gt;
+    &lt;li&gt;&lt;a href="/c/7"&gt;Winter campaign&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href="/c/7/tables"&gt;Tables&lt;/a&gt;&lt;/li&gt;
+    &lt;li aria-current="page"&gt;Weather&lt;/li&gt;
+  &lt;/ol&gt;
+&lt;/nav&gt;</code></pre>
+<p>Where the page sits, as links back up. It goes first in the page’s content, above the heading.</p>
+<ul>
+<li><strong>A secondary aid.</strong> The navigation and the page’s own links are the main routes (P7.7). In the one recent test, 2 of 19 people used the breadcrumb [falcone-2024]. Never make it the only way up a level.</li>
+<li><strong>The last item is the page itself,</strong> as text with <code>aria-current="page"</code>. Leave it out when the page heading right under it says the same words.</li>
+<li><strong>Leave out the app’s own name.</strong> The shell’s title already leads home.</li>
+<li><strong>The separators are drawn,</strong> so a screen reader hears a list of links.</li>
+<li>Each link is a full 24 px target (P5.1).</li>
 </ul>
 <h3 id="panes">Panes</h3>
 <p>See it running in the <a href="examples/layout.html">layout screen</a>: panes side by side.</p>
@@ -1368,9 +1402,10 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <h3 id="command-palette">Command palette</h3>
 <div class="ref-example" data-example="palette">
 <div class="example">
-  <p class="caption">Lists every command on this page, here the items of the Song menu. Type to search. Typos and synonyms still match.</p>
+  <p class="caption">Lists every command on this page, here the items of the Song menu. Type to search. Typos and synonyms still match. Typing also asks the server for songs. This example’s server is a file, so it answers with the same three songs whatever you type.</p>
   <div class="row">
-    <button type="button" class="ds-button" data-ds-palette-open data-ds-shortcut="Mod+K" id="x-palette-button">
+    <button type="button" class="ds-button" data-ds-palette-open data-ds-shortcut="Mod+K" id="x-palette-button"
+            data-ds-palette-source="examples/palette-results.html?q={q}" data-ds-palette-source-label="Songs">
       <svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#search"/></svg> Commands <kbd>Ctrl+K</kbd>
     </button>
   </div>
@@ -1393,6 +1428,17 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong>Unavailable commands are left out.</strong></li>
 <li>Up and Down move, Enter runs, Escape closes. A press on a result runs it. Focus stays in the text box, which is a combobox that owns the list [aria-apg-2026].</li>
 <li>Commands with no control are added from script with <code>registerCommands([{ name, run, keywords, shortcut, group }])</code>.</li>
+<li>The place is left out when the name already starts with it: “Create: Room” from the Create menu shows no second “Create”.</li>
+<li><strong>Things to go to that the page can’t list,</strong> such as every record, come from the server. Put <code>data-ds-palette-source="/songs/find?q={q}"</code> and <code>data-ds-palette-source-label="Songs"</code> on the control that opens the palette.
+<ul>
+<li>While the user types, the palette asks that address with the text in place of <code>{q}</code>, 150 ms after the last keystroke. It asks nothing while the box is empty.</li>
+<li>The server answers with a fragment of links: <code>&lt;a href="/songs/3"&gt;Night drive&lt;/a&gt;</code>. A link may start with an icon, which the result shows.</li>
+<li>The links become results under the label, in the server’s order. Picking one goes to its address.</li>
+<li>What is typed more often names a record than a command, so the list is in three parts. “Commands” holds at most four, each matching at the start of a word. The server’s results follow under their label. “More commands” holds the rest.</li>
+<li>“More commands” waits for the server’s answer, and the last answer stays in place until the next one comes. Nothing moves down under the pointer, and the highlight stays on its row.</li>
+<li>The box then says what it searches: “Search commands and songs”.</li>
+<li>They are never listed under “Recent”, which holds commands.</li>
+</ul></li>
 <li>The palette doesn’t open over another dialog.</li>
 </ul>
 <p>The matching rules and their order are mine. P6.7 asks for prefix and near-miss matching, and no source sets the details.</p>
@@ -1458,6 +1504,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong>A filter that hides rows says so</strong> above the table, with the way to clear it beside it (P7.10).</li>
 <li><strong>Sorting, filtering and paging belong to whoever holds the data:</strong> the server, or the app’s own state. The header’s link or button asks for the order, and <code>aria-sort</code> with an arrow shows it.</li>
 <li><strong>Numbers end at the same edge, in tabular figures</strong> (<code>ds-table__num</code>), so digits line up for comparing.</li>
+<li><strong>A table fills its pane.</strong> <code>ds-table--fit</code> makes a table of a few short columns as wide as they need on a wide page, so the cells of a row stay close enough to read as one row (P7.1). In a tool’s pane a table still fills the pane: the name sits at the start, the numbers at the end, and the row rules tie them.</li>
 <li><strong>A row is one line.</strong> A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). <code>ds-table--wrap</code> is for tables of longer text: its cells wrap and align to the top. <code>ds-table--flush</code> drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.</li>
 <li><strong>Selection</strong> (<code>table.js</code>):
 <ul>

@@ -56,7 +56,7 @@ B3  tools screen, dark, 1300 px
 - [ ] **A5 Script.** The copy passes: `node scripts/check-copy.mjs <file.html>` (P9.13, P9.15, P13.6).
 - [ ] **A6 Script.** The components' own tests pass, when a component was changed: `node scripts/test-components.mjs`.
 - [ ] **A7 Measure.** The page loads the whole component stylesheet. A control that looks unstyled, or a toolbar with no separators, usually means a missing file and not a design fault.
-- [ ] **A8 Script.** The page audit reports nothing: `audit()` from [`audit/audit.js`](../audit/audit.js), run on the rendered page at each width. It answers A3, A4, A7, F1, F2, K1 and L5 in full. It also catches the measurable part of C1, C4, C10, D5, E1 to E4, E6, E11, F11, G1, H3, H10 and L3, which still need a look for what a script can't judge. An exception needs a reason, and the result lists each one.
+- [ ] **A8 Script.** The page audit reports nothing: `audit()` from [`audit/audit.js`](../audit/audit.js), run on the rendered page at each width. It answers A3, A4, A7, F1, F2, K1 and L5 in full. It also catches the measurable part of C1, C4, C10, D4, D5, E1 to E4, E6, E11, F11, G1, H3, H10 and L3, which still need a look for what a script can't judge. An exception needs a reason, and the result lists each one.
 
 ## B. Grid and alignment
 
@@ -216,7 +216,7 @@ Repeat B, C, F and J on each capture from “How to use it”. These checks are 
 - [ ] **L3 Measure.** Compact density stays on the grid: A3 passes, B5 holds for the 24 px control, and every target is still at least 24 px (P5.1).
 - [ ] **L4 Measure.** The layout changes only at the breakpoints: 600, 840, 1200 and 1600 px (P7.13). Resize slowly between them and nothing jumps anywhere else.
 - [ ] **L5 Measure.** Nothing overflows the window sideways at any width, and no text is cut by a pane's edge.
-- [ ] **L6 Look.** At each width class the screen looks designed for that width: no stretched form on a wide window, no squeezed table on a narrow one.
+- [ ] **L6 Look.** At each width class the screen looks designed for that width: no stretched form on a wide window, no squeezed table on a narrow one. A table of a few short columns on a wide page is as wide as its content (`ds-table--fit`), not stretched until the cells of a row drift apart.
 - [ ] **L7 Measure.** Under a coarse pointer, targets are at least 44 px (P5.2) and nothing that relied on hover is unreachable.
 - [ ] **L8 Look.** With the longest real content, nothing breaks: names wrap or shorten as intended, numbers keep their column, buttons keep their height.
 - [ ] **L9 Look.** At 200% zoom, and with the browser's default text size raised, the layout holds and text is not clipped.

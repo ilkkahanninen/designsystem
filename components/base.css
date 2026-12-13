@@ -93,6 +93,15 @@
   .ds-prose > * + * { margin-block-start: var(--ds-gap-group); }
   .ds-prose > :is(h1, h2, h3) + * { margin-block-start: var(--ds-gap-related); }
 
+  /* Secondary text in the caption size: a note under a table, the legal lines at the foot of a page. */
+  .ds-caption {
+    color: var(--ds-color-fg-muted);
+    font-size: var(--ds-text-size-caption);
+    line-height: var(--ds-text-line-caption);
+    font-weight: var(--ds-text-weight-caption);
+    max-inline-size: var(--ds-text-measure-max);
+  }
+
   /* Present for assistive technology, absent on screen. */
   .ds-visually-hidden {
     position: absolute;

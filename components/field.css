@@ -120,6 +120,36 @@
 
   .ds-input::placeholder { color: var(--ds-color-fg-muted); opacity: 1; }
 
+  /* A file: the native control, whose own button looks like a secondary button. The file's name
+     follows it as text. <input class="ds-file" type="file" id="…" name="…"> */
+  .ds-file {
+    max-inline-size: 100%;
+    color: var(--ds-color-fg-default);
+    font: inherit;
+    line-height: var(--ds-text-line-ui);
+  }
+  .ds-file::file-selector-button {
+    box-sizing: border-box;
+    min-block-size: var(--ds-control-height);
+    margin: 0;
+    margin-inline-end: var(--ds-gap-related);
+    padding-block: 0;
+    padding-inline: var(--ds-control-pad-inline);
+    border: var(--ds-border-width-thin) solid var(--ds-color-border-button);
+    border-radius: var(--ds-radius-control);
+    background-color: var(--ds-color-bg-raised);
+    box-shadow: var(--ds-shadow-control);
+    color: var(--ds-color-fg-default);
+    font: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-line-ui);
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .ds-file::file-selector-button:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+  }
+  .ds-file[aria-invalid="true"]::file-selector-button { border-color: var(--ds-color-danger-border); }
+
   /* Select: the native control, with the set's own arrow.
      <span class="ds-select"><select id="…" name="…">…</select><svg class="ds-icon" aria-hidden="true"><use href="…#selector"/></svg></span> */
   .ds-select,

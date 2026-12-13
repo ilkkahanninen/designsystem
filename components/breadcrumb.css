@@ -1,0 +1,44 @@
+/* Breadcrumb: where this page sits, as links back up (P7.7). A secondary aid: the navigation and the
+   page's own links are the main routes, and few people use a breadcrumb [falcone-2024].
+
+   <nav class="ds-breadcrumb" aria-label="Breadcrumb">
+     <ol>
+       <li><a href="/c/7">Winter campaign</a></li>
+       <li><a href="/c/7/tables">Tables</a></li>
+       <li aria-current="page">Weather</li>
+     </ol>
+   </nav>
+
+   The last item is the page itself, as text. The separators are drawn, so a screen reader hears a
+   list of links. */
+
+@layer ds.components {
+  .ds-breadcrumb > ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-2) var(--ds-gap-related);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ds-color-fg-muted);
+  }
+  .ds-breadcrumb li {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gap-related);
+    min-inline-size: 0;
+  }
+  /* A slash between two levels. It leans the other way in right-to-left text by itself. */
+  .ds-breadcrumb li + li::before {
+    content: "/";
+    color: var(--ds-color-fg-muted);
+  }
+  /* A link is a full target: other targets sit right beside it (P5.1). */
+  .ds-breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--ds-target-min);
+  }
+  .ds-breadcrumb [aria-current="page"] { color: var(--ds-color-fg-default); }
+}

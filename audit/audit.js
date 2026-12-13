@@ -33,6 +33,7 @@ export const CHECKS = {
   type: "no capitals for multi-word text, nothing smaller than the caption size, prose within its measure",
   effects: "nothing moves at rest, and no gradient decorates",
   spacing: "a heading, a form or a table never touches the block above or below it",
+  hierarchy: "one primary button in a view",
 };
 
 // ---------------------------------------------------------------- copy rules (shared with scripts/check-copy.mjs)
@@ -43,7 +44,8 @@ export const COPY_RULES = [
   [/\s–\s/g, "spaced en dash used as a dash: write two sentences, or use a comma or a colon (P9.15)"],
   [/;/g, "semicolon: write two sentences (P9.15)"],
   [/·/g, "centre dot: separate items with layout, a comma or a line break (P9.15)"],
-  [/\p{Extended_Pictographic}/gu, "emoji: use an icon from the set, or nothing (P13.13)"],
+  // The legal marks © ® ™ count as pictographs in Unicode. They are text.
+  [/(?![©®™])\p{Extended_Pictographic}/gu, "emoji: use an icon from the set, or nothing (P13.13)"],
   [MARKETING, "marketing voice: say literally what the thing does (P9.13)"],
   [/['"]/g, "straight quote: use the real characters ’ “ ” (P13.6)"],
 ];
@@ -418,14 +420,15 @@ function checkTargets(root, add) {
       if (Math.min(r.width, r.height) < 8 - 0.01) add("targets", "L3", "P5.1", el, `splitter is ${Math.round(Math.min(r.width, r.height))} px across, needs 8`);
       continue;
     }
-    targets.push({ el, area, r });
+    // What is on top: an open menu or dialog covers the page under it, so the two never share a press.
+    targets.push({ el, area, r, layer: el.closest(":popover-open, dialog:modal") });
   }
-  for (const { el, area, r } of targets) {
+  for (const { el, area, r, layer } of targets) {
     if (r.width >= 24 - 0.01 && r.height >= 24 - 0.01) continue;
     // A smaller target passes when it has the room: grown to 24 px around its centre, it meets no other target (P5.1).
     const growX = Math.max(0, 24 - r.width) / 2, growY = Math.max(0, 24 - r.height) / 2;
     const box = { left: r.left - growX, right: r.right + growX, top: r.top - growY, bottom: r.bottom + growY };
-    const crowded = targets.find((other) => other.el !== el && !area.contains(other.el) && !other.area.contains(el) &&
+    const crowded = targets.find((other) => other.el !== el && other.layer === layer && !area.contains(other.el) && !other.area.contains(el) &&
       other.r.left < box.right - 0.01 && other.r.right > box.left + 0.01 && other.r.top < box.bottom - 0.01 && other.r.bottom > box.top + 0.01);
     if (crowded) add("targets", "L3", "P5.1", el, `target is ${Math.round(r.width)} by ${Math.round(r.height)} px and ${nameOf(crowded.el)} is within its 24 px`);
   }
@@ -572,13 +575,25 @@ function checkEffects(root, add) {
   }
 }
 
-const RUN = { spacing: checkSpacing, loaded: checkLoaded, grid: checkGrid, boxes: checkBoxes, copy: checkCopy, contrast: checkContrast, tokens: checkTokens, components: checkComponents, targets: checkTargets, overflow: checkOverflow, names: checkNames, type: checkType, effects: checkEffects };
+// One primary button in a view (D4). A view is the page, an open dialog or menu, or a part the caller
+// names with `views`, such as each example on a page of examples or each pane of a tool.
+function checkHierarchy(root, add, { views = "" } = {}) {
+  const seen = new Map();
+  for (const el of root.querySelectorAll(".ds-button--primary")) {
+    if (skipped(el) || !shown(el)) continue;
+    const view = el.closest([":popover-open", "dialog", views].filter(Boolean).join(", ")) ?? root;
+    if (seen.has(view)) add("hierarchy", "D4", "P13.5", el, `a second primary button in one view, after ${nameOf(seen.get(view))}: one action leads, the others are plain buttons`);
+    else seen.set(view, el);
+  }
+}
+
+const RUN = { hierarchy: checkHierarchy, spacing: checkSpacing, loaded: checkLoaded, grid: checkGrid, boxes: checkBoxes, copy: checkCopy, contrast: checkContrast, tokens: checkTokens, components: checkComponents, targets: checkTargets, overflow: checkOverflow, names: checkNames, type: checkType, effects: checkEffects };
 
 /**
  * Audits the page as it is drawn now. Run it once the page has finished loading its fonts and data,
  * and again for each state worth checking: a menu open, a form with errors, a narrow window.
  */
-export function audit({ root = document.body, checks = {}, allow = [] } = {}) {
+export function audit({ root = document.body, checks = {}, allow = [], views = "" } = {}) {
   const findings = [];
   const allowed = [];
   const make = (check, id, rule, element, message) => {
@@ -600,7 +615,7 @@ export function audit({ root = document.body, checks = {}, allow = [] } = {}) {
   }
   for (const [name, run] of Object.entries(RUN)) {
     if (checks[name] === false) continue;
-    try { run(root, add); } catch (error) { findings.push({ check: name, id: "", rule: "", element: "", message: `the check failed to run: ${error.message}` }); }
+    try { run(root, add, { views }); } catch (error) { findings.push({ check: name, id: "", rule: "", element: "", message: `the check failed to run: ${error.message}` }); }
   }
   const summary = {};
   for (const f of findings) summary[f.check] = (summary[f.check] ?? 0) + 1;

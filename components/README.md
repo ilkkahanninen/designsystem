@@ -18,6 +18,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 | [Combobox](#combobox) | `combobox.css`, `combobox.js` | P10.6 |
 | [Tooltip](#tooltip) | `tooltip.css`, `tooltip.js` | P6.1, P9.3 |
 | [App shell](#app-shell) | `shell.css` | P1.5, P7.7, P7.11, P7.13 |
+| [Breadcrumb](#breadcrumb) | `breadcrumb.css` | P7.7, P5.1 |
 | [Panes](#panes) | `panes.css` | P7.2, P7.13, P7.14 |
 | [Splitter](#splitter) | `panes.css`, `panes.js` | P1.4, P2.8, P5.3, P7.14 |
 | [List-detail](#list-detail) | `panes.css` | P2.8, P7.15 |
@@ -169,6 +170,8 @@ States:
 - **Give `autocomplete`** its real value on personal data (P10, WCAG 1.3.5), and `off` elsewhere.
 - **`novalidate` on the form.** The browser's own error bubbles disappear on their own and can't be styled or listed.
 - **Submit stays enabled** (P10.9). `forms.js` marks the button busy for a native submit and ignores a second one. With htmx, add `hx-disabled-elt="find button[type=submit]"` and `hx-indicator` on the same button.
+
+A file is the native control with the class `ds-file`: `<input class="ds-file" type="file" id="backup" name="file" accept=".json">`. Its own button looks like a secondary button, and the browser writes the chosen file's name beside it.
 
 Controls: `<input class="ds-input">`, `<textarea class="ds-input">`, and a select in its wrapper, for lists too long for a radio group and too short for a combobox:
 
@@ -399,6 +402,8 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
 | Medium and expanded | A rail at the side, icon above label | The same |
 | Large and up, from 1200 px | A list at the side, icon beside label | The same |
 
+- **A section of a page** is `ds-page__section` inside `ds-page`: its heading, then its content, close together. Sections sit further apart than a heading sits from its content, so each heading reads with what it heads (P7.1, P7.2).
+- **`ds-caption`** is secondary text in the caption size: a note under a table, the legal lines at the foot of a page.
 - **The navigation is optional.** A shell without it, such as a sign-in page, is the header, the content and the status line.
 - **A page's content goes in `ds-page`:** one column, with the page heading and each block a group gap apart. Put it on the main element, `<main class="ds-shell__main ds-page">`, or on a block inside it. The base stylesheet gives headings and paragraphs no margins, so a container always sets the space between blocks (P7.1, P12.7).
 - **A tool keeps its navigation at the side at every width.** Its parts collapse and stay in place (P7.13, P6.4).
@@ -408,6 +413,28 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
 - **The status line stays in view** at the bottom of the window (P1.5, P11.8). On a compact page it sits above the navigation bar.
 - **Safe areas:** with `viewport-fit=cover` the shell keeps clear of a notch and the home indicator.
 - **One `h1` per page,** in the first pane.
+
+## Breadcrumb
+
+<!-- example: breadcrumb -->
+
+```html
+<nav class="ds-breadcrumb" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="/c/7">Winter campaign</a></li>
+    <li><a href="/c/7/tables">Tables</a></li>
+    <li aria-current="page">Weather</li>
+  </ol>
+</nav>
+```
+
+Where the page sits, as links back up. It goes first in the page's content, above the heading.
+
+- **A secondary aid.** The navigation and the page's own links are the main routes (P7.7). In the one recent test, 2 of 19 people used the breadcrumb [falcone-2024]. Never make it the only way up a level.
+- **The last item is the page itself,** as text with `aria-current="page"`. Leave it out when the page heading right under it says the same words.
+- **Leave out the app's own name.** The shell's title already leads home.
+- **The separators are drawn,** so a screen reader hears a list of links.
+- Each link is a full 24 px target (P5.1).
 
 ## Panes
 
@@ -707,6 +734,15 @@ Built for finding a command again (P6.7) [bota-2018]. `palette.js` builds the pa
 - **Unavailable commands are left out.**
 - Up and Down move, Enter runs, Escape closes. A press on a result runs it. Focus stays in the text box, which is a combobox that owns the list [aria-apg-2026].
 - Commands with no control are added from script with `registerCommands([{ name, run, keywords, shortcut, group }])`.
+- The place is left out when the name already starts with it: "Create: Room" from the Create menu shows no second "Create".
+- **Things to go to that the page can't list,** such as every record, come from the server. Put `data-ds-palette-source="/songs/find?q={q}"` and `data-ds-palette-source-label="Songs"` on the control that opens the palette.
+  - While the user types, the palette asks that address with the text in place of `{q}`, 150 ms after the last keystroke. It asks nothing while the box is empty.
+  - The server answers with a fragment of links: `<a href="/songs/3">Night drive</a>`. A link may start with an icon, which the result shows.
+  - The links become results under the label, in the server's order. Picking one goes to its address.
+  - What is typed more often names a record than a command, so the list is in three parts. "Commands" holds at most four, each matching at the start of a word. The server's results follow under their label. "More commands" holds the rest.
+  - "More commands" waits for the server's answer, and the last answer stays in place until the next one comes. Nothing moves down under the pointer, and the highlight stays on its row.
+  - The box then says what it searches: "Search commands and songs".
+  - They are never listed under "Recent", which holds commands.
 - The palette doesn't open over another dialog.
 
 The matching rules and their order are mine. P6.7 asks for prefix and near-miss matching, and no source sets the details.
@@ -751,6 +787,7 @@ Designed around four tasks: find, compare, open or edit one row, and act on reco
 - **A filter that hides rows says so** above the table, with the way to clear it beside it (P7.10).
 - **Sorting, filtering and paging belong to whoever holds the data:** the server, or the app's own state. The header's link or button asks for the order, and `aria-sort` with an arrow shows it.
 - **Numbers end at the same edge, in tabular figures** (`ds-table__num`), so digits line up for comparing.
+- **A table fills its pane.** `ds-table--fit` makes a table of a few short columns as wide as they need on a wide page, so the cells of a row stay close enough to read as one row (P7.1). In a tool's pane a table still fills the pane: the name sits at the start, the numbers at the end, and the row rules tie them.
 - **A row is one line.** A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). `ds-table--wrap` is for tables of longer text: its cells wrap and align to the top. `ds-table--flush` drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.
 - **Selection** (`table.js`):
   - A checkbox in each row selects it. Shift and a press selects a range. The header's checkbox selects every row, and shows a dash when only some are.

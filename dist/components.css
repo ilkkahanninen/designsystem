@@ -96,6 +96,15 @@
   .ds-prose > * + * { margin-block-start: var(--ds-gap-group); }
   .ds-prose > :is(h1, h2, h3) + * { margin-block-start: var(--ds-gap-related); }
 
+  /* Secondary text in the caption size: a note under a table, the legal lines at the foot of a page. */
+  .ds-caption {
+    color: var(--ds-color-fg-muted);
+    font-size: var(--ds-text-size-caption);
+    line-height: var(--ds-text-line-caption);
+    font-weight: var(--ds-text-weight-caption);
+    max-inline-size: var(--ds-text-measure-max);
+  }
+
   /* Present for assistive technology, absent on screen. */
   .ds-visually-hidden {
     position: absolute;
@@ -457,6 +466,36 @@
   }
 
   .ds-input::placeholder { color: var(--ds-color-fg-muted); opacity: 1; }
+
+  /* A file: the native control, whose own button looks like a secondary button. The file's name
+     follows it as text. <input class="ds-file" type="file" id="…" name="…"> */
+  .ds-file {
+    max-inline-size: 100%;
+    color: var(--ds-color-fg-default);
+    font: inherit;
+    line-height: var(--ds-text-line-ui);
+  }
+  .ds-file::file-selector-button {
+    box-sizing: border-box;
+    min-block-size: var(--ds-control-height);
+    margin: 0;
+    margin-inline-end: var(--ds-gap-related);
+    padding-block: 0;
+    padding-inline: var(--ds-control-pad-inline);
+    border: var(--ds-border-width-thin) solid var(--ds-color-border-button);
+    border-radius: var(--ds-radius-control);
+    background-color: var(--ds-color-bg-raised);
+    box-shadow: var(--ds-shadow-control);
+    color: var(--ds-color-fg-default);
+    font: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-line-ui);
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .ds-file::file-selector-button:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+  }
+  .ds-file[aria-invalid="true"]::file-selector-button { border-color: var(--ds-color-danger-border); }
 
   /* Select: the native control, with the set's own arrow.
      <span class="ds-select"><select id="…" name="…">…</select><svg class="ds-icon" aria-hidden="true"><use href="…#selector"/></svg></span> */
@@ -985,6 +1024,16 @@
     gap: var(--ds-gap-group);
   }
   .ds-page > :is(p, ul, ol, dl) { max-inline-size: var(--ds-text-measure-max); }
+  /* A section of the page: its heading, then its content, close together. Sections sit a section gap
+     apart, so a heading is closer to what it heads than to what is above it (P7.1, P7.2). */
+  .ds-page__section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-gap-related);
+  }
+  .ds-page > .ds-page__section:not(:first-child),
+  .ds-page > .ds-page__section + * { margin-block-start: calc(var(--ds-gap-section) - var(--ds-gap-group)); }
+  .ds-page__section > :is(p, ul, ol, dl) { max-inline-size: var(--ds-text-measure-max); }
   .ds-shell--tool > .ds-shell__main {
     display: grid;
     min-block-size: 0;
@@ -1138,6 +1187,51 @@
       margin-inline: calc(-1 * var(--ds-space-2));
     }
   }
+}
+
+/* Breadcrumb: where this page sits, as links back up (P7.7). A secondary aid: the navigation and the
+   page's own links are the main routes, and few people use a breadcrumb [falcone-2024].
+
+   <nav class="ds-breadcrumb" aria-label="Breadcrumb">
+     <ol>
+       <li><a href="/c/7">Winter campaign</a></li>
+       <li><a href="/c/7/tables">Tables</a></li>
+       <li aria-current="page">Weather</li>
+     </ol>
+   </nav>
+
+   The last item is the page itself, as text. The separators are drawn, so a screen reader hears a
+   list of links. */
+
+@layer ds.components {
+  .ds-breadcrumb > ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-2) var(--ds-gap-related);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ds-color-fg-muted);
+  }
+  .ds-breadcrumb li {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gap-related);
+    min-inline-size: 0;
+  }
+  /* A slash between two levels. It leans the other way in right-to-left text by itself. */
+  .ds-breadcrumb li + li::before {
+    content: "/";
+    color: var(--ds-color-fg-muted);
+  }
+  /* A link is a full target: other targets sit right beside it (P5.1). */
+  .ds-breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--ds-target-min);
+  }
+  .ds-breadcrumb [aria-current="page"] { color: var(--ds-color-fg-default); }
 }
 
 /* Panes, Splitter, List-detail and the supporting pane (P7.13–P7.15). Behaviour is in panes.js.
@@ -1921,6 +2015,10 @@
   .ds-table--wrap :is(th, td) { white-space: normal; vertical-align: top; }
   /* In running text: the first and last cells drop their outer padding, so the table's text starts
      at the same edge as the paragraphs around it. */
+  /* A short table on a wide page: as wide as its columns need, so the cells of a row stay close enough
+     to read as one row (P7.1). The columns get more room between them in return. */
+  .ds-table--fit { inline-size: auto; }
+  .ds-table--fit :is(th, td):not(:last-child) { padding-inline-end: var(--ds-space-32); }
   .ds-table--flush :is(th, td):first-child { padding-inline-start: 0; }
   .ds-table--flush :is(th, td):last-child { padding-inline-end: 0; }
   .ds-table > caption {

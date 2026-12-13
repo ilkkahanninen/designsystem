@@ -33,6 +33,9 @@
   .planted-space { padding: 7px; }
   .planted-restyle .ds-button { text-decoration: underline; }
   /* targets: two small targets side by side */
+  /* An open menu right on top of a small link: the link is covered, so the two don't share a press. */
+  .planted-under { anchor-name: --planted-under; }
+  .planted-over { position: absolute; position-anchor: --planted-under; inset: auto; inset-block-start: anchor(top); inset-inline-start: anchor(left); margin: 0; }
   .planted-small { display: inline-block; inline-size: var(--ds-space-16); block-size: var(--ds-space-16); overflow: hidden; }
   /* overflow: wider than the window, and text cut off */
   .planted-wide { inline-size: 200vw; block-size: var(--ds-space-8); }
@@ -105,6 +108,26 @@
 <section data-expect="components A7">
   <h2>A plain table</h2>
   <table><tbody><tr><td>Not the table component</td></tr></tbody></table>
+</section>
+
+<section data-expect="none">
+  <h2>Small targets under an open menu</h2>
+  <p>The legal marks are text: © 2026 Example, Tracker™ and Mixer®.</p>
+  <p><a class="planted-under" href="#under">Night drive</a></p>
+  <div class="ds-menu planted-over" id="planted-over" role="menu" aria-label="Song" popover="manual">
+    <button type="button" class="ds-menu__item" role="menuitem">Rename</button>
+    <button type="button" class="ds-menu__item" role="menuitem">Duplicate</button>
+  </div>
+</section>
+
+<section data-expect="hierarchy D4" data-view>
+  <h2>Two primary buttons</h2>
+  <p><button type="button" class="ds-button ds-button--primary">Save song</button> <button type="button" class="ds-button ds-button--primary">Export song</button></p>
+</section>
+
+<section data-expect="none" data-view>
+  <h2>One primary button, and plain ones</h2>
+  <p><button type="button" class="ds-button ds-button--primary">Save song</button> <button type="button" class="ds-button">Export song</button></p>
 </section>
 
 <section data-expect="targets L3">
@@ -196,7 +219,8 @@ if (new URLSearchParams(location.search).has("test")) {
   try {
     await document.fonts.ready;
     await new Promise((r) => setTimeout(r, 300));
-    const result = audit({ allow: [{ check: "contrast", selector: "#allowed-faint", reason: "a planted fault that the caller allows" }] });
+    document.getElementById("planted-over").showPopover();
+    const result = audit({ views: "[data-view]", allow: [{ check: "contrast", selector: "#allowed-faint", reason: "a planted fault that the caller allows" }] });
 
     // Faults in the page's own CSS have no element: each is expected by what its message names.
     const CSS_FAULTS = [["F1", ".planted-colour"], ["E1", ".planted-font"], ["E2", ".planted-size"], ["G1", ".planted-radius"], ["C1", ".planted-space"], ["H10", ".planted-restyle .ds-button"]];

@@ -214,10 +214,9 @@
     "filter": {
       "icon": "filter",
       "usedBy": [
-        "components",
         "tablekeeper"
       ],
-      "lucide": "funnel"
+      "lucide": "filter"
     },
     "sort": {
       "icon": "arrows-sort",
@@ -830,6 +829,13 @@
         "a private game"
       ],
       "lucide": "atom"
+    },
+    "map": {
+      "icon": "map",
+      "usedBy": [
+        "tablekeeper"
+      ],
+      "lucide": "map"
     }
   }
 }

@@ -116,6 +116,16 @@
     gap: var(--ds-gap-group);
   }
   .ds-page > :is(p, ul, ol, dl) { max-inline-size: var(--ds-text-measure-max); }
+  /* A section of the page: its heading, then its content, close together. Sections sit a section gap
+     apart, so a heading is closer to what it heads than to what is above it (P7.1, P7.2). */
+  .ds-page__section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-gap-related);
+  }
+  .ds-page > .ds-page__section:not(:first-child),
+  .ds-page > .ds-page__section + * { margin-block-start: calc(var(--ds-gap-section) - var(--ds-gap-group)); }
+  .ds-page__section > :is(p, ul, ol, dl) { max-inline-size: var(--ds-text-measure-max); }
   .ds-shell--tool > .ds-shell__main {
     display: grid;
     min-block-size: 0;
