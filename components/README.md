@@ -72,7 +72,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
   The new state shows from the first frame, nothing lasts over 200 ms, and leaving a state is at once. Menus, tooltips and dialogs open with no animation (P4.7). Under reduced motion nothing moves.
 - **Restraint.** A component has no animation, gradient or shadow without a job (P13.11), no eyebrow labels or emoji (P13.13), and no badge for a normal state (P13.12). Example copy follows P9.12–P9.15: `node scripts/check-copy.mjs` checks the reference page and the example screens.
 - **No boxes around content** (P13.14). A border on all four sides is for a control, a message that needs attention or a floating surface. Sections, panes and groups are set apart by space, a divider or a heading. [`audit/audit.js`](../audit/audit.js) checks rendered pages for boxes in boxes.
-- **No fingernails** (P13.13). Never draw an accent line on one edge of a rounded shape, by a one-sided border or an offset inset shadow. Rows in a pane that can be selected are square and take a bar on the leading edge. Rounded controls take an edge all the way round, and so does the active row of a menu or a list of options, which is a pill. The same script checks for it.
+- **No fingernails** (P13.13). Never draw an accent line on one edge of a rounded shape, by a one-sided border or an offset inset shadow. A selected row or destination takes a tint and no bar. Rounded controls that are on take an edge all the way round, and so does the active row of a menu or a list of options, which is a pill. The same script checks for it.
 
 ## Base stylesheet
 
@@ -538,7 +538,7 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
 - **A page's content goes in `ds-page`:** one column, with the page heading and each block a group gap apart. Put it on the main element, `<main class="ds-shell__main ds-page">`, or on a block inside it. The base stylesheet gives headings and paragraphs no margins, so a container always sets the space between blocks (P7.1, P12.7).
 - **A tool keeps its navigation at the side at every width.** Its parts collapse and stay in place (P7.13, P6.4).
 - **Up to five destinations.** The bar has no room for more, and there is no "More" menu yet.
-- **`aria-current="page"`** marks where the user is, with a tint and a straight bar (P8.3): at the window's edge in the rail and the side list, along the top edge in the bottom bar. Navigation items are square bands the width of the navigation, so the bar never curves (P13.13).
+- **`aria-current="page"`** marks where the user is, with a tint and a darker, heavier label (P8.3). The tint differs from the navigation's grey in lightness, so the mark doesn't rest on hue, and no line goes with it (P13.13). An item is a rounded shape set in from the navigation's edges: a pill in the side list, a rounded block in the rail and the bottom bar (P13.4).
 - **The skip link is the first element in the body** (WCAG 2.4.1). It shows only when focused.
 - **The status line stays in view** at the bottom of the window (P1.5, P11.8). On a compact page it sits above the navigation bar.
 - **Safe areas:** with `viewport-fit=cover` the shell keeps clear of a notch and the home indicator.
@@ -689,7 +689,7 @@ The behaviour is the same in every app (P7.15), and it is all CSS:
 |---|---|---|
 | Panes | One. `data-ds-view` says which: `list` or `detail`. | Both, the list at the fixed pane width |
 | Back button | Shows, in the detail | Hidden |
-| Selected row | Not marked | Marked: `aria-current="true"` |
+| Selected row | Not marked | Marked with a tint: `aria-current="true"` |
 | Nothing selected | The list | The list, and an empty state in the detail |
 
 - **The server sets `data-ds-view`** from the address: `detail` when an item is open, `list` otherwise. With several items selected, show the list.
@@ -965,7 +965,7 @@ Designed around four tasks: find, compare, open or edit one row, and act on reco
   - A checkbox in each row selects it. Shift and a press selects a range. The header's checkbox selects every row, and shows a dash when only some are.
   - With `data-ds-row-click="select"` a press anywhere on a row, away from its controls, selects that row alone. Mod adds or removes a row and Shift selects a range, as in a file manager.
   - The count stays visible and is announced (P7.5). Controls with `data-ds-needs-selection` are unavailable while nothing is selected.
-  - A selected row has a tint and a bar on its leading edge (P7.4). A row with `aria-current="true"` looks the same: the one row the page is about, such as the current session.
+  - A selected row has a tint over its whole width and no bar (P7.4, P13.13). The tint differs from the page in lightness, and a row with a tick box shows its tick as well (P8.3). A row with `aria-current="true"` looks the same: the one row the page is about, such as the current session.
 - **Columns** keep their order (P6.4). A `menuitemcheckbox` with `data-ds-col-toggle="samples:size"` shows and hides one, and the choice is remembered (P2.8). Rows that arrive later are covered too.
 - **A setting for each row,** such as a list of things to turn on and off, is a tick box with its label in the row's first cell: `<th scope="row"><label class="ds-choice">…</label></th>`. The row keeps its height.
 - **A row that matters less now,** such as an archived record, is `ds-table__row--muted`. Say why in a cell or in the name too (P8.3).

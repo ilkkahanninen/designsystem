@@ -24,6 +24,11 @@
   .planted-half { position: relative; top: 0.5px; }
   /* boxes: a line on one edge of a rounded shape */
   .planted-nail { padding: var(--ds-space-8); border-radius: var(--ds-radius-control); border-inline-start: var(--ds-border-width-thick) solid var(--ds-color-accent-solid); }
+  /* boxes: a bar beside a selection, on a square shape */
+  .planted-rows { margin: 0; padding: 0; list-style: none; }
+  .planted-rows > li { padding: var(--ds-space-8); border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider); border-inline-start: var(--ds-border-width-thick) solid transparent; }
+  .planted-rows > li[aria-current] { background: var(--ds-color-selected-bg); }
+  .planted-edge > li[aria-current] { border-inline-start-color: var(--ds-color-selected-indicator); }
   /* contrast: disabled text colour on text that is not disabled */
   .planted-faint { color: var(--ds-color-fg-disabled); }
   /* tokens: values in the page's own CSS, and a restyled component */
@@ -113,6 +118,17 @@
 <section data-expect="boxes A4 P13.13">
   <h2>A fingernail</h2>
   <p class="planted-nail">A line on one edge of a rounded shape.</p>
+</section>
+
+<section data-expect="boxes A4 P13.13 bar beside a selection">
+  <h2>A bar beside a selection</h2>
+  <ul class="planted-rows planted-edge"><li>Night drive</li><li aria-current="true">Paper planes</li><li>Low tide</li></ul>
+</section>
+
+<section data-expect="none">
+  <h2>A selection marked with a tint</h2>
+  <ul class="planted-rows"><li>Night drive</li><li aria-current="true">Paper planes</li><li>Low tide</li></ul>
+  <p><button type="button" class="ds-button" aria-pressed="true">Only mine</button> <button type="button" class="ds-button" aria-pressed="false">Keep open</button></p>
 </section>
 
 <section data-expect="copy K1 P9.15 em dash">

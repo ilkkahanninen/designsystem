@@ -211,7 +211,17 @@ async function runTests() {
   skip.blur();
   const current = [...nav.querySelectorAll("[aria-current='page']")];
   const other = nav.querySelector(".ds-nav__item:not([aria-current])");
-  check("navigation marks the current section, and only it", current.length === 1 && current[0].dataset.section === section && getComputedStyle(current[0]).backgroundColor !== getComputedStyle(other).backgroundColor && [getComputedStyle(current[0]).borderInlineStartColor, getComputedStyle(current[0]).borderBlockStartColor].some((c) => c !== getComputedStyle(other).borderInlineStartColor && !c.endsWith(", 0)")));
+  check("navigation marks the current section, and only it", current.length === 1 && current[0].dataset.section === section && getComputedStyle(current[0]).backgroundColor !== getComputedStyle(other).backgroundColor);
+  {
+    // The mark is a tint and a heavier label, with no line on any edge (P8.3, P13.13).
+    const cs = getComputedStyle(current[0]), lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+    const band = getComputedStyle(current[0].closest(".ds-nav")).backgroundColor;
+    check("the mark has no line on any edge", ["Top", "Right", "Bottom", "Left"].every((e) => parseFloat(cs[`border${e}Width`]) === 0) && cs.boxShadow === "none");
+    check("its tint stands out from the navigation's grey by lightness, not by hue alone (P8.3)", ratio(cs.backgroundColor, band) >= 1.15, ratio(cs.backgroundColor, band).toFixed(2));
+    check("its label is darker and heavier than the others", Number(cs.fontWeight) > Number(getComputedStyle(other).fontWeight) && lum(cs.color) !== lum(getComputedStyle(other).color), `${cs.fontWeight} against ${getComputedStyle(other).fontWeight}`);
+    check("an item is a rounded shape set in from the navigation's edges (P13.4)", parseFloat(cs.borderTopLeftRadius) >= 12 && box(current[0]).left - box(current[0].closest(".ds-nav")).left >= 4 && box(current[0].closest(".ds-nav")).right - box(current[0]).right >= 4, `${cs.borderTopLeftRadius}`);
+  }
   const items = [...nav.querySelectorAll(".ds-nav__item")];
   const iconBox = box(items[0].querySelector(".ds-icon")), labelBox = box(items[0].querySelector("span"));
   const bar = !tool && widthClass === "compact";
@@ -239,7 +249,7 @@ async function runTests() {
       check("expanded and up: list and detail show side by side", shown(list) && shown(detail) && box(list).right <= box(detail).left + 1 && near(box(list).top, box(detail).top));
       check("the list is the fixed pane width", near(box(list).width, fixed), `${Math.round(box(list).width)} vs ${fixed}`);
       check("there is no back button with two panes", !shown(back));
-      if (selected) check("the selected row is marked with a tint and a straight bar", getComputedStyle(selected).backgroundColor !== getComputedStyle($(".ds-list__item:not([aria-current])")).backgroundColor && getComputedStyle(selected).borderInlineStartColor !== getComputedStyle($(".ds-list__item:not([aria-current])")).borderInlineStartColor && parseFloat(getComputedStyle(selected).borderInlineStartWidth) === 2 && parseFloat(getComputedStyle(selected).borderTopLeftRadius) === 0);
+      if (selected) check("the selected row is marked with a tint and no bar (P13.13)", getComputedStyle(selected).backgroundColor !== getComputedStyle($(".ds-list__item:not([aria-current])")).backgroundColor && ["Top", "Right", "Bottom", "Left"].every((e) => parseFloat(getComputedStyle(selected)[`border${e}Width`]) === 0) && getComputedStyle(selected).boxShadow === "none" && parseFloat(getComputedStyle(selected).borderTopLeftRadius) >= 12);
       else check("with nothing selected the detail pane says so", shown(detail.querySelector(".ds-empty")) && detail.querySelector(".ds-empty").textContent.trim() === "No song selected");
       const gap = box(detail).left - box(list).right;
       check(tool ? "edge to edge: the panes are a line apart, and the rules under their headers meet it" : "the panes are the layout spacer apart", tool ? near(gap, 1) && (!detail.querySelector(".ds-pane__header") || near(box(list.querySelector(".ds-pane__header")).bottom, box(detail.querySelector(".ds-pane__header")).bottom)) : near(gap, 24), `${gap} px`);

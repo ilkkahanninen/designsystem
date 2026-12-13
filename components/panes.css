@@ -203,10 +203,10 @@
   .ds-page .ds-list:not(.ds-pane .ds-list) { max-inline-size: calc(var(--ds-pane-width-fixed) + 2 * var(--ds-space-8)); }
   /* A scrolling pane with no padding has no room for that. */
   .ds-shell--tool .ds-panes:not(.ds-panes--flush) .ds-list { margin-inline: 0; }
-  /* Edge to edge, a row is a band the full width of its pane, and the selection's bar sits at the
-     pane's own edge (P13.13). The row's text still starts under the pane's title. */
-  .ds-panes--flush .ds-list { margin-inline: calc(-1 * var(--ds-pad-panel)); }
-  .ds-panes--flush .ds-list__item { padding-inline: calc(var(--ds-pad-panel) - var(--ds-border-width-thick)) var(--ds-pad-panel); }
+  /* Edge to edge, a row reaches to 4 px from its pane's edges, as an item does in a menu. The row's
+     text still starts under the pane's title. */
+  .ds-panes--flush .ds-list { margin-inline: calc(var(--ds-space-4) - var(--ds-pad-panel)); }
+  .ds-panes--flush .ds-list__item { padding-inline: calc(var(--ds-pad-panel) - var(--ds-space-4)); }
   /* A list that opens its pane starts a row's padding higher, so its first line of text is level with
      the first line of the pane beside it (P13.1). */
   .ds-pane__body > .ds-list:first-child { margin-block-start: calc(-1 * var(--ds-pad-cell-block)); }
@@ -215,10 +215,10 @@
     gap: var(--ds-space-2);
     min-block-size: var(--ds-control-height);
     align-content: center;
-    /* A row is a square band, so the bar that marks the selected one is straight (P13.13). */
+    /* A row is a rounded shape: one line of it is a pill, and more lines keep the same corner (P13.4). */
     padding-block: var(--ds-pad-cell-block);
-    padding-inline: calc(var(--ds-space-8) - var(--ds-border-width-thick)) var(--ds-space-8);
-    border-inline-start: var(--ds-border-width-thick) solid transparent;
+    padding-inline: var(--ds-space-8);
+    border-radius: var(--ds-radius-box);
     color: inherit;
     text-decoration: none;
   }
@@ -236,8 +236,7 @@
     box-sizing: border-box;
     inline-size: 100%;
     margin: 0;
-    border-block: 0;
-    border-inline-end: 0;
+    border: 0;
     background: none;
     font: inherit;
     text-align: start;
@@ -304,9 +303,7 @@
   /* Two panes: no back button, and the selection shows (P7.15). */
   @media (min-width: 52.5em) {
     .ds-list-detail__back { display: none; }
-    .ds-list__item[aria-current] {
-      background-color: var(--ds-color-selected-bg);
-      border-inline-start-color: var(--ds-color-selected-indicator);
-    }
+    /* The tint is the mark: it differs from every page grey in lightness, and no line goes with it (P8.3, P13.13). */
+    .ds-list__item[aria-current] { background-color: var(--ds-color-selected-bg); }
   }
 }

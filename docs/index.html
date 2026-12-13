@@ -205,7 +205,7 @@
 <li>On transparent controls, use <code>color.state.hover</code> and <code>color.state.active</code>.</li>
 <li>On filled controls, use the <code>solid-hover</code> and <code>solid-active</code> tokens.</li>
 </ul></li>
-<li><strong>Selection:</strong> use <code>selected.bg</code> together with <code>selected.indicator</code>: a bar, a check or an outline.</li>
+<li><strong>Selection:</strong> a selected row, list item or destination takes <code>selected.bg</code> and nothing else: no bar on an edge. The tint is a step stronger than <code>accent.subtle</code>, and the build checks that it differs from every page grey by at least 0.045 in OKLCH lightness, so the mark doesn’t rest on hue (P8.3). A control that is on (a toggle, a chip, the active option of a popup) adds an edge all the way round in <code>selected.indicator</code>.</li>
 <li><strong>Status:</strong> colour plus an icon plus text, never colour alone (P8.3).</li>
 <li><strong>Changed content:</strong> show <code>highlight.bg</code> and fade it out over <code>motion.duration.highlight</code>. Announce the change too (P4.5, P1.5).</li>
 <li><strong>Busy indicators:</strong> wait for <code>motion.delay.indicator</code> (500 ms) before showing one, and always show one by 1 s (<a href="../principles.md#p4-respond-at-the-speed-of-perception-and-show-what-changed">P4.3</a>).</li>
@@ -271,7 +271,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li>1,888 WCAG 2 contrast pairs: 236 per accent, in both themes, for all 8 accents. The 8-bit sRGB values shipped in the CSS are what get checked.</li>
 <li>The tightest pairs are 3.13:1 for <code>border.control</code> on <code>bg.sunken</code> (light theme, teal accent, needs 3:1), and 4.54:1 for <code>fg.muted</code> on a pressed surface (dark theme, indigo accent, needs 4.5:1).</li>
 </ul></li>
-<li><strong>Lightness:</strong> the four status solids differ by at least 0.06 in OKLCH lightness in both themes, so status survives colour-vision deficiency and greyscale (P8.3).</li>
+<li><strong>Lightness:</strong> the four status solids differ by at least 0.06 in OKLCH lightness in both themes, so status survives colour-vision deficiency and greyscale (P8.3). The selection’s tint differs from each page grey (<code>bg.canvas</code>, <code>bg.surface</code>, <code>bg.raised</code>, <code>bg.sunken</code>, <code>bg.input</code>) by at least 0.045, so a selection never rests on hue.</li>
 <li><strong>Rules turned into numbers:</strong> 14 checks.
 <ul>
 <li>P5.1, P5.2 and P5.5: target sizes and gaps.</li>
@@ -306,6 +306,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td>Filled controls in dark</td><td>Light step with dark text, the same pattern for accent and danger</td><td>Convention. It keeps <code>solid</code> at 3:1 or more against the dark page in every state.</td></tr>
 <tr><td>Radii and shadows</td><td>Pills for controls of one line, half a control’s height for those of several lines (16 px comfortable, 12 px compact), 20 px dialogs and messages, 4 px checkboxes, two soft shadows for floating surfaces, a small one for pressable controls and a small inner one for text boxes</td><td>Rounding is supported by evidence (P13.4). The exact values and the shadows are identity (P12.2). Apps may change them, but controls stay rounded.</td></tr>
 <tr><td>Palette character</td><td>Azure default (hue 243), slate neutrals with chroma up to 0.045, ramps fullest from step 400 to 600</td><td>Identity (P12.2), owner decision 2026-12-13, modelled on the Pico CSS palette. Contrast is checked the same as before.</td></tr>
+<tr><td>Selection tint</td><td>Accent step 200 in light and 900 in dark, at least 0.045 in OKLCH lightness from every page grey</td><td>Owner decision 2026-12-13: the tint is the mark, with no bar. The size of the step is a judgement made by eye, not evidence</td></tr>
 <tr><td>Colour-vision simulation (P8.12)</td><td>Not automated</td><td>The lightness check covers the status colours. Chart palettes (P8.11) need a simulator check when DataViz components arrive.</td></tr>
 <tr><td>APCA</td><td>Not computed</td><td>Advisory only (P8.13). WCAG 2 is the gate.</td></tr>
 </tbody></table></div>
@@ -537,7 +538,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <p>The new state shows from the first frame, nothing lasts over 200 ms, and leaving a state is at once. Menus, tooltips and dialogs open with no animation (P4.7). Under reduced motion nothing moves.</p></li>
 <li><strong>Restraint.</strong> A component has no animation, gradient or shadow without a job (P13.11), no eyebrow labels or emoji (P13.13), and no badge for a normal state (P13.12). Example copy follows P9.12–P9.15: <code>node scripts/check-copy.mjs</code> checks the reference page and the example screens.</li>
 <li><strong>No boxes around content</strong> (P13.14). A border on all four sides is for a control, a message that needs attention or a floating surface. Sections, panes and groups are set apart by space, a divider or a heading. <a href="../audit/audit.js"><code>audit/audit.js</code></a> checks rendered pages for boxes in boxes.</li>
-<li><strong>No fingernails</strong> (P13.13). Never draw an accent line on one edge of a rounded shape, by a one-sided border or an offset inset shadow. Rows in a pane that can be selected are square and take a bar on the leading edge. Rounded controls take an edge all the way round, and so does the active row of a menu or a list of options, which is a pill. The same script checks for it.</li>
+<li><strong>No fingernails</strong> (P13.13). Never draw an accent line on one edge of a rounded shape, by a one-sided border or an offset inset shadow. A selected row or destination takes a tint and no bar. Rounded controls that are on take an edge all the way round, and so does the active row of a menu or a list of options, which is a pill. The same script checks for it.</li>
 </ul>
 <h3 id="base-stylesheet">Base stylesheet</h3>
 <div class="ref-example" data-example="base">
@@ -1304,7 +1305,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong>A page’s content goes in <code>ds-page</code>:</strong> one column, with the page heading and each block a group gap apart. Put it on the main element, <code>&lt;main class="ds-shell__main ds-page"&gt;</code>, or on a block inside it. The base stylesheet gives headings and paragraphs no margins, so a container always sets the space between blocks (P7.1, P12.7).</li>
 <li><strong>A tool keeps its navigation at the side at every width.</strong> Its parts collapse and stay in place (P7.13, P6.4).</li>
 <li><strong>Up to five destinations.</strong> The bar has no room for more, and there is no “More” menu yet.</li>
-<li><strong><code>aria-current="page"</code></strong> marks where the user is, with a tint and a straight bar (P8.3): at the window’s edge in the rail and the side list, along the top edge in the bottom bar. Navigation items are square bands the width of the navigation, so the bar never curves (P13.13).</li>
+<li><strong><code>aria-current="page"</code></strong> marks where the user is, with a tint and a darker, heavier label (P8.3). The tint differs from the navigation’s grey in lightness, so the mark doesn’t rest on hue, and no line goes with it (P13.13). An item is a rounded shape set in from the navigation’s edges: a pill in the side list, a rounded block in the rail and the bottom bar (P13.4).</li>
 <li><strong>The skip link is the first element in the body</strong> (WCAG 2.4.1). It shows only when focused.</li>
 <li><strong>The status line stays in view</strong> at the bottom of the window (P1.5, P11.8). On a compact page it sits above the navigation bar.</li>
 <li><strong>Safe areas:</strong> with <code>viewport-fit=cover</code> the shell keeps clear of a notch and the home indicator.</li>
@@ -1462,7 +1463,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <tbody>
 <tr><td>Panes</td><td>One. <code>data-ds-view</code> says which: <code>list</code> or <code>detail</code>.</td><td>Both, the list at the fixed pane width</td></tr>
 <tr><td>Back button</td><td>Shows, in the detail</td><td>Hidden</td></tr>
-<tr><td>Selected row</td><td>Not marked</td><td>Marked: <code>aria-current="true"</code></td></tr>
+<tr><td>Selected row</td><td>Not marked</td><td>Marked with a tint: <code>aria-current="true"</code></td></tr>
 <tr><td>Nothing selected</td><td>The list</td><td>The list, and an empty state in the detail</td></tr>
 </tbody></table></div>
 <ul>
@@ -1817,7 +1818,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li>A checkbox in each row selects it. Shift and a press selects a range. The header’s checkbox selects every row, and shows a dash when only some are.</li>
 <li>With <code>data-ds-row-click="select"</code> a press anywhere on a row, away from its controls, selects that row alone. Mod adds or removes a row and Shift selects a range, as in a file manager.</li>
 <li>The count stays visible and is announced (P7.5). Controls with <code>data-ds-needs-selection</code> are unavailable while nothing is selected.</li>
-<li>A selected row has a tint and a bar on its leading edge (P7.4). A row with <code>aria-current="true"</code> looks the same: the one row the page is about, such as the current session.</li>
+<li>A selected row has a tint over its whole width and no bar (P7.4, P13.13). The tint differs from the page in lightness, and a row with a tick box shows its tick as well (P8.3). A row with <code>aria-current="true"</code> looks the same: the one row the page is about, such as the current session.</li>
 </ul></li>
 <li><strong>Columns</strong> keep their order (P6.4). A <code>menuitemcheckbox</code> with <code>data-ds-col-toggle="samples:size"</code> shows and hides one, and the choice is remembered (P2.8). Rows that arrive later are covered too.</li>
 <li><strong>A setting for each row,</strong> such as a list of things to turn on and off, is a tick box with its label in the row’s first cell: <code>&lt;th scope="row"&gt;&lt;label class="ds-choice"&gt;…&lt;/label&gt;&lt;/th&gt;</code>. The row keeps its height.</li>

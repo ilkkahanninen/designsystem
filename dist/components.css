@@ -162,7 +162,7 @@
      round the icon's own box and takes no room, so a row keeps its height (P13.1): it is not a shadow (P13.11).
      In a muted row it is muted too. */
   .ds-icon--accent {
-    --_tile: var(--ds-color-selected-bg);
+    --_tile: var(--ds-color-accent-subtle);
     /* the tile starts at the text's edge, and the name after it stays clear of it */
     margin-inline: var(--ds-space-4) var(--ds-space-8);
     border-radius: var(--ds-radius-sm); /* with the tile's 4 px round it, an 8 px corner on 24 px */
@@ -1530,10 +1530,10 @@
     gap: var(--ds-space-2);
     min-inline-size: 0;
     min-block-size: var(--_bar-size);
+    /* An item is a rounded shape set in from the navigation's edges. One line of it is a pill (P13.4). */
+    margin-inline: var(--ds-space-4);
     padding: var(--ds-space-4);
-    /* An item is a square band the width of the navigation. The bar that marks the current one is
-       straight and sits at the window's edge (P13.13). The same width on the other side keeps the label centred. */
-    border-inline: var(--ds-border-width-thick) solid transparent;
+    border-radius: var(--ds-radius-box);
     outline-offset: calc(-1 * var(--ds-focus-ring-width)); /* the ring stays inside: the navigation clips what leaves it */
     color: var(--ds-color-fg-muted);
     font-size: var(--ds-text-size-caption);
@@ -1550,11 +1550,12 @@
   @media (hover: hover) {
     .ds-nav__item:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
   }
-  /* Where the user is: a tint, a bar and darker text, so it doesn't rest on colour (P8.3). */
+  /* Where the user is: a tint that differs from the band in lightness, and a darker, heavier label,
+     so it doesn't rest on hue. No line on one edge (P8.3, P13.13). */
   .ds-nav__item[aria-current="page"] {
     background-color: var(--ds-color-selected-bg);
-    border-inline-start-color: var(--ds-color-selected-indicator);
     color: var(--ds-color-fg-default);
+    font-weight: var(--ds-font-weight-semibold);
   }
 
   /* Compact: a page moves its navigation to a bar at the bottom, in reach of the thumb. */
@@ -1577,12 +1578,12 @@
     .ds-shell:not(.ds-shell--tool) > .ds-nav > .ds-nav__list { flex-direction: row; }
     .ds-shell:not(.ds-shell--tool) > .ds-nav > .ds-nav__list { gap: 0; }
     .ds-shell:not(.ds-shell--tool) > .ds-nav > .ds-nav__list > li { flex: 1 1 0; }
-    /* In the bar the mark is a line along the top, on the bar's own edge, as on a tab. */
+    /* In the bar an item is set in on every side, and the bar keeps its height. */
     .ds-shell:not(.ds-shell--tool) > .ds-nav .ds-nav__item {
-      border-inline: 0;
-      border-block-start: var(--ds-border-width-thick) solid transparent;
+      margin: var(--ds-space-4);
+      padding-block: var(--ds-space-2);
+      min-block-size: calc(var(--_bar-size) - 2 * var(--ds-space-4));
     }
-    .ds-shell:not(.ds-shell--tool) > .ds-nav .ds-nav__item[aria-current="page"] { border-block-start-color: var(--ds-color-selected-indicator); }
     /* The status line sits above the bar. A shell with no navigation has no bar to clear. */
     .ds-shell:not(.ds-shell--tool):has(> .ds-nav) > .ds-shell__status {
       inset-block-end: calc(var(--_bar-size) + env(safe-area-inset-bottom, 0px));
@@ -1600,7 +1601,8 @@
       min-block-size: var(--ds-control-height);
       /* The icon lines up with the title in the header above it. */
       padding-block: var(--ds-space-4);
-      padding-inline: calc(var(--ds-layout-margin) - var(--ds-border-width-thick)) var(--ds-space-8);
+      margin-inline: var(--ds-space-8);
+      padding-inline: calc(var(--ds-layout-margin) - var(--ds-space-8)) var(--ds-space-8);
       font-size: var(--ds-text-size-ui);
       line-height: var(--ds-text-line-ui);
       text-align: start;
@@ -1928,10 +1930,10 @@
   .ds-page .ds-list:not(.ds-pane .ds-list) { max-inline-size: calc(var(--ds-pane-width-fixed) + 2 * var(--ds-space-8)); }
   /* A scrolling pane with no padding has no room for that. */
   .ds-shell--tool .ds-panes:not(.ds-panes--flush) .ds-list { margin-inline: 0; }
-  /* Edge to edge, a row is a band the full width of its pane, and the selection's bar sits at the
-     pane's own edge (P13.13). The row's text still starts under the pane's title. */
-  .ds-panes--flush .ds-list { margin-inline: calc(-1 * var(--ds-pad-panel)); }
-  .ds-panes--flush .ds-list__item { padding-inline: calc(var(--ds-pad-panel) - var(--ds-border-width-thick)) var(--ds-pad-panel); }
+  /* Edge to edge, a row reaches to 4 px from its pane's edges, as an item does in a menu. The row's
+     text still starts under the pane's title. */
+  .ds-panes--flush .ds-list { margin-inline: calc(var(--ds-space-4) - var(--ds-pad-panel)); }
+  .ds-panes--flush .ds-list__item { padding-inline: calc(var(--ds-pad-panel) - var(--ds-space-4)); }
   /* A list that opens its pane starts a row's padding higher, so its first line of text is level with
      the first line of the pane beside it (P13.1). */
   .ds-pane__body > .ds-list:first-child { margin-block-start: calc(-1 * var(--ds-pad-cell-block)); }
@@ -1940,10 +1942,10 @@
     gap: var(--ds-space-2);
     min-block-size: var(--ds-control-height);
     align-content: center;
-    /* A row is a square band, so the bar that marks the selected one is straight (P13.13). */
+    /* A row is a rounded shape: one line of it is a pill, and more lines keep the same corner (P13.4). */
     padding-block: var(--ds-pad-cell-block);
-    padding-inline: calc(var(--ds-space-8) - var(--ds-border-width-thick)) var(--ds-space-8);
-    border-inline-start: var(--ds-border-width-thick) solid transparent;
+    padding-inline: var(--ds-space-8);
+    border-radius: var(--ds-radius-box);
     color: inherit;
     text-decoration: none;
   }
@@ -1961,8 +1963,7 @@
     box-sizing: border-box;
     inline-size: 100%;
     margin: 0;
-    border-block: 0;
-    border-inline-end: 0;
+    border: 0;
     background: none;
     font: inherit;
     text-align: start;
@@ -2029,10 +2030,8 @@
   /* Two panes: no back button, and the selection shows (P7.15). */
   @media (min-width: 52.5em) {
     .ds-list-detail__back { display: none; }
-    .ds-list__item[aria-current] {
-      background-color: var(--ds-color-selected-bg);
-      border-inline-start-color: var(--ds-color-selected-indicator);
-    }
+    /* The tint is the mark: it differs from every page grey in lightness, and no line goes with it (P8.3, P13.13). */
+    .ds-list__item[aria-current] { background-color: var(--ds-color-selected-bg); }
   }
 }
 
@@ -2706,17 +2705,10 @@
       background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover));
     }
   }
-  /* Selected rows: a tint and a bar on the leading cell, which is square (P7.4, P8.3, P13.13). */
+  /* Selected rows: a tint over the whole row, which differs from the page in lightness. No bar goes
+     with it, and a row that is ticked has its tick as well (P7.4, P8.3, P13.13). */
   .ds-table > tbody > tr:has(> .ds-table__select input:checked) > *,
   .ds-table > tbody > tr:is([aria-selected="true"], [aria-current="true"]) > * { background-color: var(--ds-color-selected-bg); }
-  .ds-table > tbody > tr:has(> .ds-table__select input:checked) > :first-child,
-  .ds-table > tbody > tr:is([aria-selected="true"], [aria-current="true"]) > :first-child {
-    box-shadow: inset var(--ds-border-width-thick) 0 0 var(--ds-color-selected-indicator);
-  }
-  .ds-table > tbody > tr:has(> .ds-table__select input:checked) > :first-child:dir(rtl),
-  .ds-table > tbody > tr:is([aria-selected="true"], [aria-current="true"]) > :first-child:dir(rtl) {
-    box-shadow: inset calc(-1 * var(--ds-border-width-thick)) 0 0 var(--ds-color-selected-indicator);
-  }
 
   /* A cell that is edited in place: the editor fills the cell and keeps the row's height (P7.10).
      It reads as text until the pointer or the focus is on it. */

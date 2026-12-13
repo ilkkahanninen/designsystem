@@ -115,7 +115,7 @@ Window-width classes and layout tokens (P7.13, P7.14). The class and the values 
 - **Hover and press:**
   - On transparent controls, use `color.state.hover` and `color.state.active`.
   - On filled controls, use the `solid-hover` and `solid-active` tokens.
-- **Selection:** use `selected.bg` together with `selected.indicator`: a bar, a check or an outline.
+- **Selection:** a selected row, list item or destination takes `selected.bg` and nothing else: no bar on an edge. The tint is a step stronger than `accent.subtle`, and the build checks that it differs from every page grey by at least 0.045 in OKLCH lightness, so the mark doesn't rest on hue (P8.3). A control that is on (a toggle, a chip, the active option of a popup) adds an edge all the way round in `selected.indicator`.
 - **Status:** colour plus an icon plus text, never colour alone (P8.3).
 - **Changed content:** show `highlight.bg` and fade it out over `motion.duration.highlight`. Announce the change too (P4.5, P1.5).
 - **Busy indicators:** wait for `motion.delay.indicator` (500 ms) before showing one, and always show one by 1 s ([P4.3](../principles.md#p4-respond-at-the-speed-of-perception-and-show-what-changed)).
@@ -177,7 +177,7 @@ On the current tokens:
 - **Contrast:**
   - 1,888 WCAG 2 contrast pairs: 236 per accent, in both themes, for all 8 accents. The 8-bit sRGB values shipped in the CSS are what get checked.
   - The tightest pairs are 3.13:1 for `border.control` on `bg.sunken` (light theme, teal accent, needs 3:1), and 4.54:1 for `fg.muted` on a pressed surface (dark theme, indigo accent, needs 4.5:1).
-- **Lightness:** the four status solids differ by at least 0.06 in OKLCH lightness in both themes, so status survives colour-vision deficiency and greyscale (P8.3).
+- **Lightness:** the four status solids differ by at least 0.06 in OKLCH lightness in both themes, so status survives colour-vision deficiency and greyscale (P8.3). The selection's tint differs from each page grey (`bg.canvas`, `bg.surface`, `bg.raised`, `bg.sunken`, `bg.input`) by at least 0.045, so a selection never rests on hue.
 - **Rules turned into numbers:** 14 checks.
   - P5.1, P5.2 and P5.5: target sizes and gaps.
   - P7.1: `gap.group` is at least twice `gap.related`.
@@ -209,5 +209,6 @@ To confirm the checks can fail, I planted five faults in a copy: a dark muted co
 | Filled controls in dark | Light step with dark text, the same pattern for accent and danger | Convention. It keeps `solid` at 3:1 or more against the dark page in every state. |
 | Radii and shadows | Pills for controls of one line, half a control's height for those of several lines (16 px comfortable, 12 px compact), 20 px dialogs and messages, 4 px checkboxes, two soft shadows for floating surfaces, a small one for pressable controls and a small inner one for text boxes | Rounding is supported by evidence (P13.4). The exact values and the shadows are identity (P12.2). Apps may change them, but controls stay rounded. |
 | Palette character | Azure default (hue 243), slate neutrals with chroma up to 0.045, ramps fullest from step 400 to 600 | Identity (P12.2), owner decision 2026-12-13, modelled on the Pico CSS palette. Contrast is checked the same as before. |
+| Selection tint | Accent step 200 in light and 900 in dark, at least 0.045 in OKLCH lightness from every page grey | Owner decision 2026-12-13: the tint is the mark, with no bar. The size of the step is a judgement made by eye, not evidence |
 | Colour-vision simulation (P8.12) | Not automated | The lightness check covers the status colours. Chart palettes (P8.11) need a simulator check when DataViz components arrive. |
 | APCA | Not computed | Advisory only (P8.13). WCAG 2 is the gate. |

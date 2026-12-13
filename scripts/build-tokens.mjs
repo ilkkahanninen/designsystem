@@ -338,6 +338,15 @@ for (const theme of ["light", "dark"]) {
     }
     for (const group of contrastConfig.lightnessSteps.groups) {
       const ls = group.tokens.map((n) => [n, rgb8ToOklabL(colorOf(set, n))]);
+      if (group.from) {
+        // One colour against each of the others: a state's tint against every surface it is drawn on.
+        const l = rgb8ToOklabL(colorOf(set, group.from));
+        for (const [name, other] of ls) {
+          const d = Math.abs(l - other);
+          if (d < group.minDelta) fail(`lightness ${theme}/${accent}: ${group.from} and ${name} differ by ${d.toFixed(3)} in OKLCH L, needs ${group.minDelta} (${group.rule})`);
+        }
+        continue;
+      }
       for (let i = 0; i < ls.length; i++) {
         for (let j = i + 1; j < ls.length; j++) {
           const d = Math.abs(ls[i][1] - ls[j][1]);

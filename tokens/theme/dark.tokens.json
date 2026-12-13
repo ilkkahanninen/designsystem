@@ -101,7 +101,7 @@
       },
       "subtle": {
         "$value": "{palette.accent.950}",
-        "$description": "Tinted accent background for low-emphasis use. Keep salient accents scarce (P7.4)."
+        "$description": "A dark accent tint for small marks that are no state, such as the tile under a kind icon. Darker than selected.bg (P7.4, P13.5)."
       }
     },
     "focus": {
@@ -112,12 +112,12 @@
     },
     "selected": {
       "bg": {
-        "$value": "{palette.accent.950}",
-        "$description": "Selected rows and items. Always paired with selected.indicator, never colour alone (P7.4, P8.3). The darkest accent step: a selected row or a navigation band is a large area, and large areas stay low in chroma (P13.5)."
+        "$value": "{palette.accent.900}",
+        "$description": "Selected rows, items and the current destination. The tint is the mark, with no bar beside it (owner decision 2026-12-13), so it is lighter than every page grey: the build checks the step (P7.4, P8.3)."
       },
       "indicator": {
         "$value": "{palette.accent.400}",
-        "$description": "The selection's second cue (bar, check or outline): at least 3:1 (P7.4, P8.1, P8.3)."
+        "$description": "The edge all the way round a control that is on: a toggle, a chip, the active option of a popup. At least 3:1 (P8.1, P13.13)."
       }
     },
     "highlight": {

@@ -310,7 +310,7 @@
     }
   ],
   "lightnessSteps": {
-    "$description": "Groups of colours that must differ in OKLCH lightness by at least minDelta, so they don't differ by hue alone (P8.3).",
+    "$description": "Colours that must differ in OKLCH lightness by at least minDelta, so they don't differ by hue alone (P8.3). A group is checked pair by pair. A group with \"from\" checks that one colour against each of the others.",
     "groups": [
       {
         "tokens": [
@@ -320,6 +320,18 @@
           "color.info.solid"
         ],
         "minDelta": 0.06,
+        "rule": "P8.3"
+      },
+      {
+        "from": "color.selected.bg",
+        "tokens": [
+          "color.bg.canvas",
+          "color.bg.surface",
+          "color.bg.raised",
+          "color.bg.sunken",
+          "color.bg.input"
+        ],
+        "minDelta": 0.045,
         "rule": "P8.3"
       }
     ]

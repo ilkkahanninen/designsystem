@@ -22,7 +22,7 @@
 export const CHECKS = {
   loaded: "the design system's tokens and stylesheet are on the page",
   grid: "every box sits on whole pixels down the page",
-  boxes: "no box inside a box, no row of identical boxes, no line on one edge of a rounded shape",
+  boxes: "no box inside a box, no row of identical boxes, no line on one edge of a rounded shape, no bar beside a selection",
   copy: "no em dash, spaced en dash, semicolon, centre dot, emoji, marketing word or straight quote",
   contrast: "text reaches 4.5:1 against its background, and large text 3:1",
   tokens: "the page's own CSS takes colours, type, radii and spacing from tokens, and restyles no component",
@@ -196,6 +196,31 @@ function isFingernail(el) {
   return false;
 }
 
+// A selection takes no bar. A selected row, a list item or the current destination is marked with a
+// tint (P13.13, owner decision 2026-12-13). A bar is a line on some edges and not on all four, which
+// the same thing does not have when it is not selected. An edge all the way round is a control that
+// is on, and a rule that every row has is the row's own.
+const SELECTED = '[aria-current]:not([aria-current="false"]), [aria-selected="true"], tr:has(> .ds-table__select input:checked)';
+function hasSelectionBar(el) {
+  const row = el.tagName === "TR";
+  const twin = [...(el.parentElement?.children ?? [])].find((o) => o !== el && o.tagName === el.tagName && !o.matches(SELECTED));
+  for (const [i, part] of (row ? [...el.children] : [el]).entries()) {
+    const s = getComputedStyle(part);
+    if (s.display === "none" || s.visibility === "hidden") continue;
+    const twinPart = row ? twin?.children[i] : twin;
+    const other = twinPart ? getComputedStyle(twinPart) : null;
+    const marks = ["Top", "Right", "Bottom", "Left"].filter((side) => drawn(s, side) &&
+      (other ? !drawn(other, side) || other[`border${side}Color`] !== s[`border${side}Color`] || other[`border${side}Width`] !== s[`border${side}Width`] : parseFloat(s[`border${side}Width`]) >= 1.5));
+    if (marks.length > 0 && marks.length < 4) return true;
+    for (const shadow of s.boxShadow.split(/,(?![^(]*\))/)) {
+      if (!shadow.includes("inset")) continue;
+      const [x, y, blur] = (shadow.replace(/rgba?\([^)]*\)|color\([^)]*\)|oklch\([^)]*\)/g, "").match(/-?[\d.]+px/g) ?? []).map(parseFloat);
+      if ((x !== 0 || y !== 0) && blur === 0) return true;
+    }
+  }
+  return false;
+}
+
 /** @returns {{ boxes: number, nested: string[], rows: string[], fingernails: string[] }} what breaks P13.13 and P13.14 */
 export function restraint(root = document.body) {
   const all = [...root.querySelectorAll("*")].filter((el) => !skipped(el));
@@ -257,6 +282,7 @@ function checkBoxes(root, add) {
     if (same.length >= 3) { seen.add(parent); add("boxes", "A4", "P13.14", box, `one of ${same.length} identical bordered boxes side by side`); }
   }
   for (const el of all) if (isFingernail(el)) add("boxes", "A4", "P13.13", el, "a line on one edge of a rounded shape");
+  for (const el of all) if (el.matches(SELECTED) && !isFingernail(el) && hasSelectionBar(el)) add("boxes", "A4", "P13.13", el, "a bar beside a selection: a selected row or the current destination is marked with a tint, with no line on one edge");
 }
 
 function checkCopy(root, add) {

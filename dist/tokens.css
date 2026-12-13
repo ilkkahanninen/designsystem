@@ -197,9 +197,9 @@
   --ds-color-accent-solid-hover: var(--ds-palette-accent-700);
   --ds-color-accent-solid-active: var(--ds-palette-accent-800);
   --ds-color-accent-on-solid: var(--ds-palette-neutral-0);
-  --ds-color-accent-subtle: var(--ds-palette-accent-50);
+  --ds-color-accent-subtle: var(--ds-palette-accent-100);
   --ds-color-focus-ring: var(--ds-palette-accent-600);
-  --ds-color-selected-bg: var(--ds-palette-accent-100);
+  --ds-color-selected-bg: var(--ds-palette-accent-200);
   --ds-color-selected-indicator: var(--ds-palette-accent-600);
   --ds-color-highlight-bg: var(--ds-palette-highlight-100);
   --ds-color-danger-fg: var(--ds-palette-danger-700);
@@ -264,9 +264,9 @@
   --ds-color-accent-solid-hover: var(--ds-palette-accent-700);
   --ds-color-accent-solid-active: var(--ds-palette-accent-800);
   --ds-color-accent-on-solid: var(--ds-palette-neutral-0);
-  --ds-color-accent-subtle: var(--ds-palette-accent-50);
+  --ds-color-accent-subtle: var(--ds-palette-accent-100);
   --ds-color-focus-ring: var(--ds-palette-accent-600);
-  --ds-color-selected-bg: var(--ds-palette-accent-100);
+  --ds-color-selected-bg: var(--ds-palette-accent-200);
   --ds-color-selected-indicator: var(--ds-palette-accent-600);
   --ds-color-highlight-bg: var(--ds-palette-highlight-100);
   --ds-color-danger-fg: var(--ds-palette-danger-700);
@@ -323,7 +323,7 @@
   --ds-color-accent-on-solid: var(--ds-palette-neutral-975);
   --ds-color-accent-subtle: var(--ds-palette-accent-950);
   --ds-color-focus-ring: var(--ds-palette-accent-400);
-  --ds-color-selected-bg: var(--ds-palette-accent-950);
+  --ds-color-selected-bg: var(--ds-palette-accent-900);
   --ds-color-selected-indicator: var(--ds-palette-accent-400);
   --ds-color-highlight-bg: var(--ds-palette-highlight-900);
   --ds-color-danger-fg: var(--ds-palette-danger-300);
@@ -379,7 +379,7 @@
   --ds-color-accent-on-solid: var(--ds-palette-neutral-975);
   --ds-color-accent-subtle: var(--ds-palette-accent-950);
   --ds-color-focus-ring: var(--ds-palette-accent-400);
-  --ds-color-selected-bg: var(--ds-palette-accent-950);
+  --ds-color-selected-bg: var(--ds-palette-accent-900);
   --ds-color-selected-indicator: var(--ds-palette-accent-400);
   --ds-color-highlight-bg: var(--ds-palette-highlight-900);
   --ds-color-danger-fg: var(--ds-palette-danger-300);
@@ -437,7 +437,7 @@
     --ds-color-accent-on-solid: var(--ds-palette-neutral-975);
     --ds-color-accent-subtle: var(--ds-palette-accent-950);
     --ds-color-focus-ring: var(--ds-palette-accent-400);
-    --ds-color-selected-bg: var(--ds-palette-accent-950);
+    --ds-color-selected-bg: var(--ds-palette-accent-900);
     --ds-color-selected-indicator: var(--ds-palette-accent-400);
     --ds-color-highlight-bg: var(--ds-palette-highlight-900);
     --ds-color-danger-fg: var(--ds-palette-danger-300);

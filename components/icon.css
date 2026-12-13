@@ -33,7 +33,7 @@
      round the icon's own box and takes no room, so a row keeps its height (P13.1): it is not a shadow (P13.11).
      In a muted row it is muted too. */
   .ds-icon--accent {
-    --_tile: var(--ds-color-selected-bg);
+    --_tile: var(--ds-color-accent-subtle);
     /* the tile starts at the text's edge, and the name after it stays clear of it */
     margin-inline: var(--ds-space-4) var(--ds-space-8);
     border-radius: var(--ds-radius-sm); /* with the tile's 4 px round it, an 8 px corner on 24 px */

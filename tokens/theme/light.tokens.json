@@ -100,8 +100,8 @@
         "$description": "Text and icons on accent.solid: at least 4.5:1 in every state (P8.1)."
       },
       "subtle": {
-        "$value": "{palette.accent.50}",
-        "$description": "Tinted accent background for low-emphasis use. Keep salient accents scarce (P7.4)."
+        "$value": "{palette.accent.100}",
+        "$description": "A light accent tint for small marks that are no state, such as the tile under a kind icon. Lighter than selected.bg (P7.4, P13.5)."
       }
     },
     "focus": {
@@ -112,12 +112,12 @@
     },
     "selected": {
       "bg": {
-        "$value": "{palette.accent.100}",
-        "$description": "Selected rows and items. Always paired with selected.indicator, never colour alone (P7.4, P8.3)."
+        "$value": "{palette.accent.200}",
+        "$description": "Selected rows, items and the current destination. The tint is the mark, with no bar beside it (owner decision 2026-12-13), so it differs in lightness from every page grey: the build checks the step (P7.4, P8.3)."
       },
       "indicator": {
         "$value": "{palette.accent.600}",
-        "$description": "The selection's second cue (bar, check or outline): at least 3:1 (P7.4, P8.1, P8.3)."
+        "$description": "The edge all the way round a control that is on: a toggle, a chip, the active option of a popup. At least 3:1 (P8.1, P13.13)."
       }
     },
     "highlight": {

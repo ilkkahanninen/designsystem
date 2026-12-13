@@ -230,17 +230,10 @@
       background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover));
     }
   }
-  /* Selected rows: a tint and a bar on the leading cell, which is square (P7.4, P8.3, P13.13). */
+  /* Selected rows: a tint over the whole row, which differs from the page in lightness. No bar goes
+     with it, and a row that is ticked has its tick as well (P7.4, P8.3, P13.13). */
   .ds-table > tbody > tr:has(> .ds-table__select input:checked) > *,
   .ds-table > tbody > tr:is([aria-selected="true"], [aria-current="true"]) > * { background-color: var(--ds-color-selected-bg); }
-  .ds-table > tbody > tr:has(> .ds-table__select input:checked) > :first-child,
-  .ds-table > tbody > tr:is([aria-selected="true"], [aria-current="true"]) > :first-child {
-    box-shadow: inset var(--ds-border-width-thick) 0 0 var(--ds-color-selected-indicator);
-  }
-  .ds-table > tbody > tr:has(> .ds-table__select input:checked) > :first-child:dir(rtl),
-  .ds-table > tbody > tr:is([aria-selected="true"], [aria-current="true"]) > :first-child:dir(rtl) {
-    box-shadow: inset calc(-1 * var(--ds-border-width-thick)) 0 0 var(--ds-color-selected-indicator);
-  }
 
   /* A cell that is edited in place: the editor fills the cell and keeps the row's height (P7.10).
      It reads as text until the pointer or the focus is on it. */

@@ -532,7 +532,7 @@ async function runTests() {
   check("selecting a row shows the count", summary.textContent === "1 sample selected" && shown(summary), summary.textContent);
   check("and announces it", status() === "1 sample selected", status());
   const sel = rowOf(1), other = rowOf(2);
-  check("the selected row has a tint and a straight bar (P7.4, P13.13)", getComputedStyle(sel.children[1]).backgroundColor !== getComputedStyle(other.children[1]).backgroundColor && getComputedStyle(sel.children[0]).boxShadow !== "none" && getComputedStyle(sel.children[0]).borderRadius === "0px");
+  check("the selected row has a tint over every cell and no bar (P7.4, P13.13)", [...sel.children].every((cell, i) => getComputedStyle(cell).backgroundColor !== getComputedStyle(other.children[i]).backgroundColor && getComputedStyle(cell).backgroundColor === getComputedStyle(sel.children[0]).backgroundColor) && getComputedStyle(sel.children[0]).boxShadow === "none" && parseFloat(getComputedStyle(sel.children[0]).borderInlineStartWidth) === 0);
   check("the header checkbox shows that some rows are selected", $("[data-ds-select-all]").indeterminate && !$("[data-ds-select-all]").checked);
   const order = rowIds();
   pick();
