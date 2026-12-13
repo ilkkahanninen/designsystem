@@ -149,6 +149,12 @@ And it added two things to try in the first slice of any app:
 - **Set a control from script and look at it.** A framework changes a select or a text box without an event. A component that listens for events shows the old value.
 - **Look at every list of records at phone width.** A table with an action in its last column passes the audit and hides the action off screen.
 
+Its last slice, a page with a drawing of its own, added three more:
+
+- **Data colours get one named exception.** A colour that is data, such as the light a schedule sets, is written inline, and the token check reports it. Allow it by selector with the reason, and build everything round it from tokens.
+- **Search the server for visible copy.** A list of events shows sentences the server wrote. The audit reads them on the page, but only in the states a screen shows.
+- **Delete the old layout in the slice that moves the last page.** Nothing loads it from then on, and the list of excused files ends empty.
+
 ## What a log holds
 
 One entry for each finding:

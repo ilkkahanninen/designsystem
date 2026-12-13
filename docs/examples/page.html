@@ -13,7 +13,7 @@
     const params = new URLSearchParams(location.search);
     document.documentElement.dataset.theme = params.get("theme") || "light";
     document.documentElement.dataset.density = params.get("density") || "comfortable";
-    window.demoView = params.get("view") === "sheet" ? "sheet" : "overview";
+    window.demoView = ["sheet", "mix"].includes(params.get("view")) ? params.get("view") : "overview";
   })();
 </script>
 </head>
@@ -29,6 +29,7 @@
   <ul class="ds-nav__list">
     <li><a class="ds-nav__item" href="?view=overview" data-view="overview"><svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#playlist"/></svg><span>Project</span></a></li>
     <li><a class="ds-nav__item" href="?view=sheet" data-view="sheet"><svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#book"/></svg><span>Sound sheet</span></a></li>
+    <li><a class="ds-nav__item" href="?view=mix" data-view="mix"><svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#volume"/></svg><span>Mix</span></a></li>
   </ul>
 </nav>
 <main class="ds-shell__main ds-page" id="main" tabindex="-1">
@@ -193,6 +194,115 @@
       </div>
     </div>
   </div>
+  <div data-view="mix" hidden>
+    <div class="ds-page">
+      <h1 id="mix">Mix</h1>
+      <form class="ds-form" id="mix-form" novalidate>
+        <div class="ds-field">
+          <label class="ds-field__label" for="mix-0">Kick</label>
+          <div class="ds-field__row">
+            <input class="ds-range" type="range" id="mix-0" name="level-0" min="0" max="100" value="84">
+            <output class="ds-range__value" for="mix-0">84 %</output>
+          </div>
+        </div>
+        <div class="ds-field">
+          <label class="ds-field__label" for="mix-1">Snare</label>
+          <div class="ds-field__row">
+            <input class="ds-range" type="range" id="mix-1" name="level-1" min="0" max="100" value="76">
+            <output class="ds-range__value" for="mix-1">76 %</output>
+          </div>
+        </div>
+        <div class="ds-field">
+          <label class="ds-field__label" for="mix-2">Hats</label>
+          <div class="ds-field__row">
+            <input class="ds-range" type="range" id="mix-2" name="level-2" min="0" max="100" value="58">
+            <output class="ds-range__value" for="mix-2">58 %</output>
+          </div>
+        </div>
+        <div class="ds-field">
+          <label class="ds-field__label" for="mix-3">Toms</label>
+          <div class="ds-field__row">
+            <input class="ds-range" type="range" id="mix-3" name="level-3" min="0" max="100" value="62">
+            <output class="ds-range__value" for="mix-3">62 %</output>
+          </div>
+        </div>
+        <div class="ds-field">
+          <label class="ds-field__label" for="mix-4">Bass</label>
+          <div class="ds-field__row">
+            <input class="ds-range" type="range" id="mix-4" name="level-4" min="0" max="100" value="80">
+            <output class="ds-range__value" for="mix-4">80 %</output>
+          </div>
+        </div>
+        <div class="ds-field">
+          <label class="ds-field__label" for="mix-5">Rubber bass</label>
+          <div class="ds-field__row">
+            <input class="ds-range" type="range" id="mix-5" name="level-5" min="0" max="100" value="71">
+            <output class="ds-range__value" for="mix-5">71 %</output>
+          </div>
+        </div>
+        <div class="ds-field">
+          <label class="ds-field__label" for="mix-6">Glass pad</label>
+          <div class="ds-field__row">
+            <input class="ds-range" type="range" id="mix-6" name="level-6" min="0" max="100" value="54">
+            <output class="ds-range__value" for="mix-6">54 %</output>
+          </div>
+        </div>
+        <div class="ds-field">
+          <label class="ds-field__label" for="mix-7">Tape choir</label>
+          <div class="ds-field__row">
+            <input class="ds-range" type="range" id="mix-7" name="level-7" min="0" max="100" value="49">
+            <output class="ds-range__value" for="mix-7">49 %</output>
+          </div>
+        </div>
+        <div class="ds-field">
+          <label class="ds-field__label" for="mix-8">Lead</label>
+          <div class="ds-field__row">
+            <input class="ds-range" type="range" id="mix-8" name="level-8" min="0" max="100" value="68">
+            <output class="ds-range__value" for="mix-8">68 %</output>
+          </div>
+        </div>
+        <div class="ds-field">
+          <label class="ds-field__label" for="mix-9">Arpeggio</label>
+          <div class="ds-field__row">
+            <input class="ds-range" type="range" id="mix-9" name="level-9" min="0" max="100" value="60">
+            <output class="ds-range__value" for="mix-9">60 %</output>
+          </div>
+        </div>
+        <div class="ds-field">
+          <label class="ds-field__label" for="mix-10">Noise sweep</label>
+          <div class="ds-field__row">
+            <input class="ds-range" type="range" id="mix-10" name="level-10" min="0" max="100" value="35">
+            <output class="ds-range__value" for="mix-10">35 %</output>
+          </div>
+        </div>
+        <div class="ds-field">
+          <label class="ds-field__label" for="mix-11">Vocal chops</label>
+          <div class="ds-field__row">
+            <input class="ds-range" type="range" id="mix-11" name="level-11" min="0" max="100" value="57">
+            <output class="ds-range__value" for="mix-11">57 %</output>
+          </div>
+        </div>
+        <div class="ds-field">
+          <label class="ds-field__label" for="mix-12">Reverb return</label>
+          <div class="ds-field__row">
+            <input class="ds-range" type="range" id="mix-12" name="level-12" min="0" max="100" value="42">
+            <output class="ds-range__value" for="mix-12">42 %</output>
+          </div>
+        </div>
+        <div class="ds-field">
+          <label class="ds-field__label" for="mix-13">Delay return</label>
+          <div class="ds-field__row">
+            <input class="ds-range" type="range" id="mix-13" name="level-13" min="0" max="100" value="38">
+            <output class="ds-range__value" for="mix-13">38 %</output>
+          </div>
+        </div>
+        <div class="ds-form__actions ds-page__bar">
+          <button type="submit" class="ds-button ds-button--primary">Save mix</button>
+          <button type="reset" class="ds-button">Revert</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </main>
 <div class="ds-shell__status">
   <div class="ds-status" data-ds-status>
@@ -213,7 +323,14 @@ const params = new URLSearchParams(location.search);
 const view = window.demoView;
 for (const el of document.querySelectorAll("main > [data-view]")) el.hidden = el.dataset.view !== view;
 for (const a of document.querySelectorAll(".ds-nav__item")) if (a.dataset.view === view) a.setAttribute("aria-current", "page");
-document.title = view === "sheet" ? "Sound sheet" : "Night drive";
+document.title = view === "sheet" ? "Sound sheet" : view === "mix" ? "Mix" : "Night drive";
+
+// The mix demo: the words follow each slider, and the page plays the server.
+const mix = document.getElementById("mix-form");
+const sayLevels = () => { for (const input of mix.querySelectorAll(".ds-range")) input.nextElementSibling.textContent = input.value === "0" ? "Off" : `${input.value} %`; };
+mix.addEventListener("input", sayLevels);
+mix.addEventListener("reset", () => setTimeout(sayLevels));
+mix.addEventListener("submit", (e) => { e.preventDefault(); document.querySelector("[data-ds-status] [role=status]").textContent = "Saved the mix."; });
 
 // ---------- self-test: open with ?test=1 and read the JSON in #json. Run it at several window widths.
 if (params.has("test")) document.fonts.ready.then(runTests).catch((e) => { document.getElementById("json").textContent = JSON.stringify({ error: String(e && e.stack || e) }); });
@@ -322,6 +439,25 @@ function runTests() {
     const ch = (el) => { const probe = document.createElement("span"); probe.textContent = "0"; el.append(probe); const w = box(probe).width; probe.remove(); return w; };
     check("text keeps the measure (P8.6)", bodies.every((b) => box(b).width <= 80 * ch(b) + 1), bodies.map((b) => Math.round(box(b).width / ch(b))).join(" "));
     check("a list in a description is plain lines", all(".ds-terms ul").every((ul) => getComputedStyle(ul).listStyleType === "none" && parseFloat(getComputedStyle(ul).paddingLeft) === 0));
+  }
+
+  if (view === "mix") {
+    const bar = root.querySelector(".ds-page__bar"), status = document.querySelector(".ds-shell__status"), main = document.querySelector("main");
+    const nav = document.querySelector(".ds-nav");
+    const form = root.querySelector("form");
+    check("the page is longer than the window, so the bar has something to stay over", document.documentElement.scrollHeight > innerHeight + 100, document.documentElement.scrollHeight);
+    scrollTo(0, 0);
+    check("at the top of a long page the Save bar is in view, right above the status line", near(box(bar).bottom, box(status).top) && box(bar).top >= 0, `${box(bar).bottom} against ${box(status).top}`);
+    check("the bar runs from edge to edge of the main area, with a rule over it", near(box(bar).left, box(main).left) && near(box(bar).right, box(main).right) && parseFloat(getComputedStyle(bar).borderTopWidth) === 1, `${box(bar).left} to ${box(bar).right} in ${box(main).left} to ${box(main).right}`);
+    check("its buttons keep the page's margin", near(box(bar.querySelector("button")).left, box(root.querySelector("h1")).left));
+    const covered = document.elementFromPoint(box(bar).left + 40, box(bar).top + box(bar).height / 2);
+    check("nothing is drawn over the bar's buttons", bar.contains(covered), covered?.className);
+    if (innerWidth < 600) check("in a compact window the bar clears the navigation bar too", box(bar).bottom <= box(nav).top + 1 && box(status).bottom <= box(nav).top + 1, `${box(bar).bottom}, ${box(nav).top}`);
+    const sliders = all(".ds-range");
+    check("every slider starts and ends at one edge", same(sliders.map((s) => box(s).left)) && same(sliders.map((s) => box(s).right)));
+    scrollTo(0, document.documentElement.scrollHeight);
+    check("at the end of the page the bar is the form's last line", near(box(bar).bottom, box(form).bottom) && box(bar).top > box(sliders.at(-1)).bottom - 1, `${box(bar).bottom} against ${box(form).bottom}`);
+    scrollTo(0, 0);
   }
 
   check("the page is as wide as the window", document.documentElement.scrollWidth <= innerWidth + 1, document.documentElement.scrollWidth);

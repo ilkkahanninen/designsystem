@@ -101,6 +101,25 @@ export async function runTests({ state, $ }) {
   quantise.blur();
   check("tooltip closes when focus leaves", !openTip());
 
+  // Slider (P5.1, P5.3, P8.1)
+  {
+    const css = (el) => getComputedStyle(el);
+    const level = $("x-range-level"), value = $("x-range-level-value"), warmth = $("x-range-warmth");
+    const box = level.getBoundingClientRect(), words = value.getBoundingClientRect();
+    const control = document.querySelector("main .ds-button").getBoundingClientRect().height;
+    check("a slider is a control high, so its whole row is the target (P5.3)", Math.abs(box.height - control) <= 0.5 && box.height >= 24, `${box.height} against ${control}`);
+    check("a slider draws its own track and thumb", css(level).appearance === "none" && css(level).backgroundColor === "rgba(0, 0, 0, 0)");
+    check("its value is said in words beside it, on the same line", value.textContent.trim() === "80 %" && words.left >= box.right && Math.abs(box.top + box.height / 2 - (words.top + words.height / 2)) <= 1, `${box.top + box.height / 2} against ${words.top + words.height / 2}`);
+    level.value = "35";
+    level.dispatchEvent(new Event("input", { bubbles: true }));
+    check("the words follow the thumb", value.textContent.trim() === "35 %", value.textContent);
+    level.value = "80";
+    level.dispatchEvent(new Event("input", { bubbles: true }));
+    check("the words keep their width as the number changes", parseFloat(css(value).minInlineSize) > 0 && css(value).fontVariantNumeric.includes("tabular-nums"));
+    check("a slider is no wider than a text box (P10.4)", box.width <= parseFloat(css(level).maxInlineSize) + 0.5 && css(level).maxInlineSize !== "none");
+    check("a scale is set on the track, and the slider itself has no fill (P13.11)", css(warmth).getPropertyValue("--range-scale").includes("gradient") && css(warmth).backgroundImage === "none");
+  }
+
   // Note (P8.3, P11.9, P13.14)
   {
     const css = (el) => getComputedStyle(el);

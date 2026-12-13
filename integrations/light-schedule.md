@@ -58,7 +58,7 @@ This log holds what the work found about the design system. It says nothing abou
 
 | Screen | Finding | Kind | Settled by |
 |---|---|---|---|
-| The form | A select had no arrow, because the page left the icon out of `ds-select`. It read as a text box, and the audit passed it | Audit should have caught it | A new check (I7) with a planted fault. On its first run it found the same slip in the reference page's own in-place example, which is fixed. Two templates of the first app have it too, to fix when its pin next moves |
+| The form | A select had no arrow, because the page left the icon out of `ds-select`. It read as a text box, and the audit passed it | Audit gap | A new check (I7) with a planted fault. On its first run it found the same slip in the reference page's own in-place example, which is fixed. Two templates of the first app have it too, to fix when its pin next moves |
 | Visual tests | A page with unsaved changes asks before it is left. The run stopped there: every screen after it failed with the browser not answering | Fault | The runner answers that question and waits until the page has been left. Any other dialog of the browser's own is dismissed |
 | The system's own tests | A motion test read a turning arrow once, 60 ms after the press. On a busy machine the turn had not started, and the test failed three runs in a row | Fault | The test samples every frame until the turn ends |
 | The form | The old page kept Save off until something changed, and showed errors in a notice above the buttons | App decision | Save is always on. A refused form has the error summary and a message at each field |
@@ -68,15 +68,43 @@ This log holds what the work found about the design system. It says nothing abou
 | The form | Delete asked through the browser's own confirm box | App decision | The system's dialog, with the verb on the button. It is not the destructive variant: a program is quick to make again (P2.10) |
 | The form | Results showed as notices in the page | App decision | The status line |
 
+### 4. The page with the drawn day
+
+One page shows the day as a lane of four steps with handles to drag, and under it each program's light through the same day with a handle for the brightness of each step. It also held the last of the old layout.
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| The step dialog | The system had no slider. The app used the browser's own, with a track of its own colours | Gap | A new Slider (`ds-range`): the browser's input with the system's track and thumb, a control high and 44 px under a finger, its value in words beside it, and one input for a scale drawn on the track. That input is `--range-scale`, with no `--ds-` in its name, because the build rejects a `--ds-` name that is not a token |
+| The page | Save sat in a bar of the app's own, held at the bottom with a fade behind it | Gap | `ds-page__bar`: the actions of a page that is saved as a whole stay in view, above the status line and the bottom navigation, with a rule from edge to edge. The example page gained a view with fourteen sliders and eight tests for it |
+| The step dialog | The dialog's rules covered a question before an action. This one edits one step | Gap | A rule: a short task on one thing may be a dialog, as a form whose one button says Done (P7.14) |
+| The day and the programs | The colour of the light at each step is data, set inline. The token check reports every stretch of it | App decision | One exception in the app's run, by name, with that reason. Everything drawn round the light (edges, handles, labels, marks) uses tokens |
+| The programs | A test dimmed the steps it was not showing. The step names on the dimmed light fell to 2.5:1, and the audit reported it on its first run | Fault | Nothing dims. The step on the lights has an edge all the way round, as a toggle that is on has |
+| Recent changes | The list shows texts the server writes. One had a semicolon and the light's settings were joined with centre dots. The audit reported both | Fault | The server's texts are reworded. Visible copy is also made far from the page |
+| The programs | On a phone the handle of the day's last stretch hung over the end of the track. Nothing overflowed the page, so the audit passed it | Gap | The handle stays inside the track at both ends. A check for it would fire on the flags above the lane, which belong outside it, so it is a line in the checklist (B17) |
+| The page, not paired | Each of seven programs repeated the error that a note at the top already gave. The audit passed it | Gap | A program's own error shows only when the trouble is its own. A check for repeated words would fire on rows that each say they are off, so it is a line in the checklist (K8) |
+| The programs | A brightness was a small pill to drag up and down, with a double click to type | App decision | A press opens a text box for the number. A mouse may still drag. A finger never drags, so the page scrolls under it. The handle is drawn 24 px high and is 44 px to a finger |
+| The day | Work day or free day, and which date to show, were two rows of pills of the app's own | App decision | Two toolbars of toggle buttons, and the browser's date box when another date is chosen |
+| The step dialog | Unlabelled number boxes with spinners, and a swatch in the title | App decision | Labelled fields with hints. Minutes are text boxes that bring up the number keys. The title is the step's name |
+| A program's test | A bordered box with a bar that filled as each step waited | App decision | Words, the progress bar and two buttons, with no box. The end is said in the status line, and a failure stays in the row as a note |
+| The programs | Each row carried a tag that said its scene was up to date | App decision | Dropped. A row has words only when something is out of the ordinary: off, fading or an error |
+| The page | Save and Revert were unavailable until something changed | App decision | Both are always on, and say so when nothing has changed (P10.9) |
+| The app | The old layout, stylesheet and font had no page left | App decision | Deleted in this slice, with the list of files the styles test excused |
+
 ### Tried and kept
 
 - **The scripts on markup that arrives late.** The shell, the forms, the combobox, the dialog and the status line all worked on pages a framework drew after load, with no call from the app.
 - **Autosave without htmx.** The three events on the field that changed were enough.
 - **The confirm dialog from script.**
+- **The app's own styles test on drawing code.** It refused seven things in the new lane and tracks before any screen ran: variables of the app's own without the private prefix, a worked-out radius and an inherited one.
+- **The dialog with a form inside.** The browser's own dialog, the system's class and `method="dialog"` were enough for a task with seven fields.
 
 ## Left open
 
-- **The rest of the app:** the page with the drawn day track.
+- **One of several, as buttons.** The app chooses the kind of day and the date with toggle buttons in a toolbar. The system has no control for a choice of one among a few that looks like buttons.
+- **A handle on a drawing.** The lane's start handles and the tracks' brightness handles are the app's own, built from tokens. The system has no handle to offer.
+- **A number field.** Minutes and percentages are text boxes with the number keys. The system has no rule for steppers.
+- **States no screen shows:** a program with an error of its own, and a test that failed.
+- **The image build.** It has not been run since the design system became a folder it copies.
 - **A status message with an action.** Undo after an action lives in the row it belongs to, because the status line holds words only.
 - **A date field.** The app uses the browser's own date box at a width of its own. The system has no rule for dates yet.
 - **Touch on a device.** The emulation measures sizes. It does not show a stuck hover or an on-screen keyboard.

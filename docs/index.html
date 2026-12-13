@@ -54,6 +54,7 @@
 <li><a href="#edit-in-place-and-completion">Edit in place and Completion</a></li>
 <li><a href="#error-message-and-error-summary">Error message and Error summary</a></li>
 <li><a href="#radio-group-and-checkbox">Radio group and Checkbox</a></li>
+<li><a href="#slider">Slider</a></li>
 <li><a href="#combobox">Combobox</a></li>
 <li><a href="#tooltip">Tooltip</a></li>
 <li><a href="#status-region">Status region</a></li>
@@ -481,6 +482,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td><a href="#error-message-and-error-summary">Error message and Error summary</a></td><td><code>field.css</code>, <code>error-summary.css</code>, <code>forms.js</code></td><td>P8.3, P9.7, P10.2, P10.3</td></tr>
 <tr><td><a href="#autosave">Autosave</a></td><td><code>field.css</code>, <code>autosave.js</code></td><td>P1.5, P2.9, P4.3, P4.5</td></tr>
 <tr><td><a href="#radio-group-and-checkbox">Radio group and Checkbox</a></td><td><code>choice.css</code></td><td>P5.3, P10.6</td></tr>
+<tr><td><a href="#slider">Slider</a></td><td><code>range.css</code></td><td>P5.3, P8.1, P10.4</td></tr>
 <tr><td><a href="#combobox">Combobox</a></td><td><code>combobox.css</code>, <code>combobox.js</code></td><td>P10.6</td></tr>
 <tr><td><a href="#tooltip">Tooltip</a></td><td><code>tooltip.css</code>, <code>tooltip.js</code></td><td>P6.1, P9.3</td></tr>
 <tr><td><a href="#app-shell">App shell</a></td><td><code>shell.css</code></td><td>P1.5, P7.7, P7.11, P7.13</td></tr>
@@ -1031,6 +1033,52 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong>Preselect an option only when it serves the user</strong> (P3.5). Never preselect an opt-in.</li>
 <li>These are native inputs, so the arrow keys, Space and form submission work as they always do. A “partly on” checkbox is the native <code>indeterminate</code> property.</li>
 </ul>
+<h3 id="slider">Slider</h3>
+<div class="ref-example" data-example="range">
+<div class="example">
+  <p class="caption">A level set by feel, with the value in words beside it.</p>
+  <form class="ds-form" id="x-range" novalidate>
+    <div class="ds-field">
+      <label class="ds-field__label" for="x-range-level">Level</label>
+      <div class="ds-field__row">
+        <input class="ds-range" type="range" id="x-range-level" name="level" min="0" max="100" value="80">
+        <output class="ds-range__value" for="x-range-level" id="x-range-level-value">80 %</output>
+      </div>
+    </div>
+    <div class="ds-field">
+      <label class="ds-field__label" for="x-range-warmth">Colour temperature</label>
+      <p class="ds-field__hint" id="x-range-warmth-hint">The track shows the colour at each point</p>
+      <div class="ds-field__row">
+        <input class="ds-range" type="range" id="x-range-warmth" name="warmth" min="2000" max="6500" step="100" value="2700" aria-describedby="x-range-warmth-hint"
+               style="--range-scale: linear-gradient(90deg, rgb(255 138 18), rgb(255 180 107), rgb(255 209 163), rgb(255 228 206), rgb(255 243 239), rgb(255 249 253))">
+        <output class="ds-range__value" for="x-range-warmth" id="x-range-warmth-value">2700 K</output>
+      </div>
+    </div>
+    <div class="ds-field">
+      <label class="ds-field__label" for="x-range-off">Send to reverb</label>
+      <div class="ds-field__row">
+        <input class="ds-range" type="range" id="x-range-off" min="0" max="100" value="0" disabled>
+        <output class="ds-range__value" for="x-range-off">Off</output>
+      </div>
+    </div>
+  </form>
+</div>
+</div>
+<pre class="ref-code" data-language="html" tabindex="0"><code>&lt;div class="ds-field"&gt;
+  &lt;label class="ds-field__label" for="level"&gt;Level&lt;/label&gt;
+  &lt;div class="ds-field__row"&gt;
+    &lt;input class="ds-range" type="range" id="level" name="level" min="0" max="100" value="80"&gt;
+    &lt;output class="ds-range__value" for="level"&gt;80 %&lt;/output&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<p>The native range input, with its own keys: the arrow keys, Page Up, Page Down, Home and End.</p>
+<ul>
+<li><strong>For a value set by feel,</strong> such as a level or a colour temperature. A number that has to be exact is a text box (P10.4).</li>
+<li><strong>The value is said in words beside it,</strong> in an <code>output</code> that your code updates. The thumb’s place alone says little.</li>
+<li><strong>The whole row of it is the target.</strong> The input is a control high, and 44 px under a coarse pointer, while the track stays thin (P5.3).</li>
+<li><strong><code>--range-scale</code> paints the track</strong> where its colours are the values themselves, as on a scale of colour temperatures. It is set in a <code>style</code> attribute, and it is the one input a component takes this way: the <code>--ds-</code> names are tokens only. A track painted for looks is decoration (P13.11).</li>
+<li>The track keeps an edge all the way round, so it shows on any scale (P8.1).</li>
+</ul>
 <h3 id="combobox">Combobox</h3>
 <div class="ref-example" data-example="combobox">
 <div class="example">
@@ -1222,6 +1270,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <tr><td>Large and up, from 1200 px</td><td>A list at the side, icon beside label</td><td>The same</td></tr>
 </tbody></table></div>
 <ul>
+<li><strong>A page that is saved as a whole keeps its Save in view.</strong> Its form’s actions are <code>&lt;div class="ds-form__actions ds-page__bar"&gt;</code>, the last thing in the form. While the form is longer than the window the bar stays above the status line, with a rule over it, and it lets go where the form ends. A page that saves by itself needs no bar (P2.9).</li>
 <li><strong>The page’s heading and its own actions</strong> share <code>ds-page__header</code>: the heading, or the form that holds a title field, then <code>ds-page__actions</code>. On a narrow page the actions go under the heading.</li>
 <li><strong>A section of a page</strong> is <code>ds-page__section</code> inside <code>ds-page</code>: its heading, then its content, close together. Sections sit further apart than a heading sits from its content, so each heading reads with what it heads (P7.1, P7.2).</li>
 <li><strong>A section’s own action,</strong> such as Create, goes at the end of its heading’s line: wrap the heading and the action in <code>ds-page__section-header</code> (P7.3). Every section then has the same two edges, and the page is one row shorter for each section.</li>
@@ -1622,6 +1671,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <p>The native <code>dialog</code> element, opened as a modal. It moves focus inside, keeps Tab inside, closes on Escape and returns focus to the control that opened it (P11.4) [apg-dialog-2026].</p>
 <ul>
 <li><strong>Use a dialog only for a decision that can’t wait</strong> (P11.1). Everything else goes to the status region.</li>
+<li><strong>A short task on one thing may be a dialog too</strong> (P7.14): the settings of one item in a drawing, changed and closed in a moment. It is a form with <code>method="dialog"</code>, its changes show behind it as they are made, and its one button says Done. Settings that stay open while the user works are a pane beside the content.</li>
 <li><strong>Confirm only what can’t be undone</strong> (P2.5). A routine delete asks nothing and can be undone instead (P2.3).</li>
 <li><strong>The title names the action and the object.</strong> The text says what is lost.</li>
 <li><strong>Buttons are named for the outcome,</strong> never Yes and No. The safe one has <code>autofocus</code> (P2.5).</li>

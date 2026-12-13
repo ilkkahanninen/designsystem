@@ -79,6 +79,7 @@ P13.1: alignment to one grid, and a clear reading sequence.
 - [ ] **B13 Measure.** A rule, a border or a divider is one whole pixel wide or two, and sharp. A soft or doubled line means a box at a fraction of a pixel (A3) or two borders stacked (G5).
 - [ ] **B14 Measure.** Rules end where the content ends, or run the full width of the pane. A rule that stops a few pixels short of its neighbour is a fault.
 - [ ] **B16 Script.** Tables that follow each other down a page start and end at the same edges, and their first column is one width (`ds-table--lead`, P7.16). The audit reports tables that end at different edges.
+- [ ] **B17 Look.** A handle or a label drawn on a track or a chart stays inside it at every width, the two ends included.
 - [ ] **B15 Look.** The reading order is clear without thought: title, then the main content, then actions. Nothing pulls the eye first that should be read last.
 
 ## C. Spacing and grouping
@@ -211,6 +212,7 @@ How the words look on the screen. Whether they are the right words is P9.
 - [ ] **K5 Look.** No copy names the system's internals: a framework, a server state, a database field (P9.12).
 - [ ] **K6 Measure.** Parallel things are worded in parallel: every button a verb, every menu item the same form, every column heading a noun.
 - [ ] **K7 Measure.** Capitalisation and end punctuation are consistent: no full stop on labels, buttons or headings, one on every sentence of body copy.
+- [ ] **K8 Look.** A message about the whole page is said once, at the top. It isn't repeated under every row it touches.
 
 ## L. Every theme, density and width
 

@@ -1,0 +1,95 @@
+/* Slider: the native range input, for a value set by feel.
+
+   <div class="ds-field">
+     <label class="ds-field__label" for="level">Level</label>
+     <div class="ds-field__row">
+       <input class="ds-range" type="range" id="level" name="level" min="0" max="100" value="80">
+       <output class="ds-range__value" for="level">80 %</output>
+     </div>
+   </div>
+
+   The input is a control high, so the whole row of it is the target (P5.3). What is drawn is a thin
+   track and a round thumb. `--range-scale` paints the track where its colours are the values
+   themselves, as on a scale of colour temperatures. */
+
+@layer ds.components {
+  .ds-range {
+    --_thumb: calc(var(--ds-control-height) / 2);
+    --_track: var(--ds-space-4);
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: calc(30 * 1ch + 2 * var(--ds-control-pad-inline)); /* as wide as a text box (P10.4) */
+    block-size: var(--ds-control-height);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-control); /* the focus ring's shape */
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  /* The track keeps an edge all the way round. A scale's own colours may lack the contrast that
+     shows where the track is (P8.1). */
+  .ds-range::-webkit-slider-runnable-track {
+    block-size: var(--_track);
+    border-radius: var(--ds-radius-full);
+    background: var(--range-scale, var(--ds-color-border-control));
+    box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-border-control);
+  }
+  .ds-range::-moz-range-track {
+    block-size: var(--_track);
+    border-radius: var(--ds-radius-full);
+    background: var(--range-scale, var(--ds-color-border-control));
+    box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-border-control);
+  }
+
+  /* The thumb is pressed and dragged, so it is lifted as a button is (P13.11). */
+  .ds-range::-webkit-slider-thumb {
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: var(--_thumb);
+    block-size: var(--_thumb);
+    margin-block-start: calc((var(--_track) - var(--_thumb)) / 2);
+    border: var(--ds-border-width-thin) solid var(--ds-color-fg-default);
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-bg-raised);
+    box-shadow: var(--ds-shadow-control);
+  }
+  .ds-range::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: var(--_thumb);
+    block-size: var(--_thumb);
+    border: var(--ds-border-width-thin) solid var(--ds-color-fg-default);
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-bg-raised);
+    box-shadow: var(--ds-shadow-control);
+  }
+  .ds-range:active::-webkit-slider-thumb { box-shadow: none; }
+  .ds-range:active::-moz-range-thumb { box-shadow: none; }
+
+  .ds-range:disabled { cursor: not-allowed; }
+  .ds-range:disabled::-webkit-slider-runnable-track { background: var(--ds-color-bg-sunken); box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-border-divider); }
+  .ds-range:disabled::-moz-range-track { background: var(--ds-color-bg-sunken); box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-border-divider); }
+  .ds-range:disabled::-webkit-slider-thumb { border-color: var(--ds-color-fg-disabled); box-shadow: none; }
+  .ds-range:disabled::-moz-range-thumb { border-color: var(--ds-color-fg-disabled); box-shadow: none; }
+
+  /* The value in words, beside the track. It keeps its width, so the track doesn't move as the
+     number grows a digit. */
+  .ds-range__value {
+    flex: none;
+    align-self: center;
+    min-inline-size: 6ch;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .ds-field__row > .ds-range { flex: 1 1 8rem; }
+
+  @media (pointer: coarse) {
+    .ds-range {
+      --_thumb: var(--ds-target-min);
+      block-size: var(--ds-target-touch);
+    }
+  }
+}

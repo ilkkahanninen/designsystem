@@ -71,6 +71,12 @@ document.addEventListener("click", (e) => {
   if ("announce" in b.dataset) announce(b.dataset.announce, { level: b.dataset.level, tone: b.dataset.tone });
 });
 
+// ---------- the slider demo: the value in words follows the thumb
+for (const [id, unit] of [["x-range-level", " %"], ["x-range-warmth", " K"]]) {
+  const input = document.getElementById(id);
+  input?.addEventListener("input", () => { document.getElementById(`${id}-value`).textContent = input.value + unit; });
+}
+
 // ---------- the form demo. This page plays the server: it validates on submit and shows the form again.
 const $ = (id) => document.getElementById(id);
 $("c-tracks").indeterminate = true;

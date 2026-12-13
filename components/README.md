@@ -16,6 +16,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 | [Error message and Error summary](#error-message-and-error-summary) | `field.css`, `error-summary.css`, `forms.js` | P8.3, P9.7, P10.2, P10.3 |
 | [Autosave](#autosave) | `field.css`, `autosave.js` | P1.5, P2.9, P4.3, P4.5 |
 | [Radio group and Checkbox](#radio-group-and-checkbox) | `choice.css` | P5.3, P10.6 |
+| [Slider](#slider) | `range.css` | P5.3, P8.1, P10.4 |
 | [Combobox](#combobox) | `combobox.css`, `combobox.js` | P10.6 |
 | [Tooltip](#tooltip) | `tooltip.css`, `tooltip.js` | P6.1, P9.3 |
 | [App shell](#app-shell) | `shell.css` | P1.5, P7.7, P7.11, P7.13 |
@@ -332,6 +333,28 @@ The server validates every submit and renders the errors. This is the whole flow
 - **Preselect an option only when it serves the user** (P3.5). Never preselect an opt-in.
 - These are native inputs, so the arrow keys, Space and form submission work as they always do. A "partly on" checkbox is the native `indeterminate` property.
 
+## Slider
+
+<!-- example: range -->
+
+```html
+<div class="ds-field">
+  <label class="ds-field__label" for="level">Level</label>
+  <div class="ds-field__row">
+    <input class="ds-range" type="range" id="level" name="level" min="0" max="100" value="80">
+    <output class="ds-range__value" for="level">80 %</output>
+  </div>
+</div>
+```
+
+The native range input, with its own keys: the arrow keys, Page Up, Page Down, Home and End.
+
+- **For a value set by feel,** such as a level or a colour temperature. A number that has to be exact is a text box (P10.4).
+- **The value is said in words beside it,** in an `output` that your code updates. The thumb's place alone says little.
+- **The whole row of it is the target.** The input is a control high, and 44 px under a coarse pointer, while the track stays thin (P5.3).
+- **`--range-scale` paints the track** where its colours are the values themselves, as on a scale of colour temperatures. It is set in a `style` attribute, and it is the one input a component takes this way: the `--ds-` names are tokens only. A track painted for looks is decoration (P13.11).
+- The track keeps an edge all the way round, so it shows on any scale (P8.1).
+
 ## Combobox
 
 <!-- example: combobox -->
@@ -496,6 +519,7 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
 | Medium and expanded | A rail at the side, icon above label | The same |
 | Large and up, from 1200 px | A list at the side, icon beside label | The same |
 
+- **A page that is saved as a whole keeps its Save in view.** Its form's actions are `<div class="ds-form__actions ds-page__bar">`, the last thing in the form. While the form is longer than the window the bar stays above the status line, with a rule over it, and it lets go where the form ends. A page that saves by itself needs no bar (P2.9).
 - **The page's heading and its own actions** share `ds-page__header`: the heading, or the form that holds a title field, then `ds-page__actions`. On a narrow page the actions go under the heading.
 - **A section of a page** is `ds-page__section` inside `ds-page`: its heading, then its content, close together. Sections sit further apart than a heading sits from its content, so each heading reads with what it heads (P7.1, P7.2).
 - **A section's own action,** such as Create, goes at the end of its heading's line: wrap the heading and the action in `ds-page__section-header` (P7.3). Every section then has the same two edges, and the page is one row shorter for each section.
@@ -839,6 +863,7 @@ The ARIA Authoring Practices toolbar [aria-apg-2026]: one stop in the Tab order.
 The native `dialog` element, opened as a modal. It moves focus inside, keeps Tab inside, closes on Escape and returns focus to the control that opened it (P11.4) [apg-dialog-2026].
 
 - **Use a dialog only for a decision that can't wait** (P11.1). Everything else goes to the status region.
+- **A short task on one thing may be a dialog too** (P7.14): the settings of one item in a drawing, changed and closed in a moment. It is a form with `method="dialog"`, its changes show behind it as they are made, and its one button says Done. Settings that stay open while the user works are a pane beside the content.
 - **Confirm only what can't be undone** (P2.5). A routine delete asks nothing and can be undone instead (P2.3).
 - **The title names the action and the object.** The text says what is lost.
 - **Buttons are named for the outcome,** never Yes and No. The safe one has `autofocus` (P2.5).

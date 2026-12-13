@@ -37,6 +37,8 @@ const RUNS = [
   ),
   ...[500, 900, 1300, 1700].flatMap((width) => ["overview", "sheet"].map((view) => [`examples/page.html?test=1&view=${view}`, width, 800])),
   ["examples/page.html?test=1&view=overview&theme=dark&density=compact", 1700, 800],
+  ...[500, 1300].map((width) => ["examples/page.html?test=1&view=mix", width, 700]),
+  ["examples/page.html?test=1&view=mix&theme=dark&density=compact", 900, 500],
   ["examples/page.html?test=1&view=overview", 2560, 1200],
   ["examples/tools.html?test=1", 1300, 800],
   ["examples/tools.html?test=1", 1300, 460],
@@ -65,6 +67,7 @@ const TOUCH = [
   },
   { name: "page-overview", path: "/docs/examples/page.html?view=overview", enforced: true },
   { name: "page-sheet", path: "/docs/examples/page.html?view=sheet", enforced: true },
+  { name: "page-mix", path: "/docs/examples/page.html?view=mix", enforced: true },
   ...["page", "tool"].flatMap((shell) =>
     ["section=songs", "section=songs&song=3", "section=samples"].map((screen, i) => ({ name: `layout-${shell}-${i}`, path: `/docs/examples/layout.html?shell=${shell}&${screen}`, enforced: true })),
   ),

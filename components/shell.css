@@ -119,6 +119,28 @@
   .ds-page > :is(p, ul, ol, dl) { max-inline-size: var(--ds-text-measure-max); }
   /* The page's heading with the page's own actions beside it. The heading takes the room, the actions
      keep to the end, and on a narrow page they go under it. */
+  /* A page that is saved as a whole: its form's actions stay in view while the form is longer than
+     the window (P5.7). The bar sits above the status line, which is a control high, and above the
+     navigation bar of a compact window. It lets go where the form ends.
+       <div class="ds-form__actions ds-page__bar">…</div> */
+  .ds-page__bar {
+    position: sticky;
+    inset-block-end: calc(var(--ds-control-height) + var(--ds-border-width-thin));
+    z-index: 1; /* under the shell's bars, level with a table's header */
+    margin-inline: calc(-1 * var(--ds-layout-margin));
+    justify-self: stretch;
+    max-inline-size: none; /* wider than the form it ends: the rule runs to the edges of the main area */
+    padding: var(--ds-space-12) var(--ds-layout-margin);
+    border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+    background: var(--ds-color-bg-canvas);
+  }
+  .ds-shell--tool .ds-page__bar { inset-block-end: 0; } /* a tool's panes scroll, and the status line is outside them */
+  @media not (min-width: 37.5em) {
+    .ds-shell:not(.ds-shell--tool):has(> .ds-nav) .ds-page__bar {
+      inset-block-end: calc(var(--ds-control-height) + var(--ds-border-width-thin) + var(--_bar-size) + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
   .ds-page__header {
     display: flex;
     flex-wrap: wrap;
