@@ -25,6 +25,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 | [List-detail](#list-detail) | `panes.css` | P2.8, P7.15 |
 | [Supporting pane](#supporting-pane) | `panes.css`, `panes.js` | P7.8, P7.14, P7.15 |
 | [Status region](#status-region) | `status.css`, `status.js` | P1.5, P4.5, P11.2, P11.8 |
+| [Note](#note) | `note.css` | P8.3, P11.8, P11.9, P13.14 |
 | [Shortcuts and the shortcut overlay](#shortcuts-and-the-shortcut-overlay) | `keys.js`, `dialog.css` | P1.4, P6.1 |
 | [Menu and Context menu](#menu-and-context-menu) | `menu.css`, `menu.js` | P5.6, P6.1, P6.4, P6.6 |
 | [Toolbar](#toolbar) | `toolbar.css`, `toolbar.js` | P5.7, P6.4, P6.9 |
@@ -428,6 +429,33 @@ HX-Trigger: {"ds:announce": {"message": "Song saved", "tone": "success"}}
 - Validation errors don't go here: they go next to the field and into the error summary (P10, the forms components).
 - Whether htmx swaps are announced reliably this way on each screen reader is not tested yet ([gap #5](../research/gaps.md#1-test-it-ourselves)).
 
+## Note
+
+<!-- example: note -->
+
+```html
+<div class="ds-note" data-tone="warning">
+  <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#alert-triangle"/></svg>
+  <div class="ds-note__body">
+    <p>Nothing plays “Glass pad” yet, so editing it changes no song.</p>
+    <p><a href="/songs">Add it to a song</a></p>
+  </div>
+</div>
+```
+
+Something the user should know while they are on this page, said in the page.
+
+- **A note is a standing condition, not an event.** It is there when the page arrives and stays while it is true. What just happened goes to the [status region](#status-region) (P11.8). A field's error goes beside the field and into the error summary (P11.9).
+- **It sits where it applies:** above the content of the page it is about, or inside the one section it is about.
+- **One at the top of a page at most** (P11.9). Several things of one kind are lines of a list in one note.
+- **The icon and the words carry the tone** (P8.3): `info` (the default, `info-circle`), `success` (`circle-check`), `warning` (`alert-triangle`) and `danger` (`alert-circle`). The text stays in the text colour, so it reads as easily as the page around it.
+- **No box, tint or bar** (P13.13, P13.14). The icon in the margin sets it off, and its lines start at one edge.
+- **Say the way out** when there is one, as a link or a button on a line of its own after the message.
+- **It has no live role.** A note that appears because of something the user did is also announced through the status region.
+- **A page with nothing to show yet** says so in a note where the content will be, such as a page that needs a set-up step first.
+
+No source in the research map tests a note without a box against one with. The form follows the field error, which is an icon and words.
+
 ## App shell
 
 See it running in the [layout screen](../docs/examples/layout.html): the shell around the page, as a page or as a tool.
@@ -643,6 +671,7 @@ The behaviour is the same in every app (P7.15), and it is all CSS:
 - **A list is also for other rows of things,** outside list-detail:
   - `ds-list__row` holds a row and one action of its own, such as an icon button that removes it. Where the row is not the way to open the thing, its `ds-list__item` is a `span` with an ordinary link inside, which looks like a link.
   - A row that does something instead of leading somewhere is a `button class="ds-list__item"`.
+  - On a page, outside any pane, a list is at most as wide as a fixed pane, so a row's action stays near its name (P7.1). Use it for a few records with one action each, where a table's action column would not fit a phone.
   - `ds-list__label` names a group of rows: a heading, at the level that fits the page, before that group's own list.
 - **The back button is a link to the list,** labelled with the list's name.
 - **The empty state** is `<div class="ds-empty"><p>No song selected</p></div>` in the detail pane's body.
@@ -902,7 +931,7 @@ Designed around four tasks: find, compare, open or edit one row, and act on reco
   - Each table fills its column, so all of them start and end at the same two edges.
   - The first column, the row's name, has the same width in every table. The other columns are as wide as their content, so the data stays close to the names (P7.1).
   - The row rules run on to the table's edge.
-  - In `ds-page__aside` the name takes the room and wraps when it has to.
+  - In `ds-page__aside` the name takes the room and wraps when it has to. Beside the content, from 1600 px, that holds for a table of two columns as well, so a long second column never pushes the table past the window (P1.6). Under the content such a table keeps the shared name width.
 - **A table of one column is a list** (`ds-table--list`): its section's heading names it, so the column's header is kept for screen readers and hidden from view (P9.14).
 - **`ds-table--fit`** makes a single table of a few short columns as wide as they need. Use it for a table that stands alone in running text. Tables that follow each other take `ds-table--lead`: tables of different widths give a page a ragged edge.
 - **A row is one line.** A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). `ds-table--wrap` is for tables of longer text: its cells wrap and align to the top. `ds-table--flush` drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.
@@ -912,6 +941,7 @@ Designed around four tasks: find, compare, open or edit one row, and act on reco
   - The count stays visible and is announced (P7.5). Controls with `data-ds-needs-selection` are unavailable while nothing is selected.
   - A selected row has a tint and a bar on its leading edge (P7.4). A row with `aria-current="true"` looks the same: the one row the page is about, such as the current session.
 - **Columns** keep their order (P6.4). A `menuitemcheckbox` with `data-ds-col-toggle="samples:size"` shows and hides one, and the choice is remembered (P2.8). Rows that arrive later are covered too.
+- **A setting for each row,** such as a list of things to turn on and off, is a tick box with its label in the row's first cell: `<th scope="row"><label class="ds-choice">…</label></th>`. The row keeps its height.
 - **A row that matters less now,** such as an archived record, is `ds-table__row--muted`. Say why in a cell or in the name too (P8.3).
 - **A row that belongs to the row above it** is `ds-table__row--child`: its first cell starts one step in.
 - **Editing in place:** put an `input` with class `ds-table__input` and its own `aria-label` in the cell. It fills the cell, keeps the row's height and covers no other row (P7.10). Saving is the app's.
@@ -975,10 +1005,11 @@ Automated, in Chrome on macOS. `node scripts/test-components.mjs` runs every sel
 
 - **The build** (`node scripts/build-components.mjs --check`): every token exists, there are no colour values, properties are logical, classes are `ds-*` and all rules are layered. Ten planted faults were all reported.
 - **Contrast:** every colour pair the components use is in [`tokens/contrast.json`](../tokens/contrast.json), and passes in both themes with all eight accents.
-- **Behaviour** ([`docs/index.html?test=1`](../docs/index.html), 153 checks, in both themes and densities):
+- **Behaviour** ([`docs/index.html?test=1`](../docs/index.html), 158 checks, in both themes and densities):
   - names, minimum sizes in both densities, icon size and stroke
   - tooltip timing, placement, flipping, hovering, Escape, press, touch, keyboard focus and scrolling
   - status and alert messages, the event route, focus, clearing
+  - notes: the tone in the icon, plain words, no box, the icon on the first line, one edge for the lines
   - the busy spinner
   - fields: labels, legends, order, widths, heights in both densities, error marking
   - radios and checkboxes: size, marks, the row as hit area

@@ -101,6 +101,22 @@ export async function runTests({ state, $ }) {
   quantise.blur();
   check("tooltip closes when focus leaves", !openTip());
 
+  // Note (P8.3, P11.9, P13.14)
+  {
+    const css = (el) => getComputedStyle(el);
+    const note = $("x-note-warning"), icon = note.querySelector(".ds-icon"), words = note.querySelector("p");
+    const plain = $("x-note-info").querySelector(".ds-icon"), bad = $("x-note-danger").querySelector(".ds-icon");
+    const body = css(document.body).color;
+    check("a note's icon carries the tone and its words stay in the text colour", css(icon).color !== body && css(words).color === body && css(plain).color !== css(icon).color && css(bad).color !== css(icon).color, `${css(icon).color}, ${css(words).color}`);
+    check("a note is no box: no border, background, radius or shadow", css(note).borderTopWidth === "0px" && css(note).backgroundColor === "rgba(0, 0, 0, 0)" && css(note).borderRadius === "0px" && css(note).boxShadow === "none");
+    const line = words.getBoundingClientRect(), box = icon.getBoundingClientRect();
+    const lineHeight = parseFloat(css(words).lineHeight);
+    check("the icon sits in the middle of the first line", Math.abs(box.top + box.height / 2 - (line.top + lineHeight / 2)) <= 0.5, `${box.top + box.height / 2} against ${line.top + lineHeight / 2}`);
+    const lines = [...$("x-note-info").querySelectorAll("li")].map((li) => li.getBoundingClientRect().left);
+    check("the lines of a note start at one edge, past the icon", new Set(lines).size === 1 && lines[0] > plain.getBoundingClientRect().right);
+    check("a note keeps the measure", note.getBoundingClientRect().width <= parseFloat(css(note).maxInlineSize) + 0.5 && css(note).maxInlineSize !== "none");
+  }
+
   // Status region (P1.5)
   const region = document.querySelector("[data-ds-status]"), status = region.querySelector('[role="status"]'), alert = region.querySelector('[role="alert"]');
   check("status region is present and empty at load", status.textContent === "" && alert.textContent === "");

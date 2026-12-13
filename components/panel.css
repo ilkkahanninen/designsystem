@@ -42,6 +42,8 @@
     justify-items: start;
   }
   .ds-panel__body > * { min-inline-size: 0; max-inline-size: 100%; }
+  /* A list fills the panel, so its rows' actions share one edge. */
+  .ds-panel__body > .ds-list { justify-self: stretch; }
 
   /* The heading of a panel that folds: the whole row is the target (P5.3). The arrow turns when it is open. */
   /* The arrow follows the heading, so a folding panel's heading starts at the same edge as every

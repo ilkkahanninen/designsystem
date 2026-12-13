@@ -198,6 +198,9 @@
     padding: 0;
     list-style: none;
   }
+  /* On a page a list has the whole column to itself. It keeps to a pane's width, so a row's own
+     action stays near the row's name (P7.1). */
+  .ds-page .ds-list:not(.ds-pane .ds-list) { max-inline-size: calc(var(--ds-pane-width-fixed) + 2 * var(--ds-space-8)); }
   /* A scrolling pane with no padding has no room for that. */
   .ds-shell--tool .ds-panes:not(.ds-panes--flush) .ds-list { margin-inline: 0; }
   /* Edge to edge, a row is a band the full width of its pane, and the selection's bar sits at the

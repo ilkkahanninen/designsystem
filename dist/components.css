@@ -999,6 +999,53 @@
   }
 }
 
+/* Note: something the user should know while they are on this page, said in the page (P11.8, P11.9).
+
+   <div class="ds-note" data-tone="warning">
+     <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#alert-triangle"/></svg>
+     <div class="ds-note__body">
+       <p>Nothing plays “Glass pad” yet, so editing it changes no song.</p>
+       <p><a href="/songs">Add it to a song</a></p>
+     </div>
+   </div>
+
+   It is a standing condition, not an event: what just happened goes to the status region, and a
+   field's error goes beside the field. The icon and the words carry the tone (P8.3). A note has no
+   box, tint or bar (P13.13, P13.14). */
+
+@layer ds.components {
+  .ds-note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-gap-inline);
+    max-inline-size: var(--ds-text-measure-max);
+  }
+
+  /* centred on the first line, on a whole pixel */
+  .ds-note > .ds-icon {
+    flex: none;
+    margin-block-start: calc((var(--ds-text-line-ui) - var(--ds-icon-size)) / 2);
+    color: var(--ds-color-info-fg);
+  }
+  .ds-note[data-tone="success"] > .ds-icon { color: var(--ds-color-success-fg); }
+  .ds-note[data-tone="warning"] > .ds-icon { color: var(--ds-color-warning-fg); }
+  .ds-note[data-tone="danger"] > .ds-icon { color: var(--ds-color-danger-fg); }
+
+  /* Several things to say are lines of one note, each starting at the same edge. */
+  .ds-note__body {
+    display: grid;
+    gap: var(--ds-gap-related);
+    min-inline-size: 0;
+  }
+  .ds-note__body > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--ds-gap-related);
+  }
+}
+
 /* App shell: header, navigation, content and the status line (P7.11). Markup and rules: components/README.md.
 
    <body class="ds-shell">
@@ -1673,6 +1720,9 @@
     padding: 0;
     list-style: none;
   }
+  /* On a page a list has the whole column to itself. It keeps to a pane's width, so a row's own
+     action stays near the row's name (P7.1). */
+  .ds-page .ds-list:not(.ds-pane .ds-list) { max-inline-size: calc(var(--ds-pane-width-fixed) + 2 * var(--ds-space-8)); }
   /* A scrolling pane with no padding has no room for that. */
   .ds-shell--tool .ds-panes:not(.ds-panes--flush) .ds-list { margin-inline: 0; }
   /* Edge to edge, a row is a band the full width of its pane, and the selection's bar sits at the
@@ -1814,6 +1864,8 @@
     justify-items: start;
   }
   .ds-panel__body > * { min-inline-size: 0; max-inline-size: 100%; }
+  /* A list fills the panel, so its rows' actions share one edge. */
+  .ds-panel__body > .ds-list { justify-self: stretch; }
 
   /* The heading of a panel that folds: the whole row is the target (P5.3). The arrow turns when it is open. */
   /* The arrow follows the heading, so a folding panel's heading starts at the same edge as every
@@ -2336,6 +2388,15 @@
     white-space: normal;
   }
   .ds-page__aside .ds-table--lead :is(th, td):last-child:not(:first-child) { padding-inline-end: var(--ds-pad-cell-inline); }
+  /* Beside the content the column is a pane wide, so a table of two columns gives up the shared name
+     width too, or a long second column pushes it past the window (P1.6). Under the content, in a
+     narrower window, it keeps that width like the tables above it (P7.16). */
+  @media (min-width: 100em) {
+    .ds-page__aside .ds-table--lead tr:not(.ds-table__row--child) > :first-child:not(:last-child) {
+      inline-size: 100%;
+      min-inline-size: 0;
+    }
+  }
   /* A table of one column is a list, and its section's heading names it: the column's header is kept for
      screen readers and hidden from view (P9.14). A rule starts the list in its place. */
   .ds-table--list > thead {
@@ -2382,7 +2443,7 @@
   }
   /* A control in a cell fills the row's height and adds nothing to it: no space is kept under it for descenders. */
   .ds-table :is(th, td) > :is(.ds-choice, .ds-icon-button, .ds-button, .ds-table__sort, .ds-table__input) { vertical-align: top; }
-  .ds-table :is(th, td):has(> :is(.ds-icon-button, .ds-button, .ds-table__sort)) { padding-block: 0; }
+  .ds-table :is(th, td):has(> :is(.ds-choice, .ds-icon-button, .ds-button, .ds-table__sort)) { padding-block: 0; }
 
   .ds-table__select > .ds-choice {
     min-inline-size: var(--ds-target-min);

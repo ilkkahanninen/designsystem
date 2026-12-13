@@ -254,6 +254,24 @@ function runTests() {
     check("a list of one column shows no column header", lists.length === 2 && lists.every((t) => box(t.tHead).height <= 1 && t.tHead.textContent.trim() === "Name"));
     check("and starts with a rule", lists.every((t) => parseFloat(getComputedStyle(t.tBodies[0].rows[0].cells[0]).borderTopWidth) === 1));
     const sessions = root.querySelector("#sessions-title").closest("section").querySelector("table");
+    {
+      // A list on a page keeps a pane's width, so a row's action stays near its name.
+      const host = root.querySelector(".ds-page__main .ds-page__section");
+      host.insertAdjacentHTML("beforeend", '<ul class="ds-list" id="t-list"><li class="ds-list__row"><span class="ds-list__item"><span>Rough mix</span><span class="ds-list__meta">2 November</span></span><button type="button" class="ds-button">Remove</button></li></ul>');
+      const list = document.getElementById("t-list"), pane = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ds-pane-width-fixed")) * rem;
+      check("a list on a page is no wider than a pane", box(list).width <= pane + 16.5, `${box(list).width} against ${pane}`);
+      list.remove();
+    }
+    {
+      // Beside the content a long second column takes its room from the name. Under the content the
+      // table keeps the name width it shares with the tables above it.
+      const cell = sessions.tBodies[0].rows[0].cells[1], was = cell.textContent;
+      cell.textContent = "Monday 29 March 2027, in the evening";
+      const region = sessions.closest(".ds-table-scroll");
+      if (wide) check("a side list with a long second column stays inside its column", region.scrollWidth <= region.clientWidth, `${region.scrollWidth} in ${region.clientWidth}`);
+      else if (innerWidth >= 900) check("under the content a side list keeps the shared name width", near(box(sessions.tBodies[0].rows[0].cells[0]).width, box(root.querySelector(".ds-page__main table").tBodies[0].rows[0].cells[0]).width), box(sessions.tBodies[0].rows[0].cells[0]).width);
+      cell.textContent = was;
+    }
     check("in the side column a name wraps only when it has to", [...sessions.tBodies[0].rows].every((r) => box(r).height < 40), [...sessions.tBodies[0].rows].map((r) => box(r).height).join(" "));
     // A section's action beside its heading (P7.3)
     const headers = all(".ds-page__section-header");

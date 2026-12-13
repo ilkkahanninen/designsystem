@@ -57,6 +57,7 @@
 <li><a href="#combobox">Combobox</a></li>
 <li><a href="#tooltip">Tooltip</a></li>
 <li><a href="#status-region">Status region</a></li>
+<li><a href="#note">Note</a></li>
 <li><a href="#app-shell">App shell</a></li>
 <li><a href="#breadcrumb">Breadcrumb</a></li>
 <li><a href="#sheet-and-terms">Sheet and Terms</a></li>
@@ -489,6 +490,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td><a href="#list-detail">List-detail</a></td><td><code>panes.css</code></td><td>P2.8, P7.15</td></tr>
 <tr><td><a href="#supporting-pane">Supporting pane</a></td><td><code>panes.css</code>, <code>panes.js</code></td><td>P7.8, P7.14, P7.15</td></tr>
 <tr><td><a href="#status-region">Status region</a></td><td><code>status.css</code>, <code>status.js</code></td><td>P1.5, P4.5, P11.2, P11.8</td></tr>
+<tr><td><a href="#note">Note</a></td><td><code>note.css</code></td><td>P8.3, P11.8, P11.9, P13.14</td></tr>
 <tr><td><a href="#shortcuts-and-the-shortcut-overlay">Shortcuts and the shortcut overlay</a></td><td><code>keys.js</code>, <code>dialog.css</code></td><td>P1.4, P6.1</td></tr>
 <tr><td><a href="#menu-and-context-menu">Menu and Context menu</a></td><td><code>menu.css</code>, <code>menu.js</code></td><td>P5.6, P6.1, P6.4, P6.6</td></tr>
 <tr><td><a href="#toolbar">Toolbar</a></td><td><code>toolbar.css</code>, <code>toolbar.js</code></td><td>P5.7, P6.4, P6.9</td></tr>
@@ -1131,6 +1133,59 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li>Validation errors don’t go here: they go next to the field and into the error summary (P10, the forms components).</li>
 <li>Whether htmx swaps are announced reliably this way on each screen reader is not tested yet (<a href="../research/gaps.md#1-test-it-ourselves">gap #5</a>).</li>
 </ul>
+<h3 id="note">Note</h3>
+<div class="ref-example" data-example="note">
+<div class="example">
+  <p class="caption">A condition of the page, with the way out of it.</p>
+  <div class="ds-note" data-tone="warning" id="x-note-warning">
+    <svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#alert-triangle"/></svg>
+    <div class="ds-note__body">
+      <p>Nothing plays “Glass pad” yet, so editing it changes no song.</p>
+      <p><a href="#note">Add it to a song</a></p>
+    </div>
+  </div>
+</div>
+<div class="example">
+  <p class="caption">Several things of one kind are lines of one note.</p>
+  <div class="ds-note" id="x-note-info">
+    <svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#info-circle"/></svg>
+    <div class="ds-note__body">
+      <ul>
+        <li>“Night drive” has no tempo. It plays at 120.</li>
+        <li>“Harbour” has no tempo. It plays at 120.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<div class="example">
+  <p class="caption">The page can’t show its content.</p>
+  <div class="ds-note" data-tone="danger" id="x-note-danger">
+    <svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg>
+    <div class="ds-note__body">
+      <p>The samples folder can’t be read. Check that the drive is connected.</p>
+    </div>
+  </div>
+</div>
+</div>
+<pre class="ref-code" data-language="html" tabindex="0"><code>&lt;div class="ds-note" data-tone="warning"&gt;
+  &lt;svg class="ds-icon" aria-hidden="true"&gt;&lt;use href="/dist/icons.svg#alert-triangle"/&gt;&lt;/svg&gt;
+  &lt;div class="ds-note__body"&gt;
+    &lt;p&gt;Nothing plays “Glass pad” yet, so editing it changes no song.&lt;/p&gt;
+    &lt;p&gt;&lt;a href="/songs"&gt;Add it to a song&lt;/a&gt;&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<p>Something the user should know while they are on this page, said in the page.</p>
+<ul>
+<li><strong>A note is a standing condition, not an event.</strong> It is there when the page arrives and stays while it is true. What just happened goes to the <a href="#status-region">status region</a> (P11.8). A field’s error goes beside the field and into the error summary (P11.9).</li>
+<li><strong>It sits where it applies:</strong> above the content of the page it is about, or inside the one section it is about.</li>
+<li><strong>One at the top of a page at most</strong> (P11.9). Several things of one kind are lines of a list in one note.</li>
+<li><strong>The icon and the words carry the tone</strong> (P8.3): <code>info</code> (the default, <code>info-circle</code>), <code>success</code> (<code>circle-check</code>), <code>warning</code> (<code>alert-triangle</code>) and <code>danger</code> (<code>alert-circle</code>). The text stays in the text colour, so it reads as easily as the page around it.</li>
+<li><strong>No box, tint or bar</strong> (P13.13, P13.14). The icon in the margin sets it off, and its lines start at one edge.</li>
+<li><strong>Say the way out</strong> when there is one, as a link or a button on a line of its own after the message.</li>
+<li><strong>It has no live role.</strong> A note that appears because of something the user did is also announced through the status region.</li>
+<li><strong>A page with nothing to show yet</strong> says so in a note where the content will be, such as a page that needs a set-up step first.</li>
+</ul>
+<p>No source in the research map tests a note without a box against one with. The form follows the field error, which is an icon and words.</p>
 <h3 id="app-shell">App shell</h3>
 <p>See it running in the <a href="examples/layout.html">layout screen</a>: the shell around the page, as a page or as a tool.</p>
 <pre class="ref-code" data-language="html" tabindex="0"><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"&gt;
@@ -1353,6 +1408,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <ul>
 <li><code>ds-list__row</code> holds a row and one action of its own, such as an icon button that removes it. Where the row is not the way to open the thing, its <code>ds-list__item</code> is a <code>span</code> with an ordinary link inside, which looks like a link.</li>
 <li>A row that does something instead of leading somewhere is a <code>button class="ds-list__item"</code>.</li>
+<li>On a page, outside any pane, a list is at most as wide as a fixed pane, so a row’s action stays near its name (P7.1). Use it for a few records with one action each, where a table’s action column would not fit a phone.</li>
 <li><code>ds-list__label</code> names a group of rows: a heading, at the level that fits the page, before that group’s own list.</li>
 </ul></li>
 <li><strong>The back button is a link to the list,</strong> labelled with the list’s name.</li>
@@ -1687,7 +1743,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li>Each table fills its column, so all of them start and end at the same two edges.</li>
 <li>The first column, the row’s name, has the same width in every table. The other columns are as wide as their content, so the data stays close to the names (P7.1).</li>
 <li>The row rules run on to the table’s edge.</li>
-<li>In <code>ds-page__aside</code> the name takes the room and wraps when it has to.</li>
+<li>In <code>ds-page__aside</code> the name takes the room and wraps when it has to. Beside the content, from 1600 px, that holds for a table of two columns as well, so a long second column never pushes the table past the window (P1.6). Under the content such a table keeps the shared name width.</li>
 </ul></li>
 <li><strong>A table of one column is a list</strong> (<code>ds-table--list</code>): its section’s heading names it, so the column’s header is kept for screen readers and hidden from view (P9.14).</li>
 <li><strong><code>ds-table--fit</code></strong> makes a single table of a few short columns as wide as they need. Use it for a table that stands alone in running text. Tables that follow each other take <code>ds-table--lead</code>: tables of different widths give a page a ragged edge.</li>
@@ -1700,6 +1756,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li>A selected row has a tint and a bar on its leading edge (P7.4). A row with <code>aria-current="true"</code> looks the same: the one row the page is about, such as the current session.</li>
 </ul></li>
 <li><strong>Columns</strong> keep their order (P6.4). A <code>menuitemcheckbox</code> with <code>data-ds-col-toggle="samples:size"</code> shows and hides one, and the choice is remembered (P2.8). Rows that arrive later are covered too.</li>
+<li><strong>A setting for each row,</strong> such as a list of things to turn on and off, is a tick box with its label in the row’s first cell: <code>&lt;th scope="row"&gt;&lt;label class="ds-choice"&gt;…&lt;/label&gt;&lt;/th&gt;</code>. The row keeps its height.</li>
 <li><strong>A row that matters less now,</strong> such as an archived record, is <code>ds-table__row--muted</code>. Say why in a cell or in the name too (P8.3).</li>
 <li><strong>A row that belongs to the row above it</strong> is <code>ds-table__row--child</code>: its first cell starts one step in.</li>
 <li><strong>Editing in place:</strong> put an <code>input</code> with class <code>ds-table__input</code> and its own <code>aria-label</code> in the cell. It fills the cell, keeps the row’s height and covers no other row (P7.10). Saving is the app’s.</li>
@@ -1789,11 +1846,12 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <ul>
 <li><strong>The build</strong> (<code>node scripts/build-components.mjs --check</code>): every token exists, there are no colour values, properties are logical, classes are <code>ds-*</code> and all rules are layered. Ten planted faults were all reported.</li>
 <li><strong>Contrast:</strong> every colour pair the components use is in <a href="../tokens/contrast.json"><code>tokens/contrast.json</code></a>, and passes in both themes with all eight accents.</li>
-<li><strong>Behaviour</strong> (<a href="#top"><code>docs/index.html?test=1</code></a>, 153 checks, in both themes and densities):
+<li><strong>Behaviour</strong> (<a href="#top"><code>docs/index.html?test=1</code></a>, 158 checks, in both themes and densities):
 <ul>
 <li>names, minimum sizes in both densities, icon size and stroke</li>
 <li>tooltip timing, placement, flipping, hovering, Escape, press, touch, keyboard focus and scrolling</li>
 <li>status and alert messages, the event route, focus, clearing</li>
+<li>notes: the tone in the icon, plain words, no box, the icon on the first line, one edge for the lines</li>
 <li>the busy spinner</li>
 <li>fields: labels, legends, order, widths, heights in both densities, error marking</li>
 <li>radios and checkboxes: size, marks, the row as hit area</li>

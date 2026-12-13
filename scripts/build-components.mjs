@@ -20,7 +20,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "components");
 const OUT = join(ROOT, "dist", "components.css");
 const CHECK_ONLY = process.argv.includes("--check");
-const ORDER = ["base", "icon", "button", "field", "choice", "error-summary", "combobox", "tooltip", "status", "shell", "breadcrumb", "sheet", "panes", "panel", "toolbar", "menu", "dialog", "palette", "table", "progress"]; // base first: it declares the layer order
+const ORDER = ["base", "icon", "button", "field", "choice", "error-summary", "combobox", "tooltip", "status", "note", "shell", "breadcrumb", "sheet", "panes", "panel", "toolbar", "menu", "dialog", "palette", "table", "progress"]; // base first: it declares the layer order
 const FOREIGN_CLASSES = new Set(["htmx-request"]); // classes other tools set, which components may react to
 
 const errors = [];

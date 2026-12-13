@@ -1,0 +1,46 @@
+/* Note: something the user should know while they are on this page, said in the page (P11.8, P11.9).
+
+   <div class="ds-note" data-tone="warning">
+     <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#alert-triangle"/></svg>
+     <div class="ds-note__body">
+       <p>Nothing plays “Glass pad” yet, so editing it changes no song.</p>
+       <p><a href="/songs">Add it to a song</a></p>
+     </div>
+   </div>
+
+   It is a standing condition, not an event: what just happened goes to the status region, and a
+   field's error goes beside the field. The icon and the words carry the tone (P8.3). A note has no
+   box, tint or bar (P13.13, P13.14). */
+
+@layer ds.components {
+  .ds-note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-gap-inline);
+    max-inline-size: var(--ds-text-measure-max);
+  }
+
+  /* centred on the first line, on a whole pixel */
+  .ds-note > .ds-icon {
+    flex: none;
+    margin-block-start: calc((var(--ds-text-line-ui) - var(--ds-icon-size)) / 2);
+    color: var(--ds-color-info-fg);
+  }
+  .ds-note[data-tone="success"] > .ds-icon { color: var(--ds-color-success-fg); }
+  .ds-note[data-tone="warning"] > .ds-icon { color: var(--ds-color-warning-fg); }
+  .ds-note[data-tone="danger"] > .ds-icon { color: var(--ds-color-danger-fg); }
+
+  /* Several things to say are lines of one note, each starting at the same edge. */
+  .ds-note__body {
+    display: grid;
+    gap: var(--ds-gap-related);
+    min-inline-size: 0;
+  }
+  .ds-note__body > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--ds-gap-related);
+  }
+}

@@ -222,6 +222,7 @@ Repeat B, C, F and J on each capture from “How to use it”. These checks are 
 - [ ] **L5 Measure.** Nothing overflows the window sideways at any width, and no text is cut by a pane's edge.
 - [ ] **L6 Look.** At each width class the screen looks designed for that width: no stretched form on a wide window, no squeezed table on a narrow one. A table's columns sit beside the names (`ds-table--lead`, or `ds-table--fit` for a table alone in text), not stretched until the cells of a row drift apart.
 - [ ] **L7 Measure.** Under a coarse pointer, targets are at least 44 px (P5.2) and nothing that relied on hover is unreachable.
+- [ ] **L10 Look.** On a phone no action waits off screen in a table that scrolls sideways. A few records with one action each are a list, with the action at the row's end.
 - [ ] **L8 Look.** With the longest real content, nothing breaks: names wrap or shorten as intended, numbers keep their column, buttons keep their height.
 - [ ] **L9 Look.** At 200% zoom, and with the browser's default text size raised, the layout holds and text is not clipped.
 

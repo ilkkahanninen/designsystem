@@ -129,6 +129,15 @@
     white-space: normal;
   }
   .ds-page__aside .ds-table--lead :is(th, td):last-child:not(:first-child) { padding-inline-end: var(--ds-pad-cell-inline); }
+  /* Beside the content the column is a pane wide, so a table of two columns gives up the shared name
+     width too, or a long second column pushes it past the window (P1.6). Under the content, in a
+     narrower window, it keeps that width like the tables above it (P7.16). */
+  @media (min-width: 100em) {
+    .ds-page__aside .ds-table--lead tr:not(.ds-table__row--child) > :first-child:not(:last-child) {
+      inline-size: 100%;
+      min-inline-size: 0;
+    }
+  }
   /* A table of one column is a list, and its section's heading names it: the column's header is kept for
      screen readers and hidden from view (P9.14). A rule starts the list in its place. */
   .ds-table--list > thead {
@@ -175,7 +184,7 @@
   }
   /* A control in a cell fills the row's height and adds nothing to it: no space is kept under it for descenders. */
   .ds-table :is(th, td) > :is(.ds-choice, .ds-icon-button, .ds-button, .ds-table__sort, .ds-table__input) { vertical-align: top; }
-  .ds-table :is(th, td):has(> :is(.ds-icon-button, .ds-button, .ds-table__sort)) { padding-block: 0; }
+  .ds-table :is(th, td):has(> :is(.ds-choice, .ds-icon-button, .ds-button, .ds-table__sort)) { padding-block: 0; }
 
   .ds-table__select > .ds-choice {
     min-inline-size: var(--ds-target-min);
