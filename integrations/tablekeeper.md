@@ -129,3 +129,28 @@ A page of any type: its title, its fields, long texts, links to other pages, and
 | Session | A dead character's debrief row was greyed | App decision | Not carried over. The Dead box beside the name says it. |
 | Node | Hints on choices are browser tooltips (`title`), which touch and the keyboard never show | Open | Not settled. The design system has no hint for one choice among several. |
 | Visual test | Pressing End before typing stopped the mention list from opening in headless Chromium on macOS | Test | The test types without it. Not looked into further. |
+
+#### 5. A table's page, the maps and a game's view
+
+The last pages on the old layout. Sixty-seven screens are enforced and none is report-only. New here: a table's page with its Delete question, a refused name and a save, the campaign maps of two games, a place with the keyboard's focus, a campaign with little to draw, a dungeon's own map, and Heart's Inspiration view with and without characters.
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| Table | An autosave form had no way to be sent with scripts off, though the components promise that every control works without them. Slices 3 and 4 shipped such forms. | Fault in the system | New `ds-autosave__save`: a submit button every autosave form holds, shown only with scripting off. The audit's `components` check reports a form without one (M4), with a planted fault. On its first run it found the campaign page's name form, moved two slices earlier. |
+| Every autosave form | The app answered a plain post with a page part meant for a script | App decision | A plain post goes back to the page it came from. Smoke tests cover a slot, a table and the campaign's name. |
+| Table | A browser test with scripts off found that the Save button stored a table's lines with other line breaks than a script's save does | Fault in the app | Every posted form arrives with one kind of line break. The test saves a table and a page's title with scripts off and compares what is stored. |
+| Map | Nothing held content wider than the page except a table's region | Gap | New `ds-scroll`: a named, focusable region that scrolls |
+| Map | The old map was fitted to the window, so in a 500 px window its place names were 6 px. The audit read no text inside a drawing. | Audit gap | The `type` check measures a drawing's labels at their size on the screen (E4). A planted fault, and a drawing at its own size as the case that must pass. |
+| Map | A region that scrolls sideways and takes no focus is out of the keyboard's reach | Audit gap | The `overflow` check reports it (L5, P1.4). Planted fault. |
+| Map | The drawing was a whole page, 1400 by 990, around three places | App decision | On screen it is cut down to its places and drawn at its own size. The print keeps the page. |
+| Map | Colours and type came from the print | App decision | The drawing's parts carry classes, and `app.css` gives them tokens. Places take the accent, where they were red. The values in the markup stay the print's. |
+| Map | Tier names in capitals, nothing at all for an empty map | App decision | Names as written. An empty map says which kinds of page it draws. |
+| Map | A place drawn without a name (a Heart delve) names itself in a hover tip only | Open | Not settled. Touch and the keyboard never see it. |
+| Table | Twenty-eight tick boxes in one column | App decision | A group for each kind of page, with its fields in a row |
+| Table | An emptied name was dropped without a word | App decision | Refused with the reason, as a campaign's and a page's are |
+| Table | Delete asked through the browser's own confirm box | None | The Confirm dialog, with a page that asks the same question |
+| Inspiration | Two columns of cards | App decision | Sections under their headings, in one column |
+| Inspiration | A linked page's summary came joined with centre dots, as the print wants it | App decision | Commas on screen |
+| Inspiration | Straight apostrophes in the games' own texts | App decision | Real ones in the two game files, 17 places, for screen and print alike |
+| Node | A layout class I added to the title's form made its box 6 px too narrow for a long title | Caught | The audit's cut-off value check from slice 4 reported it before I looked. The class is gone. |
+| Tests | Two answers to an autosave, the old and the new | App decision | One. The old answer and its error list are gone. |

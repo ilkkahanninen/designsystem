@@ -197,11 +197,13 @@ Controls: `<input class="ds-input">`, `<textarea class="ds-input">`, and a selec
     <label class="ds-field__label" for="composer">Composer</label>
     <input class="ds-input" id="composer" name="composer" value="M. Salo">
   </div>
+  <button type="submit" class="ds-button ds-autosave__save">Save</button>
 </form>
 ```
 
-A form that saves by itself has no Save button, so `autosave.js` shows how each save went (P2.9). The app sends the save.
+A form that saves by itself shows no Save button, so `autosave.js` shows how each save went (P2.9). The app sends the save.
 
+- **With scripting off, nothing saves by itself,** so every autosave form holds a `ds-autosave__save` submit button. It shows only then, and the form posts as any form does (P12.5). The app answers that post with a page.
 - **Saved:** the field that changed is marked for a second (P4.5), and the status region says "Changes saved." (P1.5). `data-ds-autosave-saved` on the form or a field gives other words.
 - **Failed:** the field stays marked until a later save of it succeeds, and the status region says why, as an alert. The text stays in the field.
 - **Slow:** after a second with no answer the status region says the save is on its way (P4.3).
@@ -466,6 +468,7 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
 - **The page's heading and its own actions** share `ds-page__header`: the heading, or the form that holds a title field, then `ds-page__actions`. On a narrow page the actions go under the heading.
 - **A section of a page** is `ds-page__section` inside `ds-page`: its heading, then its content, close together. Sections sit further apart than a heading sits from its content, so each heading reads with what it heads (P7.1, P7.2).
 - **`ds-caption`** is secondary text in the caption size: a note under a table, the legal lines at the foot of a page.
+- **`ds-scroll`** is a region for content wider than the page, such as a map or a diagram. Draw it at its own size, so its labels keep theirs (P8.5), and let the region scroll. Give it `role="region"`, a name and `tabindex="0"`, as a table’s region has, so the keyboard can scroll it (P1.4, P1.6).
 - **The navigation is optional.** A shell without it, such as a sign-in page, is the header, the content and the status line.
 - **A page's content goes in `ds-page`:** one column, with the page heading and each block a group gap apart. Put it on the main element, `<main class="ds-shell__main ds-page">`, or on a block inside it. The base stylesheet gives headings and paragraphs no margins, so a container always sets the space between blocks (P7.1, P12.7).
 - **A tool keeps its navigation at the side at every width.** Its parts collapse and stay in place (P7.13, P6.4).

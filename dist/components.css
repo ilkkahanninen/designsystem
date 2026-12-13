@@ -597,6 +597,11 @@
   @keyframes ds-field-saved {
     from { background-color: var(--ds-color-highlight-bg); }
   }
+  /* An autosave form's Save button. Scripts do the saving, so it shows only where they are off (P12.5).
+     A browser that doesn't know the question shows the button, which still works. */
+  @media (scripting: enabled) {
+    .ds-autosave__save { display: none; }
+  }
   /* A change that was not saved: marked as an error is, until a later save succeeds (P2.9). The status
      line says why, with its icon, so the mark doesn't rest on colour (P8.3). */
   .ds-input[data-ds-save-failed],
@@ -1128,6 +1133,19 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--ds-gap-related);
+  }
+  /* Content wider than the page, a drawing or a diagram at its own size, scrolls inside a region of its own, so
+     the page never scrolls sideways (P1.6). The region takes role="region", a name and tabindex="0", so the keyboard
+     can scroll it (P1.4). The ring is drawn inside, where the region's own edge can't clip it. */
+  .ds-scroll {
+    overflow: auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    outline-offset: calc(-1 * var(--ds-focus-ring-width));
+  }
+  .ds-scroll > :is(svg, img, canvas) {
+    display: block;
+    max-inline-size: none;
   }
   .ds-page > .ds-page__section:not(:first-child),
   .ds-page > .ds-page__section + * { margin-block-start: calc(var(--ds-gap-section) - var(--ds-gap-group)); }

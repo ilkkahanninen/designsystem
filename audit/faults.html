@@ -50,6 +50,7 @@
   .planted-clip { inline-size: var(--ds-space-64); overflow: hidden; white-space: nowrap; }
   /* type: capitals, text under the caption size, and prose with no measure */
   .planted-caps { text-transform: uppercase; }
+  .planted-scroller { inline-size: var(--ds-space-64); overflow: auto; white-space: nowrap; }
   .planted-tiny { font-size: calc(var(--ds-text-size-caption) * 0.8); line-height: var(--ds-text-line-caption); }
   .planted-unmeasured { max-inline-size: none; }
   /* effects: motion at rest and a gradient */
@@ -111,6 +112,13 @@
 <section data-expect="tokens F1 P12.5 style attribute">
   <h2>A colour in a style attribute</h2>
   <p><span style="color: #c1121f">Red by hand.</span></p>
+</section>
+
+<section data-expect="components M4">
+  <h2>A form that saves by itself and has no button</h2>
+  <form class="ds-form" data-ds-autosave>
+    <div class="ds-field"><label class="ds-field__label" for="planted-autosave">Composer</label><input class="ds-input" id="planted-autosave" name="composer" value="M. Salo"></div>
+  </form>
 </section>
 
 <section data-expect="components A7">
@@ -222,6 +230,23 @@
 <section data-expect="type E4">
   <h2>Tiny text</h2>
   <p class="planted-tiny">Smaller than a caption.</p>
+</section>
+
+<section data-expect="type E4">
+  <h2>A drawing fitted to a narrow box</h2>
+  <svg viewBox="0 0 1200 120" width="300" height="30" role="img" aria-label="Two rooms"><circle cx="60" cy="60" r="26"/><text x="100" y="66" font-size="19">Signal Room</text></svg>
+</section>
+
+<section data-expect="none">
+  <h2>A drawing at its own size, in a region that scrolls</h2>
+  <div class="ds-scroll" role="region" aria-label="Two rooms, drawn" tabindex="0">
+    <svg viewBox="0 0 1200 120" width="1200" height="120" role="img" aria-label="Two rooms"><circle cx="60" cy="60" r="26"/><text x="100" y="66">Signal Room</text></svg>
+  </div>
+</section>
+
+<section data-expect="overflow L5">
+  <h2>A scrolling region the keyboard can’t reach</h2>
+  <div class="planted-scroller">Night drive, Harbour theme, Last train, Low tide, Signal room</div>
 </section>
 
 <section class="planted-unmeasured" data-expect="type E3">

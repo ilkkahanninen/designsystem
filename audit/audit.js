@@ -401,6 +401,13 @@ function checkComponents(root, add) {
     if (skipped(el) || !shown(el)) continue;
     if (!fromSystem(el)) add("components", "A7", "P12.5", el, "not a design system component: no ds- class on it or on its wrapper");
   }
+  // A form that saves by itself, with no way to send it when scripts are off. Found on the first app, whose
+  // autosave forms had no button at all.
+  for (const form of root.querySelectorAll("form[data-ds-autosave]")) {
+    if (skipped(form)) continue;
+    const submits = [...form.elements].some((el) => el.matches("button:not([type=button], [type=reset]), input[type=submit]"));
+    if (!submits) add("components", "M4", "P12.5", form, "an autosave form with no submit button: with scripts off it can't be saved. Add a ds-autosave__save button");
+  }
 }
 
 const TARGETS = "a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=option], [role=tab], [role=separator][tabindex], [tabindex]:not([tabindex='-1'])";
@@ -470,6 +477,15 @@ function checkOverflow(root, add) {
     const s = getComputedStyle(el);
     if (!/hidden|clip/.test(s.overflowX) || s.textOverflow === "ellipsis" || el.clientWidth <= 1) continue;
     if (el.scrollWidth > el.clientWidth + 1) add("overflow", "E11", "P1.6", el, `text is clipped: ${el.scrollWidth - el.clientWidth} px of it is cut off with no ellipsis`);
+  }
+  // A region that scrolls sideways and that the keyboard can't reach: what is past its edge is out of reach
+  // without a pointer (P1.4). A table's or a drawing's region takes tabindex="0", a role and a name.
+  for (const el of root.querySelectorAll("*")) {
+    if (el === page || el === document.body || skipped(el) || !shown(el)) continue;
+    if (el.scrollWidth <= el.clientWidth + 1 || !/auto|scroll/.test(getComputedStyle(el).overflowX)) continue;
+    if (el.matches("input, textarea, select, [contenteditable]")) continue;
+    if (el.tabIndex >= 0 || el.querySelector("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])")) continue;
+    add("overflow", "L5", "P1.4", el, `scrolls sideways by ${el.scrollWidth - el.clientWidth} px and the keyboard can't reach it: give it tabindex="0", a role and a name`);
   }
   // A text box narrower than what is in it: the value is cut off until the user scrolls inside the box.
   for (const el of root.querySelectorAll("input")) {
@@ -559,6 +575,19 @@ function checkType(root, add) {
       const ch = probe.getBoundingClientRect().width / 20;
       const width = el.getBoundingClientRect().width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
       if (ch > 0 && width / ch > measure + 2) add("type", "E3", "P8.6", el, `a line of prose is about ${Math.round(width / ch)} characters wide, the most is ${measure}`);
+    }
+  }
+  // Labels in a drawing: a drawing fitted to a narrow window takes its text down with it. The size that counts is the
+  // one on the screen, which is the text's own size times the drawing's scale. Found on the first app's map, whose
+  // place names came out at 6 px in a 500 px window.
+  for (const el of root.querySelectorAll("svg text")) {
+    if (skipped(el) || !shown(el) || !el.textContent.trim()) continue;
+    const m = el.getScreenCTM?.();
+    if (!m) continue;
+    const size = parseFloat(getComputedStyle(el).fontSize) * Math.hypot(m.a, m.b);
+    if (size > 0 && size < caption - 0.01) {
+      add("type", "E4", "P8.5", el, `a label in a drawing is ${size.toFixed(1)} px on the screen, smaller than the caption size of ${caption} px. Draw it at its own size and let its region scroll`);
+      break; // one finding says it for the drawing
     }
   }
   probe.remove();

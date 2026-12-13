@@ -24,6 +24,9 @@ The rules of the loop are in the main [README](../README.md#integrating-into-an-
    - With a menu or dialog open, take the screenshot of the window as it is: resizing the window closes a menu.
    - Give the test a way to run one screen. A full run takes minutes, and most fixes concern one screen.
    - Pass the audit its exceptions with their reasons: the user's own text and quoted content are not the interface's copy.
+   - When the audit gains a check, run every screen again, the ones already moved too. A new check is a second look at old work.
+   - Turn scripts off once and try to finish a task. What the page can't do then is a gap in the system or in the app's answers to a plain post.
+   - The app's own drawings (a map, a chart) are drawn at their own size inside `ds-scroll`, with their colours and type from tokens.
    - Take each screenshot in a window as tall as the page. In a shorter window a bar that sticks to the bottom, such as the status line, lies across the middle of the picture and hides what is under it.
    - Run one build at a time in the app's folder. A second copy of the app started from the same folder can replace the design system files under the running tests.
    - A new audit check is first run on the design system's own pages. If it fires on screens that are right as they are, it is a matter for the eye and goes in the checklist, not the audit.

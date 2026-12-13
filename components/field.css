@@ -250,6 +250,11 @@
   @keyframes ds-field-saved {
     from { background-color: var(--ds-color-highlight-bg); }
   }
+  /* An autosave form's Save button. Scripts do the saving, so it shows only where they are off (P12.5).
+     A browser that doesn't know the question shows the button, which still works. */
+  @media (scripting: enabled) {
+    .ds-autosave__save { display: none; }
+  }
   /* A change that was not saved: marked as an error is, until a later save succeeds (P2.9). The status
      line says why, with its icon, so the mark doesn't rest on colour (P8.3). */
   .ds-input[data-ds-save-failed],

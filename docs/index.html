@@ -777,6 +777,7 @@ node scripts/build-tokens.mjs --check</code></pre>
       <input class="ds-input" id="x-autosave-composer" name="composer" value="M. Salo" autocomplete="off">
     </div>
     <label class="ds-choice"><input type="checkbox" id="x-autosave-down" name="down"> <span>The server is down</span></label>
+    <button type="submit" class="ds-button ds-autosave__save">Save</button>
   </form>
 </div>
 </div>
@@ -786,9 +787,11 @@ node scripts/build-tokens.mjs --check</code></pre>
     &lt;label class="ds-field__label" for="composer"&gt;Composer&lt;/label&gt;
     &lt;input class="ds-input" id="composer" name="composer" value="M. Salo"&gt;
   &lt;/div&gt;
+  &lt;button type="submit" class="ds-button ds-autosave__save"&gt;Save&lt;/button&gt;
 &lt;/form&gt;</code></pre>
-<p>A form that saves by itself has no Save button, so <code>autosave.js</code> shows how each save went (P2.9). The app sends the save.</p>
+<p>A form that saves by itself shows no Save button, so <code>autosave.js</code> shows how each save went (P2.9). The app sends the save.</p>
 <ul>
+<li><strong>With scripting off, nothing saves by itself,</strong> so every autosave form holds a <code>ds-autosave__save</code> submit button. It shows only then, and the form posts as any form does (P12.5). The app answers that post with a page.</li>
 <li><strong>Saved:</strong> the field that changed is marked for a second (P4.5), and the status region says “Changes saved.” (P1.5). <code>data-ds-autosave-saved</code> on the form or a field gives other words.</li>
 <li><strong>Failed:</strong> the field stays marked until a later save of it succeeds, and the status region says why, as an alert. The text stays in the field.</li>
 <li><strong>Slow:</strong> after a second with no answer the status region says the save is on its way (P4.3).</li>
@@ -1157,6 +1160,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong>The page’s heading and its own actions</strong> share <code>ds-page__header</code>: the heading, or the form that holds a title field, then <code>ds-page__actions</code>. On a narrow page the actions go under the heading.</li>
 <li><strong>A section of a page</strong> is <code>ds-page__section</code> inside <code>ds-page</code>: its heading, then its content, close together. Sections sit further apart than a heading sits from its content, so each heading reads with what it heads (P7.1, P7.2).</li>
 <li><strong><code>ds-caption</code></strong> is secondary text in the caption size: a note under a table, the legal lines at the foot of a page.</li>
+<li><strong><code>ds-scroll</code></strong> is a region for content wider than the page, such as a map or a diagram. Draw it at its own size, so its labels keep theirs (P8.5), and let the region scroll. Give it <code>role="region"</code>, a name and <code>tabindex="0"</code>, as a table’s region has, so the keyboard can scroll it (P1.4, P1.6).</li>
 <li><strong>The navigation is optional.</strong> A shell without it, such as a sign-in page, is the header, the content and the status line.</li>
 <li><strong>A page’s content goes in <code>ds-page</code>:</strong> one column, with the page heading and each block a group gap apart. Put it on the main element, <code>&lt;main class="ds-shell__main ds-page"&gt;</code>, or on a block inside it. The base stylesheet gives headings and paragraphs no margins, so a container always sets the space between blocks (P7.1, P12.7).</li>
 <li><strong>A tool keeps its navigation at the side at every width.</strong> Its parts collapse and stay in place (P7.13, P6.4).</li>

@@ -437,6 +437,10 @@ export async function runTests({ state, $ }) {
   // Autosave
   {
     const title = document.getElementById("x-autosave-title"), composer = document.getElementById("x-autosave-composer"), down = document.getElementById("x-autosave-down");
+    // With scripts on the form saves by itself, so its Save button doesn't show. It is still the form's submit button.
+    const save = document.querySelector("#x-autosave .ds-autosave__save");
+    check("an autosave form's Save button is hidden while scripts run", getComputedStyle(save).display === "none");
+    check("the Save button belongs to the form", save.form === document.getElementById("x-autosave") && save.type === "submit");
     const status = () => document.querySelector(".ds-status [role=status]").textContent.trim();
     const alertText = () => document.querySelector(".ds-status [role=alert]").textContent.trim();
     const change = async (field, value) => { field.value = value; field.dispatchEvent(new Event("change", { bubbles: true })); await wait(400); };
@@ -508,6 +512,18 @@ export async function runTests({ state, $ }) {
     check("a source that fails says so", [...document.querySelectorAll("dialog.ds-palette .ds-palette__empty")].some((p) => p.textContent.startsWith("Songs couldn’t be searched")), document.querySelector("dialog.ds-palette .ds-palette__results")?.textContent.slice(0, 120));
     document.querySelector("dialog.ds-palette").close();
     opener.setAttribute("data-ds-palette-source", source);
+  }
+
+  // A scroll region: its wide content scrolls inside it, and the page stays as wide as the window (P1.6).
+  {
+    const region = document.createElement("div");
+    region.className = "ds-scroll"; region.tabIndex = 0; region.setAttribute("role", "region"); region.setAttribute("aria-label", "A wide drawing");
+    region.innerHTML = '<svg width="3000" height="40" viewBox="0 0 3000 40" aria-hidden="true"><rect width="3000" height="40" fill="none"/></svg>';
+    document.querySelector("main").append(region);
+    const svg = region.firstElementChild;
+    check("a drawing in a scroll region keeps its own width", Math.round(svg.getBoundingClientRect().width) === 3000);
+    check("the region scrolls and the page doesn't", region.scrollWidth > region.clientWidth && document.documentElement.scrollWidth <= window.innerWidth + 1);
+    region.remove();
   }
 
   // Restraint (P13.14)
