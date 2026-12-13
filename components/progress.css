@@ -1,0 +1,87 @@
+/* Progress bar: how far a long operation has come (P4.3). A native progress element.
+
+   <div class="ds-progress">
+     <label class="ds-progress__label" for="upload">Uploading night-drive.wav</label>
+     <progress id="upload" value="42" max="96" aria-describedby="upload-value"></progress>
+     <p class="ds-progress__value" id="upload-value">42 of 96 MB, about 20 seconds left</p>
+   </div>
+
+   ds-progress--inline puts the three on one line. Its place is the end of the shell's status line,
+   where a background job can show without moving anything else (P6.4, P11.2).
+
+   When the length isn't known yet, leave out the value: the bar shows that work is going on.
+     <progress id="scan" aria-describedby="scan-value"></progress>
+
+   Rules: an operation over about 10 s, or of unknown length, gets a determinate bar as soon as the
+   length is known; it never runs backwards and doesn't stall near the end (P4.3); the label names
+   the operation and the text gives the amount in the user's units (P9.7); the end is announced in
+   the status region, without taking focus (P11.2). Shorter waits use the button's own spinner.
+
+   Only a process in flight animates (P13.12). Under reduced motion the unknown-length bar is a still
+   pattern (P1.7). */
+
+@layer ds.components {
+  .ds-progress {
+    display: grid;
+    gap: var(--ds-space-4);
+    max-inline-size: 32rem;
+  }
+  .ds-progress__label { font-weight: var(--ds-font-weight-medium); }
+  .ds-progress__value {
+    color: var(--ds-color-fg-muted);
+    font-size: var(--ds-text-size-ui);
+    line-height: var(--ds-text-line-ui);
+    font-variant-numeric: tabular-nums; /* the text keeps its width while the numbers run */
+  }
+
+  /* On one line, for the status line: the label, the bar, the amount. */
+  .ds-progress--inline {
+    grid-template-columns: auto minmax(6rem, 12rem) auto;
+    align-items: center;
+    gap: var(--ds-space-8); /* in both densities: the bar needs air between the two texts */
+    max-inline-size: none;
+    min-block-size: var(--ds-control-height);
+  }
+  .ds-progress--inline > .ds-progress__label { font-weight: var(--ds-font-weight-regular); }
+
+  .ds-progress > progress {
+    appearance: none;
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--ds-space-8);
+    overflow: hidden;
+    /* The edge goes all the way round: it has the contrast that the empty part alone would lack (P8.2). */
+    border: var(--ds-border-width-thin) solid var(--ds-color-border-control);
+    border-radius: var(--ds-radius-sm);
+    background: none;
+    color: var(--ds-color-accent-solid);
+  }
+  .ds-progress > progress::-webkit-progress-bar { background: none; }
+  .ds-progress > progress::-webkit-progress-value {
+    background: var(--ds-color-accent-solid);
+    transition: inline-size var(--ds-motion-duration-move) var(--ds-motion-easing-standard);
+  }
+  .ds-progress > progress::-moz-progress-bar { background: var(--ds-color-accent-solid); }
+
+  /* Length not known: a block travels along the bar. */
+  .ds-progress > progress:indeterminate {
+    background-image: linear-gradient(var(--ds-color-accent-solid), var(--ds-color-accent-solid));
+    background-repeat: no-repeat;
+    background-size: 30% 100%;
+    animation: ds-progress-travel 1600ms var(--ds-motion-easing-standard) infinite alternate;
+  }
+  .ds-progress > progress:indeterminate::-webkit-progress-value { background: none; }
+  .ds-progress > progress:indeterminate::-moz-progress-bar { background: none; }
+  @keyframes ds-progress-travel {
+    from { background-position: 0% 0; }
+    to { background-position: 100% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-progress > progress:indeterminate {
+      background-image: repeating-linear-gradient(135deg, var(--ds-color-accent-solid) 0 var(--ds-space-4), transparent var(--ds-space-4) var(--ds-space-8));
+      background-size: 100% 100%;
+      animation: none;
+    }
+  }
+}

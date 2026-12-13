@@ -1,0 +1,36 @@
+/* Tooltip. Behaviour is in tooltip.js; see components/README.md for the two kinds.
+
+   A label tooltip shows a control's own name (and shortcut). tooltip.js creates it from the attributes:
+     <button class="ds-icon-button" aria-label="Undo" data-ds-tooltip data-ds-shortcut="Mod+Z">…</button>
+
+   A description tooltip adds information. It is in the markup, and the control points at it:
+     <button class="ds-icon-button" aria-label="Quantise" aria-describedby="tip-q">…</button>
+     <div class="ds-tooltip" id="tip-q" role="tooltip" popover="manual">Snaps the notes to the nearest step.</div>
+
+   Tooltips open in the top layer (the Popover API), so no container can clip them. */
+
+@layer ds.components {
+  .ds-tooltip {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    max-inline-size: 20rem;
+    padding: var(--ds-space-4) var(--ds-space-8);
+    border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+    border-radius: var(--ds-radius-control);
+    background: var(--ds-color-bg-raised);
+    box-shadow: var(--ds-shadow-raised);
+    color: var(--ds-color-fg-default);
+    font-family: var(--ds-font-family-ui);
+    font-size: var(--ds-text-size-ui);
+    line-height: var(--ds-text-line-ui);
+    font-weight: var(--ds-font-weight-regular);
+    text-align: start;
+    overflow: visible;
+    /* No entry animation: a fade here would say nothing about state (P13.11), and frequent
+       actions show their result at once (P4.7). */
+  }
+
+  /* The shortcut of a label tooltip (P6.1). */
+  .ds-tooltip > kbd { margin-inline-start: var(--ds-space-8); }
+}

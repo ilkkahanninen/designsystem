@@ -1,0 +1,21 @@
+<div class="example">
+  <p class="caption">A headed group inside a pane. A panel that folds remembers whether it was open.</p>
+  <section class="ds-panel" aria-labelledby="x-p-file">
+    <h3 class="ds-panel__title" id="x-p-file">File</h3>
+    <div class="ds-panel__body">
+      <p>night-drive.wav, 48 kB, 0.42 s</p>
+    </div>
+  </section>
+  <details class="ds-panel" open data-ds-key="x-playback" id="x-panel-playback">
+    <summary class="ds-panel__summary"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#chevron-right"/></svg><h3 class="ds-panel__title">Playback</h3></summary>
+    <div class="ds-panel__body">
+      <label class="ds-choice"><input type="checkbox" name="x-loop"><span>Loop while the note is held</span></label>
+    </div>
+  </details>
+  <details class="ds-panel" data-ds-key="x-notes">
+    <summary class="ds-panel__summary"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#chevron-right"/></svg><h3 class="ds-panel__title">Notes</h3></summary>
+    <div class="ds-panel__body">
+      <p>Recorded in the stairwell.</p>
+    </div>
+  </details>
+</div>

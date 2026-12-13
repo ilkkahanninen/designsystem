@@ -1,0 +1,362 @@
+// The reference page's self-test. docs/reference.js loads it when the page is opened with ?test=1,
+// and writes the results as JSON to <pre id="json">. scripts/test-components.mjs runs it in Chrome.
+
+import { formatShortcut } from "../components/keys.js";
+import { announce } from "../components/status.js";
+import { audit, report as auditReport, restraint, offGrid, describe as describeGrid } from "../audit/audit.js";
+
+export async function runTests({ state, $ }) {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const settle = () => wait(80); // status.js writes its text after a short delay
+  const results = [];
+  const report = () => { document.getElementById("json").textContent = JSON.stringify({ passed: results.filter((r) => r.pass).length, failed: results.filter((r) => !r.pass).length, results }); };
+  const check = (name, pass, detail = "") => { results.push({ name, pass: Boolean(pass), detail: String(detail) }); report(); };
+  const openTip = () => document.querySelector(".ds-tooltip:popover-open");
+  const over = (el, related = null) => el.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse", relatedTarget: related }));
+  const out = (el, related = null) => el.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, pointerType: "mouse", relatedTarget: related }));
+  const px = (el, prop) => parseFloat(getComputedStyle(el)[prop]);
+
+  // Names (P1.2, P9.1)
+  const unnamed = [...document.querySelectorAll(".ds-icon-button")].filter((b) => !(b.getAttribute("aria-label") || "").trim());
+  check("every icon button has an accessible name", unnamed.length === 0, `${unnamed.length} without`);
+  const empty = [...document.querySelectorAll(".ds-button")].filter((b) => !b.textContent.trim());
+  check("no button is empty", empty.length === 0, `${empty.length} empty`);
+  check("the page sets lang", document.documentElement.lang === "en");
+
+  // Sizes (P5.1) in both densities
+  for (const density of ["comfortable", "compact"]) {
+    document.documentElement.dataset.density = density;
+    // a button in a closed dialog or menu has no size until it opens
+    const small = [...document.querySelectorAll(".ds-button, .ds-icon-button")].filter((b) => b.checkVisibility()).map((b) => b.getBoundingClientRect()).filter((r) => r.width < 24 || r.height < 24);
+    const ib = document.getElementById("t-undo").getBoundingClientRect();
+    check(`${density}: every button is at least 24 × 24 px`, small.length === 0, `icon button ${ib.width} × ${ib.height}`);
+  }
+  document.documentElement.dataset.density = state.density;
+
+  // Icons take size and stroke from the tokens
+  const ic = document.querySelector("#t-undo .ds-icon");
+  check("icon is 16 px with the token stroke", px(ic, "width") === 16 && px(ic, "strokeWidth") === 2, `${px(ic, "width")} px, stroke ${getComputedStyle(ic).strokeWidth}`);
+
+  // Variants use distinct, token-driven colours
+  const bg = (sel) => getComputedStyle(document.querySelector(sel)).backgroundColor;
+  check("primary and destructive differ from secondary", new Set([bg(".ds-button:not([class*='--'])"), bg(".ds-button--primary"), bg(".ds-button--destructive")]).size === 3);
+
+  // Tooltip: pointer (P9.3)
+  const undo = document.getElementById("t-undo"), redo = document.getElementById("t-redo");
+  undo.scrollIntoView({ block: "center" });
+  await wait(50);
+  over(undo);
+  await wait(200);
+  check("tooltip waits before opening on hover", !openTip());
+  await wait(450);
+  check("tooltip opens on hover with the name and shortcut", openTip()?.textContent === "Undo" + formatShortcut("Mod+Z"), openTip()?.textContent);
+  check("label tooltip is hidden from assistive technology", openTip()?.getAttribute("aria-hidden") === "true");
+  const tr = undo.getBoundingClientRect(), tp = openTip().getBoundingClientRect();
+  check("tooltip sits 6 px below its control, inside the viewport", Math.round(tp.top - tr.bottom) === 6 && tp.left >= 8 && tp.right <= innerWidth - 8 && tp.bottom <= innerHeight, `${Math.round(tp.top - tr.bottom)} px below, left ${Math.round(tp.left)}`);
+  // Too little room below: the tooltip flips above.
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await wait(400);
+  undo.scrollIntoView({ block: "end" });
+  await wait(50);
+  over(undo); await wait(600);
+  const tr2 = undo.getBoundingClientRect(), tp2 = openTip().getBoundingClientRect();
+  check("with no room below, the tooltip opens above", Math.round(tr2.top - tp2.bottom) === 6, `${Math.round(tr2.top - tp2.bottom)} px above`);
+  out(undo, openTip()); over(openTip(), undo);
+  await wait(250);
+  check("tooltip stays open while the pointer is on it", openTip()?.textContent === "Undo" + formatShortcut("Mod+Z"));
+  out(openTip(), document.body);
+  await wait(250);
+  check("tooltip closes when the pointer leaves", !openTip());
+  over(redo);
+  await wait(60);
+  check("the next tooltip opens at once", openTip()?.textContent === "Redo" + formatShortcut("Mod+Shift+Z"), openTip()?.textContent);
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  check("Escape closes the tooltip", !openTip());
+  await wait(400);
+  over(undo); await wait(600);
+  undo.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "mouse" }));
+  check("pressing the control closes its tooltip", !openTip());
+  await wait(400);
+  undo.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "touch" }));
+  await wait(600);
+  check("touch never opens a tooltip", !openTip());
+
+  // Tooltip: keyboard focus
+  const quantise = document.getElementById("t-quantise");
+  quantise.focus();
+  const focusVisible = quantise.matches(":focus-visible");
+  check("description tooltip opens at once on keyboard focus", !focusVisible || openTip()?.id === "tip-quantise", focusVisible ? openTip()?.id : "focus was not keyboard-like in this run");
+  check("description tooltip is exposed as a description", openTip() ? openTip().getAttribute("role") === "tooltip" && !openTip().hasAttribute("aria-hidden") : !focusVisible);
+  if (openTip()) {
+    const scrolled = () => document.dispatchEvent(new Event("scroll")); // headless Chrome fires no scroll events by itself
+    window.scrollBy(0, 40); scrolled();
+    const q = quantise.getBoundingClientRect(), t = openTip()?.getBoundingClientRect();
+    check("the tooltip follows its control when the page scrolls", t && (Math.round(t.top - q.bottom) === 6 || Math.round(q.top - t.bottom) === 6));
+    window.scrollTo(0, 0); scrolled();
+    const outOfView = quantise.getBoundingClientRect().top > innerHeight;
+    check("the tooltip closes once its control is scrolled out of view", outOfView ? !openTip() : Boolean(openTip()), outOfView ? "" : "the control stayed in view at this window size");
+    quantise.blur(); quantise.scrollIntoView({ block: "center" }); quantise.focus();
+  }
+  quantise.blur();
+  check("tooltip closes when focus leaves", !openTip());
+
+  // Status region (P1.5)
+  const region = document.querySelector("[data-ds-status]"), status = region.querySelector('[role="status"]'), alert = region.querySelector('[role="alert"]');
+  check("status region is present and empty at load", status.textContent === "" && alert.textContent === "");
+  const before = document.activeElement;
+  announce("3 patterns saved.", { tone: "success" });
+  check("the region is cleared before the new text is written", status.textContent === "");
+  await settle();
+  check("a status message is written to role=status", status.textContent === "3 patterns saved." && alert.textContent === "" && region.dataset.tone === "success");
+  check("the tone's icon shows, and only it", [...region.querySelectorAll(".ds-icon")].filter((i) => getComputedStyle(i).display !== "none").map((i) => i.dataset.tone).join() === "success");
+  announce("The server can't be reached.", { level: "alert" });
+  await settle();
+  check("an alert is written to role=alert and clears the status", alert.textContent === "The server can't be reached." && status.textContent === "" && region.dataset.tone === "danger");
+  document.body.dispatchEvent(new CustomEvent("ds:announce", { bubbles: true, detail: { message: "Song saved", tone: "success" } }));
+  await settle();
+  check("a ds:announce event announces (the htmx route)", status.textContent === "Song saved" && alert.textContent === "");
+  check("announcing never moves focus", document.activeElement === before);
+  check("the same two message elements are still in place", region.querySelector('[role="status"]') === status && region.querySelector('[role="alert"]') === alert);
+  announce("");
+  check("clearing empties the region", status.textContent === "" && alert.textContent === "" && !region.dataset.tone);
+
+  // Busy button (P4.3)
+  const still = document.getElementById("busy-still");
+  check("a busy button shows its spinner after the delay", px(still, "width") > 0 && parseFloat(getComputedStyle(still, "::before").width) === 12, getComputedStyle(still, "::before").width);
+  check("the spinner takes the place of the leading icon", getComputedStyle(still.querySelector(".ds-icon")).display === "none", getComputedStyle(still.querySelector(".ds-icon")).display);
+
+  // ---------- forms
+  const type = (el, v) => { el.focus(); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };
+  const key = (el, k) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+  const errorOf = (control) => control.closest(".ds-field, .ds-fieldset").querySelector(".ds-field__error");
+  const shownError = (control) => { const e = errorOf(control); return e && !e.hidden ? e.textContent.replace("Error: ", "").trim() : ""; };
+
+  // Field (P10.1, P1.2)
+  const controls = [...document.querySelectorAll(":is(.ds-field, .ds-fieldset) :is(input, select, textarea)")].filter((c) => !c.hidden);
+  const unlabelled = controls.filter((c) => !(c.labels?.length || c.getAttribute("aria-label")));
+  check("every form control has a label", controls.length > 20 && unlabelled.length === 0, `${controls.length} controls, ${unlabelled.length} without`);
+  const loose = [...document.querySelectorAll("input[type=radio]")].filter((r) => !r.closest("fieldset")?.querySelector("legend")?.textContent.trim());
+  check("every radio group is a fieldset with a legend", loose.length === 0, `${loose.length} outside`);
+  const invalid = [...document.querySelectorAll("[aria-invalid='true']")];
+  const silent = invalid.filter((c) => !(c.getAttribute("aria-describedby") || "").split(/\s+/).some((id) => { const e = $(id); return e?.classList.contains("ds-field__error") && !e.hidden && e.textContent.trim() && e.querySelector(".ds-icon"); }));
+  check("every invalid control points at a visible message with an icon", invalid.length > 0 && silent.length === 0, `${invalid.length} invalid, ${silent.length} without`);
+  const rank = (el) => (el.matches(".ds-field__label, .ds-fieldset__legend") ? 0 : el.matches(".ds-field__hint") ? 1 : el.matches(".ds-field__error") ? 2 : 3);
+  const misordered = [...document.querySelectorAll(".ds-field, .ds-fieldset")].filter((f) => { const r = [...f.children].map(rank); return r.some((v, i) => i && v < r[i - 1]); });
+  check("every field is ordered label, hint, error, control", misordered.length === 0, `${misordered.length} out of order`);
+  const wide = (id) => $(id).getBoundingClientRect().width;
+  check("the box is as wide as the expected answer", wide("f-tempo") < 80 && wide("f-tempo") < wide("f-author") && wide("f-author") < wide("f-name") && wide("f-name") < wide("f-notes"), `${[wide("f-tempo"), wide("f-author"), wide("f-name"), wide("f-notes")].map(Math.round).join(" < ")}`);
+  for (const density of ["comfortable", "compact"]) {
+    document.documentElement.dataset.density = density;
+    const h = (el) => Math.round(el.getBoundingClientRect().height);
+    const button = h(document.querySelector(".ds-button"));
+    check(`${density}: text box, select and button are the same height`, h($("f-name")) === button && h($("f-key")) === button, `${h($("f-name"))}, ${h($("f-key"))}, ${button}`);
+    const rows = [...document.querySelectorAll(".ds-choice")].map(h);
+    check(`${density}: every choice row is at least 24 px tall`, Math.min(...rows) >= 24, `shortest ${Math.min(...rows)}`);
+  }
+  document.documentElement.dataset.density = state.density;
+  check("an error changes the border as well as adding the message", getComputedStyle($("f-err")).borderColor !== getComputedStyle($("f-tempo")).borderColor && getComputedStyle($("f-err")).boxShadow !== "none");
+  check("an inline field puts the label beside the control", $("f-inl-vol").labels[0].getBoundingClientRect().right <= $("f-inl-vol").getBoundingClientRect().left);
+
+  // Choices (P10.6, P5.3)
+  const mark = (id) => getComputedStyle($(id), "::before").scale;
+  check("a radio is 16 px and shows its mark only when chosen", px($("c-wav"), "width") === 16 && mark("c-wav") === "1" && mark("c-mp3") === "0", `${px($("c-wav"), "width")} px, ${mark("c-wav")}, ${mark("c-mp3")}`);
+  $("c-mp3").closest("label").querySelector("span").click();
+  check("the whole row chooses the option", $("c-mp3").checked && !$("c-wav").checked);
+  $("c-wav").click();
+  const tick = (id) => getComputedStyle($(id), "::before").maskImage;
+  check("a checkbox shows off, on and partly on differently", mark("c-samples") === "0" && mark("c-patterns") === "1" && mark("c-tracks") === "1" && tick("c-patterns").includes("M5 12l5 5l10 -10") && tick("c-tracks").includes("M6 12h12"));
+  check("the dot and the tick are whole pixels, centred in the control", getComputedStyle($("c-wav"), "::before").width === "6px" && getComputedStyle($("c-patterns"), "::before").width === "14px");
+  check("a group with an error marks its boxes", getComputedStyle($("c-comp-demo")).borderColor !== getComputedStyle($("c-mp3")).borderColor);
+
+  // ---------- motion when a control's state changes (P4.10)
+  {
+    const tick = $("c-samples");
+    tick.click(); await wait(40);
+    const midTick = getComputedStyle(tick, "::before").clipPath;
+    await wait(300);
+    check("a tick is drawn in over a moment, and is whole when it settles (P4.10)", /inset\(0px [1-9]/.test(midTick) && getComputedStyle(tick, "::before").clipPath === "inset(0px)", midTick);
+    tick.click(); await wait(20);
+    check("unticking shows at once", getComputedStyle(tick, "::before").scale === "0");
+    const dot = $("c-mp3");
+    dot.click();
+    let largest = 0;
+    for (let i = 0; i < 6; i++) { await wait(40); largest = Math.max(largest, parseFloat(getComputedStyle(dot, "::before").scale)); }
+    await wait(200);
+    check("a radio's dot springs a little past its size and settles on it (P4.10)", largest > 1 && largest < 1.2 && getComputedStyle(dot, "::before").scale === "1", largest);
+    const button = document.querySelector(".ds-button");
+    const moves = getComputedStyle(button).transitionProperty;
+    check("a button's colours and its rise are the only things that move", moves === "background-color, border-color, color, box-shadow, translate", moves);
+    document.documentElement.dataset.motion = "reduced";
+    tick.click(); await wait(20);
+    check("with reduced motion the tick is whole at once (P1.7)", getComputedStyle(tick, "::before").clipPath === "inset(0px)");
+    tick.click();
+    delete document.documentElement.dataset.motion;
+    $("c-wav").click();
+    await wait(300);
+  }
+
+  // Combobox (P10.6)
+  const cb = $("f-country"), sel = $("f-country-select");
+  const popup = () => cb.parentElement.querySelector(".ds-combobox__popup:popover-open");
+  const activeOption = () => $(cb.getAttribute("aria-activedescendant") || "-");
+  let changes = 0;
+  sel?.addEventListener("change", () => changes++);
+  check("the combobox takes the select's id and label, and the select keeps the name", cb.getAttribute("role") === "combobox" && cb.labels.length === 1 && sel?.hidden && sel.name === "country" && cb.getAttribute("aria-expanded") === "false" && $(cb.getAttribute("aria-controls"))?.getAttribute("role") === "listbox");
+  cb.scrollIntoView({ block: "center" });
+  await wait(50);
+  type(cb, "fin");
+  check("typing opens the list on the best match", popup() && cb.getAttribute("aria-expanded") === "true" && activeOption()?.textContent === "Finland" && activeOption().getAttribute("aria-selected") === "true", activeOption()?.textContent);
+  const cr = cb.getBoundingClientRect(), pr = popup().getBoundingClientRect();
+  check("the list sits 4 px below the box, as wide as the box", Math.round(pr.top - cr.bottom) === 4 && Math.round(pr.width) === Math.round(cr.width) && Math.round(pr.left) === Math.round(cr.left), `${Math.round(pr.top - cr.bottom)} px below, ${Math.round(pr.width)} vs ${Math.round(cr.width)}`);
+  key(cb, "Enter");
+  check("Enter chooses the option and tells the select", sel.value === "FI" && cb.value === "Finland" && !popup() && changes === 1, `${sel.value}, ${cb.value}, ${changes} change events`);
+  const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+  cb.dispatchEvent(enter);
+  check("with the list closed, Enter is left to submit the form", !enter.defaultPrevented);
+  type(cb, "aland");
+  check("matching ignores accents and capitals", activeOption()?.textContent === "Åland Islands", activeOption()?.textContent);
+  type(cb, "kingdom");
+  check("a match may start at any word", activeOption()?.textContent === "United Kingdom", activeOption()?.textContent);
+  key(cb, "Escape");
+  check("Escape closes the list and puts the value back", !popup() && cb.value === "Finland" && sel.value === "FI");
+  key(cb, "ArrowDown");
+  const listed = popup()?.querySelectorAll("[role=option]").length;
+  check("Down opens the whole list at the current value", listed === sel.options.length - 1 && activeOption()?.textContent.trim() === "Finland" && activeOption().querySelector(".ds-icon"), `${listed} options, on ${activeOption()?.textContent}`);
+  const ar = activeOption().getBoundingClientRect(), lr = popup().getBoundingClientRect();
+  check("the option the keys are on is scrolled into view", ar.top >= lr.top && ar.bottom <= lr.bottom);
+  key(cb, "ArrowDown"); key(cb, "Enter");
+  check("Down then Enter chooses the next option", sel.value === "FR" && cb.value === "France" && changes === 2, sel.value);
+  type(cb, "zzz");
+  await settle();
+  check("no match says so, in the list and in the status region", popup()?.querySelector(".ds-combobox__note")?.textContent === "No matches" && status.textContent.startsWith("No matches"), status.textContent);
+  cb.blur();
+  check("leaving with no match puts the value back", cb.value === "France" && sel.value === "FR" && !popup(), `${cb.value}, ${sel.value}, ${popup() ? "open" : "closed"}, focus on ${document.activeElement?.id}`);
+  type(cb, "swe");
+  cb.blur();
+  check("leaving after typing chooses the listed match", sel.value === "SE" && cb.value === "Sweden" && !popup(), sel.value);
+  cb.focus();
+  cb.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  const norway = [...(popup()?.querySelectorAll("[role=option]") ?? [])].find((o) => o.textContent === "Norway");
+  norway?.click();
+  check("a press opens the list and a click chooses", sel.value === "NO" && cb.value === "Norway" && !popup(), sel.value);
+  type(cb, "");
+  cb.blur();
+  check("an emptied box chooses the empty option", sel.value === "" && cb.value === "", `${sel.value}, ${cb.value}`);
+  announce("");
+
+  // Live validation (P10.3)
+  const dur = $("demo-duration");
+  dur.scrollIntoView({ block: "center" });
+  dur.focus(); dur.blur();
+  check("focusing and leaving an empty field raises no error", !dur.hasAttribute("aria-invalid") && !shownError(dur));
+  type(dur, "9");
+  check("nothing is flagged while typing", !dur.hasAttribute("aria-invalid") && !shownError(dur));
+  dur.blur();
+  await settle();
+  check("leaving the field with a wrong value shows the error at the field", dur.getAttribute("aria-invalid") === "true" && shownError(dur) === "Running time must be between 10 and 480 seconds" && dur.getAttribute("aria-describedby").includes(errorOf(dur).id), shownError(dur));
+  check("the error is also sent to the status region", status.textContent === "Running time must be between 10 and 480 seconds", status.textContent);
+  type(dur, "90");
+  check("the error clears on the keystroke that fixes it", !dur.hasAttribute("aria-invalid") && !shownError(dur));
+  type(dur, "abc"); dur.blur();
+  check("each kind of mistake has its own message", shownError(dur) === "Enter the running time in seconds, like 180", shownError(dur));
+  type(dur, ""); dur.blur();
+  announce("");
+
+  // Validate on submit (P10.2)
+  const form = $("demo-form"), title = $("demo-title");
+  form.reset();
+  await wait(50);
+  type(title, "Harbour theme");
+  type($("demo-notes"), "Loops after 90 s.");
+  form.requestSubmit(form.querySelector("[type=submit]"));
+  await wait(450);
+  const summary = form.querySelector("[data-ds-error-summary]");
+  check("a failed submit shows a summary that takes focus", summary && document.activeElement === summary && form.firstElementChild === summary);
+  const links = [...(summary?.querySelectorAll("a") ?? [])];
+  check("the summary lists each error once, in the order of the form", links.map((a) => a.hash).join() === "#demo-comp-demo,#demo-duration,#demo-country", links.map((a) => a.hash).join());
+  check("each link repeats the message at its field", links.length && links.every((a) => shownError($(a.hash.slice(1))) === a.textContent), links.map((a) => a.textContent).join(" | "));
+  check("the answers are kept", title.value === "Harbour theme" && $("demo-notes").value === "Loops after 90 s." && !shownError(title));
+  check("the page title starts with Error", document.title.startsWith("Error: "));
+  links[1]?.click();
+  check("a summary link moves focus to its field", document.activeElement === dur);
+  links[0]?.click();
+  check("a link to a group moves focus to its first option", document.activeElement === $("demo-comp-demo"));
+  links[2]?.click();
+  check("a link to a combobox moves focus to its text box", document.activeElement === $("demo-country") && $("demo-country").getAttribute("aria-invalid") === "true");
+  $("demo-comp-demo").click();
+  type(dur, "180");
+  type($("demo-country"), "fin"); key($("demo-country"), "Enter");
+  form.requestSubmit(form.querySelector("[type=submit]"));
+  await wait(450);
+  check("a submit with everything fixed clears the errors and confirms", !form.querySelector("[data-ds-error-summary]") && !form.querySelector("[aria-invalid]") && status.textContent === "Entry saved" && document.title === "Design system reference", status.textContent);
+  form.reset();
+  await wait(50);
+
+  // One submit at a time (P10.9)
+  const sink = Object.assign(document.createElement("iframe"), { name: "ds-test-sink", hidden: true });
+  const native = Object.assign(document.createElement("form"), { className: "ds-form", target: "ds-test-sink", action: "about:blank" });
+  native.innerHTML = '<button type="submit" class="ds-button">Send</button>';
+  document.body.append(sink, native);
+  const seen = [];
+  const watch = (e) => seen.push(e.defaultPrevented);
+  window.addEventListener("submit", watch);
+  native.requestSubmit(native.firstElementChild);
+  check("a native submit marks its button busy", seen[0] === false && native.firstElementChild.getAttribute("aria-busy") === "true");
+  native.requestSubmit(native.firstElementChild);
+  check("a second submit is ignored while the first is in flight", seen[1] === true);
+  window.removeEventListener("submit", watch);
+  native.remove(); sink.remove();
+
+  // The context menu. The script answers the browser's contextmenu event and adds no key of its own,
+  // so each platform keeps its key: Shift+F10 or the menu key on Windows and Linux, Ctrl+Enter on macOS 15+.
+  const contextRow = document.getElementById("x-context-row");
+  const songMenu = document.getElementById("x-song-menu");
+  const menuShown = () => songMenu.matches(":popover-open");
+  const escape = () => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, key: "Escape" }));
+  const contextEvent = (init) => new MouseEvent("contextmenu", { bubbles: true, cancelable: true, ...init });
+  // From a key, with no pointer position
+  contextRow.scrollIntoView({ block: "center" });
+  contextRow.focus();
+  const rowBox = contextRow.getBoundingClientRect(); // measured once the row is in view
+  const fromKey = contextEvent({ button: 0, clientX: 0, clientY: 0 });
+  contextRow.dispatchEvent(fromKey);
+  await wait(50);
+  const atFocus = songMenu.getBoundingClientRect();
+  check("the context menu key opens the menu, with focus on its first item", fromKey.defaultPrevented && menuShown() && document.activeElement === songMenu.querySelector('[role="menuitem"]'));
+  check("from a key it opens at the focused element", Math.abs(atFocus.left - rowBox.left) < 40 && Math.abs(atFocus.top - rowBox.bottom) < 40, `${atFocus.left},${atFocus.top} against ${rowBox.left},${rowBox.bottom}`);
+  escape();
+  await wait(150);
+  check("Escape closes the context menu and focus returns to the row", !menuShown() && document.activeElement === contextRow);
+  // The script takes no key itself: a Shift+F10 press is left to the browser
+  const shiftF10 = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, key: "F10", shiftKey: true });
+  contextRow.dispatchEvent(shiftF10);
+  await wait(50);
+  check("a Shift+F10 press is left to the browser", !shiftF10.defaultPrevented && !menuShown());
+  // With a pointer
+  const point = { clientX: Math.round(rowBox.left + 8), clientY: Math.round(rowBox.top + 8) };
+  const shifted = contextEvent({ button: 2, shiftKey: true, ...point });
+  contextRow.dispatchEvent(shifted);
+  check("Shift with a right-click leaves the browser's own menu", !shifted.defaultPrevented && !menuShown());
+  const plain = contextEvent({ button: 2, ...point });
+  contextRow.dispatchEvent(plain);
+  await wait(50);
+  const atPointer = songMenu.getBoundingClientRect();
+  check("a right-click opens the context menu at the pointer", plain.defaultPrevented && menuShown() && Math.abs(atPointer.left - point.clientX) < 12 && Math.abs(atPointer.top - point.clientY) < 12, `${atPointer.left},${atPointer.top} against ${point.clientX},${point.clientY}`);
+  escape();
+  await wait(50);
+
+  // Restraint (P13.14)
+  const found = restraint();
+  check("no box sits inside another box", found.nested.length === 0, found.nested.slice(0, 3).join(", "));
+  check("no row of identical boxes", found.rows.length === 0, found.rows.join(", "));
+  check("no line on one edge of a rounded shape", found.fingernails.length === 0, found.fingernails.slice(0, 4).join(", "));
+  const offPixel = offGrid();
+  check("every box sits on whole pixels down the page (P13.1)", offPixel.length === 0, `${offPixel.length}: ${describeGrid(offPixel)}`);
+
+  // The whole audit, as an app runs it (audit/audit.js)
+  const audited = audit();
+  check("the audit finds nothing on this page", audited.ok, auditReport(audited, 4));
+
+  results.push({ name: "all tests ran", pass: true, detail: "" });
+  report();
+}

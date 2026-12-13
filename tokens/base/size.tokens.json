@@ -1,0 +1,131 @@
+{
+  "$description": "Target sizes, borders, corner radii and the focus ring. Control heights depend on density and pointer, so they are in tokens/density and tokens/modes.",
+  "target": {
+    "$type": "dimension",
+    "min": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "The smallest hit area of any target, in CSS px as WCAG 2.5.8 measures it (P5.1). Size hit areas to max(target.min, control.height) and pad small visuals up to it (P5.3)."
+    },
+    "touch": {
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "$description": "Hit area under a coarse pointer (P5.2). The pointer-coarse mode raises control.height to this."
+    },
+    "gap": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "Space between small adjacent targets: 4 px for a mouse, 8 px under a coarse pointer (P5.5)."
+    }
+  },
+  "border": {
+    "width": {
+      "$type": "dimension",
+      "$description": "Border widths. Control boundaries use thin borders in a colour that meets 3:1 (P8.1).",
+      "thin": {
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      "thick": {
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "$description": "Corner radii. Rounding reads as friendlier and safer than sharp corners, while pill shapes are not preferred and rounding doesn't change clicks (P13.4, [chuquichambi-2022], [zhuo-2025], [gleichauf-2025], [kohavi-2026]). The exact values are identity (P12.2): the owner chose generous ones on 2026-12-12. Controls are never square or pill-shaped; the build checks it. radius.control is set per density, in tokens/density/.",
+    "none": {
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      },
+      "$description": "Only for edge-to-edge surfaces such as panes joined by a divider, never for interactive controls (P13.4, P7.14)."
+    },
+    "sm": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "md": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "xl": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "full": {
+      "$value": {
+        "value": 9999,
+        "unit": "px"
+      },
+      "$description": "Badges, avatars and round indicators, not buttons (P13.4)."
+    },
+    "panel": {
+      "$value": "{radius.xl}",
+      "$description": "Dialogs, the command palette and messages (P13.4, P12.2)."
+    }
+  },
+  "focus": {
+    "ring": {
+      "$type": "dimension",
+      "width": {
+        "$value": "{border.width.thick}",
+        "$description": "Focus ring width: 2 px outline, drawn outside the control, so it never depends on the control's own colours (P1.1, P8.1)."
+      },
+      "offset": {
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$description": "Gap between the control and its focus ring (P1.1)."
+      }
+    }
+  },
+  "icon": {
+    "$description": "Icon size and stroke weight. Tabler's outline icons are drawn with a 2-unit stroke on a 24-unit box (tokens/icons.md).",
+    "size": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "rem"
+      },
+      "$description": "Icons next to UI text: 16 px beside 14 px text. In rem, so icons grow with the user's text size (P1.6, P13.3)."
+    },
+    "size-lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      },
+      "$description": "Stand-alone icons, such as in an empty state or a navigation bar: 24 px, the size the icons are drawn at (P13.3)."
+    },
+    "stroke": {
+      "$type": "number",
+      "$value": 2,
+      "$description": "Stroke weight in the icon's 24-unit box. At 16 px it draws 1.33 px, matching the 1.30 px stem of 14 px Fira Sans, so icons and labels look like one system (P13.3, [post-2017])."
+    }
+  }
+}

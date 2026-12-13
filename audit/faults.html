@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<!-- Planted faults: one for each thing the audit reports. Its self-test (?test=1) checks that every
+     fault is found, that nothing else is, and that exceptions work. Run by scripts/test-components.mjs.
+     Every fault here is deliberate. Do not fix them. -->
+<html lang="en" data-theme="light" data-density="comfortable">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planted faults for the audit</title>
+<link rel="stylesheet" href="../dist/tokens.css">
+<link rel="stylesheet" href="../dist/accents/azure.css">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../dist/components.css">
+<style>
+  body { margin: var(--ds-layout-margin); }
+  section { margin-block-end: var(--ds-gap-section); max-inline-size: var(--ds-text-measure-prose); }
+  h2 { margin-block: 0 var(--ds-gap-related); }
+  .box { box-sizing: border-box; min-block-size: var(--ds-space-64); min-inline-size: var(--ds-space-64); padding: var(--ds-space-8); border: var(--ds-border-width-thin) solid var(--ds-color-border-divider); }
+  .row { display: flex; gap: var(--ds-gap-related); }
+
+  /* grid: half a pixel down */
+  .planted-half { position: relative; top: 0.5px; }
+  /* boxes: a line on one edge of a rounded shape */
+  .planted-nail { padding: var(--ds-space-8); border-radius: var(--ds-radius-control); border-inline-start: var(--ds-border-width-thick) solid var(--ds-color-accent-solid); }
+  /* contrast: disabled text colour on text that is not disabled */
+  .planted-faint { color: var(--ds-color-fg-disabled); }
+  /* tokens: values in the page's own CSS, and a restyled component */
+  .planted-colour { color: #c1121f; }
+  .planted-font { font-family: Georgia, serif; }
+  .planted-size { font-size: 13px; }
+  .planted-radius { border-radius: 5px; }
+  .planted-space { padding: 7px; }
+  .planted-restyle .ds-button { text-decoration: underline; }
+  /* targets: two small targets side by side */
+  .planted-small { display: inline-block; inline-size: var(--ds-space-16); block-size: var(--ds-space-16); overflow: hidden; }
+  /* overflow: wider than the window, and text cut off */
+  .planted-wide { inline-size: 200vw; block-size: var(--ds-space-8); }
+  .planted-clip { inline-size: var(--ds-space-64); overflow: hidden; white-space: nowrap; }
+  /* type: capitals, text under the caption size, and prose with no measure */
+  .planted-caps { text-transform: uppercase; }
+  .planted-tiny { font-size: calc(var(--ds-text-size-caption) * 0.8); line-height: var(--ds-text-line-caption); }
+  .planted-unmeasured { max-inline-size: none; }
+  /* effects: motion at rest and a gradient */
+  @keyframes planted-pulse { 50% { outline-offset: var(--ds-space-2); } }
+  .planted-pulse { animation: planted-pulse 1s infinite; }
+  .planted-gradient { block-size: var(--ds-space-48); background-image: linear-gradient(var(--ds-color-accent-solid), var(--ds-color-bg-canvas)); }
+</style>
+</head>
+<body>
+<h1>Planted faults for the audit</h1>
+
+<section data-expect="none">
+  <h2>Nothing wrong here</h2>
+  <p>A paragraph, a button and a field, all from the system.</p>
+  <div class="ds-field"><label class="ds-field__label" for="ok-name">Song name</label><input class="ds-input" id="ok-name" name="name" value="Night drive"></div>
+  <p><button type="button" class="ds-button">Save song</button></p>
+</section>
+
+<section data-expect="grid A3">
+  <h2>Half a pixel down</h2>
+  <p class="planted-half">This line sits at a fraction of a pixel.</p>
+</section>
+
+<section data-expect="boxes A4 P13.14 inside">
+  <h2>A box in a box</h2>
+  <div class="box"><div class="box">Inner</div></div>
+</section>
+
+<section data-expect="boxes A4 P13.14 identical">
+  <h2>A row of boxes</h2>
+  <div class="row"><div class="box">One</div><div class="box">Two</div><div class="box">Three</div></div>
+</section>
+
+<section data-expect="boxes A4 P13.13">
+  <h2>A fingernail</h2>
+  <p class="planted-nail">A line on one edge of a rounded shape.</p>
+</section>
+
+<section data-expect="copy K1 P9.15 em dash">
+  <h2>An em dash</h2>
+  <p>Fast — really.</p>
+</section>
+
+<section data-expect="copy K1 P9.15 aria-label">
+  <h2>A semicolon in a name</h2>
+  <p><button type="button" class="ds-button" aria-label="Save; then close">Save</button></p>
+</section>
+
+<section data-expect="contrast F2">
+  <h2>Faint text</h2>
+  <p class="planted-faint">Text in the colour for unavailable controls.</p>
+</section>
+
+<section data-expect="tokens F1 P12.5 style attribute">
+  <h2>A colour in a style attribute</h2>
+  <p><span style="color: #c1121f">Red by hand.</span></p>
+</section>
+
+<section data-expect="components A7">
+  <h2>A plain table</h2>
+  <table><tbody><tr><td>Not the table component</td></tr></tbody></table>
+</section>
+
+<section data-expect="targets L3">
+  <h2>Small targets side by side</h2>
+  <p><a class="planted-small" href="#a">a</a><a class="planted-small" href="#b">b</a></p>
+</section>
+
+<section data-expect="overflow L5">
+  <h2>Wider than the window</h2>
+  <div class="planted-wide"></div>
+</section>
+
+<section data-expect="overflow E11">
+  <h2>Clipped text</h2>
+  <p class="planted-clip">This sentence is far too long for its box.</p>
+</section>
+
+<section data-expect="names A7 P9.1 control with no name">
+  <h2>A button with no name</h2>
+  <p><button type="button" class="ds-icon-button"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#save"/></svg></button></p>
+</section>
+
+<section data-expect="names A7 P9.1 field with no label">
+  <h2>A field with no label</h2>
+  <p><input class="ds-input" name="orphan"></p>
+</section>
+
+<section data-expect="names D5">
+  <h2>A skipped heading level</h2>
+  <h4>Two levels down at once</h4>
+</section>
+
+<section data-expect="names A7 P1.2 is on 2 elements">
+  <h2>One id on two elements</h2>
+  <p id="planted-twin">First.</p>
+  <p id="planted-twin">Second.</p>
+</section>
+
+<section data-expect="names A7 P1.2 no alt">
+  <h2>An image with no alt</h2>
+  <p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="24" height="24"></p>
+</section>
+
+<section data-expect="type E6">
+  <h2>Capitals</h2>
+  <p class="planted-caps">Several words in capitals</p>
+</section>
+
+<section data-expect="type E4">
+  <h2>Tiny text</h2>
+  <p class="planted-tiny">Smaller than a caption.</p>
+</section>
+
+<section class="planted-unmeasured" data-expect="type E3">
+  <h2>Prose with no measure</h2>
+  <p>This paragraph runs the whole width of a wide window, which makes each line far longer than the eye can follow back to the start of the next one, so it is reported as soon as the window is wide enough for the line to pass eighty characters.</p>
+</section>
+
+<section data-expect="effects H3">
+  <h2>Motion at rest</h2>
+  <p class="planted-pulse">Pulsing for no reason.</p>
+</section>
+
+<section data-expect="effects F11">
+  <h2>A gradient</h2>
+  <div class="planted-gradient"></div>
+</section>
+
+<section data-expect="none" id="skipped">
+  <h2>Left out, with a reason</h2>
+  <p class="planted-faint" data-ds-audit-skip="a planted fault that the audit is told to leave out">Faint, and skipped.</p>
+  <p class="planted-faint" id="allowed-faint">Faint, and allowed by the caller.</p>
+</section>
+
+<section data-expect="allow needs a reason">
+  <h2>Left out, with no reason</h2>
+  <p data-ds-audit-skip="">Skipped without saying why.</p>
+</section>
+
+<pre id="json" hidden></pre>
+<script type="module">
+import { audit, CHECKS } from "./audit.js";
+
+if (new URLSearchParams(location.search).has("test")) {
+  const results = [];
+  const out = document.getElementById("json");
+  const report = () => { out.textContent = JSON.stringify({ passed: results.filter((r) => r.pass).length, failed: results.filter((r) => !r.pass).length, results }); };
+  const check = (name, pass, detail = "") => { results.push({ name, pass: Boolean(pass), detail: String(detail) }); report(); };
+  try {
+    await document.fonts.ready;
+    await new Promise((r) => setTimeout(r, 300));
+    const result = audit({ allow: [{ check: "contrast", selector: "#allowed-faint", reason: "a planted fault that the caller allows" }] });
+
+    // Faults in the page's own CSS have no element: each is expected by what its message names.
+    const CSS_FAULTS = [["F1", ".planted-colour"], ["E1", ".planted-font"], ["E2", ".planted-size"], ["G1", ".planted-radius"], ["C1", ".planted-space"], ["H10", ".planted-restyle .ds-button"]];
+    const claimed = new Set();
+    for (const [id, selector] of CSS_FAULTS) {
+      const found = result.findings.filter((f) => f.check === "tokens" && f.id === id && f.message.includes(selector));
+      found.forEach((f) => claimed.add(f));
+      check(`tokens ${id}: the rule ${selector} is reported`, found.length === 1, `${found.length} findings`);
+    }
+    for (const section of document.querySelectorAll("section[data-expect]")) {
+      const title = section.querySelector("h2").textContent;
+      const expect = section.dataset.expect;
+      const inside = result.findings.filter((f) => !claimed.has(f) && f.node instanceof Element && f.node !== document.documentElement && section.contains(f.node));
+      if (expect === "none") { check(`"${title}": nothing is reported`, inside.length === 0, inside.map((f) => `${f.check} ${f.message}`).join(" | ")); continue; }
+      const [checkName, id, ...rest] = expect.split(" ");
+      const rule = /^P\d/.test(rest[0] ?? "") ? rest.shift() : "";
+      const words = rest.join(" ");
+      const match = inside.filter((f) => f.check === checkName && (checkName === "allow" || f.id === id) && (!rule || f.rule === rule) && (!words || (checkName === "allow" ? `${id} ${words}` : words).split(" ").every((w) => f.message.includes(w))));
+      match.forEach((f) => claimed.add(f));
+      check(`"${title}": reported as ${checkName}${checkName === "allow" ? "" : " " + id}`, match.length >= 1, inside.map((f) => `${f.check} ${f.id} ${f.rule} ${f.message}`).join(" | ") || "nothing reported");
+      const extra = inside.filter((f) => !match.includes(f));
+      check(`"${title}": nothing else is reported there`, extra.length === 0, extra.map((f) => `${f.check} ${f.id} ${f.element}: ${f.message}`).join(" | "));
+    }
+    const stray = result.findings.filter((f) => !claimed.has(f));
+    check("every finding belongs to a planted fault", stray.length === 0, stray.map((f) => `${f.check} ${f.id} ${f.element}: ${f.message}`).join(" | "));
+    check("the skipped element and the allowed finding are listed with their reasons", result.allowed.length === 2 && result.allowed.every((a) => a.reason), JSON.stringify(result.allowed.map((a) => [a.check, a.reason])));
+    check("an allowed exception with no reason is a finding", audit({ checks: Object.fromEntries(Object.keys(CHECKS).map((c) => [c, false])), allow: [{ check: "contrast", selector: "p" }] }).findings.some((f) => f.check === "allow" && f.message.includes("no reason")));
+    check("a check can be turned off", !audit({ checks: { copy: false } }).findings.some((f) => f.check === "copy"));
+    check("a finding is plain data for a test outside the page", (() => { const f = JSON.parse(JSON.stringify(result.findings[0])); return Object.keys(f).join() === "check,id,rule,element,message"; })());
+    const used = new Set(result.findings.map((f) => f.check));
+    const unused = Object.keys(CHECKS).filter((c) => c !== "loaded" && !used.has(c));
+    check("every check but the loading check has a planted fault", unused.length === 0, unused.join(", "));
+  } catch (error) {
+    check("the test ran", false, error.stack ?? error.message);
+  }
+  results.push({ name: "all tests ran", pass: true, detail: "" });
+  report();
+}
+</script>
+</body>
+</html>

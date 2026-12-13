@@ -1,0 +1,261 @@
+/* Panes, Splitter, List-detail and the supporting pane (P7.13–P7.15). Behaviour is in panes.js.
+   Markup and rules: components/README.md.
+
+   <div class="ds-panes">
+     <section class="ds-pane" aria-labelledby="samples-title">
+       <header class="ds-pane__header"><h1 class="ds-pane__title" id="samples-title">Samples</h1>…</header>
+       <div class="ds-pane__body">…</div>
+     </section>
+     <div class="ds-splitter" role="separator" tabindex="0" aria-orientation="vertical"
+          aria-label="Resize properties" aria-controls="properties" data-ds-splitter></div>
+     <aside class="ds-pane ds-pane--supporting" id="properties" aria-labelledby="properties-title" data-ds-key="properties">…</aside>
+   </div>
+
+   All content is in a pane. Panes sit side by side, --ds-layout-spacer apart, with a divider between
+   them. ds-panes--flush runs them edge to edge, for compact apps (P7.14).
+
+   A pane is not a card. It has no border, no corner radius and no background of its own: space, a
+   divider and its heading set it apart (P13.14). */
+
+@layer ds.components {
+  .ds-panes {
+    display: flex;
+    align-items: stretch;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  .ds-pane {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gap-group);
+    box-sizing: border-box;
+    min-inline-size: min(12.5rem, 100%);
+    min-block-size: 0;
+    container-type: inline-size; /* what's inside lays itself out by the pane's width (P7.13) */
+  }
+  /* Between two panes: the spacer, with a divider down its middle. A splitter draws the same line. */
+  .ds-pane + .ds-pane {
+    margin-inline-start: calc(var(--ds-layout-spacer) / 2);
+    padding-inline-start: calc(var(--ds-layout-spacer) / 2);
+    border-inline-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+  }
+
+  /* A pane of a set width: the fixed pane width, or the width the user dragged it to (P2.8).
+     It gives way before the pane beside it gets too narrow to use. */
+  .ds-pane--fixed,
+  .ds-pane--supporting,
+  .ds-list-detail__list {
+    flex: 0 1 var(--_pane-size, var(--ds-pane-width-fixed));
+  }
+
+  .ds-pane__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-gap-related) var(--ds-gap-group); /* the title stands apart from the controls beside it */
+    min-block-size: var(--ds-control-height);
+  }
+  /* Every pane has a visible heading (P7.2, P1.9). Its level follows the page's outline. Its size is the pane's. */
+  .ds-pane__title {
+    margin-inline-end: auto;
+    font-family: var(--ds-text-family-heading-3);
+    font-size: var(--ds-text-size-heading-3);
+    line-height: var(--ds-text-line-heading-3);
+  }
+  .ds-pane__body {
+    flex: 1 1 auto;
+    display: grid;
+    align-content: start;
+    gap: var(--ds-gap-group);
+    min-block-size: 0;
+  }
+  /* In a tool the window doesn't scroll. Each pane does, under its header: a line marks that edge. */
+  .ds-shell--tool .ds-pane { gap: 0; }
+  /* Every pane header in a tool is the same height, with controls or without, so the rules under
+     them meet in one line across the panes. */
+  .ds-shell--tool .ds-pane__header {
+    min-block-size: calc(var(--ds-control-height) + var(--ds-gap-related) + var(--ds-border-width-thin));
+    padding-block-end: var(--ds-gap-related);
+    border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+  }
+  .ds-shell--tool .ds-pane__body {
+    padding-block: var(--ds-gap-group);
+    overflow: auto;
+  }
+
+  /* Edge to edge: the dividers run the height of the window, and each pane keeps its content off them. */
+  .ds-panes--flush > .ds-pane + .ds-pane {
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+  }
+  .ds-panes--flush > .ds-pane > .ds-pane__header {
+    min-block-size: calc(var(--ds-control-height) + 2 * var(--ds-gap-related) + var(--ds-border-width-thin));
+    padding: var(--ds-gap-related) var(--ds-pad-panel);
+  }
+  .ds-panes--flush > .ds-pane > .ds-pane__body { padding: var(--ds-pad-panel); }
+
+  /* ---------- Splitter: the ARIA window splitter (P7.14, P1.4).
+     It is the divider between two panes: a thin line with a wide hit area (P5.3). */
+  .ds-splitter {
+    --_hit: var(--ds-layout-spacer);
+    flex: 0 0 var(--_hit);
+    display: grid;
+    justify-items: center;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+  }
+  .ds-splitter::before {
+    content: "";
+    inline-size: var(--ds-border-width-thin);
+    block-size: 100%;
+    background: var(--ds-color-border-divider);
+  }
+  .ds-splitter[aria-orientation="horizontal"] {
+    align-items: center;
+    cursor: row-resize;
+  }
+  .ds-splitter[aria-orientation="horizontal"]::before {
+    inline-size: 100%;
+    block-size: var(--ds-border-width-thin);
+  }
+  /* Pointing at it, pressing it or focusing it thickens the line in the accent colour. */
+  @media (hover: hover) {
+    .ds-splitter:hover::before {
+      box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-accent-solid);
+      background: var(--ds-color-accent-solid);
+    }
+  }
+  .ds-splitter:is(:active, :focus-visible)::before {
+    box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-accent-solid);
+    background: var(--ds-color-accent-solid);
+  }
+  .ds-splitter + .ds-pane {
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+  /* Touch can't hover to find it, so it shows a grip, kept in the middle of what is in view. */
+  @media (pointer: coarse) {
+    .ds-splitter::after {
+      content: "";
+      grid-area: 1 / 1;
+      position: sticky;
+      inset-block-start: calc(50% - var(--ds-space-16));
+      align-self: start;
+      inline-size: var(--ds-space-4);
+      block-size: var(--ds-space-32);
+      border-radius: var(--ds-radius-full);
+      background: var(--ds-color-border-control);
+    }
+    .ds-splitter::before { grid-area: 1 / 1; }
+  }
+
+  /* Edge to edge, the splitter takes only its line's width in the layout. Its hit area lies over the
+     edges of the two panes, so the rules under their headers run right up to the line. */
+  .ds-panes--flush > .ds-splitter {
+    --_hit: calc(2 * var(--ds-space-4) + var(--ds-border-width-thin));
+    position: relative;
+    z-index: 2;
+    margin-inline: calc((var(--ds-border-width-thin) - var(--_hit)) / 2);
+  }
+  @media (pointer: coarse) {
+    .ds-panes--flush > .ds-splitter { --_hit: calc(var(--ds-space-24) + var(--ds-border-width-thin)); }
+  }
+
+  /* ---------- Supporting pane (P7.15): beside the main content where there is room, under it where there isn't.
+     "Room" is the width of the pane or page the set sits in, not of the window. The width is in rem:
+     an em in a container query follows the container's own text size, not the user's default. */
+  @container not (min-width: 52.5rem) {
+    .ds-panes:has(> .ds-pane--supporting) { flex-direction: column; gap: var(--ds-gap-section); }
+    .ds-panes:has(> .ds-pane--supporting) > .ds-pane + .ds-pane {
+      margin-inline-start: 0;
+      padding-inline-start: 0;
+      border-inline-start: 0;
+    }
+    .ds-panes:has(> .ds-pane--supporting) > .ds-pane { flex: 0 0 auto; }
+    .ds-panes:has(> .ds-pane--supporting) > .ds-pane:not(.ds-pane--supporting) { flex: 1 1 auto; }
+    .ds-panes:has(> .ds-pane--supporting) > .ds-splitter { display: none; }
+    .ds-panes--flush:has(> .ds-pane--supporting) { gap: 0; }
+    .ds-panes--flush:has(> .ds-pane--supporting) > .ds-pane--supporting {
+      border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+    }
+    /* In a tool the two share the window's height, and each scrolls. */
+    .ds-shell--tool .ds-panes:has(> .ds-pane--supporting) > .ds-pane--supporting { flex: 0 1 auto; max-block-size: 50%; }
+  }
+
+  /* ---------- List-detail (P7.15) */
+  .ds-list {
+    display: grid;
+    gap: var(--ds-space-2);
+    /* A row's text lines up with the pane's heading. Its tint reaches a little past it. */
+    margin: 0 calc(-1 * var(--ds-space-8));
+    padding: 0;
+    list-style: none;
+  }
+  /* A scrolling pane with no padding has no room for that. */
+  .ds-shell--tool .ds-panes:not(.ds-panes--flush) .ds-list { margin-inline: 0; }
+  /* Edge to edge, a row is a band the full width of its pane, and the selection's bar sits at the
+     pane's own edge (P13.13). The row's text still starts under the pane's title. */
+  .ds-panes--flush .ds-list { margin-inline: calc(-1 * var(--ds-pad-panel)); }
+  .ds-panes--flush .ds-list__item { padding-inline: calc(var(--ds-pad-panel) - var(--ds-border-width-thick)) var(--ds-pad-panel); }
+  /* A list that opens its pane starts a row's padding higher, so its first line of text is level with
+     the first line of the pane beside it (P13.1). */
+  .ds-pane__body > .ds-list:first-child { margin-block-start: calc(-1 * var(--ds-pad-cell-block)); }
+  .ds-list__item {
+    display: grid;
+    gap: var(--ds-space-2);
+    min-block-size: var(--ds-control-height);
+    align-content: center;
+    /* A row is a square band, so the bar that marks the selected one is straight (P13.13). */
+    padding-block: var(--ds-pad-cell-block);
+    padding-inline: calc(var(--ds-space-8) - var(--ds-border-width-thick)) var(--ds-space-8);
+    border-inline-start: var(--ds-border-width-thick) solid transparent;
+    color: inherit;
+    text-decoration: none;
+  }
+  .ds-list__meta {
+    color: var(--ds-color-fg-muted);
+    font-size: var(--ds-text-size-caption);
+    line-height: var(--ds-text-line-caption);
+  }
+  @media (hover: hover) {
+    .ds-list__item:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+  }
+
+  /* Nothing selected: the detail pane says so. */
+  .ds-empty {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--ds-gap-related);
+    min-block-size: 12rem;
+    color: var(--ds-color-fg-muted);
+    text-align: center;
+  }
+
+  /* One pane at a time below the expanded width. data-ds-view says which: "list" or "detail". */
+  @media not (min-width: 52.5em) {
+    .ds-list-detail { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .ds-list-detail > .ds-pane { grid-area: 1 / 1; }
+    .ds-list-detail > .ds-splitter { display: none; }
+    .ds-list-detail[data-ds-view="detail"] > .ds-list-detail__list,
+    .ds-list-detail:not([data-ds-view="detail"]) > .ds-list-detail__detail { display: none; }
+    /* A tool keeps the hidden pane's box, so its scroll position is still there on the way back (P2.8). */
+    .ds-shell--tool .ds-list-detail[data-ds-view="detail"] > .ds-list-detail__list,
+    .ds-shell--tool .ds-list-detail:not([data-ds-view="detail"]) > .ds-list-detail__detail {
+      display: flex;
+      visibility: hidden;
+    }
+  }
+  /* Two panes: no back button, and the selection shows (P7.15). */
+  @media (min-width: 52.5em) {
+    .ds-list-detail__back { display: none; }
+    .ds-list__item[aria-current] {
+      background-color: var(--ds-color-selected-bg);
+      border-inline-start-color: var(--ds-color-selected-indicator);
+    }
+  }
+}

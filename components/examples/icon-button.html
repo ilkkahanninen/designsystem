@@ -1,0 +1,16 @@
+<div class="example">
+  <p class="caption">A toolbar of frequent actions. Rest the pointer on a button, or move to it with Tab: its name and shortcut appear. Escape closes the tooltip.</p>
+  <div class="ds-toolbar" role="toolbar" aria-label="Edit">
+    <button type="button" class="ds-icon-button" aria-label="Undo" data-ds-tooltip data-ds-shortcut="Mod+Z" id="t-undo"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#arrow-back-up"/></svg></button>
+    <button type="button" class="ds-icon-button" aria-label="Redo" data-ds-tooltip data-ds-shortcut="Mod+Shift+Z" id="t-redo"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#arrow-forward-up"/></svg></button>
+    <span class="ds-toolbar__separator" role="separator" aria-orientation="vertical"></span>
+    <button type="button" class="ds-icon-button" aria-label="Cut" data-ds-tooltip data-ds-shortcut="Mod+X"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#scissors"/></svg></button>
+    <button type="button" class="ds-icon-button" aria-label="Copy" data-ds-tooltip data-ds-shortcut="Mod+C"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#copy"/></svg></button>
+    <button type="button" class="ds-icon-button" aria-label="Paste" data-ds-tooltip data-ds-shortcut="Mod+V"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#clipboard"/></svg></button>
+    <button type="button" class="ds-icon-button" aria-label="Delete" data-ds-tooltip data-ds-shortcut="Backspace" disabled><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#trash"/></svg></button>
+    <span class="ds-toolbar__separator" role="separator" aria-orientation="vertical"></span>
+    <button type="button" class="ds-icon-button" aria-label="Pin" data-ds-tooltip aria-pressed="true" data-demo="toggle"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#pin-filled"/></svg></button>
+    <button type="button" class="ds-icon-button" aria-label="Quantise" aria-describedby="tip-quantise" id="t-quantise"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#wand"/></svg></button>
+    <div class="ds-tooltip" id="tip-quantise" role="tooltip" popover="manual">Snaps the selected notes to the nearest step.</div>
+  </div>
+</div>

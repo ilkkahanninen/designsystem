@@ -1,0 +1,210 @@
+# Tokens
+
+The design tokens are written in the [DTCG format](https://www.designtokens.org/tr/2025.10/format/) (2025.10) in this folder. `scripts/build-tokens.mjs` turns them into CSS custom properties in [`dist/`](../dist/) ([P12.5](../principles.md#p12-shared-behaviour-own-identity)). Every token cites the principle rule or research source behind it. The build refuses to write anything if a contrast pair, a numeric rule or a citation fails.
+
+To see them all, open the [reference page](../docs/index.html) through any local web server, for example `python3 -m http.server` in the repository root. It has switches for theme, density and accent.
+
+## Using them in an app
+
+```html
+<html lang="fi" data-density="compact">
+<head>
+  <link rel="stylesheet" href="fonts/fonts.css">            <!-- Fira Sans and Barlow -->
+  <link rel="stylesheet" href="dist/tokens.css">
+  <link rel="stylesheet" href="dist/accents/orange.css">    <!-- the app's accent -->
+```
+
+Copy `dist/` and `fonts/` into the app for now. A package can come later.
+
+Each app chooses its options with attributes on `<html>`:
+
+| Attribute | Values | Default | Who sets it |
+|---|---|---|---|
+| `data-density` | `comfortable`, `compact` | comfortable | The app, once, decided with its owner at integration. Users never switch it ([P7.12](../principles.md#p7-structure-before-space)). |
+| `data-theme` | `light`, `dark` | light | The user, in the app's settings. Remember the choice and set it before first paint. The OS setting is not followed by default ([P8.4](../principles.md#p8-easy-to-read)). |
+| `data-motion` | `reduced` | not set | The app's own "reduce motion" setting. The OS setting applies anyway, through `prefers-reduced-motion` ([P1.7](../principles.md#p1-accessible-by-construction)). |
+
+Three things apply automatically:
+
+- **Coarse pointer:** `@media (pointer: coarse)` raises `--ds-control-height` to 44 px and `--ds-target-gap` to 8 px in either density ([P5.2](../principles.md#p5-easy-to-hit), P5.5).
+- **Reduced motion:** `prefers-reduced-motion: reduce` sets movement durations to zero but keeps fades.
+- **Window width:** from 600 px, `--ds-layout-margin` widens from 16 to 24 px. From 1200 px, `--ds-pane-width-fixed` widens from 360 to 412 px ([P7.13](../principles.md#p7-structure-before-space), P7.14).
+
+Set the theme before the first paint, so the page doesn't flash light first:
+
+```html
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? "light"; } catch {}</script>
+```
+
+Server-rendered apps (partyboi, tablekeeper) can write the attribute straight from the user's saved setting.
+
+Where to put the attributes:
+
+- `data-theme` and `data-density` also work on part of a page, such as a dark preview panel. The build re-declares every token that depends on a mode, so `var()` chains resolve again below that element.
+- Put `data-motion` on `<html>`.
+
+## Naming
+
+A CSS name is `--ds-` followed by the token path, with dashes for dots. For example, `color.accent.solid` becomes `--ds-color-accent-solid`. The prefix keeps the tokens apart from the apps' own variables, such as retrotracker's `--fs`.
+
+| Layer | Groups | Use in components? |
+|---|---|---|
+| Raw palette | `palette.accent`, `palette.neutral`, `palette.danger`, `.warning`, `.success`, `.info`, `.highlight` | **No.** These are fixed-lightness OKLCH steps. Themes map them to roles. |
+| Scales | `font.size`, `font.weight`, `space`, `duration`, `easing`, `radius`, `border.width` | Rarely. Prefer the role tokens below. |
+| Breakpoints | `breakpoint.medium`, `.expanded`, `.large`, `.extra-large` (600, 840, 1200, 1600 px) | **Only in `dist/tokens.json`.** CSS can't use custom properties in media queries, so these aren't emitted as CSS. Write them in `em` (see the rules below). |
+| Roles | `color.*`, `text.*`, `gap.*`, `pad.*`, `control.*`, `target.*`, `layout.*`, `pane.*`, `motion.*`, `shadow.*`, `focus.ring.*`, `radius.control`, `radius.panel` | **Yes.** These change with theme, density, pointer, window width and accent. |
+
+The colour roles:
+
+| Role | Tokens | Guarantee (checked by the build) |
+|---|---|---|
+| Backgrounds | `color.bg.canvas`, `.surface`, `.raised`, `.sunken`, `.input` | Not a check: these are the backgrounds that the text and boundary checks run against. |
+| Interaction | `color.state.hover`, `.active` | Translucent layers that work on any background. Text stays at 7:1 or above, or 4.5:1 or above for muted text, on top of them. |
+| Text | `color.fg.default`, `.muted`, `.disabled` | Default is 7:1 or more and muted 4.5:1 or more, on every background ([P8.1](../principles.md#p8-easy-to-read), P8.2). Disabled text has no contrast requirement. |
+| Boundaries | `color.border.control`, `.button`, `.divider` | `border.control` outlines text boxes, selects, checkboxes and radios, where the outline identifies the control: 3:1 or more. `border.button` is the quiet edge of a labelled button, one step stronger than a divider, with no minimum (P8.1). Dividers are decorative. |
+| Accent | `color.accent.fg`, `.solid`, `.solid-hover`, `.solid-active`, `.on-solid`, `.subtle` | `on-solid` is 4.5:1 or more in every state. `solid` is 3:1 or more against the page. |
+| Focus | `color.focus.ring` | 3:1 or more against every background. |
+| Selection | `color.selected.bg`, `.indicator` | The indicator is 3:1 or more. Always use both ([P7.4](../principles.md#p7-structure-before-space), P8.3). |
+| Change | `color.highlight.bg` | Fades out over `--ds-motion-duration-highlight` (P4.5). |
+| Status | `color.{danger,warning,success,info}.fg`, `.bg`, `.border`, `.solid`, `.on-solid`, and also `color.danger.solid-hover` and `.solid-active` for destructive buttons | `fg` is 4.5:1 or more on the page and on its own `bg`. The solids differ in lightness, not only in hue (P8.3). |
+| Overlay | `color.scrim`, `shadow.raised`, `shadow.overlay` | None. |
+| Pressable and typed in | `shadow.control`, `shadow.well` | None. `shadow.control` is the small shadow under buttons, selects, checkboxes and radios. `shadow.well` is the small inner shadow of a text box. Each control keeps its edge, so nothing depends on the shadow (P13.11). |
+
+## Specimens
+
+The reference page draws the live values under each heading here. They follow its theme, density and accent switches.
+
+### Colour roles
+
+What components use. The ratio beside each is measured against `bg.canvas`. The build checks every pair in `contrast.json` in both themes and all accents.
+
+<!-- example: roles -->
+
+### Palette
+
+Raw steps. Components use the roles above, never these directly.
+
+<!-- example: palette -->
+
+### Type
+
+<!-- example: type -->
+
+### Spacing
+
+The gap tokens come from the density, and `gap.group` is at least twice `gap.related` (P7.1).
+
+<!-- example: spacing -->
+
+### Layout
+
+Window-width classes and layout tokens (P7.13, P7.14). The class and the values change only at the breakpoints.
+
+<!-- example: layout -->
+
+### Motion
+
+<!-- example: motion -->
+
+## Rules for component authors
+
+- **Height:** use `min-height: max(var(--ds-target-min), var(--ds-control-height))`, never `height`. Text must be able to grow ([P1.6](../principles.md#p1-accessible-by-construction), P5.1).
+- **Focus ring:** draw it outside the control, with `outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-ring); outline-offset: var(--ds-focus-ring-offset)`.
+- **Hover and press:**
+  - On transparent controls, use `color.state.hover` and `color.state.active`.
+  - On filled controls, use the `solid-hover` and `solid-active` tokens.
+- **Selection:** use `selected.bg` together with `selected.indicator`: a bar, a check or an outline.
+- **Status:** colour plus an icon plus text, never colour alone (P8.3).
+- **Changed content:** show `highlight.bg` and fade it out over `motion.duration.highlight`. Announce the change too (P4.5, P1.5).
+- **Busy indicators:** wait for `motion.delay.indicator` (500 ms) before showing one, and always show one by 1 s ([P4.3](../principles.md#p4-respond-at-the-speed-of-perception-and-show-what-changed)).
+- **Headings:** use `--ds-text-family-heading-N`, `--ds-text-size-heading-N` and `--ds-text-weight-heading` together. Levels 1 and 2 are set in Barlow, and level 3 (panel headings) in Fira Sans. Never use `--ds-font-family-heading` below 20 px ([`typefaces.md`](typefaces.md)).
+- **Typographic finish:** keep kerning and common ligatures on (`font-kerning: normal; font-variant-ligatures: common-ligatures`). Use real characters, such as the en dash in 8–64, the ellipsis … and the apostrophe ’, and no em dashes ([P13.6](../principles.md#p13-beautiful-through-order-and-finish)).
+- **Icons:** size them with `--ds-icon-size` (or `--ds-icon-size-lg` when an icon stands alone) and leave the stroke to `--ds-icon-stroke`. See [`icons/README.md`](../icons/README.md).
+- **Corners:** controls use `--ds-radius-control` and panels `--ds-radius-panel`. Interactive controls are never square and never pill-shaped. `radius.full` is for badges and avatars (P13.4).
+- **Colour as a spotlight:** large surfaces use the neutral `bg.*` roles. Accent and status solids go only on small key elements: the primary action, the selection, focus and status (P13.5).
+- **Numbers:** use `font-variant-numeric: tabular-nums` wherever numbers sit in columns or update in place: tables, totals, timers, counters. Fira Sans figures are proportional by default.
+- **Line heights:** every text size has a line height of its own, `--ds-text-line-<role>`, and the two are always set together: `font-size: var(--ds-text-size-ui); line-height: var(--ds-text-line-ui)`. Each is a whole number of pixels on the 4 px grid (20 px for 14 px UI text, 16 px for captions, 24 px for prose), so every box and rule lands on a whole pixel (P13.1). The build checks this. Don't write a ratio such as `1.35`: it puts everything below it at a fraction of a pixel.
+- **Prose:** use `font-size: var(--ds-text-size-prose); line-height: var(--ds-text-line-prose); max-inline-size: var(--ds-text-measure-prose)`.
+- **Spacing:** inside a group use `gap.related`, and between groups use `gap.group` (P7.1). Don't pick raw `space.*` steps for these.
+- **Containers own their spacing:** a container sets `padding` and `gap`, and its children set no outer margins. Prose is the exception (P12.7).
+- **Logical properties:** `padding-inline`, `margin-block-start`, `inset-inline-end` and so on, never left and right (P12.7).
+- **Window layout:**
+  - Change the page layout only at the breakpoints, written in `em`: `(min-width: 37.5em)` medium, `52.5em` expanded, `75em` large, `100em` extra-large. The build rejects any other width in a media query, and any width in `px` (P7.13).
+  - A component that adapts to its own space uses a container query on its pane instead. Container queries are free.
+- **Panes:**
+  - Keep `--ds-layout-margin` at the window's edges, and put `--ds-layout-spacer` between panes. A compact app may put panes edge to edge with a divider.
+  - A fixed pane is `--ds-pane-width-fixed` wide. Tool panels sit beside the content, never over it (P7.14).
+  - List-detail and supporting panes follow P7.15.
+- **Motion:**
+  - Movement uses `motion.duration.move` or `.move-large`, so it stops under reduced motion.
+  - A control settling after its own state changed uses `motion.duration.settle` (200 ms) with `motion.easing.settle`, a small spring. It also stops under reduced motion. Use it only on the control that was acted on, and only for arriving: leaving a state is at once (P4.10).
+  - Colour and opacity changes use `motion.duration.feedback`.
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `palette.config.json` | Hues, peak chroma and lightness steps for every ramp. Input to `scripts/gen-palette.mjs`. |
+| `color/accent-*.tokens.json`, `color/status.tokens.json` | Generated ramps: one file per accent, each with neutrals tinted by that accent (owner decision 2026-12-12). Azure is the default and is built into `dist/tokens.css`. Don't edit by hand. |
+| `base/*.tokens.json` | Type, spacing, sizes, layout and motion: shared by every app and mode. |
+| `theme/light.tokens.json`, `theme/dark.tokens.json` | Colour roles, shadows and the smallest text size per theme. Both files must define the same tokens. |
+| `density/comfortable.tokens.json`, `density/compact.tokens.json` | Control height, gaps and padding. Text sizes are the same in both, and the build checks it (P7.12). Both files must define the same tokens. |
+| `modes/*.tokens.json` | Overrides for a coarse pointer, reduced motion, and windows from 600 px (`width-medium`) and from 1200 px (`width-large`). |
+| `typefaces.md` | The typeface criteria, how they are measured, and the results for every candidate. |
+| `icons.md` | The icon set criteria, how they are measured, the results for every candidate, and the icon tokens. |
+| `contrast.json` | The colour pairs and lightness groups the build checks. |
+
+## Changing tokens
+
+```sh
+node scripts/gen-palette.mjs        # after editing palette.config.json
+node scripts/build-tokens.mjs       # check everything, then write dist/
+node scripts/build-tokens.mjs --check
+```
+
+- **Commit `dist/` with its source.** Apps use the built files.
+- **Add an accent:** add it to `accents` in `palette.config.json` and rerun both scripts. The build checks it in both themes. A warm accent can give its neutrals their own hue and a weaker tint with `neutral: { hue, strength }`, so the greys don't turn brown (P13.5).
+- **Cite a source:** every token needs a rule id (`P8.1`) or a research id (`[dobres-2016]`) in its own `$description` or a group's. Each cited id must exist in `principles.md` or `research/references.json`.
+- **New colour pairs:** add them to `contrast.json` when a component puts a new foreground on a new background.
+
+## What the build checks
+
+On the current tokens:
+
+- **Contrast:**
+  - 1,888 WCAG 2 contrast pairs: 236 per accent, in both themes, for all 8 accents. The 8-bit sRGB values shipped in the CSS are what get checked.
+  - The tightest pairs are 3.13:1 for `border.control` on `bg.sunken` (light theme, teal accent, needs 3:1), and 4.54:1 for `fg.muted` on a pressed surface (dark theme, indigo accent, needs 4.5:1).
+- **Lightness:** the four status solids differ by at least 0.06 in OKLCH lightness in both themes, so status survives colour-vision deficiency and greyscale (P8.3).
+- **Rules turned into numbers:** 14 checks.
+  - P5.1, P5.2 and P5.5: target sizes and gaps.
+  - P7.1: `gap.group` is at least twice `gap.related`.
+  - P7.12: every text size is the same in both densities.
+  - P7.13: the breakpoints are 600, 840, 1200 and 1600 px, and layout values never shrink in a wider class.
+  - P8.4: dark captions are larger and no lighter than light ones.
+  - P8.5 and P8.6: prose size, line height and measure.
+  - P4.3 and P4.8: indicator delay and durations.
+  - P8.7: the heading face is used only at 20 px and up.
+  - P1.7: reduced motion stops all movement.
+  - P13.4: control corners are rounded, but never pill-shaped.
+- **Structure:**
+  - DTCG names, types and value shapes.
+  - Alias targets and alias cycles.
+  - Each mode overrides only tokens that exist.
+  - Generated hex values still match their OKLCH components.
+- **Width queries:** every `@media` width condition in the modes, the component CSS, the reference page's stylesheet and the example screens uses a breakpoint in `em` (P7.13).
+- **Traceability:** 496 token definitions cite a rule or source, and every cited id exists.
+
+To confirm the checks can fail, I planted five faults in a copy: a dark muted colour at 3.5:1, a broken alias, a radius group without citations, a citation of a nonexistent `P99.1`, and a compact `gap.group` smaller than twice `gap.related`. The build reported all five and exited with status 1. A second copy tested the layout checks with five faults: compact density shrinking UI text, a moved breakpoint, and three media queries (one in `px`, one off the breakpoints, one using `var()`). All five were reported, plus the width mode that no longer matched the moved breakpoint, and the build exited with status 1.
+
+## Provisional values and open items
+
+| Item | Current value | Status |
+|---|---|---|
+| Smallest text (`text.size.caption`) | 12 px light, 13 px and medium weight in dark | Test it: [gap #1](../research/gaps.md) |
+| Width classes, margins, spacer, fixed pane widths | Classes at 600, 840, 1200 and 1600 px. Margins 16 or 24 px. Spacer 24 px. Fixed panes 360 or 412 px. | Material Design 3 convention, not evidence (P7.13, P7.14). See [the review](../research/material3-layout.md). |
+| Change highlight duration | 1 s fade | Test it: gap #20 |
+| Filled controls in dark | Light step with dark text, the same pattern for accent and danger | Convention. It keeps `solid` at 3:1 or more against the dark page in every state. |
+| Radii and shadows | Controls a quarter of their height (8 px comfortable, 6 px compact), 12 px dialogs and messages, 4 px checkboxes, two soft shadows for floating surfaces, a small one for pressable controls and a small inner one for text boxes | Rounding is supported by evidence (P13.4). The exact values and the shadows are identity (P12.2). Apps may change them, but controls stay rounded and not pill-shaped. |
+| Palette character | Azure default (hue 243), slate neutrals with chroma up to 0.045, ramps fullest from step 400 to 600 | Identity (P12.2), owner decision 2026-12-13, modelled on the Pico CSS palette. Contrast is checked the same as before. |
+| Colour-vision simulation (P8.12) | Not automated | The lightness check covers the status colours. Chart palettes (P8.11) need a simulator check when DataViz components arrive. |
+| APCA | Not computed | Advisory only (P8.13). WCAG 2 is the gate. |

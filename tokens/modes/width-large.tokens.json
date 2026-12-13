@@ -1,0 +1,12 @@
+{
+  "$description": "Windows 1200 px wide and up (large, extra-large): wider fixed panes. Applied under @media (min-width: 75em) (P7.13, P7.14, [material3-layout-2026]).",
+  "pane": {
+    "$type": "dimension",
+    "width-fixed": {
+      "$value": {
+        "value": 25.75,
+        "unit": "rem"
+      }
+    }
+  }
+}

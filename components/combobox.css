@@ -1,0 +1,65 @@
+/* Combobox: a long single-choice list with type-ahead (P10.6). Behaviour is in combobox.js.
+
+   The markup is a native select, which works without the script:
+     <span class="ds-select" data-ds-combobox>
+       <select id="country" name="country">…</select>
+       <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#selector"/></svg>
+     </span>
+
+   combobox.js swaps the wrapper's class to ds-combobox, hides the select and adds a text input and
+   this list. The box itself is styled in field.css, with the other text controls.
+   The list opens in the top layer (the Popover API), so no pane or dialog can clip it. */
+
+@layer ds.components {
+  .ds-combobox__popup {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    /* Options are bands the full width of the list, as in a menu (P13.3). The padding is as deep as
+       the corner is round, so the corner never cuts the first or last one (P13.13). */
+    padding: var(--ds-radius-control) 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+    border-radius: var(--ds-radius-control);
+    background: var(--ds-color-bg-raised);
+    box-shadow: var(--ds-shadow-raised);
+    color: var(--ds-color-fg-default);
+  }
+
+  .ds-combobox__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-combobox__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gap-related);
+    min-block-size: var(--ds-control-height);
+    /* A row is a square band, so the bar that marks it is straight (P13.13). */
+    /* an option's text starts where the box's own text starts */
+    padding-inline: calc(var(--ds-control-pad-inline) - var(--ds-border-width-thick)) var(--ds-control-pad-inline);
+    border-inline-start: var(--ds-border-width-thick) solid transparent;
+    cursor: pointer;
+  }
+  /* The option the arrow keys are on: a tint and a bar, so it doesn't rest on a tint alone (P8.3). */
+  .ds-combobox__option[aria-selected="true"] {
+    background: var(--ds-color-selected-bg);
+    border-inline-start-color: var(--ds-color-selected-indicator);
+  }
+  @media (hover: hover) {
+    .ds-combobox__option:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+  }
+  /* The tick on the current value. */
+  .ds-combobox__option > .ds-icon { flex: none; color: var(--ds-color-accent-fg); }
+
+  /* "No matches", or how many of the matches are listed. */
+  .ds-combobox__note {
+    padding: var(--ds-space-4) var(--ds-control-pad-inline);
+    color: var(--ds-color-fg-muted);
+  }
+}

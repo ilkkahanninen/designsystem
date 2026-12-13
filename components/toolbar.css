@@ -1,0 +1,54 @@
+/* Toolbar: the frequent commands of a tool, in fixed positions (P5.7, P6.4). Behaviour is in toolbar.js.
+
+   <div class="ds-toolbar" role="toolbar" aria-label="Edit" aria-controls="pattern-editor">
+     <button type="button" class="ds-icon-button" aria-label="Undo" data-ds-tooltip data-ds-shortcut="Mod+Z">…</button>
+     <button type="button" class="ds-icon-button" aria-label="Redo" data-ds-tooltip data-ds-shortcut="Mod+Shift+Z">…</button>
+     <span class="ds-toolbar__separator" role="separator" aria-orientation="vertical"></span>
+     <button type="button" class="ds-button" aria-pressed="false">Snap to grid</button>
+     <span class="ds-toolbar__spacer"></span>
+     <button type="button" class="ds-button" aria-haspopup="menu" aria-controls="view-menu">View …</button>
+   </div>
+
+   Rules: a command keeps its place in every view and release, and one that can't be used now is
+   unavailable, not removed (P6.4); icon-only buttons are for frequent, learned commands and always
+   have a name and a tooltip (P6.9); every command with a shortcut shows it in its tooltip (P6.1).
+   The toolbar is one stop in the Tab order: the arrow keys move inside it (toolbar.js). */
+
+@layer ds.components {
+  .ds-toolbar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--ds-target-gap);
+    min-inline-size: 0;
+    /* Too wide for its place: the commands keep their order and size, and the toolbar scrolls (P6.4). */
+    overflow-x: auto;
+    scrollbar-width: thin;
+    /* A scrolling box clips what leaves it. This padding is room for the focus ring, so a control here
+       has the same ring as anywhere else (P1.1) and it can't be mistaken for a toggle that is on. The
+       margin takes the room back, so the toolbar sits where it would without it. */
+    /* twice the ring's width: it arrives that heavy before it tightens (base.css) */
+    --_ring: calc(2 * var(--ds-focus-ring-width) + var(--ds-focus-ring-offset));
+    padding: var(--_ring);
+    margin: calc(-1 * var(--_ring));
+  }
+  .ds-toolbar > * { flex: none; }
+  /* In a pane's header the toolbar takes the room beside the title, so a spacer can push to the far end. */
+  .ds-pane__header > .ds-toolbar { flex: 1 1 auto; }
+  .ds-toolbar[aria-orientation="vertical"] { flex-direction: column; }
+
+  /* A rule between groups of commands (P7.1). */
+  .ds-toolbar__separator {
+    inline-size: var(--ds-border-width-thin);
+    block-size: var(--ds-space-20);
+    margin-inline: var(--ds-target-gap);
+    background: var(--ds-color-border-divider);
+  }
+  .ds-toolbar[aria-orientation="vertical"] > .ds-toolbar__separator {
+    inline-size: var(--ds-space-20);
+    block-size: var(--ds-border-width-thin);
+    margin: var(--ds-target-gap) 0;
+  }
+  /* Pushes what follows to the far end. */
+  .ds-toolbar > .ds-toolbar__spacer { flex: 1 1 auto; }
+}

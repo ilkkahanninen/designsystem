@@ -1,0 +1,12 @@
+{
+  "$description": "Windows 600 px wide and up (medium, expanded, large, extra-large): wider window margins. Applied under @media (min-width: 37.5em) (P7.13, P7.14, [material3-layout-2026]).",
+  "layout": {
+    "$type": "dimension",
+    "margin": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    }
+  }
+}

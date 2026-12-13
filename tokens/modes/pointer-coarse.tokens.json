@@ -1,0 +1,33 @@
+{
+  "$description": "Applied under @media (pointer: coarse), whatever the density: touch targets are 44 px with 8 px between them (P5.2, P5.5).",
+  "control": {
+    "$type": "dimension",
+    "height": {
+      "$value": {
+        "value": 2.75,
+        "unit": "rem"
+      },
+      "$description": "Control height under a coarse pointer: 44 px (P5.2)."
+    }
+  },
+  "target": {
+    "$type": "dimension",
+    "gap": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Space between adjacent targets under a coarse pointer (P5.5)."
+    }
+  },
+  "icon": {
+    "size": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.25,
+        "unit": "rem"
+      },
+      "$description": "Icons under a coarse pointer: 20 px, in step with the 44 px controls (P5.2). A design judgement, not a research finding."
+    }
+  }
+}

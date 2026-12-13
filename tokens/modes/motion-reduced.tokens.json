@@ -1,0 +1,20 @@
+{
+  "$description": "Applied under prefers-reduced-motion: reduce, or data-motion=\"reduced\" from the app's own setting. Movement stops; fades and colour changes stay (P1.7, P1.10).",
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "move": {
+        "$value": "{duration.0}",
+        "$description": "No movement under reduced motion (P1.7)."
+      },
+      "move-large": {
+        "$value": "{duration.0}",
+        "$description": "No large travel under reduced motion (P1.7)."
+      },
+      "settle": {
+        "$value": "{duration.0}",
+        "$description": "No settling movement under reduced motion (P1.7)."
+      }
+    }
+  }
+}

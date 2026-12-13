@@ -1,0 +1,58 @@
+{
+  "$description": "Compact density, for expert tools used daily: tighter spacing and shorter controls, with the same text sizes as comfortable. It still meets the target minimum and contrast rules (P7.12, P5.1, P8.1). Each app is either comfortable or compact, chosen with the app's owner at integration (owner decision 2026-12-12).",
+  "control": {
+    "$type": "dimension",
+    "height": {
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      },
+      "$description": "Height of buttons, inputs and selects: 32 px comfortable, 24 px compact, 44 px under a coarse pointer. Use it as min-height, never a fixed height, so text can grow (P1.6, P5.1, P7.12)."
+    },
+    "pad-inline": {
+      "$value": "{space.8}",
+      "$description": "Inline padding inside buttons and inputs (P7.12)."
+    }
+  },
+  "gap": {
+    "$type": "dimension",
+    "inline": {
+      "$value": "{space.4}",
+      "$description": "Between an icon and its label inside one control (P7.3)."
+    },
+    "related": {
+      "$value": "{space.4}",
+      "$description": "Inside a group: label to field, items in a toolbar group, options in a radio group (P7.1)."
+    },
+    "group": {
+      "$value": "{space.12}",
+      "$description": "Between groups: fields in a form, groups in a toolbar. At least twice gap.related; the build checks it (P7.1)."
+    },
+    "section": {
+      "$value": "{space.24}",
+      "$description": "Between sections and panels. Larger than gap.group; the build checks it (P7.1)."
+    }
+  },
+  "pad": {
+    "$type": "dimension",
+    "panel": {
+      "$value": "{space.12}",
+      "$description": "Inner padding of panels, cards and dialogs (P7.1)."
+    },
+    "cell-inline": {
+      "$value": "{space.8}",
+      "$description": "Horizontal padding of table cells (P7.10, P7.12)."
+    },
+    "cell-block": {
+      "$value": "{space.2}",
+      "$description": "Vertical padding of table cells (P7.10, P7.12)."
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "control": {
+      "$value": "{radius.md}",
+      "$description": "Buttons, inputs and other controls: clearly rounded, never square or pill-shaped (P13.4, P12.2). A quarter of the 24 px control height, so a compact control keeps the proportion and doesn't read as a pill."
+    }
+  }
+}

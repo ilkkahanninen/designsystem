@@ -1,0 +1,598 @@
+// The design system's page audit. One file, no imports: load it as a module, or inject it into any
+// page from a browser test. It measures a rendered page against the rules a script can judge, and
+// returns findings. An empty list is the goal.
+//
+//   import { audit } from "./audit.js";         in a page of this repository
+//   globalThis.dsAudit.audit()                  after injecting the file into an app's page
+//
+//   audit({ root, checks, allow })
+//     root     the element to audit. Default: document.body
+//     checks   { name: false } turns a check off. Names are in CHECKS below.
+//     allow    [{ check, selector, reason }]: findings on elements matching the selector are set
+//              aside. Each needs a reason.
+//   An element with data-ds-audit-skip="reason" is left out, with everything inside it.
+//
+// Returns { ok, findings, allowed, summary }. A finding is
+//   { check, id, rule, element, message }
+// where id is the check's id in checklists/visual-quality.md and rule is the principle behind it.
+//
+// What it can't judge is in that checklist as the Look checks: balance, hierarchy, whether a state
+// reads as itself. A clean audit is necessary, not sufficient.
+
+export const CHECKS = {
+  loaded: "the design system's tokens and stylesheet are on the page",
+  grid: "every box sits on whole pixels down the page",
+  boxes: "no box inside a box, no row of identical boxes, no line on one edge of a rounded shape",
+  copy: "no em dash, spaced en dash, semicolon, centre dot, emoji, marketing word or straight quote",
+  contrast: "text reaches 4.5:1 against its background, and large text 3:1",
+  tokens: "the page's own CSS takes colours, type, radii and spacing from tokens, and restyles no component",
+  components: "every control and table is a design system component",
+  targets: "every target is at least 24 by 24 px",
+  overflow: "nothing overflows the window sideways, and no text is clipped",
+  names: "controls have names, fields have labels, headings don't skip a level, ids are unique",
+  type: "no capitals for multi-word text, nothing smaller than the caption size, prose within its measure",
+  effects: "nothing moves at rest, and no gradient decorates",
+};
+
+// ---------------------------------------------------------------- copy rules (shared with scripts/check-copy.mjs)
+
+const MARKETING = /\b(supercharg\w*|unleash\w*|empower\w*|elevat(e|es|ed|ing)|streamlin\w*|seamless\w*|intuitive\w*|effortless\w*|cutting[- ]edge|next[- ]generation|game[- ]chang\w*)\b/gi;
+export const COPY_RULES = [
+  [/—/g, "em dash: write two sentences, or use a comma or a colon (P9.15)"],
+  [/\s–\s/g, "spaced en dash used as a dash: write two sentences, or use a comma or a colon (P9.15)"],
+  [/;/g, "semicolon: write two sentences (P9.15)"],
+  [/·/g, "centre dot: separate items with layout, a comma or a line break (P9.15)"],
+  [/\p{Extended_Pictographic}/gu, "emoji: use an icon from the set, or nothing (P13.13)"],
+  [MARKETING, "marketing voice: say literally what the thing does (P9.13)"],
+  [/['"]/g, "straight quote: use the real characters ’ “ ” (P13.6)"],
+];
+/** In scripts, only the two characters that are never code. */
+export const SCRIPT_COPY_RULES = COPY_RULES.filter(([re]) => re.source === "—" || re.source === "·");
+/** The attributes people read or hear. */
+export const COPY_ATTRIBUTES = ["aria-label", "title", "alt", "placeholder", "data-ds-tooltip", "aria-description"];
+
+/** @returns {{ found: string, message: string, index: number }[]} what in the text breaks the copy rules */
+export function copyFaults(text, rules = COPY_RULES) {
+  const faults = [];
+  for (const [re, message] of rules) for (const m of text.matchAll(re)) faults.push({ found: m[0].trim() || m[0], message, index: m.index });
+  return faults;
+}
+
+// ---------------------------------------------------------------- helpers
+
+const SKIP = "data-ds-audit-skip";
+const shown = (el) => el.checkVisibility?.({ visibilityProperty: true, checkVisibilityCSS: true }) !== false;
+const hasBox = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+const skipped = (el) => Boolean(el.closest(`[${SKIP}]`));
+const ownText = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim() !== "");
+
+/** A short, readable name for an element: tag, id, classes, a little of its text and the nearest id above it. */
+export function nameOf(el) {
+  const tag = el.tagName.toLowerCase();
+  const id = el.id ? "#" + el.id : "";
+  const classes = [...el.classList].slice(0, 3).map((c) => "." + c).join("");
+  const text = (el.getAttribute("aria-label") || (el.children.length < 4 ? el.textContent : "") || "").replace(/\s+/g, " ").trim().slice(0, 32);
+  const above = el.id ? null : el.parentElement?.closest("[id]");
+  return `${tag}${id}${classes}${text ? ` "${text}"` : ""}${above ? ` in #${above.id}` : ""}`;
+}
+
+// A CSS colour as [r, g, b, a], r g b in 0..255 and a in 0..1.
+let canvas = null;
+const colours = new Map();
+function rgba(css) {
+  if (colours.has(css)) return colours.get(css);
+  let out;
+  const legacy = css.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/);
+  const srgb = css.match(/^color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*\/\s*([\d.]+%?))?\)$/);
+  const alpha = (a) => (a === undefined ? 1 : a.endsWith("%") ? parseFloat(a) / 100 : parseFloat(a));
+  if (legacy) out = [+legacy[1], +legacy[2], +legacy[3], alpha(legacy[4])];
+  else if (srgb) out = [srgb[1] * 255, srgb[2] * 255, srgb[3] * 255, alpha(srgb[4])];
+  else {
+    canvas ??= Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+    canvas.clearRect(0, 0, 1, 1);
+    canvas.fillStyle = "#000";
+    canvas.fillStyle = css;
+    canvas.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = canvas.getImageData(0, 0, 1, 1).data;
+    out = [r, g, b, a / 255];
+  }
+  colours.set(css, out);
+  return out;
+}
+const over = (top, under) => {
+  const a = top[3] + under[3] * (1 - top[3]);
+  if (a === 0) return [0, 0, 0, 0];
+  return [0, 1, 2].map((i) => (top[i] * top[3] + under[i] * under[3] * (1 - top[3])) / a).concat(a);
+};
+const luminance = ([r, g, b]) => {
+  const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+};
+const ratio = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+
+// ---------------------------------------------------------------- whole pixels (A3, P13.1)
+
+const whole = (n) => Math.abs(n - Math.round(n)) < 0.02;
+
+/**
+ * Boxes that don't sit on whole pixels down the page. A box at a fraction of a pixel makes its rule
+ * or border soft on an ordinary display, and sets the text inside it half a pixel off from the same
+ * control elsewhere. Widths are left alone: a line of text is as wide as its letters. The usual
+ * cause is a line height that isn't a whole number of pixels: set one of the --ds-text-line-*
+ * tokens with every text size.
+ * @returns {{ element: Element, top: number, height: number }[]}
+ */
+export function offGrid(root = document.body) {
+  const found = [];
+  for (const el of root.querySelectorAll("*")) {
+    if (el.closest("svg") && el.tagName.toLowerCase() !== "svg") continue; // an icon's own shapes
+    if (el.closest("[data-grid-skip]") || skipped(el)) continue;
+    if (!shown(el)) continue;
+    const display = getComputedStyle(el).display;
+    if (display === "inline" || display === "contents") continue; // an inline box is as tall as its font, not its line
+    const box = el.getBoundingClientRect();
+    if (box.width === 0 || box.height === 0) continue;
+    const top = box.top + window.scrollY;
+    if (!whole(top) || !whole(box.height)) found.push({ element: el, top, height: box.height });
+  }
+  return found;
+}
+
+export function describe(found, limit = 5) {
+  return found
+    .slice(0, limit)
+    .map(({ element, top, height }) => `${element.tagName.toLowerCase()}${element.className && typeof element.className === "string" ? "." + element.className.split(" ")[0] : ""} at ${top.toFixed(2)}, ${height.toFixed(2)} high`)
+    .join("; ");
+}
+
+// ---------------------------------------------------------------- boxes and fingernails (A4, P13.13, P13.14)
+
+// A box is an element with a visible border on all four sides and room for content: at least 48 px
+// each way. Controls, keys and floating surfaces aren't counted: a control needs its outline, and a
+// floating surface needs its edge.
+//
+// A fingernail is a line on one edge of a shape with rounded corners. The corner bends the line's
+// ends into a curved sliver. It comes from a one-sided border, or an inset shadow pushed to one
+// side. A line on one edge belongs on a square shape, and an edge on a rounded shape goes all the
+// way round.
+
+const NOT_A_BOX = "input, textarea, select, button, kbd, a, [popover], [role=option], [role=tooltip], [role=listbox], [role=menu], svg, img, canvas, table, td, th, iframe, dialog";
+const drawn = (s, side) => parseFloat(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== "none" && !/rgba\(.*,\s*0\)|transparent/.test(s[`border${side}Color`]);
+const CORNERS = [["TopLeft", "Top", "Left"], ["TopRight", "Top", "Right"], ["BottomRight", "Bottom", "Right"], ["BottomLeft", "Bottom", "Left"]];
+const tagName = (el) => `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${[...el.classList].map((c) => "." + c).join("")}`;
+
+function isBox(el) {
+  if (el.matches(NOT_A_BOX)) return false;
+  const s = getComputedStyle(el);
+  if (s.display === "none" || s.visibility === "hidden") return false;
+  const r = el.getBoundingClientRect();
+  if (r.width < 48 || r.height < 48) return false;
+  return ["Top", "Right", "Bottom", "Left"].every((side) => drawn(s, side));
+}
+
+function isFingernail(el) {
+  const s = getComputedStyle(el);
+  if (s.display === "none" || s.visibility === "hidden") return false;
+  const rounded = CORNERS.filter(([corner]) => parseFloat(s[`border${corner}Radius`]) > 0);
+  if (!rounded.length) return false;
+  // A border that is on one side of a rounded corner and not the other, or thicker on one.
+  for (const [, a, b] of rounded) {
+    const wa = drawn(s, a) ? parseFloat(s[`border${a}Width`]) : 0, wb = drawn(s, b) ? parseFloat(s[`border${b}Width`]) : 0;
+    if (wa !== wb) return true;
+  }
+  // An inset shadow with an offset and no blur: a line along one edge.
+  for (const shadow of s.boxShadow.split(/,(?![^(]*\))/)) {
+    if (!shadow.includes("inset")) continue;
+    const [x, y, blur] = (shadow.replace(/rgba?\([^)]*\)|color\([^)]*\)|oklch\([^)]*\)/g, "").match(/-?[\d.]+px/g) ?? []).map(parseFloat);
+    if ((x !== 0 || y !== 0) && blur === 0) return true;
+  }
+  return false;
+}
+
+/** @returns {{ boxes: number, nested: string[], rows: string[], fingernails: string[] }} what breaks P13.13 and P13.14 */
+export function restraint(root = document.body) {
+  const all = [...root.querySelectorAll("*")].filter((el) => !skipped(el));
+  const boxes = all.filter(isBox);
+  const set = new Set(boxes);
+  const nested = [];
+  for (const box of boxes) {
+    for (let up = box.parentElement; up && up !== root.parentElement; up = up.parentElement)
+      if (set.has(up)) { nested.push(`${tagName(box)} in ${tagName(up)}`); break; }
+  }
+  // Three or more boxes of one kind side by side: a screen laid out as cards.
+  const rows = [];
+  const seen = new Set();
+  for (const box of boxes) {
+    const parent = box.parentElement;
+    const key = [...box.classList].sort().join(".") || box.tagName;
+    if (seen.has(parent)) continue;
+    const same = [...parent.children].filter((c) => set.has(c) && ([...c.classList].sort().join(".") || c.tagName) === key);
+    if (same.length >= 3) { seen.add(parent); rows.push(`${same.length} × ${tagName(box)}`); }
+  }
+  const fingernails = [...new Set(all.filter(isFingernail).map(tagName))];
+  return { boxes: boxes.length, nested, rows, fingernails };
+}
+
+// ---------------------------------------------------------------- the checks
+
+const LITERAL_TEXT = "code, pre, kbd, samp, script, style, noscript, template";
+
+function checkLoaded(root, add) {
+  const style = getComputedStyle(document.documentElement);
+  if (!style.getPropertyValue("--ds-color-bg-canvas").trim()) add("loaded", "A7", "P12.5", document.documentElement, "the design system's tokens are not loaded: no --ds-color-bg-canvas on the page");
+  const probe = Object.assign(document.createElement("button"), { className: "ds-button", hidden: false });
+  probe.style.cssText = "position:absolute;visibility:hidden";
+  document.body.append(probe);
+  // An unstyled button has no padding token and the browser's own border.
+  const styled = getComputedStyle(probe).borderRadius !== "0px";
+  probe.remove();
+  if (!styled) add("loaded", "A7", "P12.5", document.documentElement, "the component stylesheet is not loaded: a .ds-button has no styles");
+}
+
+function checkGrid(root, add) {
+  for (const { element, top, height } of offGrid(root)) add("grid", "A3", "P13.1", element, `at ${top.toFixed(2)} px, ${height.toFixed(2)} px high: not on whole pixels`);
+}
+
+function checkBoxes(root, add) {
+  const all = [...root.querySelectorAll("*")].filter((el) => !skipped(el));
+  const boxes = all.filter(isBox);
+  const set = new Set(boxes);
+  for (const box of boxes) {
+    for (let up = box.parentElement; up && up !== root.parentElement; up = up.parentElement)
+      if (set.has(up)) { add("boxes", "A4", "P13.14", box, `a bordered box inside the bordered box ${tagName(up)}`); break; }
+  }
+  const seen = new Set();
+  for (const box of boxes) {
+    const parent = box.parentElement;
+    const key = [...box.classList].sort().join(".") || box.tagName;
+    if (seen.has(parent)) continue;
+    const same = [...parent.children].filter((c) => set.has(c) && ([...c.classList].sort().join(".") || c.tagName) === key);
+    if (same.length >= 3) { seen.add(parent); add("boxes", "A4", "P13.14", box, `one of ${same.length} identical bordered boxes side by side`); }
+  }
+  for (const el of all) if (isFingernail(el)) add("boxes", "A4", "P13.13", el, "a line on one edge of a rounded shape");
+}
+
+function checkCopy(root, add) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const parent = node.parentElement;
+    if (!parent || parent.closest(LITERAL_TEXT) || skipped(parent) || !shown(parent)) continue;
+    for (const { found, message } of copyFaults(node.nodeValue)) add("copy", "K1", message.match(/P\d+\.\d+/)[0], parent, `"${found}" ${message.replace(/ \(P\d+\.\d+\)$/, "")}`);
+  }
+  for (const el of root.querySelectorAll(COPY_ATTRIBUTES.map((a) => `[${a}]`).join(","))) {
+    if (skipped(el) || el.closest(LITERAL_TEXT)) continue;
+    for (const attribute of COPY_ATTRIBUTES) {
+      const value = el.getAttribute(attribute);
+      if (value) for (const { found, message } of copyFaults(value)) add("copy", "K1", message.match(/P\d+\.\d+/)[0], el, `${attribute}: "${found}" ${message.replace(/ \(P\d+\.\d+\)$/, "")}`);
+    }
+  }
+}
+
+// The colour behind an element: its own and its ancestors' backgrounds, composited until opaque.
+// null when a background image is in the way, since that can't be measured here.
+function backdrop(el) {
+  let colour = [0, 0, 0, 0];
+  for (let up = el; up; up = up.parentElement) {
+    const s = getComputedStyle(up);
+    if (s.backgroundImage !== "none") return null;
+    colour = over(colour, rgba(s.backgroundColor));
+    if (colour[3] >= 0.999) return colour;
+    // A dialog or a popover is drawn in the top layer: what is under it is not its ancestors.
+    if (up.matches("dialog[open], :popover-open")) break;
+  }
+  return over(colour, [255, 255, 255, 1]);
+}
+
+function checkContrast(root, add) {
+  for (const el of root.querySelectorAll("*")) {
+    const control = el.matches("input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=hidden], [type=file]), textarea, select");
+    if (!control && !ownText(el)) continue;
+    if (control && !el.value && !el.placeholder) continue;
+    if (el.closest("svg") || skipped(el) || !shown(el) || !hasBox(el)) continue;
+    // Unavailable controls and their labels are exempt (WCAG 1.4.3).
+    if (el.closest(":disabled, [aria-disabled='true']") || el.closest("label")?.querySelector(":disabled")) continue;
+    const s = getComputedStyle(el);
+    if (parseFloat(s.fontSize) === 0 || s.clipPath !== "none" && el.getBoundingClientRect().width <= 1) continue; // visually hidden
+    const back = backdrop(el);
+    if (!back) continue;
+    let opacity = 1;
+    for (let up = el; up; up = up.parentElement) opacity *= parseFloat(getComputedStyle(up).opacity);
+    const ink = rgba(s.color);
+    const front = over([ink[0], ink[1], ink[2], ink[3] * opacity], back);
+    const size = parseFloat(s.fontSize), weight = parseInt(s.fontWeight, 10);
+    const large = size >= 24 || (size >= 18.66 && weight >= 700);
+    const need = large ? 3 : 4.5;
+    const got = ratio(front, back);
+    if (got + 0.005 < need) add("contrast", "F2", "P8.1", el, `text at ${got.toFixed(2)}:1 against its background, needs ${need}:1`);
+  }
+}
+
+// The page's own CSS: every style rule outside the design system's layers, and every style attribute.
+const COLOUR_LITERAL = /#[0-9a-f]{3,8}\b|(?<![-\w])(rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\(|(?<![-\w])(white|black|red|green|blue|gr[ae]y|silver|orange|yellow|purple|pink|brown|navy|teal|maroon|olive|lime|aqua|fuchsia)(?![-\w])/i;
+const LENGTH_LITERAL = /(?<![-\w.])(?!0(?:px|rem|em)?(?![\d.]))\d*\.?\d+(px|rem|em)\b/;
+const SPACING = /^(margin|padding|gap|row-gap|column-gap|inset)(-|$)|^scroll-(margin|padding)/;
+const COLOUR_PROPERTY = /color$|^background$|^background-image$|^border(-(top|right|bottom|left|block|inline)(-(start|end))?)?$|^outline$|shadow$|^fill$|^stroke$|^caret-color$|^accent-color$/;
+
+function declarationFaults(property, value) {
+  if (property.startsWith("--ds-")) return []; // a token being set: an accent file, or a mode
+  const faults = [];
+  const bare = value.replace(/var\([^()]*(\([^()]*\)[^()]*)*\)/g, "var").replace(/url\([^)]*\)/g, "url");
+  if (COLOUR_PROPERTY.test(property) && COLOUR_LITERAL.test(bare)) faults.push(["F1", "P12.5", `${property}: ${value}: a colour value, not a token`]);
+  if (property === "font-family" && !/^(var|inherit|initial|unset)$/.test(bare.trim())) faults.push(["E1", "P13.3", `font-family: ${value}: a font named in the page's CSS, not the font token`]);
+  if (property === "font-size" && LENGTH_LITERAL.test(bare)) faults.push(["E2", "P12.5", `font-size: ${value}: a size, not a text size token`]);
+  if (/^border(-(top|bottom|start|end)-(left|right|start|end))?-radius$/.test(property) && LENGTH_LITERAL.test(bare)) faults.push(["G1", "P13.4", `${property}: ${value}: a radius, not a radius token`]);
+  if (SPACING.test(property) && LENGTH_LITERAL.test(bare)) faults.push(["C1", "P7.1", `${property}: ${value}: a distance, not a spacing token`]);
+  return faults;
+}
+
+// The subjects of a selector list: the last compound of each selector, which is what its rule styles.
+// `.app .ds-button` has the subject `.ds-button`. Commas and spaces inside :is() or :not() don't split.
+function subjectsOf(selectorText) {
+  const subjects = [];
+  let depth = 0, start = 0, last = 0;
+  const end = (i) => { subjects.push(selectorText.slice(Math.max(start, last), i).trim()); start = last = i + 1; };
+  for (let i = 0; i < selectorText.length; i++) {
+    const c = selectorText[i];
+    if (c === "(" || c === "[") depth++;
+    else if (c === ")" || c === "]") depth--;
+    else if (depth === 0 && c === ",") end(i);
+    else if (depth === 0 && /[\s>+~]/.test(c)) last = i + 1;
+  }
+  end(selectorText.length);
+  return subjects.filter(Boolean);
+}
+
+// What a page may set on a component from outside: where it sits and how much room it takes.
+const PLACEMENT = /^(margin|grid-(area|column|row)|flex(-grow|-shrink|-basis)?$|align-self|justify-self|place-self|order$|(min-|max-)?(inline-size|block-size|width|height)$)/;
+
+function checkTokens(root, add) {
+  const seen = new Set();
+  const report = (where, id, rule, message) => {
+    const key = where + message;
+    if (!seen.has(key)) { seen.add(key); add("tokens", id, rule, document.documentElement, `${where}: ${message}`); }
+  };
+  const isDs = (name) => name === "ds" || name?.startsWith("ds.");
+  const walk = (rules, inDs, sheet) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSLayerBlockRule) { walk(rule.cssRules, inDs || isDs(rule.name), sheet); continue; }
+      if (rule instanceof CSSImportRule) { try { if (rule.styleSheet) walk(rule.styleSheet.cssRules, inDs || isDs(rule.layerName), sheet); } catch {} continue; }
+      if (rule instanceof CSSStyleRule) {
+        if (!inDs) {
+          const where = `${sheet} ${rule.selectorText}`;
+          // A page places components and gives them room. Anything else on a component is a restyle.
+          const restyles = [...rule.style].filter((p) => !p.startsWith("--") && !PLACEMENT.test(p));
+          if (restyles.length && subjectsOf(rule.selectorText).some((s) => /\.ds-[\w-]+/.test(s))) report(where, "H10", "P12.2", `sets ${restyles.slice(0, 3).join(", ")} on a design system component. Change the component in the design system, or style an element of the page's own.`);
+          // One finding for each kind of fault in a rule: a shorthand such as padding is four declarations.
+          const kinds = new Map();
+          for (const property of rule.style) for (const [id, r, message] of declarationFaults(property, rule.style.getPropertyValue(property))) {
+            if (kinds.has(id)) kinds.get(id).more++;
+            else kinds.set(id, { r, message, more: 0 });
+          }
+          for (const [id, { r, message, more }] of kinds) report(where, id, r, more ? `${message} (and ${more} more like it)` : message);
+        }
+        if (rule.cssRules?.length) walk(rule.cssRules, inDs, sheet);
+        continue;
+      }
+      if (rule.cssRules) walk(rule.cssRules, inDs, sheet); // @media, @supports, @container
+    }
+  };
+  for (const sheet of document.styleSheets) {
+    const label = sheet.href ? new URL(sheet.href).pathname.split("/").pop() : "a style element";
+    try { walk(sheet.cssRules, false, label); } catch { /* a stylesheet from another origin can't be read */ }
+  }
+  for (const el of root.querySelectorAll("[style]")) {
+    if (skipped(el)) continue;
+    for (const property of el.style) for (const [id, r, message] of declarationFaults(property, el.style.getPropertyValue(property))) add("tokens", id, r, el, `style attribute: ${message}`);
+  }
+}
+
+const CONTROLS = "button, input:not([type=hidden]), select, textarea, table, dialog, progress, meter, summary, [role=button], [role=menu], [role=listbox], [role=tablist], [role=toolbar]";
+const fromSystem = (el) => [...el.classList].some((c) => c.startsWith("ds-")) || (el.parentElement && [...el.parentElement.classList].some((c) => c.startsWith("ds-")));
+
+function checkComponents(root, add) {
+  for (const el of root.querySelectorAll(CONTROLS)) {
+    if (skipped(el) || !shown(el)) continue;
+    if (!fromSystem(el)) add("components", "A7", "P12.5", el, "not a design system component: no ds- class on it or on its wrapper");
+  }
+}
+
+const TARGETS = "a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=option], [role=tab], [role=separator][tabindex], [tabindex]:not([tabindex='-1'])";
+
+function checkTargets(root, add) {
+  const targets = [];
+  for (const el of root.querySelectorAll(TARGETS)) {
+    if (skipped(el) || !shown(el) || el.matches(":disabled")) continue;
+    // A link in a line of text is exempt (WCAG 2.5.8): its size is the line's.
+    if (el.matches("a") && getComputedStyle(el).display === "inline" && el.parentElement && ownText(el.parentElement)) continue;
+    // A focusable scrolling region is not a target.
+    if (el.matches("[tabindex]") && !el.matches("a, button, input, select, textarea, summary, [role]")) continue;
+    // A checkbox or radio's target is its label.
+    const area = el.matches("input[type=checkbox], input[type=radio]") ? el.closest("label") ?? el : el;
+    const r = area.getBoundingClientRect();
+    if (r.width <= 1 || r.height <= 1) continue; // hidden until focused, as a skip link is
+    // A splitter between panes is a thin line under a mouse, as in desktop tools: a wider one would take
+    // presses from the scrollbar and rows beside it, and the arrow keys do the same job (P1.4). It still
+    // needs 8 px across, and the full 24 px under a coarse pointer.
+    if (el.matches("[role=separator]") && !matchMedia("(pointer: coarse)").matches) {
+      if (Math.min(r.width, r.height) < 8 - 0.01) add("targets", "L3", "P5.1", el, `splitter is ${Math.round(Math.min(r.width, r.height))} px across, needs 8`);
+      continue;
+    }
+    targets.push({ el, area, r });
+  }
+  for (const { el, area, r } of targets) {
+    if (r.width >= 24 - 0.01 && r.height >= 24 - 0.01) continue;
+    // A smaller target passes when it has the room: grown to 24 px around its centre, it meets no other target (P5.1).
+    const growX = Math.max(0, 24 - r.width) / 2, growY = Math.max(0, 24 - r.height) / 2;
+    const box = { left: r.left - growX, right: r.right + growX, top: r.top - growY, bottom: r.bottom + growY };
+    const crowded = targets.find((other) => other.el !== el && !area.contains(other.el) && !other.area.contains(el) &&
+      other.r.left < box.right - 0.01 && other.r.right > box.left + 0.01 && other.r.top < box.bottom - 0.01 && other.r.bottom > box.top + 0.01);
+    if (crowded) add("targets", "L3", "P5.1", el, `target is ${Math.round(r.width)} by ${Math.round(r.height)} px and ${nameOf(crowded.el)} is within its 24 px`);
+  }
+}
+
+function checkOverflow(root, add) {
+  const page = document.documentElement;
+  if (page.scrollWidth > window.innerWidth + 1) {
+    const culprits = [...root.querySelectorAll("*")].filter((el) => {
+      if (skipped(el) || !shown(el)) return false;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.right <= window.innerWidth + 1) return false;
+      for (let up = el.parentElement; up && up !== page; up = up.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(up).overflowX)) return false;
+      return true;
+    });
+    // Report the innermost: an ancestor is wide only because its child is.
+    const inner = culprits.filter((el) => !culprits.some((other) => other !== el && el.contains(other)));
+    for (const el of inner.slice(0, 5)) add("overflow", "L5", "P1.6", el, `reaches ${Math.round(el.getBoundingClientRect().right - window.innerWidth)} px past the window's edge`);
+    if (!inner.length) add("overflow", "L5", "P1.6", page, `the page is ${page.scrollWidth - window.innerWidth} px wider than the window`);
+  }
+  for (const el of root.querySelectorAll("*")) {
+    if (!ownText(el) || skipped(el) || !shown(el)) continue;
+    const s = getComputedStyle(el);
+    if (!/hidden|clip/.test(s.overflowX) || s.textOverflow === "ellipsis" || el.clientWidth <= 1) continue;
+    if (el.scrollWidth > el.clientWidth + 1) add("overflow", "E11", "P1.6", el, `text is clipped: ${el.scrollWidth - el.clientWidth} px of it is cut off with no ellipsis`);
+  }
+}
+
+function accessibleName(el) {
+  const labelled = (el.getAttribute("aria-labelledby") || "").split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ").trim();
+  if (labelled) return labelled;
+  const label = (el.getAttribute("aria-label") || "").trim();
+  if (label) return label;
+  if (el.matches("input, select, textarea, progress, meter")) {
+    const byFor = el.id ? document.querySelector(`label[for="${CSS.escape(el.id)}"]`) : null;
+    const wrap = el.closest("label");
+    const text = (byFor ?? wrap)?.textContent.trim();
+    if (text) return text;
+    if (el.matches("input[type=submit], input[type=button], input[type=reset]")) return el.value.trim();
+    return (el.getAttribute("title") || "").trim();
+  }
+  const alt = [...el.querySelectorAll("img[alt]")].map((img) => img.alt).join(" ");
+  return (el.textContent + " " + alt).trim() || (el.getAttribute("title") || "").trim();
+}
+
+function checkNames(root, add) {
+  if (!document.documentElement.lang) add("names", "A7", "P1.2", document.documentElement, "the page sets no language: add lang to the html element");
+  for (const el of root.querySelectorAll("button, a[href], summary, [role=button], [role=menuitem], [role=tab], input:not([type=hidden]), select, textarea, progress, meter")) {
+    if (skipped(el) || !shown(el)) continue;
+    if (!accessibleName(el)) add("names", "A7", "P9.1", el, el.matches("input, select, textarea, progress, meter") ? "a field with no label" : "a control with no name");
+  }
+  for (const img of root.querySelectorAll("img:not([alt])")) if (!skipped(img) && shown(img)) add("names", "A7", "P1.2", img, "an image with no alt attribute");
+  // Headings: a level may not be skipped on the way down. Dialogs and popovers start their own outline.
+  let last = 0;
+  for (const h of root.querySelectorAll("h1, h2, h3, h4, h5, h6")) {
+    if (skipped(h) || !shown(h) || h.closest("dialog, [popover]")) continue;
+    const level = Number(h.tagName[1]);
+    if (last && level > last + 1) add("names", "D5", "P1.9", h, `a level ${level} heading follows a level ${last} heading: a level is skipped`);
+    last = level;
+  }
+  const ids = new Map();
+  for (const el of document.querySelectorAll("[id]")) ids.set(el.id, (ids.get(el.id) ?? 0) + 1);
+  for (const [id, count] of ids) if (count > 1 && id) add("names", "A7", "P1.2", document.getElementById(id), `the id "${id}" is on ${count} elements`);
+}
+
+function checkType(root, add) {
+  const rootStyle = getComputedStyle(document.documentElement);
+  const probe = document.createElement("span");
+  probe.style.cssText = "position:absolute;visibility:hidden;font-size:var(--ds-text-size-caption)";
+  document.body.append(probe);
+  const caption = parseFloat(getComputedStyle(probe).fontSize) || 12;
+  const measure = parseFloat(rootStyle.getPropertyValue("--ds-measure-max")) || 80;
+  for (const el of root.querySelectorAll("*")) {
+    if (!ownText(el) || el.closest("svg") || skipped(el) || !shown(el) || !hasBox(el)) continue;
+    const s = getComputedStyle(el);
+    const text = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join(" ").replace(/\s+/g, " ").trim();
+    if (s.textTransform === "uppercase" && /\S\s+\S/.test(text)) add("type", "E6", "P8.8", el, "several words set in capitals");
+    const size = parseFloat(s.fontSize);
+    if (size > 0 && size < caption - 0.01 && !el.closest("sub, sup")) add("type", "E4", "P8.5", el, `text at ${size} px, smaller than the caption size of ${caption} px`);
+    // Prose: a paragraph or list item long enough to wrap, wider than the measure.
+    if (el.matches("p, li, dd, blockquote") && text.length > 160 && !el.closest(LITERAL_TEXT)) {
+      probe.style.font = s.font;
+      probe.textContent = "0".repeat(20);
+      const ch = probe.getBoundingClientRect().width / 20;
+      const width = el.getBoundingClientRect().width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+      if (ch > 0 && width / ch > measure + 2) add("type", "E3", "P8.6", el, `a line of prose is about ${Math.round(width / ch)} characters wide, the most is ${measure}`);
+    }
+  }
+  probe.remove();
+}
+
+function checkEffects(root, add) {
+  // Nothing moves at rest (H3): an animation that never ends, outside a process in flight.
+  for (const animation of document.getAnimations?.() ?? []) {
+    const el = animation.effect?.target;
+    if (!el || !root.contains(el) || skipped(el) || !shown(el)) continue;
+    const endless = animation.effect.getComputedTiming().iterations === Infinity && animation.playState === "running";
+    if (endless && !el.closest("[aria-busy='true'], progress, .htmx-request, [role=progressbar]")) add("effects", "H3", "P13.11", el, "moves at rest: an animation that never ends, with no process in flight");
+  }
+  // A gradient that fills an area is decoration (F11). A mask, or a bar that shows progress, is not.
+  for (const el of root.querySelectorAll("*")) {
+    if (skipped(el) || !shown(el) || el.matches("progress") || el.closest("svg")) continue;
+    const image = getComputedStyle(el).backgroundImage;
+    if (/gradient\(/.test(image)) {
+      // A "gradient" of one colour is a flat layer, as a button's hover tint is.
+      const stops = image.match(/rgba?\([^)]*\)|color\([^)]*\)|oklch\([^)]*\)|#[0-9a-f]{3,8}/gi) ?? [];
+      const r = el.getBoundingClientRect();
+      if (new Set(stops).size > 1 && r.width >= 24 && r.height >= 24) add("effects", "F11", "P13.11", el, "a gradient fills this area");
+    }
+  }
+}
+
+const RUN = { loaded: checkLoaded, grid: checkGrid, boxes: checkBoxes, copy: checkCopy, contrast: checkContrast, tokens: checkTokens, components: checkComponents, targets: checkTargets, overflow: checkOverflow, names: checkNames, type: checkType, effects: checkEffects };
+
+/**
+ * Audits the page as it is drawn now. Run it once the page has finished loading its fonts and data,
+ * and again for each state worth checking: a menu open, a form with errors, a narrow window.
+ */
+export function audit({ root = document.body, checks = {}, allow = [] } = {}) {
+  const findings = [];
+  const allowed = [];
+  const make = (check, id, rule, element, message) => {
+    const entry = { check, id, rule, element: element ? nameOf(element) : "", message };
+    Object.defineProperty(entry, "node", { value: element, enumerable: false }); // for a test in the page. Left out of JSON.
+    return entry;
+  };
+  const add = (check, id, rule, element, message) => {
+    const entry = make(check, id, rule, element, message);
+    const pass = allow.find((a) => (!a.check || a.check === check) && (!a.selector || element.matches?.(a.selector) || element.closest?.(a.selector)) && (!a.message || message.includes(a.message)));
+    if (pass) allowed.push({ ...entry, reason: pass.reason ?? "" });
+    else findings.push(entry);
+  };
+  for (const a of allow) if (!a.reason) findings.push({ check: "allow", id: "", rule: "", element: a.selector ?? "", message: `an allowed exception for "${a.check ?? "every check"}" has no reason` });
+  for (const el of root.querySelectorAll(`[${SKIP}]`)) {
+    const reason = el.getAttribute(SKIP).trim();
+    if (!reason) findings.push(make("allow", "", "", el, `${SKIP} needs a reason`));
+    else allowed.push({ ...make("skip", "", "", el, "left out of the audit"), reason });
+  }
+  for (const [name, run] of Object.entries(RUN)) {
+    if (checks[name] === false) continue;
+    try { run(root, add); } catch (error) { findings.push({ check: name, id: "", rule: "", element: "", message: `the check failed to run: ${error.message}` }); }
+  }
+  const summary = {};
+  for (const f of findings) summary[f.check] = (summary[f.check] ?? 0) + 1;
+  return { ok: findings.length === 0, findings, allowed, summary };
+}
+
+/** Findings as lines of text, most common check first, at most `limit` a check. */
+export function report(result, limit = 8) {
+  const lines = [];
+  for (const [check, count] of Object.entries(result.summary).sort((a, b) => b[1] - a[1])) {
+    lines.push(`${check}: ${count} (${CHECKS[check] ?? ""})`);
+    const of = result.findings.filter((f) => f.check === check);
+    for (const f of of.slice(0, limit)) lines.push(`  ${f.id ? f.id + " " : ""}${f.rule ? f.rule + " " : ""}${f.element}: ${f.message}`);
+    if (of.length > limit) lines.push(`  and ${of.length - limit} more`);
+  }
+  return lines.join("\n");
+}
+
+if (typeof globalThis !== "undefined") globalThis.dsAudit = { audit, report, offGrid, restraint, copyFaults, CHECKS };
+
+// A page of this repository opened with ?restraint=1 writes what restraint() found to <pre id="restraint">.
+if (typeof document !== "undefined" && new URLSearchParams(location.search).has("restraint")) {
+  const run = () => setTimeout(() => {
+    const out = Object.assign(document.createElement("pre"), { id: "restraint", hidden: true });
+    out.textContent = JSON.stringify(restraint());
+    document.body.append(out);
+  }, 1500); // after the page has drawn what it generates
+  if (document.readyState === "complete") run();
+  else addEventListener("load", run);
+}

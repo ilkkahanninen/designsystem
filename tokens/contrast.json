@@ -1,0 +1,327 @@
+{
+  "$description": "Colour pairs the build checks with WCAG 2 contrast, in every theme and with every accent (P8.1, P8.2, P8.13). A background written a+b means b composited over a. Colours are checked as the 8-bit sRGB values the CSS ships.",
+  "pairs": [
+    {
+      "fg": [
+        "color.fg.default"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.raised",
+        "color.bg.sunken",
+        "color.bg.input",
+        "color.bg.canvas+color.state.hover",
+        "color.bg.canvas+color.state.active",
+        "color.bg.surface+color.state.hover",
+        "color.bg.surface+color.state.active",
+        "color.bg.raised+color.state.hover",
+        "color.bg.sunken+color.state.hover",
+        "color.selected.bg",
+        "color.selected.bg+color.state.hover",
+        "color.highlight.bg",
+        "color.accent.subtle",
+        "color.danger.bg",
+        "color.warning.bg",
+        "color.success.bg",
+        "color.info.bg"
+      ],
+      "min": 7,
+      "rule": "P8.2"
+    },
+    {
+      "fg": [
+        "color.fg.muted"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.raised",
+        "color.bg.sunken",
+        "color.bg.input",
+        "color.bg.canvas+color.state.hover",
+        "color.bg.canvas+color.state.active",
+        "color.bg.surface+color.state.hover",
+        "color.bg.surface+color.state.active",
+        "color.bg.raised+color.state.hover",
+        "color.bg.sunken+color.state.hover",
+        "color.selected.bg",
+        "color.highlight.bg",
+        "color.accent.subtle",
+        "color.danger.bg",
+        "color.warning.bg",
+        "color.success.bg",
+        "color.info.bg"
+      ],
+      "min": 4.5,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.accent.fg"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.raised",
+        "color.bg.sunken",
+        "color.bg.input",
+        "color.bg.canvas+color.state.hover",
+        "color.selected.bg",
+        "color.accent.subtle"
+      ],
+      "min": 4.5,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.accent.on-solid"
+      ],
+      "bg": [
+        "color.accent.solid",
+        "color.accent.solid-hover",
+        "color.accent.solid-active"
+      ],
+      "min": 4.5,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.accent.solid"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.raised"
+      ],
+      "min": 3,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.border.control"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.raised",
+        "color.bg.sunken",
+        "color.bg.input"
+      ],
+      "min": 3,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.focus.ring"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.raised",
+        "color.bg.sunken",
+        "color.bg.input",
+        "color.selected.bg"
+      ],
+      "min": 3,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.selected.indicator"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.selected.bg"
+      ],
+      "min": 3,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.danger.fg"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.raised",
+        "color.bg.sunken",
+        "color.bg.input",
+        "color.danger.bg"
+      ],
+      "min": 4.5,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.danger.border"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.raised",
+        "color.bg.sunken",
+        "color.bg.input"
+      ],
+      "min": 3,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.danger.on-solid"
+      ],
+      "bg": [
+        "color.danger.solid",
+        "color.danger.solid-hover",
+        "color.danger.solid-active"
+      ],
+      "min": 4.5,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.warning.fg"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.raised",
+        "color.bg.sunken",
+        "color.bg.input",
+        "color.warning.bg"
+      ],
+      "min": 4.5,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.warning.border"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.raised",
+        "color.bg.sunken",
+        "color.bg.input"
+      ],
+      "min": 3,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.warning.on-solid"
+      ],
+      "bg": [
+        "color.warning.solid"
+      ],
+      "min": 4.5,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.success.fg"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.raised",
+        "color.bg.sunken",
+        "color.bg.input",
+        "color.success.bg"
+      ],
+      "min": 4.5,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.success.border"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.raised",
+        "color.bg.sunken",
+        "color.bg.input"
+      ],
+      "min": 3,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.success.on-solid"
+      ],
+      "bg": [
+        "color.success.solid"
+      ],
+      "min": 4.5,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.info.fg"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.raised",
+        "color.bg.sunken",
+        "color.bg.input",
+        "color.info.bg"
+      ],
+      "min": 4.5,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.info.border"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.raised",
+        "color.bg.sunken",
+        "color.bg.input"
+      ],
+      "min": 3,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.info.on-solid"
+      ],
+      "bg": [
+        "color.info.solid"
+      ],
+      "min": 4.5,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.danger.solid"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.raised"
+      ],
+      "min": 3,
+      "rule": "P8.1"
+    }
+  ],
+  "lightnessSteps": {
+    "$description": "Groups of colours that must differ in OKLCH lightness by at least minDelta, so they don't differ by hue alone (P8.3).",
+    "groups": [
+      {
+        "tokens": [
+          "color.danger.solid",
+          "color.warning.solid",
+          "color.success.solid",
+          "color.info.solid"
+        ],
+        "minDelta": 0.06,
+        "rule": "P8.3"
+      }
+    ]
+  }
+}

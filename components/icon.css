@@ -1,0 +1,36 @@
+/* Icon. A Tabler icon from the sprite or pasted inline: see icons/README.md.
+
+   <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#trash"/></svg>
+
+   Size and stroke come from tokens; colour is the text colour. An icon next to its label is
+   aria-hidden. A meaningful icon without a label is an Icon button, which carries the name (P9.1). */
+
+@layer ds.components {
+  .ds-icon {
+    flex: none;
+    display: inline-block;
+    inline-size: var(--ds-icon-size);
+    block-size: var(--ds-icon-size);
+    /* In a line of text the icon's centre sits 4 px above the baseline, which is the centre of a line
+       of UI text and where a Button puts it. A whole number of pixels, so the icon stays sharp, and
+       the icon fits inside the line without making it taller (P13.1). */
+    vertical-align: calc(var(--ds-space-4) - var(--ds-icon-size) / 2);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--ds-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* A stand-alone icon, as in an empty state or a navigation bar. */
+  .ds-icon--lg {
+    inline-size: var(--ds-icon-size-lg);
+    block-size: var(--ds-icon-size-lg);
+  }
+
+  /* A filled variant pasted inline. From the sprite, use the id "<name>-filled" instead. */
+  .ds-icon--filled {
+    fill: currentColor;
+    stroke: none;
+  }
+}

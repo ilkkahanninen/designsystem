@@ -1,0 +1,202 @@
+/* Data table: find, compare, open or edit one row, act on records (P7.10). Behaviour is in table.js.
+
+   <div class="ds-table-bar">
+     <p class="ds-table-bar__filters">Showing 3 of 214 samples: type is Drum.
+       <a href="/samples">Show all</a></p>
+     <p class="ds-table-bar__selection" data-ds-selection-summary="samples"
+        data-ds-one="{n} sample selected" data-ds-many="{n} samples selected"></p>
+     <button type="button" class="ds-button" data-ds-needs-selection="samples">Delete</button>
+   </div>
+   <div class="ds-table-scroll" role="region" aria-labelledby="samples-title" tabindex="0">
+     <table class="ds-table" data-ds-table data-ds-key="samples">
+       <thead>
+         <tr>
+           <th class="ds-table__select"><label class="ds-choice"><input type="checkbox" aria-label="Select all samples" data-ds-select-all></label></th>
+           <th scope="col" aria-sort="ascending" data-ds-col="name">
+             <a class="ds-table__sort" href="?sort=-name">Name <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#arrow-up"/></svg></a></th>
+           <th scope="col" class="ds-table__num" data-ds-col="size"><a class="ds-table__sort" href="?sort=size">Size</a></th>
+           <th scope="col" class="ds-table__actions"><span class="ds-visually-hidden">Actions</span></th>
+         </tr>
+       </thead>
+       <tbody>
+         <tr>
+           <td class="ds-table__select"><label class="ds-choice"><input type="checkbox" name="sample" value="12" aria-label="Select Kick 808"></label></td>
+           <th scope="row"><a href="/samples/12">Kick 808</a></th>
+           <td class="ds-table__num">48 kB</td>
+           <td class="ds-table__actions"><button type="button" class="ds-icon-button" aria-label="Actions for Kick 808" aria-haspopup="menu" aria-controls="sample-menu">…</button></td>
+         </tr>
+       </tbody>
+     </table>
+   </div>
+
+   Rules: the header stays in view (P7.5); a filter that hides rows says so above the table, with a
+   way to clear it (P7.10); columns keep their order (P6.4); numbers are right-aligned in tabular
+   figures, so digits line up for comparing; a row is one line, and a table too wide for its pane
+   scrolls sideways (P6.4); the count of selected rows stays visible (P7.5);
+   a cell editor is the size of its cell and covers no other row (P7.10). It is a native table: no
+   grid role, and the Tab key moves through its links and controls (P1.3, P1.9).
+
+   A table is rows and rules, never a box: no outer border, no radius, no zebra stripes (P13.14). */
+
+@layer ds.components {
+  /* The scrolling region. Its block size is the layout's to set: a tool's pane body does it by itself. */
+  .ds-table-scroll {
+    overflow: auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    outline-offset: calc(-1 * var(--ds-focus-ring-width));
+  }
+
+  /* In a tool the region takes the rest of its pane and scrolls by itself, so the header stays in
+     view (P7.5). On a page, give the region a block size if the header should stay. */
+  .ds-shell--tool .ds-pane__body:has(> .ds-table-scroll) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .ds-shell--tool .ds-pane__body > .ds-table-scroll {
+    flex: 1 1 0;
+    min-block-size: 0;
+  }
+
+  .ds-table {
+    --_bg: var(--ds-color-bg-canvas);
+    inline-size: 100%;
+    border-collapse: separate; /* collapsed borders don't travel with a sticky header */
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .ds-table :is(th, td) {
+    /* A table cell treats this as a minimum. The rule is added to the height: the space above it is
+       then exactly a control's height, and controls and text are centred on whole pixels. */
+    block-size: calc(var(--ds-control-height) + var(--ds-border-width-thin));
+    padding: var(--ds-pad-cell-block) var(--ds-pad-cell-inline);
+    border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+    text-align: start;
+    vertical-align: middle;
+    font-weight: var(--ds-font-weight-regular);
+    /* One line a row: rows keep their height and place when the pane narrows, and the region
+       scrolls sideways instead (P6.4). ds-table--wrap is for tables of longer text. */
+    white-space: nowrap;
+  }
+  .ds-table--wrap :is(th, td) { white-space: normal; vertical-align: top; }
+  /* In running text: the first and last cells drop their outer padding, so the table's text starts
+     at the same edge as the paragraphs around it. */
+  .ds-table--flush :is(th, td):first-child { padding-inline-start: 0; }
+  .ds-table--flush :is(th, td):last-child { padding-inline-end: 0; }
+  .ds-table > caption {
+    padding-block-end: var(--ds-gap-related);
+    text-align: start;
+    color: var(--ds-color-fg-muted);
+  }
+
+  /* The header: it stays at the top of the scrolling region, and a stronger rule sets it off. */
+  .ds-table > thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--_bg);
+    border-block-end-color: var(--ds-color-border-control);
+    font-weight: var(--ds-font-weight-semibold);
+    white-space: nowrap;
+  }
+  /* The name of a row. */
+  .ds-table > tbody th { font-weight: var(--ds-font-weight-medium); }
+
+  /* Numbers: at the end of the cell, so digits of the same place line up. */
+  .ds-table .ds-table__num { text-align: end; }
+  .ds-table .ds-table__select,
+  .ds-table .ds-table__actions {
+    inline-size: 1%; /* as narrow as the content */
+    padding-block: 0;
+    white-space: nowrap;
+  }
+  /* A control in a cell fills the row's height and adds nothing to it: no space is kept under it for descenders. */
+  .ds-table :is(th, td) > :is(.ds-choice, .ds-icon-button, .ds-button, .ds-table__sort, .ds-table__input) { vertical-align: top; }
+  .ds-table :is(th, td):has(> :is(.ds-icon-button, .ds-button, .ds-table__sort)) { padding-block: 0; }
+
+  .ds-table__select > .ds-choice {
+    min-inline-size: var(--ds-target-min);
+    justify-content: center;
+  }
+
+  /* A header that sorts: the whole cell is the target (P5.3). The arrow shows the current order. */
+  .ds-table__sort {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-gap-inline);
+    min-block-size: var(--ds-control-height);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .ds-table__num > .ds-table__sort { flex-direction: row-reverse; }
+  @media (hover: hover) {
+    .ds-table__sort:hover { text-decoration: underline; }
+  }
+
+  /* Rows: a hover tint for following a row across a wide table. */
+  @media (hover: hover) {
+    .ds-table > tbody > tr:not(:has(> .ds-table__select input:checked)):hover > * {
+      background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover));
+    }
+  }
+  /* Selected rows: a tint and a bar on the leading cell, which is square (P7.4, P8.3, P13.13). */
+  .ds-table > tbody > tr:has(> .ds-table__select input:checked) > *,
+  .ds-table > tbody > tr:is([aria-selected="true"], [aria-current="true"]) > * { background-color: var(--ds-color-selected-bg); }
+  .ds-table > tbody > tr:has(> .ds-table__select input:checked) > :first-child,
+  .ds-table > tbody > tr:is([aria-selected="true"], [aria-current="true"]) > :first-child {
+    box-shadow: inset var(--ds-border-width-thick) 0 0 var(--ds-color-selected-indicator);
+  }
+  .ds-table > tbody > tr:has(> .ds-table__select input:checked) > :first-child:dir(rtl),
+  .ds-table > tbody > tr:is([aria-selected="true"], [aria-current="true"]) > :first-child:dir(rtl) {
+    box-shadow: inset calc(-1 * var(--ds-border-width-thick)) 0 0 var(--ds-color-selected-indicator);
+  }
+
+  /* A cell that is edited in place: the editor fills the cell and keeps the row's height (P7.10).
+     It reads as text until the pointer or the focus is on it. */
+  .ds-table td:has(> .ds-table__input) { padding: 0; }
+  .ds-table__input {
+    box-sizing: border-box;
+    /* As wide as its cell, and no wider: the column's width comes from its header, not from the
+       browser's default width for a text box. */
+    inline-size: 0;
+    min-inline-size: 100%;
+    /* A minimum height, not a fixed one: with a fixed height Chrome sets the text a pixel lower than
+       in the cells beside it. No block padding either: the box centres its one line. */
+    min-block-size: var(--ds-control-height);
+    padding: 0 calc(var(--ds-pad-cell-inline) - var(--ds-border-width-thin));
+    border: var(--ds-border-width-thin) solid transparent;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: inherit;
+    text-align: inherit;
+    outline-offset: calc(-1 * var(--ds-focus-ring-width));
+  }
+  .ds-table__input:focus {
+    border-color: var(--ds-color-border-control);
+    background-color: var(--ds-color-bg-input);
+  }
+  @media (hover: hover) {
+    .ds-table__input:hover { border-color: var(--ds-color-border-control); }
+  }
+
+  /* Above the table: what is filtered, what is selected, and the actions on the selection.
+     The row keeps its height when the selection is empty, so the table doesn't jump (P6.4). */
+  .ds-table-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-gap-related) var(--ds-gap-group);
+    min-block-size: var(--ds-control-height);
+  }
+  .ds-table-bar__filters { margin-inline-end: auto; }
+  .ds-table-bar__selection:empty { display: none; }
+}

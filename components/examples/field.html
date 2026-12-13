@@ -1,0 +1,58 @@
+<div class="example">
+  <p class="caption">The label sits above its control. A hint gives the rule before it is needed. The box is as wide as the expected answer.</p>
+  <div class="ds-form">
+    <div class="ds-field">
+      <label class="ds-field__label" for="f-name">Song name</label>
+      <input class="ds-input" id="f-name" name="name" value="Night drive" autocomplete="off">
+    </div>
+    <div class="ds-field">
+      <label class="ds-field__label" for="f-tempo">Tempo</label>
+      <p class="ds-field__hint" id="f-tempo-hint">40 to 300 beats a minute</p>
+      <input class="ds-input ds-input--chars-4" id="f-tempo" name="tempo" inputmode="numeric" value="125" aria-describedby="f-tempo-hint" autocomplete="off">
+    </div>
+    <div class="ds-field">
+      <label class="ds-field__label" for="f-author">Author <span class="ds-field__mark">(optional)</span></label>
+      <input class="ds-input ds-input--chars-20" id="f-author" name="author" autocomplete="name">
+    </div>
+    <div class="ds-field">
+      <label class="ds-field__label" for="f-key">Key</label>
+      <span class="ds-select"><select id="f-key" name="key"><option>C major</option><option>G major</option><option>D major</option><option>A major</option><option>E major</option><option>B major</option><option>F major</option><option>A minor</option><option>E minor</option><option>B minor</option><option>D minor</option><option>G minor</option><option>C minor</option></select><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#selector"/></svg></span>
+    </div>
+    <div class="ds-field">
+      <label class="ds-field__label" for="f-notes">Notes <span class="ds-field__mark">(optional)</span></label>
+      <textarea class="ds-input" id="f-notes" name="notes" rows="3"></textarea>
+    </div>
+  </div>
+</div>
+<div class="example">
+  <p class="caption">With an error, unavailable, and read-only.</p>
+  <div class="ds-form">
+    <div class="ds-field">
+      <label class="ds-field__label" for="f-err">Tempo</label>
+      <p class="ds-field__hint" id="f-err-hint">40 to 300 beats a minute</p>
+      <p class="ds-field__error" id="f-err-error"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg><span><span class="ds-visually-hidden">Error: </span>Tempo must be between 40 and 300</span></p>
+      <input class="ds-input ds-input--chars-4" id="f-err" name="tempo2" inputmode="numeric" value="999" aria-describedby="f-err-hint f-err-error" aria-invalid="true" autocomplete="off">
+    </div>
+    <div class="ds-field">
+      <label class="ds-field__label" for="f-disabled">Sample rate</label>
+      <input class="ds-input ds-input--chars-10" id="f-disabled" name="rate" value="44 100 Hz" disabled>
+    </div>
+    <div class="ds-field">
+      <label class="ds-field__label" for="f-readonly">File</label>
+      <input class="ds-input" id="f-readonly" name="file" value="night-drive.rtk" readonly>
+    </div>
+  </div>
+</div>
+<div class="example">
+  <p class="caption">In a dense property panel the label may sit beside the control.</p>
+  <div class="ds-form" style="max-inline-size: 22rem">
+    <div class="ds-field ds-field--inline">
+      <label class="ds-field__label" for="f-inl-vol">Volume</label>
+      <input class="ds-input ds-input--chars-4" id="f-inl-vol" name="volume" inputmode="numeric" value="64" autocomplete="off">
+    </div>
+    <div class="ds-field ds-field--inline">
+      <label class="ds-field__label" for="f-inl-wave">Waveform</label>
+      <span class="ds-select"><select id="f-inl-wave" name="wave"><option>Sine</option><option>Triangle</option><option>Saw</option><option>Square</option><option>Noise</option></select><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#selector"/></svg></span>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,244 @@
+{
+  "$description": "Typefaces, the type scale, weights and line heights. Sizes are in rem, so text follows the user's browser text size (P1.6). The faces were chosen against the measured criteria in tokens/typefaces.md (P8.7). Sizes that change with the theme or the density are in tokens/theme and tokens/density.",
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "sans": {
+        "$value": [
+          "Fira Sans",
+          "system-ui",
+          "-apple-system",
+          "Segoe UI",
+          "Roboto",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif"
+        ],
+        "$description": "Body and UI face in every app, web and native: Fira Sans, self-hosted from fonts/. It meets every body criterion in tokens/typefaces.md, including a 0.53 em x-height, open apertures and distinct I, l and 1. The owner chose it over Noto Sans, which also passed, for its more contemporary feel. Its figures are proportional by default, so columns of numbers need tabular-nums (owner decision 2026-12-12; P8.7, [dobres-2016], [legge-2011], [ehrenberg-1977])."
+      },
+      "heading": {
+        "$value": [
+          "Barlow",
+          "Fira Sans",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$description": "A squarish grotesque for headings of 20 px and up only. It adds structure and identity next to the humanist body face. Apps may override it (owner decision 2026-12-12; P8.7, P12.2)."
+      },
+      "mono": {
+        "$value": [
+          "ui-monospace",
+          "SF Mono",
+          "Menlo",
+          "Cascadia Mono",
+          "Consolas",
+          "Noto Sans Mono",
+          "Liberation Mono",
+          "monospace"
+        ],
+        "$description": "Monospace for code, identifiers and fixed-width data (P8.7)."
+      },
+      "ui": {
+        "$value": "{font.family.sans}",
+        "$description": "Interface text: labels, controls, tables, menus (P8.7)."
+      },
+      "prose": {
+        "$value": "{font.family.ui}",
+        "$description": "The reading face. It is its own token so that users and apps can override it (P8.7)."
+      }
+    },
+    "size": {
+      "$type": "dimension",
+      "$description": "The type scale, in rem (P1.6). At the default 16 px root: 100 = 12 px, 200 = 13, 300 = 14, 400 = 16, 500 = 18, 600 = 20, 700 = 24, 800 = 30.",
+      "100": {
+        "$value": {
+          "value": 0.75,
+          "unit": "rem"
+        }
+      },
+      "200": {
+        "$value": {
+          "value": 0.8125,
+          "unit": "rem"
+        }
+      },
+      "300": {
+        "$value": {
+          "value": 0.875,
+          "unit": "rem"
+        }
+      },
+      "400": {
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        }
+      },
+      "500": {
+        "$value": {
+          "value": 1.125,
+          "unit": "rem"
+        }
+      },
+      "600": {
+        "$value": {
+          "value": 1.25,
+          "unit": "rem"
+        }
+      },
+      "700": {
+        "$value": {
+          "value": 1.5,
+          "unit": "rem"
+        }
+      },
+      "800": {
+        "$value": {
+          "value": 1.875,
+          "unit": "rem"
+        }
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "$description": "Weights shipped in fonts/ for Fira Sans; Barlow has 500–700 (P8.7).",
+      "regular": {
+        "$value": 400
+      },
+      "medium": {
+        "$value": 500
+      },
+      "semibold": {
+        "$value": 600
+      },
+      "bold": {
+        "$value": 700
+      }
+    }
+  },
+  "text": {
+    "size": {
+      "$type": "dimension",
+      "ui": {
+        "$value": "{font.size.300}",
+        "$description": "Labels, controls, menus and table cells: 14 px in both densities. Density changes spacing and control height, never text size (owner decision 2026-12-12; P7.12, P8.2, [material3-layout-2026])."
+      },
+      "prose": {
+        "$value": "{font.size.400}",
+        "$description": "Paragraphs: 16 px at the default root, never smaller (P8.5)."
+      },
+      "help": {
+        "$value": "{font.size.500}",
+        "$description": "Long help and documentation: 18 px (P8.5)."
+      },
+      "heading-1": {
+        "$value": "{font.size.700}",
+        "$description": "Page title. Headings mark every page, panel and dialog (P1.9, P7.2)."
+      },
+      "heading-2": {
+        "$value": "{font.size.600}",
+        "$description": "Section heading (P1.9, P7.2)."
+      },
+      "heading-3": {
+        "$value": "{font.size.400}",
+        "$description": "Panel, fieldset and dialog heading, in the body face (P1.9, P7.2)."
+      }
+    },
+    "line": {
+      "$type": "dimension",
+      "$description": "Line heights, paired with the text sizes. Each is a whole number of pixels on the 4 px grid at the default root, so boxes and rules land on whole pixels (P13.1). They are in rem, so they grow with the user's text size, and a user's own line-height override still applies (P1.6, WCAG 1.4.12). Set one wherever a text size is set.",
+      "ui": {
+        "$value": {
+          "value": 1.25,
+          "unit": "rem"
+        },
+        "$description": "20 px for 14 px interface text (1.43)."
+      },
+      "caption": {
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "$description": "16 px for 12 and 13 px captions."
+      },
+      "prose": {
+        "$value": {
+          "value": 1.5,
+          "unit": "rem"
+        },
+        "$description": "24 px for 16 px paragraphs: 1.5 (P8.6)."
+      },
+      "help": {
+        "$value": {
+          "value": 1.75,
+          "unit": "rem"
+        },
+        "$description": "28 px for 18 px long help (1.56)."
+      },
+      "heading-1": {
+        "$value": {
+          "value": 1.75,
+          "unit": "rem"
+        },
+        "$description": "28 px for the 24 px page title."
+      },
+      "heading-2": {
+        "$value": {
+          "value": 1.5,
+          "unit": "rem"
+        },
+        "$description": "24 px for 20 px section headings."
+      },
+      "heading-3": {
+        "$value": {
+          "value": 1.25,
+          "unit": "rem"
+        },
+        "$description": "20 px for 16 px panel, fieldset and dialog headings."
+      }
+    },
+    "family": {
+      "$type": "fontFamily",
+      "heading-1": {
+        "$value": "{font.family.heading}",
+        "$description": "Page titles (24 px) use the heading face (P8.7, P12.2)."
+      },
+      "heading-2": {
+        "$value": "{font.family.heading}",
+        "$description": "Section headings (20 px) use the heading face (P8.7, P12.2)."
+      },
+      "heading-3": {
+        "$value": "{font.family.ui}",
+        "$description": "Panel, fieldset and dialog headings (16 px) stay in the body face. Below 20 px the humanist face's glance advantage outweighs identity (P8.7, [dobres-2016])."
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "heading": {
+        "$value": "{font.weight.semibold}",
+        "$description": "Weight of every heading level (P1.9, P7.2)."
+      }
+    },
+    "measure": {
+      "$type": "number",
+      "prose": {
+        "$value": 66,
+        "$extensions": {
+          "designsystem": {
+            "cssUnit": "ch"
+          }
+        },
+        "$description": "Line length for prose: 66 characters (P8.6). Use it as max-inline-size."
+      },
+      "max": {
+        "$value": 80,
+        "$extensions": {
+          "designsystem": {
+            "cssUnit": "ch"
+          }
+        },
+        "$description": "The longest any text block may run: 80 characters (P8.6)."
+      }
+    }
+  }
+}

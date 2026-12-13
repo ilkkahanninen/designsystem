@@ -1,0 +1,105 @@
+/* Menu and Context menu. Behaviour is in menu.js.
+
+   <button type="button" class="ds-button" aria-haspopup="menu" aria-controls="song-menu" popovertarget="song-menu">
+     Song <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#chevron-down"/></svg>
+   </button>
+   <div class="ds-menu" id="song-menu" role="menu" aria-label="Song" popover="manual">
+     <button type="button" class="ds-menu__item" role="menuitem" data-ds-shortcut="Mod+D">
+       <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#copy-plus"/></svg>
+       Duplicate <kbd>Ctrl+D</kbd>
+     </button>
+     <a class="ds-menu__item" role="menuitem" href="/songs/3/export">Export as a file</a>
+     <hr class="ds-menu__separator">
+     <button type="button" class="ds-menu__item" role="menuitemcheckbox" aria-checked="true">
+       <svg class="ds-icon ds-menu__check" aria-hidden="true"><use href="/dist/icons.svg#check"/></svg>
+       Show sizes
+     </button>
+   </div>
+
+   A context menu is the same menu, opened from a region:
+     <tr data-ds-context-menu="song-menu">…</tr>
+
+   Rules: items never reorder by recency or frequency (P6.4); every item with a shortcut shows it
+   (P6.1); a context menu never holds a command that has no visible route (P6.6); no cascades deeper
+   than one level (P5.6), and this draft has none. Items are square bands the width of the menu, so
+   nothing curls at a corner (P13.13).
+
+   The menu opens in the top layer (the Popover API), so no pane or dialog can clip it. */
+
+@layer ds.components {
+  .ds-menu {
+    position: fixed;
+    /* Without the script the browser opens the menu in the middle of the window. menu.js places it. */
+    margin: auto;
+    min-inline-size: 12rem;
+    max-inline-size: min(24rem, calc(100vw - 1rem));
+    /* As deep as the corner is round, so the first and last items are whole bands and the corner
+       never cuts one (P13.13). */
+    padding: var(--ds-radius-control) 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+    border-radius: var(--ds-radius-control);
+    background: var(--ds-color-bg-raised);
+    box-shadow: var(--ds-shadow-raised);
+    color: var(--ds-color-fg-default);
+    font-family: var(--ds-font-family-ui);
+    font-size: var(--ds-text-size-ui);
+    line-height: var(--ds-text-line-ui);
+    font-weight: var(--ds-font-weight-regular);
+    text-align: start;
+    /* No entry animation: a frequent action shows its result at once (P4.7). */
+  }
+  .ds-menu[data-ds-placed] {
+    inset: auto;
+    margin: 0;
+  }
+
+  .ds-menu__item {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gap-related);
+    inline-size: 100%;
+    min-block-size: var(--ds-control-height);
+    /* an item's text starts where the label of the button above it starts */
+    padding: var(--ds-space-2) var(--ds-control-pad-inline);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    outline-offset: calc(-1 * var(--ds-focus-ring-width)); /* the ring stays inside: the menu clips what leaves it */
+  }
+  .ds-menu__item > .ds-icon { flex: none; }
+  /* The shortcut sits at the end of the row (P6.1). */
+  .ds-menu__item > kbd {
+    margin-inline-start: auto;
+    padding-inline-start: var(--ds-space-16);
+  }
+  /* The item the keys are on has the focus, and so the focus ring. The tint follows the pointer too. */
+  .ds-menu__item:focus { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+  @media (hover: hover) {
+    .ds-menu__item:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+  }
+  /* Unavailable: it stays in its place and can be focused, so its position holds and its name can be read (P6.4). */
+  .ds-menu__item[aria-disabled="true"] {
+    color: var(--ds-color-fg-disabled);
+    background-image: none;
+    cursor: default;
+  }
+
+  /* A checkable item: the tick shows only when it is on. Its slot stays, so labels line up. */
+  .ds-menu__item[aria-checked="false"] > .ds-menu__check { visibility: hidden; }
+
+  .ds-menu__separator {
+    block-size: var(--ds-border-width-thin);
+    margin: var(--ds-space-4) 0;
+    border: 0;
+    background: var(--ds-color-border-divider);
+  }
+}

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-density="comfortable">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Songs</title>
+<link rel="stylesheet" href="../../dist/tokens.css">
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../../dist/components.css">
+<style>
+  /* Page only: a plain table until the Data table component exists. */
+</style>
+<script>
+  // The demo's settings, applied before the first paint. A parameter in the address wins, for screenshots and tests.
+  (() => {
+    const kept = (() => { try { return JSON.parse(localStorage.getItem("ds-layout-demo")) ?? {}; } catch { return {}; } })();
+    const params = new URLSearchParams(location.search);
+    const settings = { theme: "light", density: "comfortable", shell: "page", ...kept };
+    for (const key of Object.keys(settings)) if (params.get(key)) settings[key] = params.get(key);
+    document.documentElement.dataset.theme = settings.theme;
+    document.documentElement.dataset.density = settings.density;
+    window.demoSettings = settings;
+  })();
+</script>
+</head>
+<body class="ds-shell">
+<script>document.body.classList.toggle("ds-shell--tool", window.demoSettings.shell === "tool");</script>
+<a class="ds-skip-link" href="#main">Skip to content</a>
+<header class="ds-shell__header">
+  <a class="ds-shell__title" href="layout.html">Tracker</a>
+  <div class="ds-shell__actions">
+    <a class="ds-button" href="../index.html">Reference</a>
+  </div>
+</header>
+<nav class="ds-nav" aria-label="Main">
+  <ul class="ds-nav__list">
+    <li><a class="ds-nav__item" href="?section=songs" data-section="songs"><svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#playlist"/></svg><span>Songs</span></a></li>
+    <li><a class="ds-nav__item" href="?section=samples" data-section="samples"><svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#waveform"/></svg><span>Samples</span></a></li>
+    <li><a class="ds-nav__item" href="?section=settings" data-section="settings"><svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#settings"/></svg><span>Settings</span></a></li>
+  </ul>
+</nav>
+<main class="ds-shell__main" id="main" tabindex="-1"></main>
+<div class="ds-shell__status">
+  <div class="ds-status" data-ds-status>
+    <svg class="ds-icon" data-tone="info" aria-hidden="true"><use href="../../dist/icons.svg#info-circle"/></svg>
+    <svg class="ds-icon" data-tone="success" aria-hidden="true"><use href="../../dist/icons.svg#circle-check"/></svg>
+    <svg class="ds-icon" data-tone="warning" aria-hidden="true"><use href="../../dist/icons.svg#alert-triangle"/></svg>
+    <svg class="ds-icon" data-tone="danger" aria-hidden="true"><use href="../../dist/icons.svg#alert-circle"/></svg>
+    <p role="status"></p>
+    <p role="alert"></p>
+  </div>
+</div>
+<pre id="json" hidden></pre>
+
+<script type="module">
+import "../../components/tooltip.js";
+import { audit, report as auditReport, restraint, offGrid, describe as describeGrid } from "../../audit/audit.js";
+import "../../components/forms.js";
+import { announce } from "../../components/status.js";
+import { initPanes } from "../../components/panes.js";
+
+// This page plays the server: it renders the section and the song that the address names.
+const params = new URLSearchParams(location.search);
+const settings = window.demoSettings;
+const section = ["songs", "samples", "settings"].includes(params.get("section")) ? params.get("section") : "songs";
+const tool = settings.shell === "tool";
+const main = document.getElementById("main");
+const icon = (name) => `<svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#${name}"/></svg>`;
+const flush = tool ? " ds-panes--flush" : ""; // a tool runs its panes edge to edge (P7.14)
+// Links keep the settings that came in the address.
+const carry = ["theme", "density", "shell"].filter((k) => params.get(k)).map((k) => `&${k}=${params.get(k)}`).join("");
+const link = (query) => `?${query}${carry}`;
+
+for (const a of document.querySelectorAll(".ds-nav__item")) {
+  a.href = link(`section=${a.dataset.section}`);
+  if (a.dataset.section === section) a.setAttribute("aria-current", "page");
+}
+
+const SONGS = ["Night drive", "Harbour theme", "Paper planes", "Low tide", "Glass elevator", "Second summer", "Cold start", "Northern line", "Slow river", "Amber room", "Winter garden", "Signal lost", "Open water", "Last tram", "Blue hour", "Static bloom", "Field notes", "Quiet engine", "Night shift", "Morning fog", "Copper wire", "Long way round", "Tidal lock", "Soft landing"]
+  .map((name, i) => ({ id: i + 1, name, tempo: 90 + ((i * 37) % 80), patterns: 8 + ((i * 53) % 110) }));
+const SAMPLES = [["Kick 01", "0.42 s", "44 100 Hz"], ["Snare tight", "0.31 s", "44 100 Hz"], ["Hat closed", "0.08 s", "44 100 Hz"], ["Bass pluck", "1.20 s", "22 050 Hz"], ["Pad warm", "4.00 s", "22 050 Hz"], ["Lead square", "0.75 s", "44 100 Hz"]];
+
+function songs() {
+  const song = SONGS.find((s) => String(s.id) === params.get("song"));
+  document.title = song ? `${song.name}, Songs` : "Songs";
+  const rows = SONGS.map((s) => `<li><a class="ds-list__item" href="${link(`section=songs&song=${s.id}`)}"${s === song ? ' aria-current="true"' : ""}><span>${s.name}</span><span class="ds-list__meta">${s.tempo} BPM, ${s.patterns} patterns</span></a></li>`).join("");
+  const detail = song ? `
+      <header class="ds-pane__header">
+        <a class="ds-button ds-list-detail__back" href="${link("section=songs")}">${icon("arrow-left")}Songs</a>
+        <h2 class="ds-pane__title" id="song-title">${song.name}</h2>
+      </header>
+      <div class="ds-pane__body">
+        <form class="ds-form" id="song-form" method="post" novalidate>
+          <div class="ds-field"><label class="ds-field__label" for="song-name">Song name</label>
+            <input class="ds-input" id="song-name" name="name" value="${song.name}" autocomplete="off"></div>
+          <div class="ds-field"><label class="ds-field__label" for="song-tempo">Tempo</label>
+            <p class="ds-field__hint" id="song-tempo-hint">40 to 300 beats a minute</p>
+            <input class="ds-input ds-input--chars-4" id="song-tempo" name="tempo" inputmode="numeric" value="${song.tempo}" aria-describedby="song-tempo-hint" autocomplete="off"></div>
+          <div class="ds-field"><label class="ds-field__label" for="song-notes">Notes <span class="ds-field__mark">(optional)</span></label>
+            <textarea class="ds-input" id="song-notes" name="notes" rows="6"></textarea></div>
+          <div class="ds-form__actions"><button type="submit" class="ds-button ds-button--primary">Save song</button></div>
+        </form>
+      </div>` : `<div class="ds-pane__body"><div class="ds-empty"><p>No song selected</p></div></div>`;
+  main.innerHTML = `
+    <div class="ds-panes ds-list-detail${flush}" data-ds-view="${song ? "detail" : "list"}">
+      <section class="ds-pane ds-list-detail__list" id="songs" aria-labelledby="songs-title" data-ds-key="demo-songs">
+        <header class="ds-pane__header"><h1 class="ds-pane__title" id="songs-title">Songs</h1></header>
+        <div class="ds-pane__body"><ul class="ds-list">${rows}</ul></div>
+      </section>
+      <div class="ds-splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize the song list" aria-controls="songs" data-ds-splitter></div>
+      <section class="ds-pane ds-list-detail__detail" ${song ? 'aria-labelledby="song-title"' : 'aria-label="Song"'}>${detail}</section>
+    </div>`;
+  document.getElementById("song-form")?.addEventListener("submit", (e) => { e.preventDefault(); announce("Song saved", { tone: "success" }); });
+}
+
+function samples() {
+  document.title = "Samples";
+  main.innerHTML = `
+    <div class="ds-panes${flush}">
+      <section class="ds-pane" id="samples" aria-labelledby="samples-title">
+        <header class="ds-pane__header">
+          <h1 class="ds-pane__title" id="samples-title">Samples</h1>
+          <button type="button" class="ds-button" aria-expanded="true" aria-controls="properties" data-ds-pane-toggle>Properties</button>
+        </header>
+        <div class="ds-pane__body">
+          <table class="ds-table">
+            <thead><tr><th scope="col">Name</th><th scope="col" class="ds-table__num">Length</th><th scope="col" class="ds-table__num">Rate</th></tr></thead>
+            <tbody>${SAMPLES.map(([n, l, r]) => `<tr><th scope="row">${n}</th><td class="ds-table__num">${l}</td><td class="ds-table__num">${r}</td></tr>`).join("")}</tbody>
+          </table>
+        </div>
+      </section>
+      <div class="ds-splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize properties" aria-controls="properties" data-ds-splitter></div>
+      <aside class="ds-pane ds-pane--supporting" id="properties" aria-labelledby="properties-title" data-ds-key="demo-properties">
+        <header class="ds-pane__header"><h2 class="ds-pane__title" id="properties-title">Properties</h2></header>
+        <div class="ds-pane__body">
+          <div class="ds-form">
+            <div class="ds-field ds-field--inline"><label class="ds-field__label" for="p-name">Name</label><input class="ds-input ds-input--full" id="p-name" value="Kick 01" autocomplete="off"></div>
+            <div class="ds-field ds-field--inline"><label class="ds-field__label" for="p-volume">Volume</label><input class="ds-input ds-input--chars-4" id="p-volume" inputmode="numeric" value="64" autocomplete="off"></div>
+            <div class="ds-field ds-field--inline"><label class="ds-field__label" for="p-tune">Fine tune</label><input class="ds-input ds-input--chars-4" id="p-tune" inputmode="numeric" value="0" autocomplete="off"></div>
+            <fieldset class="ds-fieldset"><legend class="ds-fieldset__legend">Loop</legend>
+              <div class="ds-choices ds-choices--row">
+                <label class="ds-choice"><input type="radio" name="p-loop" value="off" checked><span>Off</span></label>
+                <label class="ds-choice"><input type="radio" name="p-loop" value="forward"><span>Forward</span></label>
+                <label class="ds-choice"><input type="radio" name="p-loop" value="ping"><span>Back and forth</span></label>
+              </div></fieldset>
+          </div>
+        </div>
+      </aside>
+    </div>`;
+}
+
+function settingsPage() {
+  document.title = "Settings";
+  const group = (name, legend, options) => `<fieldset class="ds-fieldset"><legend class="ds-fieldset__legend">${legend}</legend><div class="ds-choices">${options.map(([v, l]) => `<label class="ds-choice"><input type="radio" name="${name}" value="${v}"${settings[name] === v ? " checked" : ""}><span>${l}</span></label>`).join("")}</div></fieldset>`;
+  main.innerHTML = `
+    <div class="ds-panes${flush}">
+      <section class="ds-pane" aria-labelledby="settings-title">
+        <header class="ds-pane__header"><h1 class="ds-pane__title" id="settings-title">Settings</h1></header>
+        <div class="ds-pane__body">
+          <form class="ds-form" id="settings-form">
+            ${group("theme", "Theme", [["light", "Light"], ["dark", "Dark"]])}
+            ${group("density", "Density", [["comfortable", "Comfortable"], ["compact", "Compact"]])}
+            ${group("shell", "Window", [["page", "Page. The window scrolls."], ["tool", "Tool. Each pane scrolls."]])}
+          </form>
+        </div>
+      </section>
+    </div>`;
+  document.getElementById("settings-form").addEventListener("change", (e) => {
+    settings[e.target.name] = e.target.value;
+    localStorage.setItem("ds-layout-demo", JSON.stringify(settings));
+    if (e.target.name === "shell") return void location.assign("?section=settings"); // the panes are drawn differently
+    document.documentElement.dataset[e.target.name] = e.target.value;
+    announce("Settings saved", { tone: "success" });
+  });
+}
+
+({ songs, samples, settings: settingsPage })[section]();
+initPanes();
+
+// ---------- self-test: open with ?test=1 and read the JSON in #json. Run it at several window widths.
+if (params.has("test")) runTests().catch((e) => { document.getElementById("json").textContent = JSON.stringify({ error: String(e && e.stack || e) }); });
+
+async function runTests() {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const results = [];
+  const where = `${innerWidth} px, ${tool ? "tool" : "page"}, ${section}${params.get("song") ? " with a song" : ""}`;
+  const report = () => { document.getElementById("json").textContent = JSON.stringify({ where, passed: results.filter((r) => r.pass).length, failed: results.filter((r) => !r.pass).length, results }); };
+  const check = (name, pass, detail = "") => { results.push({ name, pass: Boolean(pass), detail: String(detail) }); report(); };
+  const $ = (sel) => document.querySelector(sel);
+  const box = (el) => el.getBoundingClientRect();
+  const shown = (el) => Boolean(el) && getComputedStyle(el).display !== "none" && getComputedStyle(el).visibility !== "hidden" && box(el).width > 0;
+  const near = (a, b, by = 1) => Math.abs(a - b) <= by;
+  const key = (el, k, init = {}) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...init }));
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const fixed = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ds-pane-width-fixed")) * rem;
+  const W = innerWidth;
+  const widthClass = W < 600 ? "compact" : W < 840 ? "medium" : W < 1200 ? "expanded" : W < 1600 ? "large" : "extra-large";
+  for (const k of ["demo-songs", "demo-properties"]) localStorage.removeItem("ds-pane:" + k);
+  for (const p of document.querySelectorAll(".ds-pane")) { p.style.removeProperty("--_pane-size"); p.hidden = false; }
+  initPanes();
+  await wait(50);
+
+  // ---------- shell (P7.11, P7.13)
+  const nav = $(".ds-nav"), header = $(".ds-shell__header"), status = $(".ds-shell__status"), skip = $(".ds-skip-link");
+  check("the shell has one header, one named navigation and one main", document.querySelectorAll("header").length >= 1 && document.querySelectorAll("main").length === 1 && nav.getAttribute("aria-label"));
+  check("the page has one h1", document.querySelectorAll("h1").length === 1, document.querySelectorAll("h1").length);
+  check("the skip link is the first thing Tab reaches and points at main", document.querySelector("a[href], button, input, select, textarea, [tabindex]") === skip && skip.getAttribute("href") === "#main" && main.tabIndex === -1);
+  const hiddenBox = box(skip);
+  skip.focus();
+  check("the skip link shows only when focused", hiddenBox.width <= 1 && box(skip).width > 40 && box(skip).top >= 0, `${hiddenBox.width} then ${Math.round(box(skip).width)} px wide`);
+  skip.blur();
+  const current = [...nav.querySelectorAll("[aria-current='page']")];
+  const other = nav.querySelector(".ds-nav__item:not([aria-current])");
+  check("navigation marks the current section, and only it", current.length === 1 && current[0].dataset.section === section && getComputedStyle(current[0]).backgroundColor !== getComputedStyle(other).backgroundColor && [getComputedStyle(current[0]).borderInlineStartColor, getComputedStyle(current[0]).borderBlockStartColor].some((c) => c !== getComputedStyle(other).borderInlineStartColor && !c.endsWith(", 0)")));
+  const items = [...nav.querySelectorAll(".ds-nav__item")];
+  const iconBox = box(items[0].querySelector(".ds-icon")), labelBox = box(items[0].querySelector("span"));
+  const bar = !tool && widthClass === "compact";
+  if (bar) {
+    check("compact page: navigation is a bar at the bottom of the window", near(box(nav).bottom, innerHeight) && near(box(nav).width, W) && box(nav).top >= box(main).top && near(box(items[0]).top, box(items[1]).top), `bottom ${Math.round(box(nav).bottom)} of ${innerHeight}`);
+    check("bar items are at least 44 px tall and share the width", Math.min(...items.map((i) => box(i).height)) >= 44 && near(box(items[0]).width, box(items[1]).width, 2), Math.min(...items.map((i) => box(i).height)));
+    check("the status line sits above the bar", box(status).bottom <= box(nav).top + 1 && box(status).bottom > innerHeight - 200, `${Math.round(box(status).bottom)} vs ${Math.round(box(nav).top)}`);
+  } else {
+    const side = W >= 1200;
+    check(`${widthClass}: navigation is at the side, ${side ? "14 rem" : "4.5 rem"} wide`, box(nav).right <= box(main).left + 1 && near(box(nav).width, (side ? 14 : 4.5) * rem) && box(items[1]).top > box(items[0]).top, `${Math.round(box(nav).width)} px`);
+    check("the status line is at the bottom of the window", near(box(status).bottom, innerHeight), Math.round(box(status).bottom));
+    check(side ? "the label sits beside the icon" : "the label sits under the icon", side ? labelBox.left >= iconBox.right && labelBox.top < iconBox.bottom : labelBox.top >= iconBox.bottom - 1);
+  }
+  check("every navigation item shows its label and is at least 24 px tall", items.every((i) => shown(i.querySelector("span")) && box(i).height >= 24));
+  check("nothing overflows the window sideways", document.documentElement.scrollWidth <= W, `${document.documentElement.scrollWidth} of ${W}`);
+  if (tool) check("a tool doesn't scroll the window", document.documentElement.scrollHeight <= innerHeight && near(box(document.body).height, innerHeight), `${document.documentElement.scrollHeight} of ${innerHeight}`);
+  else check("a page is at least as tall as the window", box(document.body).height >= innerHeight - 1);
+  check("header, content and status line don't overlap", box(header).bottom <= box(main).top + 1 && box(main).left >= 0 && box(main).right <= W + 1);
+
+  // ---------- list-detail (P7.15)
+  if (section === "songs") {
+    const ld = $(".ds-list-detail"), list = $(".ds-list-detail__list"), detail = $(".ds-list-detail__detail"), split = $("[data-ds-splitter]"), back = $(".ds-list-detail__back");
+    const two = W >= 840, selected = $(".ds-list__item[aria-current]");
+    if (two) {
+      check("expanded and up: list and detail show side by side", shown(list) && shown(detail) && box(list).right <= box(detail).left + 1 && near(box(list).top, box(detail).top));
+      check("the list is the fixed pane width", near(box(list).width, fixed), `${Math.round(box(list).width)} vs ${fixed}`);
+      check("there is no back button with two panes", !shown(back));
+      if (selected) check("the selected row is marked with a tint and a straight bar", getComputedStyle(selected).backgroundColor !== getComputedStyle($(".ds-list__item:not([aria-current])")).backgroundColor && getComputedStyle(selected).borderInlineStartColor !== getComputedStyle($(".ds-list__item:not([aria-current])")).borderInlineStartColor && parseFloat(getComputedStyle(selected).borderInlineStartWidth) === 2 && parseFloat(getComputedStyle(selected).borderTopLeftRadius) === 0);
+      else check("with nothing selected the detail pane says so", shown(detail.querySelector(".ds-empty")) && detail.querySelector(".ds-empty").textContent.trim() === "No song selected");
+      const gap = box(detail).left - box(list).right;
+      check(tool ? "edge to edge: the panes are a line apart, and the rules under their headers meet it" : "the panes are the layout spacer apart", tool ? near(gap, 1) && (!detail.querySelector(".ds-pane__header") || near(box(list.querySelector(".ds-pane__header")).bottom, box(detail.querySelector(".ds-pane__header")).bottom)) : near(gap, 24), `${gap} px`);
+
+      // Splitter (P7.14, P1.4, P5.3)
+      check("the splitter is a focusable vertical separator that names its pane", split.getAttribute("role") === "separator" && split.tabIndex === 0 && split.getAttribute("aria-orientation") === "vertical" && split.getAttribute("aria-controls") === "songs" && split.getAttribute("aria-label"));
+      check("the splitter reports the pane's size", Number(split.getAttribute("aria-valuenow")) === Math.round(box(list).width) && Number(split.getAttribute("aria-valuemax")) >= Number(split.getAttribute("aria-valuenow")) && split.getAttribute("aria-valuemin") === "0", `${split.getAttribute("aria-valuenow")} of ${split.getAttribute("aria-valuemax")}`);
+      check("the splitter's hit area is wider than its line", box(split).width >= 9 && box(split).width > parseFloat(getComputedStyle(split, "::before").width), `${box(split).width} px over ${getComputedStyle(split, "::before").width}`);
+      const start = box(list).width, max = Number(split.getAttribute("aria-valuemax"));
+      const room = max - start;
+      split.focus();
+      key(split, "ArrowLeft");
+      check("Left makes the list 16 px narrower", near(box(list).width, start - 16), box(list).width);
+      key(split, "ArrowRight");
+      check("Right makes it 16 px wider again", near(box(list).width, start), box(list).width);
+      key(split, "ArrowLeft", { shiftKey: true });
+      check("with Shift the step is 64 px", near(box(list).width, start - 64), box(list).width);
+      key(split, "Home");
+      check("Home gives the smallest size, 200 px", near(box(list).width, 200), box(list).width);
+      key(split, "End");
+      check("End gives the largest size and leaves the detail 200 px", near(box(list).width, max) && box(detail).width >= 199, `list ${Math.round(box(list).width)}, detail ${Math.round(box(detail).width)}`);
+      key(split, "Home"); key(split, "ArrowRight", { shiftKey: true });
+      const before = box(list).width;
+      key(split, "Enter");
+      check("Enter collapses the pane", list.hidden && split.getAttribute("aria-valuenow") === "0" && shown(split) && box(detail).width > before);
+      key(split, "Enter");
+      check("Enter again brings it back at its last size", !list.hidden && near(box(list).width, before), box(list).width);
+      const x = box(split).left + box(split).width / 2, y = box(split).top + 20;
+      const pointer = (type, dx) => split.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, button: 0, clientX: x + dx, clientY: y }));
+      pointer("pointerdown", 0); pointer("pointermove", 20); pointer("pointermove", 40); pointer("pointerup", 40);
+      check("dragging the splitter 40 px resizes the list by 40 px", near(box(list).width, before + 40), `${before} to ${box(list).width}`);
+      const kept = JSON.parse(localStorage.getItem("ds-pane:demo-songs") ?? "{}");
+      check("the size is remembered", near(kept.size, before + 40) && kept.open === true, JSON.stringify(kept));
+      list.style.removeProperty("--_pane-size");
+      initPanes();
+      check("and put back on the next visit", near(box(list).width, before + 40), box(list).width);
+      split.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+      const collapsed = list.hidden;
+      split.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+      check("a double click collapses and restores, like Enter", collapsed && !list.hidden);
+      localStorage.removeItem("ds-pane:demo-songs"); list.style.removeProperty("--_pane-size"); initPanes();
+      void room;
+    } else {
+      const want = selected ? detail : list, not = selected ? list : detail;
+      check(`below expanded: only the ${selected ? "detail" : "list"} shows, full width`, shown(want) && !shown(not) && near(box(want).width, box(ld).width), `${Math.round(box(want).width)} of ${Math.round(box(ld).width)}`);
+      check("the splitter is gone with one pane", !shown(split));
+      if (selected) check("the detail has a back button to the list", shown(back) && back.getAttribute("href").startsWith("?section=songs") && !back.getAttribute("href").includes("song=") && back.textContent.trim() === "Songs");
+      if (tool) {
+        check("a tool keeps the hidden pane's box", getComputedStyle(not).visibility === "hidden" && not.offsetHeight > 0);
+        ld.dataset.dsView = "list";
+        const body = list.querySelector(".ds-pane__body");
+        body.scrollTop = 150;
+        ld.dataset.dsView = "detail";
+        await wait(30);
+        ld.dataset.dsView = "list";
+        check("so the list is where the user left it after a visit to the detail", body.scrollTop === 150 && body.scrollHeight > body.clientHeight, body.scrollTop);
+        ld.dataset.dsView = selected ? "detail" : "list";
+      }
+    }
+    if (tool && shown(list)) {
+      const body = list.querySelector(".ds-pane__body");
+      check("in a tool the pane scrolls, not the window", body.scrollHeight > body.clientHeight && getComputedStyle(body).overflowY === "auto");
+    }
+  }
+
+  // ---------- supporting pane (P7.15)
+  if (section === "samples") {
+    const set = $(".ds-panes"), mainPane = $("#samples"), pane = $("#properties"), split = $("[data-ds-splitter]"), toggle = $("[data-ds-pane-toggle]");
+    const room = main.clientWidth - parseFloat(getComputedStyle(main).paddingLeft) - parseFloat(getComputedStyle(main).paddingRight);
+    const beside = room >= 840;
+    if (beside) {
+      check("with 840 px of room the supporting pane is on the trailing side", box(pane).left >= box(mainPane).right && near(box(pane).top, box(mainPane).top) && near(box(pane).right, box(set).right), `room ${Math.round(room)}`);
+      check("it is the fixed pane width", near(box(pane).width, fixed), `${Math.round(box(pane).width)} vs ${fixed}`);
+      const start = box(pane).width;
+      split.focus(); key(split, "ArrowLeft");
+      check("Left on its splitter makes a trailing pane wider", near(box(pane).width, start + 16), box(pane).width);
+      key(split, "ArrowRight");
+      const x = box(split).left + box(split).width / 2;
+      const pointer = (type, dx) => split.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 9, button: 0, clientX: x + dx, clientY: box(split).top + 20 }));
+      pointer("pointerdown", 0); pointer("pointermove", -30); pointer("pointerup", -30);
+      check("dragging towards the content makes it wider", near(box(pane).width, start + 30), box(pane).width);
+      pane.style.removeProperty("--_pane-size"); localStorage.removeItem("ds-pane:demo-properties"); initPanes();
+    } else {
+      check("with less room the supporting pane goes under the content", box(pane).top >= box(mainPane).bottom && near(box(pane).width, box(mainPane).width) && near(box(pane).left, box(mainPane).left), `room ${Math.round(room)}`);
+      check("and its splitter is gone", !shown(split));
+    }
+    const wide = box(mainPane).width, tall = box(mainPane).height;
+    toggle.click();
+    check("the toggle hides the pane and says so", pane.hidden && toggle.getAttribute("aria-expanded") === "false" && (beside ? box(mainPane).width > wide : box(mainPane).height >= tall));
+    check("that is remembered too", JSON.parse(localStorage.getItem("ds-pane:demo-properties") ?? "{}").open === false);
+    pane.hidden = false; initPanes();
+    check("and put back on the next visit", pane.hidden && toggle.getAttribute("aria-expanded") === "false");
+    toggle.click();
+    check("the toggle shows the pane again", !pane.hidden && toggle.getAttribute("aria-expanded") === "true" && shown(pane));
+    localStorage.removeItem("ds-pane:demo-properties");
+    check("every field in the pane has a label", [...pane.querySelectorAll("input")].every((c) => c.labels.length));
+  }
+
+  // Restraint (P13.14)
+  const found = restraint();
+  check("no box sits inside another box", found.nested.length === 0, found.nested.slice(0, 3).join(", "));
+  check("no row of identical boxes", found.rows.length === 0, found.rows.join(", "));
+  check("no line on one edge of a rounded shape", found.fingernails.length === 0, found.fingernails.slice(0, 4).join(", "));
+  const offPixel = offGrid();
+  check("every box sits on whole pixels down the page (P13.1)", offPixel.length === 0, `${offPixel.length}: ${describeGrid(offPixel)}`);
+
+  const audited = audit();
+  check("the audit finds nothing on this screen", audited.ok, auditReport(audited, 4));
+  results.push({ name: "all tests ran", pass: true, detail: "" });
+  report();
+}
+</script>
+</body>
+</html>

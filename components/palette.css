@@ -1,0 +1,112 @@
+/* Command palette: find a command again by typing part of its name (P6.7). Behaviour is in palette.js,
+   which builds this markup. A page needs only a visible way in:
+
+   <button type="button" class="ds-button" data-ds-palette-open data-ds-shortcut="Mod+K">
+     <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#search"/></svg> Commands <kbd>Ctrl+K</kbd>
+   </button>
+
+   and commands, which are the page's own controls:
+   <button type="button" class="ds-menu__item" role="menuitem" data-ds-command data-ds-keywords="copy clone" data-ds-shortcut="Mod+D">Duplicate</button>
+
+   Rules: the palette never replaces the visible route to a command (P6.6); recent commands come
+   first and the rest keep their order (P6.5, P6.7); each result shows its shortcut (P6.1). */
+
+@layer ds.components {
+  .ds-palette {
+    inline-size: min(36rem, calc(100vw - 2 * var(--ds-layout-margin)));
+    max-block-size: min(28rem, calc(100dvh - 16vh));
+    /* Fixed to the top: the box doesn't jump while the list under it grows and shrinks. */
+    margin-block: 12vh auto;
+    padding: 0;
+    overflow: hidden;
+    border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+    border-radius: var(--ds-radius-panel);
+    background: var(--ds-color-bg-raised);
+    box-shadow: var(--ds-shadow-overlay);
+    color: var(--ds-color-fg-default);
+  }
+  .ds-palette[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .ds-palette::backdrop { background: var(--ds-color-scrim); }
+
+  .ds-palette__search {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gap-related);
+    padding: var(--ds-space-8) var(--ds-space-12);
+    border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+    /* the row's focus ring follows the dialog's corners */
+    border-start-start-radius: calc(var(--ds-radius-panel) - var(--ds-border-width-thin));
+    border-start-end-radius: calc(var(--ds-radius-panel) - var(--ds-border-width-thin));
+    color: var(--ds-color-fg-muted);
+  }
+  .ds-palette__input {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    min-block-size: var(--ds-control-height);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ds-color-fg-default);
+    font-size: var(--ds-text-size-prose); /* 16 px: a phone doesn't zoom in on focus */
+    line-height: var(--ds-text-line-prose);
+    outline: none; /* the ring is on the row, below */
+  }
+  .ds-palette__search:focus-within {
+    outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);
+    outline-offset: calc(-1 * var(--ds-focus-ring-width));
+  }
+
+  .ds-palette__results {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* The end is as deep as the corner is round, so the corner never cuts the last option's band (P13.13). */
+    padding-block: var(--ds-space-4) var(--ds-radius-panel);
+  }
+  .ds-palette__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* "Recent" and "Commands": the name of a part of the list. */
+  .ds-palette__group-label {
+    padding: var(--ds-space-8) var(--ds-space-12) var(--ds-space-2);
+    color: var(--ds-color-fg-muted);
+    font-size: var(--ds-text-size-caption);
+    line-height: var(--ds-text-line-caption);
+    font-weight: var(--ds-text-weight-caption);
+  }
+  .ds-palette__option {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gap-related);
+    min-block-size: var(--ds-control-height);
+    /* A row is a square band, so the bar that marks it is straight (P13.13). */
+    padding-block: var(--ds-space-2);
+    padding-inline: calc(var(--ds-space-12) - var(--ds-border-width-thick)) var(--ds-space-12);
+    border-inline-start: var(--ds-border-width-thick) solid transparent;
+    cursor: pointer;
+  }
+  .ds-palette__option > .ds-icon { flex: none; }
+  /* Where the command lives, such as the menu's name. */
+  .ds-palette__where {
+    margin-inline-start: var(--ds-space-8); /* apart from the name, so the two don't read as one phrase */
+    color: var(--ds-color-fg-muted);
+  }
+  .ds-palette__option > kbd {
+    margin-inline-start: auto;
+    padding-inline-start: var(--ds-space-16);
+  }
+  /* The option the arrow keys are on: a tint and a bar, so it doesn't rest on a tint alone (P8.3). */
+  .ds-palette__option[aria-selected="true"] {
+    background: var(--ds-color-selected-bg);
+    border-inline-start-color: var(--ds-color-selected-indicator);
+  }
+  .ds-palette__empty {
+    padding: var(--ds-space-12);
+    color: var(--ds-color-fg-muted);
+  }
+}

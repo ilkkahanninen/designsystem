@@ -1,0 +1,110 @@
+# Design system
+
+A shared design system for my existing and future apps. The goal is UX that holds up under evidence, not taste.
+
+The apps it serves use several stacks:
+- React: gridelle (a Tauri desktop app), mapmaker, partyboi-theme-studio, the client of a private game
+- Svelte: a private app
+- Solid: retrotracker
+- plain Vite
+- server-rendered Kotlin: partyboi (kotlinx.html) and tablekeeper (Pebble + htmx)
+
+In priority order, it must work for:
+1. **data-dense desktop tools**, used with mouse and keyboard
+2. **forms and admin flows**
+3. **mobile / touch**
+
+## Status
+
+1. **Evidence base: done.** [`research/`](research/) maps 312 UX papers, studies, standards and practitioner sources. Each has an evidence level and a note on what it means for the system.
+2. **Design principles: drafted.** [`principles.md`](principles.md) sets out 13 principles and 141 rules, plus the owner's decisions, (Must / Should / Default by evidence strength). Each rule cites research ids, and each has its own id (`P2.3`) for later phases to cite.
+3. **Tokens: built.** [`tokens/`](tokens/) holds DTCG token files: OKLCH palettes with 8 accents, light and dark themes, compact and comfortable densities, window-width classes with layout tokens, and touch and reduced-motion modes. Fira Sans sets body text and Barlow sets large headings, both chosen against measured criteria ([`tokens/typefaces.md`](tokens/typefaces.md)). The build writes CSS custom properties to [`dist/`](dist/). It checks 1,638 contrast pairs, 14 rules from the principles and every media query's width, and that every token cites its source. See [`tokens/README.md`](tokens/README.md).
+4. **Components: built, as drafts.** [`components/`](components/) holds the foundations (a base stylesheet, Icon, Button, Icon button, Tooltip, a Status region), the forms (Form and Field, Error summary, Radio group, Checkbox, Combobox), the layout (an App shell, Panes, Splitter, List-detail, Supporting pane) and the tools (shortcuts with a shortcut overlay, Menu and Context menu, Toolbar, Dialog and Confirm dialog, Command palette, Data table, Panel, Progress bar), as server-renderable HTML and CSS with twelve small scripts. The icons are Tabler, chosen against measured criteria ([`tokens/icons.md`](tokens/icons.md)). They stay drafts until a person has run the manual checklist at the end of [`components/README.md`](components/README.md).
+5. **Reference: built.** [`docs/index.html`](docs/index.html) is one page with every token, icon and component: live examples, markup and rules together. `node scripts/build-docs.mjs` generates it from the READMEs, which stay the source. Open it through a local web server, for example `python3 -m http.server`.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| [`principles.md`](principles.md) | The 13 design principles and their rules, with rule ids and citations |
+| [`research/README.md`](research/README.md) | How the research map works: evidence rubric, entry template, how to add a source |
+| [`research/topics/`](research/topics/) | One file per design concern: what the evidence supports, the sources, what is contested |
+| [`research/references.json`](research/references.json) | Machine-readable index of every source |
+| [`research/where-to-find.md`](research/where-to-find.md) | Where UX evidence lives |
+| [`research/existing-conventions.md`](research/existing-conventions.md) | UX rules already in my apps, checked against the evidence |
+| [`research/gaps.md`](research/gaps.md) | Open and contested questions |
+| [`tokens/`](tokens/) | Design token sources (DTCG JSON) and how to use them |
+| [`dist/`](dist/) | Built tokens: `tokens.css`, one CSS file per accent in `accents/`, and resolved values in `tokens.json`; the icon sprite `icons.svg`; the component stylesheet `components.css`. Generated: don't edit. |
+| [`fonts/`](fonts/) | Self-hosted Fira Sans and Barlow (OFL), declared in `fonts/fonts.css` |
+| [`components/`](components/) | The components: CSS, twelve behaviour scripts, and their markup and rules |
+| [`icons/`](icons/) | Self-hosted Tabler icons (MIT), one per concept, built into the sprite `dist/icons.svg` |
+| [`docs/index.html`](docs/index.html) | The reference: every token, icon and component with live examples, markup and rules, and switches for theme, density and accent. Generated from the three READMEs. It carries a self-test (`?test=1`). |
+| [`docs/examples/`](docs/examples/) | Two example screens built from the components, each with its self-test: the layout components as a small app, and the tool components as one screen of a tool |
+| [`checklists/visual-quality.md`](checklists/visual-quality.md) | A checklist for reviewing how a screen looks: alignment, spacing, balance, type, colour, restraint, states and surfaces. Written to be turned into skills. |
+| [`audit/audit.js`](audit/audit.js) | The page audit: one script that measures a rendered page of any app against the rules a script can judge (whole pixels, boxes in boxes, copy, contrast, token use, component use, targets, overflow, names, type). [`audit/faults.html`](audit/faults.html) plants one fault for each check. |
+| [`scripts/verify-references.mjs`](scripts/verify-references.mjs) | Checks every DOI and URL, and every `[id]` citation |
+| [`scripts/build-tokens.mjs`](scripts/build-tokens.mjs), [`scripts/gen-palette.mjs`](scripts/gen-palette.mjs) | Build and check the tokens; generate the palettes |
+| [`scripts/build-icons.mjs`](scripts/build-icons.mjs) | Builds and checks the icon sprite |
+| [`scripts/build-components.mjs`](scripts/build-components.mjs) | Builds and checks the component stylesheet |
+| [`scripts/build-docs.mjs`](scripts/build-docs.mjs) | Builds the reference page from `tokens/README.md`, `icons/README.md`, `components/README.md` and their example fragments, and checks every link |
+| [`scripts/test-components.mjs`](scripts/test-components.mjs) | Runs the self-tests of the reference page and the example screens in headless Chrome, at several window sizes |
+| [`scripts/check-copy.mjs`](scripts/check-copy.mjs) | Checks the visible copy of the reference page and the example screens for em dashes, semicolons, centre dots, straight quotes, emoji and marketing voice |
+
+## Integrating into an app
+
+The step-by-step playbook is [`integrations/README.md`](integrations/README.md). Each app that has been through it has a log there of what the design system gained from it.
+
+**Decide with the app's owner first:**
+
+1. **Density: compact or comfortable.** This is fixed per app and users don't switch it ([P7.12](principles.md#p7-structure-before-space)). Compact suits expert tools used daily. Comfortable suits occasional-use, admin and public flows.
+2. **Identity on the shared tokens:** accent, header, icon ([P12.2](principles.md#p12-shared-behaviour-own-identity)). Load one of `dist/accents/*.css`, or add a hue to `tokens/palette.config.json`.
+3. **Theme.** Light is the default. If the app offers dark, put it in the app's settings, remember the choice, and set `data-theme` before first paint. See [`tokens/README.md`](tokens/README.md#using-them-in-an-app).
+
+**What an app serves.** Three folders, with their relative layout kept: `dist/`, `fonts/` and `components/` (only its `.js` files are needed). The build fails if anything in them refers outside them. An app pins one commit of this repo, as a git submodule or a copy, and never edits the files.
+
+```html
+<html lang="en" data-theme="light" data-density="comfortable">
+<link rel="stylesheet" href="/ds/dist/tokens.css">
+<link rel="stylesheet" href="/ds/dist/accents/violet.css">
+<link rel="stylesheet" href="/ds/fonts/fonts.css">
+<link rel="stylesheet" href="/ds/dist/components.css">
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/ds/components/all.js"></script>
+```
+
+Native apps, such as Tauri builds, bundle the same folders so that nothing is downloaded at run time.
+
+**The app's own stylesheet** places components and lays out the page, with `--ds-*` tokens only. It holds no colour, font, text size or radius values, and it never restyles a `.ds-*` class.
+
+**The audit.** [`audit/audit.js`](audit/audit.js) measures a rendered page against the rules a script can judge. A browser test in the app opens every screen at one width per width class, runs it and fails on any finding:
+
+```js
+const { audit, report } = await import("/ds-audit/audit.js"); // or inject the file: it then sets globalThis.dsAudit
+const result = audit({ allow: [{ check: "contrast", selector: ".map svg text", reason: "…" }] });
+if (!result.ok) throw new Error(report(result));
+```
+
+An exception is `data-ds-audit-skip="reason"` on an element, or an entry in `allow`. Each needs a reason, and each is listed in the result.
+
+**The loop.** The design system should be better after every app:
+
+1. **The app never works around the design system.** No override, no one-off component.
+2. **A gap is fixed here.** When a screen needs a component, variant, token, icon or rule that is missing, it is added here with its tests and its reference entry, and the app then uses it.
+3. **A fault found by eye becomes a check.** If a script could have caught it, the audit gains the check, and [`audit/faults.html`](audit/faults.html) gains a planted fault that proves it fires.
+4. **Everything is logged** in `integrations/<app>.md`: what was found, on which screen, and how it was settled.
+5. Check the app's existing UI rules against [`research/existing-conventions.md`](research/existing-conventions.md). If it has none written down yet, add it there.
+
+## Building the tokens
+
+```sh
+node scripts/gen-palette.mjs           # after editing tokens/palette.config.json
+node scripts/build-tokens.mjs          # check contrast, rules and citations, then write dist/
+node scripts/build-tokens.mjs --check  # checks only
+```
+
+## Checking the references
+
+```sh
+node scripts/verify-references.mjs            # DOIs via Crossref, URLs via HTTP, [id] citations in every .md vs references.json
+node scripts/verify-references.mjs --offline  # citation consistency only, no network
+```

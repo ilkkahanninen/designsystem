@@ -1,0 +1,19 @@
+{
+  "$description": "The spacing scale. Values are in rem, so gaps grow with the user's text size and groups stay grouped at 200% text (P1.6). Names are pixels at the default 16 px root. Components use the gap and pad tokens in tokens/density, which pick from this scale (P7.1).",
+  "space": {
+    "$type": "dimension",
+    "0": { "$value": { "value": 0, "unit": "rem" } },
+    "2": { "$value": { "value": 0.125, "unit": "rem" } },
+    "4": { "$value": { "value": 0.25, "unit": "rem" } },
+    "6": { "$value": { "value": 0.375, "unit": "rem" } },
+    "8": { "$value": { "value": 0.5, "unit": "rem" } },
+    "12": { "$value": { "value": 0.75, "unit": "rem" } },
+    "16": { "$value": { "value": 1, "unit": "rem" } },
+    "20": { "$value": { "value": 1.25, "unit": "rem" } },
+    "24": { "$value": { "value": 1.5, "unit": "rem" } },
+    "32": { "$value": { "value": 2, "unit": "rem" } },
+    "40": { "$value": { "value": 2.5, "unit": "rem" } },
+    "48": { "$value": { "value": 3, "unit": "rem" } },
+    "64": { "$value": { "value": 4, "unit": "rem" } }
+  }
+}

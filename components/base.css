@@ -1,0 +1,116 @@
+/* Base stylesheet. Load after dist/tokens.css and fonts/fonts.css, before the components.
+   Sets the page's type, colours and focus ring, and the typographic finish (P13.6).
+   Everything sits in cascade layers, so an app's own unlayered CSS always wins without !important. */
+
+@layer ds.base, ds.components;
+
+@layer ds.base {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    -webkit-text-size-adjust: 100%; /* no automatic text inflation on phones; the user's own text size still applies (P1.6) */
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--ds-color-bg-canvas);
+    color: var(--ds-color-fg-default);
+    font-family: var(--ds-font-family-ui);
+    font-size: var(--ds-text-size-ui);
+    line-height: var(--ds-text-line-ui);
+    /* Typographic finish (P13.6): lower workload and preferred, at no cost in speed [larson-2007] */
+    font-kerning: normal;
+    font-variant-ligatures: common-ligatures;
+  }
+
+  /* Containers own their spacing (P12.7): text elements carry no margins of their own. */
+  h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, blockquote, pre { margin: 0; }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: var(--ds-text-weight-heading);
+    line-height: var(--ds-text-line-ui);
+    text-wrap: balance;
+  }
+  h1 { font-family: var(--ds-text-family-heading-1); font-size: var(--ds-text-size-heading-1); line-height: var(--ds-text-line-heading-1); }
+  h2 { font-family: var(--ds-text-family-heading-2); font-size: var(--ds-text-size-heading-2); line-height: var(--ds-text-line-heading-2); }
+  h3 { font-family: var(--ds-text-family-heading-3); font-size: var(--ds-text-size-heading-3); line-height: var(--ds-text-line-heading-3); }
+
+  p { text-wrap: pretty; }
+
+  /* Links: underlined, so they don't depend on colour (P8.3). */
+  a {
+    color: var(--ds-color-accent-fg);
+    text-decoration-line: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.15em;
+  }
+
+  /* One focus ring for everything focusable (P1.1). Shown for keyboard focus only. */
+  :focus-visible {
+    outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);
+    outline-offset: var(--ds-focus-ring-offset);
+  }
+  /* The ring arrives a little heavier and tightens to its resting width, which helps the eye find
+     where focus went (P1.1, P4.10). It is at full strength from the first frame. Items stepped through
+     with the arrow keys, in a menu or a list, take the plain ring: nothing should trail a fast hand (P4.7). */
+  :where(a, button, input, select, textarea, summary):where(:not([role^="menuitem"], [role="option"])):focus-visible {
+    animation: ds-focus-settle var(--ds-motion-duration-settle) var(--ds-motion-easing-enter);
+  }
+  @keyframes ds-focus-settle {
+    from { outline-width: calc(var(--ds-focus-ring-width) * 2); }
+  }
+
+  /* Form controls take the page's type instead of the browser's. */
+  button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+
+  /* Numbers in columns line up: Fira Sans figures are proportional by default (tokens/typefaces.md). */
+  table, .ds-numeric { font-variant-numeric: tabular-nums; }
+
+  /* A little smaller than the text around it, and never under the caption size (P8.5). */
+  code, kbd, samp, pre { font-family: var(--ds-font-family-mono); font-size: max(0.9375em, var(--ds-text-size-caption)); }
+
+  /* A key or shortcut, as shown in menus and tooltips (P6.1). */
+  kbd {
+    font-family: var(--ds-font-family-ui);
+    font-size: var(--ds-text-size-caption);
+    line-height: var(--ds-text-line-caption);
+    font-weight: var(--ds-text-weight-caption);
+    color: var(--ds-color-fg-muted);
+    white-space: nowrap;
+  }
+
+  [hidden]:not([hidden="until-found"]) { display: none !important; }
+
+  /* Running text: the prose size, line height and measure (P8.4–P8.6), with space between blocks. */
+  .ds-prose {
+    font-family: var(--ds-font-family-prose);
+    font-size: var(--ds-text-size-prose);
+    line-height: var(--ds-text-line-prose);
+    max-inline-size: var(--ds-text-measure-prose);
+  }
+  .ds-prose > * + * { margin-block-start: var(--ds-gap-group); }
+  .ds-prose > :is(h1, h2, h3) + * { margin-block-start: var(--ds-gap-related); }
+
+  /* Present for assistive technology, absent on screen. */
+  .ds-visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Safety net for P1.7: the motion tokens are already zero under reduced motion; this also stops
+     any animation or transition that doesn't use them. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

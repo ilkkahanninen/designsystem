@@ -1,0 +1,41 @@
+<div class="example">
+  <p class="caption">Checked when it is sent. This page plays the server: it shows the form again with a summary that takes focus and a message at each field. Running time is also checked when you leave it.</p>
+  <form class="ds-form" id="demo-form" method="post" action="#h-form" novalidate>
+    <div class="ds-field">
+      <label class="ds-field__label" for="demo-title">Entry title</label>
+      <p class="ds-field__error" id="demo-title-error" hidden><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg><span></span></p>
+      <input class="ds-input" id="demo-title" name="title" aria-describedby="demo-title-error" autocomplete="off">
+    </div>
+    <fieldset class="ds-fieldset" aria-describedby="demo-comp-error">
+      <legend class="ds-fieldset__legend">Competition</legend>
+      <p class="ds-field__error" id="demo-comp-error" hidden><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg><span></span></p>
+      <div class="ds-choices">
+        <label class="ds-choice"><input type="radio" name="competition" id="demo-comp-demo" value="demo"><span>Demo</span></label>
+        <label class="ds-choice"><input type="radio" name="competition" value="music"><span>Music</span></label>
+        <label class="ds-choice"><input type="radio" name="competition" value="graphics"><span>Graphics</span></label>
+      </div>
+    </fieldset>
+    <div class="ds-field">
+      <label class="ds-field__label" for="demo-duration">Running time</label>
+      <p class="ds-field__hint" id="demo-duration-hint">In seconds, from 10 to 480</p>
+      <p class="ds-field__error" id="demo-duration-error" hidden><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg><span></span></p>
+      <input class="ds-input ds-input--chars-4" id="demo-duration" name="duration" inputmode="numeric" autocomplete="off"
+        aria-describedby="demo-duration-hint demo-duration-error" required pattern="[0-9]+" min="10" max="480" data-ds-validate
+        data-ds-error-range="Running time must be between 10 and 480 seconds"
+        data-ds-error="Enter the running time in seconds, like 180">
+    </div>
+    <div class="ds-field">
+      <label class="ds-field__label" for="demo-country">Country</label>
+      <p class="ds-field__error" id="demo-country-error" hidden><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg><span></span></p>
+      <span class="ds-select" data-ds-combobox><select id="demo-country" name="country" aria-describedby="demo-country-error"><option value=""></option><option value="AX">Åland Islands</option><option value="AR">Argentina</option><option value="AU">Australia</option><option value="AT">Austria</option><option value="BE">Belgium</option><option value="BR">Brazil</option><option value="BG">Bulgaria</option><option value="CA">Canada</option><option value="CL">Chile</option><option value="CN">China</option><option value="CO">Colombia</option><option value="CI">Côte d’Ivoire</option><option value="HR">Croatia</option><option value="CZ">Czechia</option><option value="DK">Denmark</option><option value="EG">Egypt</option><option value="EE">Estonia</option><option value="FI">Finland</option><option value="FR">France</option><option value="DE">Germany</option><option value="GR">Greece</option><option value="HU">Hungary</option><option value="IS">Iceland</option><option value="IN">India</option><option value="ID">Indonesia</option><option value="IE">Ireland</option><option value="IL">Israel</option><option value="IT">Italy</option><option value="JP">Japan</option><option value="KE">Kenya</option><option value="LV">Latvia</option><option value="LT">Lithuania</option><option value="LU">Luxembourg</option><option value="MY">Malaysia</option><option value="MX">Mexico</option><option value="MA">Morocco</option><option value="NL">Netherlands</option><option value="NZ">New Zealand</option><option value="NG">Nigeria</option><option value="NO">Norway</option><option value="PE">Peru</option><option value="PH">Philippines</option><option value="PL">Poland</option><option value="PT">Portugal</option><option value="RO">Romania</option><option value="RS">Serbia</option><option value="SG">Singapore</option><option value="SK">Slovakia</option><option value="SI">Slovenia</option><option value="ZA">South Africa</option><option value="KR">South Korea</option><option value="ES">Spain</option><option value="SE">Sweden</option><option value="CH">Switzerland</option><option value="TH">Thailand</option><option value="TR">Türkiye</option><option value="UA">Ukraine</option><option value="AE">United Arab Emirates</option><option value="GB">United Kingdom</option><option value="US">United States</option><option value="UY">Uruguay</option><option value="VN">Vietnam</option></select><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#selector"/></svg></span>
+    </div>
+    <div class="ds-field">
+      <label class="ds-field__label" for="demo-notes">Notes for the organisers <span class="ds-field__mark">(optional)</span></label>
+      <textarea class="ds-input" id="demo-notes" name="notes" rows="3"></textarea>
+    </div>
+    <div class="ds-form__actions">
+      <button type="submit" class="ds-button ds-button--primary">Save entry</button>
+      <button type="reset" class="ds-button">Clear</button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,92 @@
+/* Dialog and Confirm dialog: a decision that can't wait (P11.1). Behaviour is in dialog.js.
+
+   <a class="ds-button ds-button--destructive" href="/projects/7/delete" data-ds-dialog="delete-project">Delete project</a>
+
+   <dialog class="ds-dialog" id="delete-project" aria-labelledby="delete-project-title">
+     <h2 class="ds-dialog__title" id="delete-project-title">Delete the project Harbour sessions?</h2>
+     <p>Its 12 songs and 214 samples are deleted for good. This can't be undone.</p>
+     <form class="ds-form" method="post" action="/projects/7/delete">
+       <div class="ds-field">
+         <label class="ds-field__label" for="confirm-name">Type the project's name to delete it</label>
+         <input class="ds-input" id="confirm-name" name="confirm" autocomplete="off" data-ds-confirm-match="Harbour sessions">
+       </div>
+       <div class="ds-form__actions">
+         <button type="submit" class="ds-button ds-button--destructive">Delete project</button>
+         <button type="button" class="ds-button" data-ds-dialog-close autofocus>Keep project</button>
+       </div>
+     </form>
+   </dialog>
+
+   Rules: confirm only what can't be undone, and let routine deletes be undone instead (P2.3, P2.5);
+   the title names the action and the object; buttons are named for the outcome, never Yes and No;
+   the safe button has autofocus (P2.5); a rare, high-stakes action asks the user to type the
+   object's name (P2.6). The native dialog moves focus in, keeps Tab in, closes on Escape and returns
+   focus to the control that opened it (P11.4).
+
+   A dialog floats over the page, so it is one of the few things with an edge all the way round (P13.14). */
+
+@layer ds.components {
+  .ds-dialog {
+    inline-size: min(32rem, calc(100vw - 2 * var(--ds-layout-margin)));
+    max-block-size: calc(100dvh - 2 * var(--ds-layout-margin));
+    padding: var(--ds-space-24);
+    overflow-y: auto;
+    border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+    border-radius: var(--ds-radius-panel);
+    background: var(--ds-color-bg-raised);
+    box-shadow: var(--ds-shadow-overlay);
+    color: var(--ds-color-fg-default);
+  }
+  /* Only while open: a display value on the closed dialog would show it. */
+  .ds-dialog[open] {
+    display: grid;
+    gap: var(--ds-gap-group);
+  }
+  .ds-dialog::backdrop { background: var(--ds-color-scrim); }
+
+  .ds-dialog__title {
+    font-family: var(--ds-text-family-heading-3);
+    font-size: var(--ds-text-size-heading-3);
+    line-height: var(--ds-text-line-heading-3);
+  }
+  .ds-dialog--wide > p { max-inline-size: var(--ds-text-measure-prose); } /* a standard dialog is already narrower than the measure */
+  .ds-dialog > .ds-form { justify-items: stretch; }
+
+  /* A wide dialog, for a list such as the keyboard shortcuts. */
+  .ds-dialog--wide { inline-size: min(52rem, calc(100vw - 2 * var(--ds-layout-margin))); }
+  /* The title row of a dialog that has a close button. */
+  .ds-dialog__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gap-related);
+  }
+
+  /* Keyboard shortcuts (keys.js): the commands of each group, with their keys at the end of the row. */
+  .ds-shortcuts {
+    columns: 18rem;
+    column-gap: var(--ds-layout-spacer);
+  }
+  .ds-shortcuts__group {
+    display: grid;
+    gap: var(--ds-space-4);
+    break-inside: avoid;
+    padding-block-end: var(--ds-gap-group);
+  }
+  .ds-shortcuts { margin-block-end: calc(-1 * var(--ds-gap-group)); } /* the last group's space doesn't add to the dialog's own padding */
+  .ds-shortcuts__group > h3 { font-size: var(--ds-text-size-ui); line-height: var(--ds-text-line-ui); }
+  .ds-shortcuts__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ds-shortcuts__list > li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ds-space-16);
+    padding-block: var(--ds-space-4);
+  }
+  .ds-shortcuts__list > li + li { border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider); } /* rules between rows, none trailing */
+}

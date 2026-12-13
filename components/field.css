@@ -1,0 +1,187 @@
+/* Form, Field, Fieldset and the text controls. Markup and rules: components/README.md.
+
+   <form class="ds-form" method="post" novalidate>
+     <div class="ds-field">
+       <label class="ds-field__label" for="name">Song name</label>
+       <p class="ds-field__hint" id="name-hint">8–64 characters</p>
+       <p class="ds-field__error" id="name-error">
+         <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
+         <span><span class="ds-visually-hidden">Error: </span>Enter a song name</span>
+       </p>
+       <input class="ds-input" id="name" name="name" aria-describedby="name-hint name-error" aria-invalid="true">
+     </div>
+     <div class="ds-form__actions"><button type="submit" class="ds-button ds-button--primary">Save song</button></div>
+   </form>
+
+   The order inside a Field is always label, hint, error, control (P10.1). The error element is there only
+   when the field has an error, or hidden when forms.js validates the field live. */
+
+@layer ds.components {
+  /* Form: one column, with the group gap between fields (P10.1, P12.7). */
+  .ds-form {
+    display: grid;
+    gap: var(--ds-gap-group);
+    justify-items: start;
+  }
+  .ds-form > * { min-inline-size: 0; max-inline-size: 100%; }
+  .ds-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-8); /* in both densities: the buttons here often decide opposite things */
+  }
+
+  /* Field: a label, its hint, its error and one control, close together (P7.1, P7.3). */
+  .ds-field,
+  .ds-fieldset {
+    display: grid;
+    gap: var(--ds-space-4);
+    justify-items: start;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+  .ds-fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .ds-field__label,
+  .ds-fieldset__legend {
+    padding: 0;
+    font-weight: var(--ds-font-weight-medium);
+  }
+  /* A legend takes no part in its fieldset's grid, so it carries the gap itself. */
+  .ds-fieldset__legend { margin-block-end: var(--ds-space-4); }
+
+  /* "(optional)" or "(required)": status in words, not colour (P10.5). */
+  .ds-field__mark {
+    font-weight: var(--ds-font-weight-regular);
+    color: var(--ds-color-fg-muted);
+  }
+
+  /* The rule or format, stated before the user needs it (P9.5). */
+  .ds-field__hint { color: var(--ds-color-fg-muted); }
+
+  /* What went wrong and how to fix it, at the field (P9.7): an icon, a colour and text (P8.3). */
+  .ds-field__error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-gap-inline);
+    color: var(--ds-color-danger-fg);
+    font-weight: var(--ds-font-weight-medium);
+  }
+  /* centred on the first line, on a whole pixel */
+  .ds-field__error > .ds-icon { margin-block-start: calc((var(--ds-text-line-ui) - var(--ds-icon-size)) / 2); }
+
+  /* Text input, textarea and the select wrapper share one box. */
+  .ds-input,
+  .ds-select > select {
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--ds-control-height);
+    margin: 0;
+    padding-block: 0; /* a one-line box centres its text, and is exactly as tall as a button */
+    padding-inline: var(--ds-control-pad-inline);
+    border: var(--ds-border-width-thin) solid var(--ds-color-border-control);
+    border-radius: var(--ds-radius-control);
+    background-color: var(--ds-color-bg-input);
+    color: var(--ds-color-fg-default);
+    font: inherit;
+    line-height: var(--ds-text-line-ui);
+  }
+
+  /* Width as an instruction (P10.4): the box is as wide as the expected answer, in characters.
+     It still shrinks with a narrow container. */
+  .ds-input,
+  .ds-select,
+  .ds-combobox {
+    --_chars: 30;
+    inline-size: 100%;
+    max-inline-size: calc(var(--_chars) * 1ch + 2 * var(--ds-control-pad-inline) + 2 * var(--ds-border-width-thin));
+  }
+  .ds-input--chars-2 { --_chars: 2; }
+  .ds-input--chars-3 { --_chars: 3; }
+  .ds-input--chars-4 { --_chars: 4; }
+  .ds-input--chars-5 { --_chars: 5; }
+  .ds-input--chars-10 { --_chars: 10; }
+  .ds-input--chars-20 { --_chars: 20; }
+  .ds-input--full { max-inline-size: 100%; }
+  /* A select as wide as its longest option: for a short choice in a row of controls. */
+  .ds-select--auto { inline-size: auto; }
+  textarea.ds-input { max-inline-size: var(--ds-text-measure-prose); } /* a readable line (P8.5) */
+
+  textarea.ds-input {
+    min-block-size: calc(3 * var(--ds-control-height));
+    padding-block: var(--ds-space-6);
+    resize: vertical; /* never a fixed height: the user can grow it (P1.6) */
+  }
+
+  .ds-input::placeholder { color: var(--ds-color-fg-muted); opacity: 1; }
+
+  /* Select: the native control, with the set's own arrow.
+     <span class="ds-select"><select id="…" name="…">…</select><svg class="ds-icon" aria-hidden="true"><use href="…#selector"/></svg></span> */
+  .ds-select,
+  .ds-combobox {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .ds-select > select,
+  .ds-combobox > .ds-input {
+    padding-inline-end: calc(var(--ds-control-pad-inline) + var(--ds-icon-size) + var(--ds-gap-inline));
+    max-inline-size: 100%;
+  }
+  .ds-select > select { cursor: pointer; }
+  /* A select is pressed, not typed in, so it is lifted like a button. A text box stays flat. */
+  .ds-select > select:not(:disabled) { box-shadow: var(--ds-shadow-control); }
+  .ds-select > .ds-icon,
+  .ds-combobox > .ds-icon {
+    position: absolute;
+    inset-inline-end: var(--ds-control-pad-inline);
+    color: var(--ds-color-fg-muted);
+    pointer-events: none;
+  }
+
+  /* A text box is a well you type into: a small inner shadow sets it into the page, where a button is
+     lifted off it (P13.11). An unavailable or read-only box is flat. */
+  .ds-input:where(:not(:disabled, :read-only)) { box-shadow: var(--ds-shadow-well); }
+
+  /* An error: a thicker border in the danger colour, next to the message and its icon (P8.3). */
+  .ds-input[aria-invalid="true"],
+  .ds-select > select[aria-invalid="true"] {
+    border-color: var(--ds-color-danger-border);
+    box-shadow: inset 0 0 0 var(--ds-border-width-thin) var(--ds-color-danger-border);
+  }
+  .ds-input[aria-invalid="true"]:where(:not(:disabled, :read-only)) {
+    box-shadow: inset 0 0 0 var(--ds-border-width-thin) var(--ds-color-danger-border), var(--ds-shadow-well);
+  }
+
+  .ds-input:disabled,
+  .ds-select > select:disabled {
+    background-color: var(--ds-color-bg-sunken);
+    border-color: var(--ds-color-border-divider);
+    color: var(--ds-color-fg-disabled);
+    cursor: not-allowed;
+  }
+  .ds-input:read-only:not(:disabled):not(select) { background-color: var(--ds-color-bg-sunken); }
+
+  /* Phones zoom the page when a focused control's text is under 16 px. This keeps them from doing it. */
+  @media (pointer: coarse) {
+    .ds-input,
+    .ds-select > select { font-size: max(1rem, 1em); }
+  }
+
+  /* Dense property panels may put the label beside the control (P10.8). */
+  .ds-field--inline {
+    /* the label column stops growing at 12rem, so in a wide pane a label stays near its control (P7.3) */
+    grid-template-columns: minmax(6rem, min(30%, 12rem)) minmax(0, 1fr);
+    column-gap: var(--ds-gap-related);
+    align-items: center;
+  }
+  /* Beside its control a label needs no extra weight to be found, and the panel's heading stays the strongest text. */
+  .ds-field--inline > .ds-field__label { grid-column: 1; grid-row: 1; font-weight: var(--ds-font-weight-regular); }
+  .ds-field--inline > :is(.ds-input, .ds-select, .ds-combobox) { grid-column: 2; grid-row: 1; }
+  .ds-field--inline > :is(.ds-field__hint, .ds-field__error) { grid-column: 2; }
+}

@@ -1,0 +1,52 @@
+/* Status region: the page's one live region (P1.5), and its persistent status line (P11.8).
+
+   Put it in the base layout, present and empty from page load. Only its text ever changes:
+
+   <div class="ds-status" data-ds-status>
+     <svg class="ds-icon" data-tone="info" aria-hidden="true"><use href="/dist/icons.svg#info-circle"/></svg>
+     <svg class="ds-icon" data-tone="success" aria-hidden="true"><use href="/dist/icons.svg#circle-check"/></svg>
+     <svg class="ds-icon" data-tone="warning" aria-hidden="true"><use href="/dist/icons.svg#alert-triangle"/></svg>
+     <svg class="ds-icon" data-tone="danger" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
+     <p role="status"></p>
+     <p role="alert"></p>
+   </div>
+
+   status.js writes the messages: announce("3 patterns saved", { tone: "success" }).
+   role="status" is for confirmations and progress; role="alert" only for errors that block the task.
+   The message stays until the next one: nothing here disappears on its own.
+
+   A page with no room for a status line adds the class ds-visually-hidden: the region then only speaks. */
+
+@layer ds.components {
+  .ds-status {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gap-related);
+    min-block-size: var(--ds-control-height);
+    padding-inline: var(--ds-control-pad-inline);
+    color: var(--ds-color-fg-muted);
+  }
+
+  /* The two message elements are always rendered, so screen readers track them. An empty one takes no room. */
+  .ds-status > [role="status"],
+  .ds-status > [role="alert"] {
+    min-inline-size: 0;
+    color: var(--ds-color-fg-default);
+    overflow-wrap: anywhere;
+  }
+
+  /* Status carries an icon as well as a colour (P8.3). Only the current tone's icon shows. */
+  .ds-status > .ds-icon { display: none; }
+  .ds-status[data-tone="info"] > .ds-icon[data-tone="info"] { display: inline-block; color: var(--ds-color-info-fg); }
+  .ds-status[data-tone="success"] > .ds-icon[data-tone="success"] { display: inline-block; color: var(--ds-color-success-fg); }
+  .ds-status[data-tone="warning"] > .ds-icon[data-tone="warning"] { display: inline-block; color: var(--ds-color-warning-fg); }
+  .ds-status[data-tone="danger"] > .ds-icon[data-tone="danger"] { display: inline-block; color: var(--ds-color-danger-fg); }
+
+  /* A new message is marked with a brief highlight that fades (P4.5). Zero under reduced motion (P1.7). */
+  .ds-status[data-fresh] {
+    animation: ds-status-fresh var(--ds-motion-duration-highlight) var(--ds-motion-easing-standard);
+  }
+  @keyframes ds-status-fresh {
+    from { background-color: var(--ds-color-highlight-bg); }
+  }
+}

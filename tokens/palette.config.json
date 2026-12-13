@@ -1,0 +1,123 @@
+{
+  "$description": "Input for scripts/gen-palette.mjs, which writes tokens/color/*.tokens.json. Ramps are built in OKLCH (P8.13): each step has a fixed lightness, so the same step has about the same contrast in every hue. Chroma follows a curve scaled by the ramp's peak (a ramp may override steps of the curve) and is capped at 92% of what still fits in sRGB, so no colour depends on browser gamut mapping. The curve is fullest from step 400 to 600, so light steps are clear tints and not greyed ones. Neutrals are tinted with the app's accent hue, strongly enough to read as a slate and not a grey (owner decisions, 2026-12-12). An accent may set its own neutral hue and tint strength.",
+  "lightness": {
+    "neutral": {
+      "0": 0.995,
+      "50": 0.975,
+      "100": 0.955,
+      "150": 0.93,
+      "200": 0.9,
+      "300": 0.84,
+      "400": 0.72,
+      "500": 0.62,
+      "600": 0.535,
+      "700": 0.45,
+      "800": 0.37,
+      "850": 0.31,
+      "900": 0.26,
+      "925": 0.23,
+      "950": 0.2,
+      "975": 0.17
+    },
+    "chromatic": {
+      "50": 0.97,
+      "100": 0.935,
+      "200": 0.88,
+      "300": 0.8,
+      "400": 0.71,
+      "500": 0.63,
+      "600": 0.55,
+      "700": 0.47,
+      "800": 0.4,
+      "900": 0.33,
+      "950": 0.27
+    }
+  },
+  "chromaCurve": {
+    "50": 0.12,
+    "100": 0.25,
+    "200": 0.45,
+    "300": 0.7,
+    "400": 0.92,
+    "500": 1,
+    "600": 1,
+    "700": 0.9,
+    "800": 0.75,
+    "900": 0.5,
+    "950": 0.32
+  },
+  "neutralChroma": {
+    "min": 0.008,
+    "max": 0.045
+  },
+  "gamutHeadroom": 0.97,
+  "accents": {
+    "azure": {
+      "hue": 243,
+      "peak": 0.17,
+      "neutral": {
+        "hue": 260
+      }
+    },
+    "blue": {
+      "hue": 262,
+      "peak": 0.23
+    },
+    "indigo": {
+      "hue": 283,
+      "peak": 0.23
+    },
+    "violet": {
+      "hue": 303,
+      "peak": 0.23
+    },
+    "pink": {
+      "hue": 352,
+      "peak": 0.23
+    },
+    "orange": {
+      "hue": 50,
+      "peak": 0.19,
+      "neutral": {
+        "hue": 70,
+        "strength": 0.6
+      }
+    },
+    "teal": {
+      "hue": 195,
+      "peak": 0.14
+    },
+    "green": {
+      "hue": 160,
+      "peak": 0.17
+    }
+  },
+  "status": {
+    "danger": {
+      "hue": 29,
+      "peak": 0.2
+    },
+    "warning": {
+      "hue": 80,
+      "peak": 0.17
+    },
+    "success": {
+      "hue": 160,
+      "peak": 0.17
+    },
+    "info": {
+      "hue": 240,
+      "peak": 0.17
+    },
+    "highlight": {
+      "hue": 100,
+      "peak": 0.14,
+      "chromaCurve": {
+        "50": 0.4,
+        "100": 0.6,
+        "200": 0.75,
+        "900": 0.4
+      }
+    }
+  }
+}

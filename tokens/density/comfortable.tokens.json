@@ -1,0 +1,58 @@
+{
+  "$description": "Comfortable density, for occasional-use and public flows. Each app is either comfortable or compact, chosen with the app's owner at integration and never switched by users (owner decision 2026-12-12; P7.12).",
+  "control": {
+    "$type": "dimension",
+    "height": {
+      "$value": {
+        "value": 2,
+        "unit": "rem"
+      },
+      "$description": "Height of buttons, inputs and selects: 32 px comfortable, 24 px compact, 44 px under a coarse pointer. Use it as min-height, never a fixed height, so text can grow (P1.6, P5.1, P7.12)."
+    },
+    "pad-inline": {
+      "$value": "{space.12}",
+      "$description": "Inline padding inside buttons and inputs (P7.12)."
+    }
+  },
+  "gap": {
+    "$type": "dimension",
+    "inline": {
+      "$value": "{space.6}",
+      "$description": "Between an icon and its label inside one control (P7.3)."
+    },
+    "related": {
+      "$value": "{space.8}",
+      "$description": "Inside a group: label to field, items in a toolbar group, options in a radio group (P7.1)."
+    },
+    "group": {
+      "$value": "{space.20}",
+      "$description": "Between groups: fields in a form, groups in a toolbar. At least twice gap.related; the build checks it (P7.1)."
+    },
+    "section": {
+      "$value": "{space.32}",
+      "$description": "Between sections and panels. Larger than gap.group; the build checks it (P7.1)."
+    }
+  },
+  "pad": {
+    "$type": "dimension",
+    "panel": {
+      "$value": "{space.16}",
+      "$description": "Inner padding of panels, cards and dialogs (P7.1)."
+    },
+    "cell-inline": {
+      "$value": "{space.12}",
+      "$description": "Horizontal padding of table cells (P7.10, P7.12)."
+    },
+    "cell-block": {
+      "$value": "{space.6}",
+      "$description": "Vertical padding of table cells (P7.10, P7.12)."
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "control": {
+      "$value": "{radius.lg}",
+      "$description": "Buttons, inputs and other controls: clearly rounded, never square or pill-shaped (P13.4, P12.2). A quarter of the 32 px control height."
+    }
+  }
+}

@@ -1,0 +1,153 @@
+/* The reference page's own layout. Everything the page demonstrates comes from dist/tokens.css and
+   dist/components.css: nothing here styles a component. Colours and sizes come from tokens, and
+   sections are set apart by space, a rule or a heading, never by a box (P13.14). */
+
+html { scroll-padding-block-start: calc(var(--ref-header-size, 4rem) + var(--ds-gap-group)); }
+
+/* ---------- header: the title and the switches */
+.ref-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-gap-related) var(--ds-gap-group);
+  padding: var(--ds-space-12) var(--ds-layout-margin);
+  border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+  background: var(--ds-color-bg-canvas);
+}
+.ref-header__title {
+  margin-inline-end: auto;
+  color: inherit;
+  font-family: var(--ds-text-family-heading-3);
+  font-size: var(--ds-text-size-heading-3);
+  line-height: var(--ds-text-line-heading-3);
+  font-weight: var(--ds-text-weight-heading);
+  text-decoration-line: none;
+}
+.ref-switches, .ref-switch, .ref-switch__options { display: flex; align-items: center; }
+.ref-switches { flex-wrap: wrap; }
+.ref-switches { gap: var(--ds-gap-related) var(--ds-gap-group); }
+.ref-switch { gap: var(--ds-gap-related); }
+.ref-switch__options { gap: var(--ds-gap-inline); }
+
+/* ---------- contents beside the page from the expanded width class, above it when narrower (P7.13) */
+.ref-layout { display: grid; grid-template-columns: minmax(0, 1fr); }
+.ref-contents { padding: var(--ds-gap-group) var(--ds-layout-margin) 0; }
+.ref-contents__title { font-family: var(--ds-text-family-heading-3); font-size: var(--ds-text-size-ui); line-height: var(--ds-text-line-ui); }
+.ref-contents ul { margin: 0; padding: 0; list-style: none; }
+.ref-contents > ul { display: flex; flex-wrap: wrap; gap: var(--ds-gap-inline) var(--ds-gap-group); margin-block-start: var(--ds-gap-related); }
+.ref-contents ul ul { display: none; }
+.ref-contents a { display: block; padding-block: var(--ds-space-2); color: var(--ds-color-fg-muted); text-decoration-line: none; }
+.ref-contents a:hover { color: var(--ds-color-fg-default); text-decoration-line: underline; }
+.ref-contents > ul > li > a { color: var(--ds-color-fg-default); font-weight: var(--ds-font-weight-medium); }
+/* Where the reader is: heavier and darker, so it doesn't rest on colour (P8.3). */
+.ref-contents a[aria-current] { color: var(--ds-color-fg-default); font-weight: var(--ds-font-weight-semibold); }
+
+@media (min-width: 52.5em) {
+  .ref-header { position: sticky; inset-block-start: 0; z-index: 2; }
+  .ref-layout { grid-template-columns: 15rem minmax(0, 1fr); }
+  .ref-contents {
+    position: sticky;
+    inset-block-start: var(--ref-header-size, 4rem);
+    align-self: start;
+    max-block-size: calc(100vh - var(--ref-header-size, 4rem) - var(--ref-status-size, 2.5rem));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block: var(--ds-layout-spacer);
+    padding-inline-end: 0;
+  }
+  .ref-contents > ul { display: grid; gap: var(--ds-gap-group); }
+  .ref-contents ul ul { display: grid; }
+}
+
+/* ---------- the page */
+.ref-main {
+  display: grid;
+  gap: var(--ds-space-64);
+  padding: var(--ds-layout-spacer) var(--ds-layout-margin) var(--ds-space-64);
+  max-inline-size: 64rem;
+  box-sizing: border-box;
+  inline-size: 100%;
+}
+.ref-main:focus { outline: none; }
+.ref-part { display: grid; gap: var(--ds-gap-group); }
+.ref-part > * { min-inline-size: 0; }
+/* Running text at the prose size and measure (P8.5, P8.6). Examples, tables and code may run wider. */
+.ref-part > :is(p, ul, ol) {
+  font-family: var(--ds-font-family-prose);
+  font-size: var(--ds-text-size-prose);
+  line-height: var(--ds-text-line-prose);
+  max-inline-size: var(--ds-text-measure-prose);
+}
+.ref-part :is(ul, ol) { display: grid; gap: var(--ds-gap-related); padding-inline-start: var(--ds-space-24); }
+.ref-part li > :is(ul, ol, p, pre, .ds-table-scroll) { margin-block-start: var(--ds-gap-related); }
+.ref-part > h2 { padding-block-start: var(--ds-layout-spacer); border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider); }
+.ref-part > h3 { margin-block-start: var(--ds-gap-section); }
+.ref-part > h4 { margin-block-start: var(--ds-gap-group); font-size: var(--ds-text-size-prose); line-height: var(--ds-text-line-prose); }
+.ref-part > h2 + h3 { margin-block-start: 0; }
+/* Code inside a line keeps the line's height, so every line of prose stays on the grid (P13.1). */
+.ref-part code { line-height: 1; }
+
+/* ---------- a live example: set apart by space, and by its caption */
+.ref-example { display: grid; gap: var(--ds-gap-group); padding-block: var(--ds-gap-related); }
+.ref-example > * { min-inline-size: 0; }
+.example { display: grid; gap: var(--ds-gap-related); }
+.example > * { min-inline-size: 0; }
+.caption { max-inline-size: var(--ds-text-measure-max); color: var(--ds-color-fg-muted); font-size: var(--ds-text-size-caption); line-height: var(--ds-text-line-caption); font-weight: var(--ds-text-weight-caption); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-gap-related); }
+.icons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-gap-group); }
+
+/* ---------- markup, shown as code */
+.ref-code {
+  overflow-x: auto;
+  padding: var(--ds-space-12) var(--ds-space-16);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-color-bg-sunken);
+  font-size: var(--ds-text-size-ui);
+  line-height: var(--ds-text-line-ui);
+  tab-size: 2;
+}
+.ref-code code { font-size: inherit; line-height: inherit; }
+
+/* ---------- tables of rules. Cells hold sentences, so they wrap, unlike a data table's. */
+/* A block-level row, as tall as the line: an inline one would sit on the text baseline at a fraction of a pixel. */
+.ref-icon-cell { display: flex; align-items: center; gap: var(--ds-gap-related); }
+.ref-icon-cell code { line-height: inherit; }
+
+/* ---------- a screen in a frame */
+.ref-screen { display: grid; gap: var(--ds-gap-related); }
+.ref-screen iframe {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 40rem;
+  border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+  border-radius: var(--ds-radius-panel);
+  background: var(--ds-color-bg-canvas);
+}
+
+/* ---------- token specimens */
+.ref-roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--ds-gap-related) var(--ds-gap-group); }
+.ref-role { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--ds-gap-related); align-items: center; }
+.ref-chip { inline-size: var(--ds-space-40); block-size: var(--ds-space-40); border-radius: var(--ds-radius-control); box-shadow: inset 0 0 0 var(--ds-border-width-thin) var(--ds-color-border-divider); }
+.ref-role__name { display: block; font-family: var(--ds-font-family-mono); font-size: var(--ds-text-size-caption); line-height: var(--ds-text-line-caption); overflow-wrap: anywhere; }
+.ref-ramps { display: grid; gap: var(--ds-space-2); }
+.ref-ramp { display: grid; grid-template-columns: 6rem repeat(16, minmax(0, 1fr)); gap: var(--ds-space-2); }
+.ref-ramp > span { min-block-size: var(--ds-space-32); border-radius: var(--ds-radius-sm); }
+.ref-ramp > .ref-ramp__label { display: flex; align-items: center; min-block-size: 0; font-family: var(--ds-font-family-mono); font-size: var(--ds-text-size-caption); line-height: var(--ds-text-line-caption); }
+.ref-lines { display: grid; }
+.ref-line { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--ds-gap-group); align-items: center; padding-block: var(--ds-space-4); }
+.ref-line + .ref-line { border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider); }
+.ref-line__name { font-family: var(--ds-font-family-mono); }
+.ref-bar { block-size: var(--ds-space-12); border-radius: var(--ds-radius-sm); background: var(--ds-color-accent-solid); }
+.ref-track { padding-block: var(--ds-gap-related); }
+.ref-mover { inline-size: var(--ds-space-48); block-size: var(--ds-space-48); border-radius: var(--ds-radius-control); background: var(--ds-color-accent-solid); transition: translate var(--ds-motion-duration-move-large) var(--ds-motion-easing-standard); }
+.ref-track[data-moved] .ref-mover { translate: 12rem 0; }
+
+/* ---------- the status line stays in view, so an announcement is seen wherever it was caused (P11.2) */
+.ref-status {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  padding-inline: var(--ds-layout-margin);
+  border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+  background: var(--ds-color-bg-canvas);
+}

@@ -1,0 +1,180 @@
+/* Button and Icon button.
+
+   <button type="button" class="ds-button">Upload</button>                        secondary: the default
+   <button type="submit" class="ds-button ds-button--primary">Save song</button>  primary: the one main action
+   <button type="button" class="ds-button ds-button--destructive">Delete account</button>
+   <a class="ds-button" href="/songs/new">New song</a>                            a link that looks like a button
+
+   <button type="button" class="ds-icon-button" aria-label="Undo" data-ds-tooltip>
+     <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#arrow-back-up"/></svg>
+   </button>
+
+   States, all from native attributes:
+     :disabled, [aria-disabled="true"]      unavailable. Prefer leaving a button enabled and saying why (P10.9).
+     [aria-busy="true"], .htmx-request      a request is in flight: a spinner appears after the indicator delay (P4.3)
+     [aria-pressed="true"]                  a toggle that is on
+
+   Rules: one size, set by density (T3); primary and secondary keep their hierarchy (P3.4); destructive only
+   for serious actions that can't be undone (P2.10); labels name the outcome with a verb (P9.8); an Icon
+   button always has an accessible name (P1.2, P9.1) and is for frequent actions in dense toolbars (P6.9). */
+
+@layer ds.components {
+  .ds-button,
+  .ds-icon-button {
+    --_bg: var(--ds-color-bg-surface);
+    --_fg: var(--ds-color-fg-default);
+    /* A quiet edge: the label identifies a button, so its outline needn't reach 3:1 (P8.1), and a
+       screen of strong outlines competes with the content (P13.2). Text boxes keep the strong one,
+       so a button and a field don't look alike. */
+    --_border: var(--ds-color-border-button);
+    --_overlay: transparent;
+
+    appearance: none;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-gap-inline);
+    /* min sizes, never fixed: the label may wrap or grow with the user's text settings (P1.6).
+       The control height is 24 px or more in every density and 44 px under a coarse pointer (P5.1, P5.2). */
+    min-block-size: var(--ds-control-height);
+    min-inline-size: var(--ds-control-height);
+    padding-block: 0; /* a one-line label is centred, and the button is exactly the control height */
+    padding-inline: var(--ds-control-pad-inline);
+    border: var(--ds-border-width-thin) solid var(--_border);
+    border-radius: var(--ds-radius-control);
+    background-color: var(--_bg);
+    background-image: linear-gradient(var(--_overlay), var(--_overlay));
+    color: var(--_fg);
+    font: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-line-ui);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    /* Colours change in a tenth of a second. Movement is the control settling: see below (P4.10). */
+    transition:
+      background-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard),
+      border-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard),
+      color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard),
+      box-shadow var(--ds-motion-duration-settle) var(--ds-motion-easing-standard),
+      translate var(--ds-motion-duration-settle) var(--ds-motion-easing-settle);
+  }
+
+  /* A button with a surface is lifted a little off the page: the lightest fill and a small shadow say
+     it can be pressed (P13.11). Pressing it sets it down. An Icon button has no surface, so no shadow. */
+  .ds-button {
+    --_bg: var(--ds-color-bg-raised);
+    box-shadow: var(--ds-shadow-control);
+  }
+  /* Pressing sets the button down on the page: it sinks by a hairline as its shadow goes, at once.
+     Letting go, it rises back with a small spring (P4.10). The layout around it never moves. */
+  .ds-button:active:not(:disabled, [aria-disabled="true"]) {
+    box-shadow: none;
+    translate: 0 var(--ds-border-width-thin);
+    transition-duration: calc(var(--ds-motion-duration-feedback) / 2);
+  }
+
+  /* Optical balance: an icon's drawing sits 2 px inside its box, so beside a label it is pulled out by
+     that much. The drawing is then as far from the button's edge as the label's last letter is. */
+  .ds-button > .ds-icon { margin-inline: calc(-1 * var(--ds-space-2)); }
+
+  /* Hover only where the pointer can hover, so a tap leaves no stuck hover state. */
+  @media (hover: hover) {
+    :is(.ds-button, .ds-icon-button):hover { --_overlay: var(--ds-color-state-hover); }
+  }
+  :is(.ds-button, .ds-icon-button):active { --_overlay: var(--ds-color-state-active); }
+
+  /* Someone who asks the system for more contrast gets the strong outline back. */
+  @media (prefers-contrast: more) {
+    .ds-button { --_border: var(--ds-color-border-control); }
+  }
+
+  /* Primary: the one main action of a form or view. */
+  .ds-button--primary {
+    --_bg: var(--ds-color-accent-solid);
+    --_fg: var(--ds-color-accent-on-solid);
+    --_border: transparent; /* kept, so the button has an edge in forced-colours mode */
+  }
+  @media (hover: hover) {
+    .ds-button--primary:hover { --_bg: var(--ds-color-accent-solid-hover); --_overlay: transparent; }
+  }
+  .ds-button--primary:active { --_bg: var(--ds-color-accent-solid-active); --_overlay: transparent; }
+
+  /* Destructive: serious and irreversible only (P2.10). */
+  .ds-button--destructive {
+    --_bg: var(--ds-color-danger-solid);
+    --_fg: var(--ds-color-danger-on-solid);
+    --_border: transparent;
+  }
+  @media (hover: hover) {
+    .ds-button--destructive:hover { --_bg: var(--ds-color-danger-solid-hover); --_overlay: transparent; }
+  }
+  .ds-button--destructive:active { --_bg: var(--ds-color-danger-solid-active); --_overlay: transparent; }
+
+  /* Icon button: square and quiet. Its hit area is the full control, not the drawing (P5.3). */
+  .ds-icon-button {
+    --_bg: transparent;
+    --_border: transparent;
+    padding: 0;
+  }
+  /* It has no surface to set down, so its drawing gives a little under the press and springs back (P4.10). */
+  .ds-icon-button > .ds-icon { transition: scale var(--ds-motion-duration-settle) var(--ds-motion-easing-settle); }
+  .ds-icon-button:active:not(:disabled, [aria-disabled="true"]) > .ds-icon {
+    scale: 0.88;
+    transition-duration: calc(var(--ds-motion-duration-feedback) / 2);
+  }
+
+  /* A toggle that is on: a tint and an accent edge all the way round, as thin as any other edge, so
+     the state doesn't rest on a tint alone (P8.3). It is set down, so it has no shadow. Never a line
+     on one edge: on a rounded corner that curls into a fingernail (P13.13). */
+  :is(.ds-button, .ds-icon-button)[aria-pressed="true"] {
+    --_bg: var(--ds-color-selected-bg);
+    --_fg: var(--ds-color-fg-default);
+    --_border: var(--ds-color-selected-indicator);
+    box-shadow: none;
+  }
+
+  /* Unavailable. aria-disabled keeps the button focusable, so the reason can be read (P10.9). */
+  :is(.ds-button, .ds-icon-button):is(:disabled, [aria-disabled="true"]) {
+    --_bg: var(--ds-color-bg-sunken);
+    --_fg: var(--ds-color-fg-disabled);
+    --_border: var(--ds-color-border-divider);
+    --_overlay: transparent;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .ds-icon-button:is(:disabled, [aria-disabled="true"]) { --_bg: transparent; --_border: transparent; }
+
+  /* In flight. The spinner takes the leading icon's place, and appears only after the indicator
+     delay, so a fast request never flashes one (P4.3). Under reduced motion it is a still ring (P1.7). */
+  :is(.ds-button, .ds-icon-button):is([aria-busy="true"], .htmx-request) { cursor: progress; }
+  :is(.ds-button, .ds-icon-button):is([aria-busy="true"], .htmx-request) > .ds-icon:first-child {
+    animation: ds-button-icon-out 0s linear var(--ds-motion-delay-indicator) both;
+  }
+  :is(.ds-button, .ds-icon-button):is([aria-busy="true"], .htmx-request)::before {
+    content: "";
+    flex: none;
+    box-sizing: border-box;
+    /* as large and as heavy as an icon's drawing: three quarters of its box, with the icon stroke */
+    inline-size: calc(var(--ds-icon-size) * 0.75);
+    block-size: calc(var(--ds-icon-size) * 0.75);
+    border: calc(var(--ds-icon-size) * var(--ds-icon-stroke) / 24) solid currentColor;
+    border-block-start-color: transparent;
+    border-radius: 50%;
+    animation:
+      ds-button-spinner-in 0s linear var(--ds-motion-delay-indicator) both,
+      ds-button-spin 800ms linear infinite;
+  }
+  @keyframes ds-button-spinner-in {
+    from { inline-size: 0; border-width: 0; margin-inline-end: calc(-1 * var(--ds-gap-inline)); }
+  }
+  @keyframes ds-button-icon-out {
+    to { display: none; }
+  }
+  @keyframes ds-button-spin {
+    to { rotate: 1turn; }
+  }
+}

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- A page that does not load the design system. Its self-test (?test=1) checks that the audit says so. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A page without the design system</title>
+</head>
+<body>
+<h1>A page without the design system</h1>
+<p>Nothing here is styled.</p>
+<pre id="json" hidden></pre>
+<script type="module">
+import { audit } from "./audit.js";
+if (new URLSearchParams(location.search).has("test")) {
+  const results = [];
+  const out = document.getElementById("json");
+  const check = (name, pass, detail = "") => { results.push({ name, pass: Boolean(pass), detail: String(detail) }); };
+  const found = audit().findings.filter((f) => f.check === "loaded");
+  check("missing tokens are reported", found.some((f) => f.message.includes("tokens are not loaded")), found.map((f) => f.message).join(" | "));
+  check("a missing component stylesheet is reported", found.some((f) => f.message.includes("stylesheet is not loaded")), found.map((f) => f.message).join(" | "));
+  results.push({ name: "all tests ran", pass: true, detail: "" });
+  out.textContent = JSON.stringify({ passed: results.filter((r) => r.pass).length, failed: results.filter((r) => !r.pass).length, results });
+}
+</script>
+</body>
+</html>

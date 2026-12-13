@@ -1,0 +1,440 @@
+{
+  "$description": "Light theme, the default (owner decision 2026-12-12; P8.4). Both themes define the same tokens. The build checks the pairs in tokens/contrast.json in every theme and every accent (P8.1).",
+  "color": {
+    "$type": "color",
+    "bg": {
+      "canvas": {
+        "$value": "{palette.neutral.0}",
+        "$description": "Page background (P8.4)."
+      },
+      "surface": {
+        "$value": "{palette.neutral.50}",
+        "$description": "Panels, cards and bands that group content (P7.1)."
+      },
+      "raised": {
+        "$value": "{palette.neutral.0}",
+        "$description": "Menus, popovers and dialogs, which sit above the page (P7.1)."
+      },
+      "sunken": {
+        "$value": "{palette.neutral.100}",
+        "$description": "Wells: table headers, code and read-only values (P7.1)."
+      },
+      "input": {
+        "$value": "{palette.neutral.0}",
+        "$description": "Text fields and other editable controls (P8.1)."
+      }
+    },
+    "state": {
+      "hover": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.26,
+            0,
+            0
+          ],
+          "alpha": 0.06
+        },
+        "$description": "Translucent hover layer that works on any background (P1.1, P4.2)."
+      },
+      "active": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.26,
+            0,
+            0
+          ],
+          "alpha": 0.12
+        },
+        "$description": "Translucent pressed layer (P1.1, P4.2)."
+      }
+    },
+    "fg": {
+      "default": {
+        "$value": "{palette.neutral.900}",
+        "$description": "Body and label text: at least 7:1 on every background, for small text in dense tools (P8.1, P8.2)."
+      },
+      "muted": {
+        "$value": "{palette.neutral.700}",
+        "$description": "Secondary text and placeholders: at least 4.5:1 on every background (P8.1)."
+      },
+      "disabled": {
+        "$value": "{palette.neutral.500}",
+        "$description": "Disabled controls. WCAG exempts them from contrast; one token keeps them alike (P1.1)."
+      }
+    },
+    "border": {
+      "control": {
+        "$value": "{palette.neutral.500}",
+        "$description": "Boundaries of text boxes, selects, checkboxes and radios, where the outline is what identifies the control: at least 3:1 (P8.1)."
+      },
+      "button": {
+        "$value": "{palette.neutral.300}",
+        "$description": "Edge of a labelled button. Its label identifies it, so the edge has no contrast minimum and stays quiet: one step stronger than a divider (P8.1, P13.2)."
+      },
+      "divider": {
+        "$value": "{palette.neutral.200}",
+        "$description": "Rules between rows and groups. Decorative, so no contrast minimum (P7.1)."
+      }
+    },
+    "accent": {
+      "fg": {
+        "$value": "{palette.accent.700}",
+        "$description": "Links and accent text: at least 4.5:1 (P8.1, P12.2)."
+      },
+      "solid": {
+        "$value": "{palette.accent.600}",
+        "$description": "Primary buttons and other filled accent controls: at least 3:1 against the page (P8.1, P12.2)."
+      },
+      "solid-hover": {
+        "$value": "{palette.accent.700}",
+        "$description": "accent.solid under hover (P1.1)."
+      },
+      "solid-active": {
+        "$value": "{palette.accent.800}",
+        "$description": "accent.solid while pressed (P1.1)."
+      },
+      "on-solid": {
+        "$value": "{palette.neutral.0}",
+        "$description": "Text and icons on accent.solid: at least 4.5:1 in every state (P8.1)."
+      },
+      "subtle": {
+        "$value": "{palette.accent.50}",
+        "$description": "Tinted accent background for low-emphasis use. Keep salient accents scarce (P7.4)."
+      }
+    },
+    "focus": {
+      "ring": {
+        "$value": "{palette.accent.600}",
+        "$description": "Focus ring: at least 3:1 against every background it can sit on (P1.1, P8.1)."
+      }
+    },
+    "selected": {
+      "bg": {
+        "$value": "{palette.accent.100}",
+        "$description": "Selected rows and items. Always paired with selected.indicator, never colour alone (P7.4, P8.3)."
+      },
+      "indicator": {
+        "$value": "{palette.accent.600}",
+        "$description": "The selection's second cue (bar, check or outline): at least 3:1 (P7.4, P8.1, P8.3)."
+      }
+    },
+    "highlight": {
+      "bg": {
+        "$value": "{palette.highlight.100}",
+        "$description": "Brief highlight on content that changed in place; it fades over motion.duration.highlight (P4.5)."
+      }
+    },
+    "danger": {
+      "fg": {
+        "$value": "{palette.danger.700}",
+        "$description": "danger text and icons: at least 4.5:1 on the page and on danger.bg (P8.1). Pair with an icon or text, never hue alone (P8.3)."
+      },
+      "bg": {
+        "$value": "{palette.danger.50}",
+        "$description": "Background of danger messages and rows (P8.3)."
+      },
+      "border": {
+        "$value": "{palette.danger.600}",
+        "$description": "Border of danger fields and messages: at least 3:1 (P8.1)."
+      },
+      "solid": {
+        "$value": "{palette.danger.600}",
+        "$description": "Filled danger badges and buttons. Status solids differ in lightness, not only hue (P8.3)."
+      },
+      "on-solid": {
+        "$value": "{palette.neutral.0}",
+        "$description": "Text and icons on danger.solid: at least 4.5:1 (P8.1)."
+      },
+      "solid-hover": {
+        "$value": "{palette.danger.700}",
+        "$description": "danger.solid under hover (P1.1, P12.4)."
+      },
+      "solid-active": {
+        "$value": "{palette.danger.800}",
+        "$description": "danger.solid while pressed (P1.1, P12.4)."
+      }
+    },
+    "warning": {
+      "fg": {
+        "$value": "{palette.warning.700}",
+        "$description": "warning text and icons: at least 4.5:1 on the page and on warning.bg (P8.1). Pair with an icon or text, never hue alone (P8.3)."
+      },
+      "bg": {
+        "$value": "{palette.warning.50}",
+        "$description": "Background of warning messages and rows (P8.3)."
+      },
+      "border": {
+        "$value": "{palette.warning.600}",
+        "$description": "Border of warning fields and messages: at least 3:1 (P8.1)."
+      },
+      "solid": {
+        "$value": "{palette.warning.300}",
+        "$description": "Filled warning badges and buttons. Status solids differ in lightness, not only hue (P8.3)."
+      },
+      "on-solid": {
+        "$value": "{palette.neutral.975}",
+        "$description": "Text and icons on warning.solid: at least 4.5:1 (P8.1)."
+      }
+    },
+    "success": {
+      "fg": {
+        "$value": "{palette.success.700}",
+        "$description": "success text and icons: at least 4.5:1 on the page and on success.bg (P8.1). Pair with an icon or text, never hue alone (P8.3)."
+      },
+      "bg": {
+        "$value": "{palette.success.50}",
+        "$description": "Background of success messages and rows (P8.3)."
+      },
+      "border": {
+        "$value": "{palette.success.600}",
+        "$description": "Border of success fields and messages: at least 3:1 (P8.1)."
+      },
+      "solid": {
+        "$value": "{palette.success.800}",
+        "$description": "Filled success badges and buttons. Status solids differ in lightness, not only hue (P8.3)."
+      },
+      "on-solid": {
+        "$value": "{palette.neutral.0}",
+        "$description": "Text and icons on success.solid: at least 4.5:1 (P8.1)."
+      }
+    },
+    "info": {
+      "fg": {
+        "$value": "{palette.info.700}",
+        "$description": "info text and icons: at least 4.5:1 on the page and on info.bg (P8.1). Pair with an icon or text, never hue alone (P8.3)."
+      },
+      "bg": {
+        "$value": "{palette.info.50}",
+        "$description": "Background of info messages and rows (P8.3)."
+      },
+      "border": {
+        "$value": "{palette.info.600}",
+        "$description": "Border of info fields and messages: at least 3:1 (P8.1)."
+      },
+      "solid": {
+        "$value": "{palette.info.700}",
+        "$description": "Filled info badges and buttons. Status solids differ in lightness, not only hue (P8.3)."
+      },
+      "on-solid": {
+        "$value": "{palette.neutral.0}",
+        "$description": "Text and icons on info.solid: at least 4.5:1 (P8.1)."
+      }
+    },
+    "scrim": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.2,
+          0,
+          0
+        ],
+        "alpha": 0.4
+      },
+      "$description": "Backdrop behind modal dialogs (P7.1)."
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "control": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "oklch",
+            "components": [
+              0.2,
+              0,
+              0
+            ],
+            "alpha": 0.1
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 2,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Buttons, selects, checkboxes and radios: a small shadow that says the control can be pressed. It goes when the control is pressed, on or unavailable. The control keeps its edge, so nothing depends on the shadow (P13.11, owner decision 2026-12-12)."
+    },
+    "well": {
+      "$value": [
+        {
+          "inset": true,
+          "color": {
+            "colorSpace": "oklch",
+            "components": [
+              0.2,
+              0,
+              0
+            ],
+            "alpha": 0.14
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 2,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Text boxes: a small inner shadow that says the box is a well to type into. It goes when the box is unavailable or read-only. The box keeps its outline, so nothing depends on the shadow (P13.11, owner decision 2026-12-12)."
+    },
+    "raised": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "oklch",
+            "components": [
+              0.2,
+              0,
+              0
+            ],
+            "alpha": 0.08
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 2,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "oklch",
+            "components": [
+              0.2,
+              0,
+              0
+            ],
+            "alpha": 0.12
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 4,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 12,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Menus and popovers. They also get a border, so the edge never depends on the shadow (P7.1)."
+    },
+    "overlay": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "oklch",
+            "components": [
+              0.2,
+              0,
+              0
+            ],
+            "alpha": 0.08
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 2,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 4,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "oklch",
+            "components": [
+              0.2,
+              0,
+              0
+            ],
+            "alpha": 0.16
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 12,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 32,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Dialogs and drawers, over a scrim (P7.1)."
+    }
+  },
+  "text": {
+    "size": {
+      "$type": "dimension",
+      "caption": {
+        "$value": "{font.size.100}",
+        "$description": "Smallest text: captions, badges, axis labels. 12 px in light and 13 px in dark (P8.2, P8.4). Provisional until gap #1 is tested."
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "caption": {
+        "$value": "{font.weight.regular}",
+        "$description": "Weight of the smallest text: regular in light, medium in dark (P8.4)."
+      }
+    }
+  }
+}

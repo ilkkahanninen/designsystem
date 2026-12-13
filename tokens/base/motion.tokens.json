@@ -1,0 +1,134 @@
+{
+  "$description": "Durations, easings and delays. Motion orients and never blocks input (P4.6, P4.7). A control may move a little when its own state changes (P4.10). The motion-reduced mode sets movement to zero and keeps fades (P1.7).",
+  "duration": {
+    "$type": "duration",
+    "$description": "The duration scale: 100–300 ms for UI, 500 ms only for large travel (P4.8).",
+    "0": {
+      "$value": {
+        "value": 0,
+        "unit": "ms"
+      }
+    },
+    "100": {
+      "$value": {
+        "value": 100,
+        "unit": "ms"
+      }
+    },
+    "200": {
+      "$value": {
+        "value": 200,
+        "unit": "ms"
+      }
+    },
+    "300": {
+      "$value": {
+        "value": 300,
+        "unit": "ms"
+      }
+    },
+    "500": {
+      "$value": {
+        "value": 500,
+        "unit": "ms"
+      }
+    },
+    "1000": {
+      "$value": {
+        "value": 1000,
+        "unit": "ms"
+      }
+    }
+  },
+  "easing": {
+    "$type": "cubicBezier",
+    "$description": "Easing curves, after Material 3 [material3-motion-2026] (P4.8).",
+    "standard": {
+      "$value": [
+        0.2,
+        0,
+        0,
+        1
+      ]
+    },
+    "decelerate": {
+      "$value": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "accelerate": {
+      "$value": [
+        0.3,
+        0,
+        1,
+        1
+      ]
+    },
+    "spring": {
+      "$value": [
+        0.34,
+        1.56,
+        0.64,
+        1
+      ],
+      "$description": "Overshoots its end by about a tenth, then settles. For small movement on one control only (P4.10)."
+    }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "feedback": {
+        "$value": "{duration.100}",
+        "$description": "Hover, press and toggle changes: colour and opacity only (P4.2, P4.8)."
+      },
+      "settle": {
+        "$value": "{duration.200}",
+        "$description": "A control settling after its state changed: a pressed button rising, a tick drawing in, a focus ring tightening. The new state shows at once; this is only how it arrives (P4.7, P4.10). Zero under reduced motion (P1.7)."
+      },
+      "move": {
+        "$value": "{duration.200}",
+        "$description": "Small movement: menus, popovers and panels opening (P4.8). Zero under reduced motion (P1.7)."
+      },
+      "move-large": {
+        "$value": "{duration.300}",
+        "$description": "Large travel: view switches, drawers, pan and zoom (P4.6, P4.8). Zero under reduced motion (P1.7)."
+      },
+      "highlight": {
+        "$value": "{duration.1000}",
+        "$description": "How long the change highlight takes to fade (P4.5, P4.7). It is a fade, so it stays under reduced motion. Provisional: check it in use."
+      }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": {
+        "$value": "{easing.standard}",
+        "$description": "Elements that move within the screen (P4.8)."
+      },
+      "enter": {
+        "$value": "{easing.decelerate}",
+        "$description": "Entering elements decelerate (P4.8)."
+      },
+      "exit": {
+        "$value": "{easing.accelerate}",
+        "$description": "Leaving elements accelerate (P4.8)."
+      },
+      "settle": {
+        "$value": "{easing.spring}",
+        "$description": "A control settling into its new state with a small overshoot (P4.10)."
+      }
+    },
+    "delay": {
+      "$type": "duration",
+      "indicator": {
+        "$value": {
+          "value": 500,
+          "unit": "ms"
+        },
+        "$description": "Wait this long before showing a busy indicator for a server round trip; always show one by 1 s (P4.3)."
+      }
+    }
+  }
+}

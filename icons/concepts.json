@@ -1,0 +1,835 @@
+{
+  "$description": "One icon per concept (P13.3). 'icon' is the Tabler name; 'lucide' is the icon the apps used before 2026-12-12, for migration.",
+  "set": "tabler",
+  "version": "3.57.0",
+  "concepts": {
+    "close": {
+      "icon": "x",
+      "usedBy": [
+        "components",
+        "retrotracker",
+        "a private game"
+      ],
+      "lucide": "x"
+    },
+    "check": {
+      "icon": "check",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "check"
+    },
+    "chevron-down": {
+      "icon": "chevron-down",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "chevron-down"
+    },
+    "chevron-up": {
+      "icon": "chevron-up",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "chevron-up"
+    },
+    "chevron-left": {
+      "icon": "chevron-left",
+      "usedBy": [
+        "components",
+        "retrotracker",
+        "a private game"
+      ],
+      "lucide": "chevron-left"
+    },
+    "chevron-right": {
+      "icon": "chevron-right",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "chevron-right"
+    },
+    "select-arrows": {
+      "icon": "selector",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "chevrons-up-down"
+    },
+    "arrow-up": {
+      "icon": "arrow-up",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "arrow-up"
+    },
+    "arrow-down": {
+      "icon": "arrow-down",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "arrow-down"
+    },
+    "arrow-left": {
+      "icon": "arrow-left",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "arrow-left"
+    },
+    "arrow-right": {
+      "icon": "arrow-right",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "arrow-right"
+    },
+    "plus": {
+      "icon": "plus",
+      "usedBy": [
+        "components",
+        "retrotracker",
+        "a private game"
+      ],
+      "lucide": "plus"
+    },
+    "minus": {
+      "icon": "minus",
+      "usedBy": [
+        "components",
+        "retrotracker",
+        "a private game"
+      ],
+      "lucide": "minus"
+    },
+    "search": {
+      "icon": "search",
+      "usedBy": [
+        "components",
+        "tablekeeper",
+        "a private game"
+      ],
+      "lucide": "search"
+    },
+    "more-horizontal": {
+      "icon": "dots",
+      "usedBy": [
+        "components",
+        "tablekeeper"
+      ],
+      "lucide": "ellipsis"
+    },
+    "more-vertical": {
+      "icon": "dots-vertical",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "ellipsis-vertical"
+    },
+    "menu": {
+      "icon": "menu-2",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "menu"
+    },
+    "info": {
+      "icon": "info-circle",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "info"
+    },
+    "error": {
+      "icon": "alert-circle",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "circle-alert"
+    },
+    "warning": {
+      "icon": "alert-triangle",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "triangle-alert"
+    },
+    "success": {
+      "icon": "circle-check",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "circle-check"
+    },
+    "help": {
+      "icon": "help-circle",
+      "usedBy": [
+        "components",
+        "a private game"
+      ],
+      "lucide": "circle-question-mark"
+    },
+    "external-link": {
+      "icon": "external-link",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "external-link"
+    },
+    "show": {
+      "icon": "eye",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "eye"
+    },
+    "hide": {
+      "icon": "eye-off",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "eye-off"
+    },
+    "calendar": {
+      "icon": "calendar",
+      "usedBy": [
+        "components",
+        "tablekeeper"
+      ],
+      "lucide": "calendar"
+    },
+    "clock": {
+      "icon": "clock",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "clock"
+    },
+    "filter": {
+      "icon": "filter",
+      "usedBy": [
+        "components",
+        "tablekeeper"
+      ],
+      "lucide": "funnel"
+    },
+    "sort": {
+      "icon": "arrows-sort",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "arrow-up-down"
+    },
+    "drag-handle": {
+      "icon": "grip-vertical",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "grip-vertical"
+    },
+    "spinner": {
+      "icon": "loader-2",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "loader-circle"
+    },
+    "settings": {
+      "icon": "settings",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "settings"
+    },
+    "undo": {
+      "icon": "arrow-back-up",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "undo-2"
+    },
+    "redo": {
+      "icon": "arrow-forward-up",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "redo-2"
+    },
+    "copy": {
+      "icon": "copy",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "copy"
+    },
+    "edit": {
+      "icon": "pencil",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "pencil"
+    },
+    "delete": {
+      "icon": "trash",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "trash-2"
+    },
+    "upload": {
+      "icon": "upload",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "upload"
+    },
+    "download": {
+      "icon": "download",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "download"
+    },
+    "lock": {
+      "icon": "lock",
+      "usedBy": [
+        "components",
+        "a private game"
+      ],
+      "lucide": "lock"
+    },
+    "user": {
+      "icon": "user",
+      "usedBy": [
+        "components",
+        "retrotracker",
+        "tablekeeper"
+      ],
+      "lucide": "user"
+    },
+    "sign-in": {
+      "icon": "login",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "log-in"
+    },
+    "sign-out": {
+      "icon": "logout",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "log-out"
+    },
+    "sidebar": {
+      "icon": "layout-sidebar",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "panel-left"
+    },
+    "maximize": {
+      "icon": "maximize",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "maximize"
+    },
+    "minimize": {
+      "icon": "minimize",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "minimize"
+    },
+    "link": {
+      "icon": "link",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "link"
+    },
+    "save": {
+      "icon": "device-floppy",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "save"
+    },
+    "folder": {
+      "icon": "folder",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "folder"
+    },
+    "folder-open": {
+      "icon": "folder-open",
+      "usedBy": [
+        "components",
+        "retrotracker"
+      ],
+      "lucide": "folder-open"
+    },
+    "file": {
+      "icon": "file",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "file"
+    },
+    "refresh": {
+      "icon": "refresh",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "refresh-cw"
+    },
+    "star": {
+      "icon": "star",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "star"
+    },
+    "pin": {
+      "icon": "pin",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "pin"
+    },
+    "bell": {
+      "icon": "bell",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "bell"
+    },
+    "home": {
+      "icon": "home",
+      "usedBy": [
+        "components",
+        "a private game"
+      ],
+      "lucide": "house"
+    },
+    "columns": {
+      "icon": "columns-3",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "columns-3"
+    },
+    "keyboard": {
+      "icon": "keyboard",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "keyboard"
+    },
+    "light-theme": {
+      "icon": "sun",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "sun"
+    },
+    "dark-theme": {
+      "icon": "moon",
+      "usedBy": [
+        "components"
+      ],
+      "lucide": "moon"
+    },
+    "audio-waveform": {
+      "icon": "waveform",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "audio-waveform"
+    },
+    "book-open": {
+      "icon": "book",
+      "usedBy": [
+        "retrotracker",
+        "tablekeeper"
+      ],
+      "lucide": "book-open"
+    },
+    "calculator": {
+      "icon": "calculator",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "calculator"
+    },
+    "paste": {
+      "icon": "clipboard",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "clipboard-paste"
+    },
+    "cloud-download": {
+      "icon": "cloud-download",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "cloud-download"
+    },
+    "cloud-upload": {
+      "icon": "cloud-upload",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "cloud-upload"
+    },
+    "duplicate": {
+      "icon": "copy-plus",
+      "usedBy": [
+        "retrotracker",
+        "a private game"
+      ],
+      "lucide": "copy-plus"
+    },
+    "crop": {
+      "icon": "crop",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "crop"
+    },
+    "eraser": {
+      "icon": "eraser",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "eraser"
+    },
+    "file-download": {
+      "icon": "file-download",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "file-down"
+    },
+    "file-music": {
+      "icon": "file-music",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "file-music"
+    },
+    "file-new": {
+      "icon": "file-plus",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "file-plus"
+    },
+    "file-audio": {
+      "icon": "volume",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "file-volume"
+    },
+    "lightbulb": {
+      "icon": "bulb",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "lightbulb"
+    },
+    "playlist": {
+      "icon": "playlist",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "list-music"
+    },
+    "locate": {
+      "icon": "current-location",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "locate-fixed"
+    },
+    "play": {
+      "icon": "player-play",
+      "usedBy": [
+        "retrotracker",
+        "a private game"
+      ],
+      "lucide": "play"
+    },
+    "power": {
+      "icon": "power",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "power"
+    },
+    "repeat": {
+      "icon": "repeat",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "repeat"
+    },
+    "rotate-ccw": {
+      "icon": "rotate",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "rotate-ccw"
+    },
+    "cut": {
+      "icon": "scissors",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "scissors"
+    },
+    "share": {
+      "icon": "share",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "share-2"
+    },
+    "square": {
+      "icon": "square",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "square"
+    },
+    "selection": {
+      "icon": "square-dashed",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "square-dashed"
+    },
+    "table": {
+      "icon": "table",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "table-2"
+    },
+    "magic": {
+      "icon": "wand",
+      "usedBy": [
+        "retrotracker"
+      ],
+      "lucide": "wand-sparkles"
+    },
+    "map-pin": {
+      "icon": "map-pin",
+      "usedBy": [
+        "tablekeeper"
+      ],
+      "lucide": "map-pin"
+    },
+    "castle": {
+      "icon": "building-castle",
+      "usedBy": [
+        "tablekeeper"
+      ],
+      "lucide": "castle"
+    },
+    "route": {
+      "icon": "route",
+      "usedBy": [
+        "tablekeeper"
+      ],
+      "lucide": "route"
+    },
+    "theatre": {
+      "icon": "masks-theater",
+      "usedBy": [
+        "tablekeeper"
+      ],
+      "lucide": "drama"
+    },
+    "package": {
+      "icon": "package",
+      "usedBy": [
+        "tablekeeper"
+      ],
+      "lucide": "package"
+    },
+    "gem": {
+      "icon": "diamond",
+      "usedBy": [
+        "tablekeeper"
+      ],
+      "lucide": "gem"
+    },
+    "sword": {
+      "icon": "sword",
+      "usedBy": [
+        "tablekeeper"
+      ],
+      "lucide": "sword"
+    },
+    "heart-crack": {
+      "icon": "heart-broken",
+      "usedBy": [
+        "tablekeeper"
+      ],
+      "lucide": "heart-crack"
+    },
+    "flag": {
+      "icon": "flag",
+      "usedBy": [
+        "tablekeeper"
+      ],
+      "lucide": "flag"
+    },
+    "scroll": {
+      "icon": "script",
+      "usedBy": [
+        "tablekeeper"
+      ],
+      "lucide": "scroll-text"
+    },
+    "skull": {
+      "icon": "skull",
+      "usedBy": [
+        "tablekeeper",
+        "a private game"
+      ],
+      "lucide": "skull"
+    },
+    "door-open": {
+      "icon": "door",
+      "usedBy": [
+        "tablekeeper"
+      ],
+      "lucide": "door-open"
+    },
+    "ghost": {
+      "icon": "ghost",
+      "usedBy": [
+        "tablekeeper"
+      ],
+      "lucide": "ghost"
+    },
+    "hourglass": {
+      "icon": "hourglass",
+      "usedBy": [
+        "tablekeeper",
+        "a private game"
+      ],
+      "lucide": "hourglass"
+    },
+    "dice": {
+      "icon": "dice",
+      "usedBy": [
+        "tablekeeper",
+        "a private game"
+      ],
+      "lucide": "dices"
+    },
+    "swords": {
+      "icon": "swords",
+      "usedBy": [
+        "tablekeeper"
+      ],
+      "lucide": "swords"
+    },
+    "circle": {
+      "icon": "circle",
+      "usedBy": [
+        "tablekeeper"
+      ],
+      "lucide": "circle"
+    },
+    "wrench": {
+      "icon": "tool",
+      "usedBy": [
+        "a private game"
+      ],
+      "lucide": "wrench"
+    },
+    "siren": {
+      "icon": "urgent",
+      "usedBy": [
+        "a private game"
+      ],
+      "lucide": "siren"
+    },
+    "rocket": {
+      "icon": "rocket",
+      "usedBy": [
+        "a private game"
+      ],
+      "lucide": "rocket"
+    },
+    "megaphone": {
+      "icon": "speakerphone",
+      "usedBy": [
+        "a private game"
+      ],
+      "lucide": "megaphone"
+    },
+    "package-open": {
+      "icon": "box",
+      "usedBy": [
+        "a private game"
+      ],
+      "lucide": "package-open"
+    },
+    "orbit": {
+      "icon": "orbit",
+      "usedBy": [
+        "a private game"
+      ],
+      "lucide": "orbit"
+    },
+    "landmark": {
+      "icon": "building-bank",
+      "usedBy": [
+        "a private game"
+      ],
+      "lucide": "landmark"
+    },
+    "gauge": {
+      "icon": "gauge",
+      "usedBy": [
+        "a private game"
+      ],
+      "lucide": "gauge"
+    },
+    "atom": {
+      "icon": "atom",
+      "usedBy": [
+        "a private game"
+      ],
+      "lucide": "atom"
+    }
+  }
+}

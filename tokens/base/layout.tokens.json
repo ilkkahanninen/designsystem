@@ -1,0 +1,78 @@
+{
+  "$description": "Window-width classes and layout spacing, adopted from Material Design 3 as our convention (owner decision 2026-12-12; P7.13, P7.14, [material3-layout-2026]). The compact class (under 600 px) is the base set; tokens/modes/width-*.tokens.json widen it.",
+  "breakpoint": {
+    "$type": "dimension",
+    "$description": "Smallest window width of each class, in px at the default text size (P7.13). These are not emitted as CSS: custom properties don't work in @media conditions. Write them in em, the px value divided by 16, so a user with large default text gets the narrower layout sooner: (min-width: 37.5em) for medium, 52.5em for expanded, 75em for large, 100em for extra-large. The build checks every width query.",
+    "medium": {
+      "$value": {
+        "value": 600,
+        "unit": "px"
+      },
+      "$extensions": {
+        "designsystem": {
+          "css": false
+        }
+      }
+    },
+    "expanded": {
+      "$value": {
+        "value": 840,
+        "unit": "px"
+      },
+      "$extensions": {
+        "designsystem": {
+          "css": false
+        }
+      }
+    },
+    "large": {
+      "$value": {
+        "value": 1200,
+        "unit": "px"
+      },
+      "$extensions": {
+        "designsystem": {
+          "css": false
+        }
+      }
+    },
+    "extra-large": {
+      "$value": {
+        "value": 1600,
+        "unit": "px"
+      },
+      "$extensions": {
+        "designsystem": {
+          "css": false
+        }
+      }
+    }
+  },
+  "layout": {
+    "$type": "dimension",
+    "margin": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "Space between the window's edges and its bars and panes: 16 px at compact, 24 px from medium. In px, so the frame doesn't grow with text (P7.14)."
+    },
+    "spacer": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Space between co-planar panes. Compact-density apps may put panes edge to edge with a divider instead (P7.14, P7.1)."
+    }
+  },
+  "pane": {
+    "$type": "dimension",
+    "width-fixed": {
+      "$value": {
+        "value": 22.5,
+        "unit": "rem"
+      },
+      "$description": "Width of a fixed pane, such as a list beside its detail or an inspector: 360 px at the default text size, 412 px from large. In rem, because panes hold text: with large text, panes widen and the em breakpoints switch to fewer panes sooner (P7.13, P7.14, P7.15)."
+    }
+  }
+}
