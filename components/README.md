@@ -97,6 +97,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 - Which icon stands for which concept: [`icons/README.md`](../icons/README.md).
 - `ds-icon--lg` is for an icon that stands alone (24 px).
 - A filled variant marks a state: use the sprite id `<name>-filled`.
+- `ds-icon--accent` is for the icon that stands for a kind of record, beside the record's name: a song, a person, a place. Every kind takes the app's one accent, and the shape tells the kinds apart (P13.5, P8.3). Icons in buttons, menus and navigation stay in the text colour.
 - An icon next to its label is `aria-hidden`. An icon without a label is an Icon button.
 
 ## Button
@@ -467,6 +468,14 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
 
 - **The page's heading and its own actions** share `ds-page__header`: the heading, or the form that holds a title field, then `ds-page__actions`. On a narrow page the actions go under the heading.
 - **A section of a page** is `ds-page__section` inside `ds-page`: its heading, then its content, close together. Sections sit further apart than a heading sits from its content, so each heading reads with what it heads (P7.1, P7.2).
+- **A section's own action,** such as Create, goes at the end of its heading's line: wrap the heading and the action in `ds-page__section-header` (P7.3). Every section then has the same two edges, and the page is one row shorter for each section.
+- **A page of several sections sits on one grid** (P7.16). See it in the [page screen](../docs/examples/page.html).
+  - `ds-page__split` holds `ds-page__main`, the column of wide content such as tables, and `ds-page__aside`, a column of short lists or other secondary sections.
+  - Up to the extra-large width class the parts follow each other in the order of the markup. From 1600 px the asides make a side column at the fixed pane width, on the trailing side (P7.8, P7.15).
+  - An aside before the main in the markup takes the top of the side column. An aside after it goes under that one. So what comes first in one column is also in the first window when the page is wide.
+  - Each column is its own stack: a short section leaves no hole beside a long one, and a section stays in its column as its content grows (P6.4).
+  - `ds-page__split--even` is for two parts of equal weight, such as two sections of text: side by side from 1600 px, one column below that.
+  - Forms stay in one column (P10.1).
 - **`ds-caption`** is secondary text in the caption size: a note under a table, the legal lines at the foot of a page.
 - **`ds-scroll`** is a region for content wider than the page, such as a map or a diagram. Draw it at its own size, so its labels keep theirs (P8.5), and let the region scroll. Give it `role="region"`, a name and `tabindex="0"`, as a table’s region has, so the keyboard can scroll it (P1.4, P1.6).
 - **The navigation is optional.** A shell without it, such as a sign-in page, is the header, the content and the status line.
@@ -500,6 +509,34 @@ Where the page sits, as links back up. It goes first in the page's content, abov
 - **Leave out the app's own name.** The shell's title already leads home.
 - **The separators are drawn,** so a screen reader hears a list of links.
 - Each link is a full 24 px target (P5.1).
+
+## Sheet and Terms
+
+<!-- example: sheet -->
+
+```html
+<div class="ds-sheet">
+  <section class="ds-sheet__row" aria-labelledby="pad">
+    <div class="ds-sheet__label"><h3 id="pad">Glass pad</h3><p class="ds-caption">8 voices</p></div>
+    <div class="ds-sheet__body">
+      <dl class="ds-terms">
+        <dt>Waveform</dt><dd>Sine and triangle</dd>
+        <dt>Used in</dt><dd><ul><li><a href="/songs/1">Night drive</a></li></ul></dd>
+      </dl>
+    </div>
+  </section>
+</div>
+```
+
+For text to read and look things up in: a rule book's entries, a record's facts, settings with their explanations.
+
+- **A sheet is rows under rules.** Each row's name sits in a narrow column and its content beside it, so the names make one edge to scan down and every content starts at another (P7.2, P13.1). No row is a box (P13.14).
+- **The name goes above its content** when the sheet is narrower than 600 px, wherever the sheet sits: a page, a pane or half a page.
+- **The content keeps the measure** (P8.6).
+- **`ds-terms`** is a description list with each term beside what it describes. The term is muted, so the description leads. A list inside a description is plain lines.
+- **Two sheets side by side** go in `ds-page__split--even`.
+
+The layout is a convention from reference books and settings pages. [hornof-2001] supports labelled groups, and no source in the research map tests this layout.
 
 ## Panes
 
@@ -857,7 +894,14 @@ Designed around four tasks: find, compare, open or edit one row, and act on reco
 - **A filter that hides rows says so** above the table, with the way to clear it beside it (P7.10).
 - **Sorting, filtering and paging belong to whoever holds the data:** the server, or the app's own state. The header's link or button asks for the order, and `aria-sort` with an arrow shows it.
 - **Numbers end at the same edge, in tabular figures** (`ds-table__num`), so digits line up for comparing.
-- **A table fills its pane.** `ds-table--fit` makes a table of a few short columns as wide as they need on a wide page, so the cells of a row stay close enough to read as one row (P7.1). In a tool's pane a table still fills the pane: the name sits at the start, the numbers at the end, and the row rules tie them.
+- **A table fills its pane.** In a tool's pane the name sits at the start, the numbers at the end, and the row rules tie them.
+- **Tables one under another on a page share one grid** (`ds-table--lead`, P7.16):
+  - Each table fills its column, so all of them start and end at the same two edges.
+  - The first column, the row's name, has the same width in every table. The other columns are as wide as their content, so the data stays close to the names (P7.1).
+  - The row rules run on to the table's edge.
+  - In `ds-page__aside` the name takes the room and wraps when it has to.
+- **A table of one column is a list** (`ds-table--list`): its section's heading names it, so the column's header is kept for screen readers and hidden from view (P9.14).
+- **`ds-table--fit`** makes a single table of a few short columns as wide as they need. Use it for a table that stands alone in running text. Tables that follow each other take `ds-table--lead`: tables of different widths give a page a ragged edge.
 - **A row is one line.** A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). `ds-table--wrap` is for tables of longer text: its cells wrap and align to the top. `ds-table--flush` drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.
 - **Selection** (`table.js`):
   - A checkbox in each row selects it. Shift and a press selects a range. The header's checkbox selects every row, and shows a dash when only some are.

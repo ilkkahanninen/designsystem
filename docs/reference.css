@@ -78,7 +78,8 @@ html { scroll-padding-block-start: calc(var(--ref-header-size, 4rem) + var(--ds-
   line-height: var(--ds-text-line-prose);
   max-inline-size: var(--ds-text-measure-prose);
 }
-.ref-part :is(ul, ol) { display: grid; gap: var(--ds-gap-related); padding-inline-start: var(--ds-space-24); }
+/* The reference's own lists. A list inside an example is the component's, and keeps the component's look. */
+.ref-part :is(ul, ol):not(.example *) { display: grid; gap: var(--ds-gap-related); padding-inline-start: var(--ds-space-24); }
 .ref-part li > :is(ul, ol, p, pre, .ds-table-scroll) { margin-block-start: var(--ds-gap-related); }
 .ref-part > h2 { padding-block-start: var(--ds-layout-spacer); border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider); }
 .ref-part > h3 { margin-block-start: var(--ds-gap-section); }

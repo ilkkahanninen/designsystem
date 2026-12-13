@@ -627,6 +627,82 @@ function checkSpacing(root, add) {
   }
 }
 
+// The box a table shows: a table wider than its scrolling region is seen as wide as the region.
+function seenBox(table) {
+  const r = table.getBoundingClientRect();
+  let left = r.left, right = r.right;
+  for (let el = table.parentElement; el && el !== document.documentElement; el = el.parentElement) {
+    if (!/^(auto|scroll|hidden|clip)$/.test(getComputedStyle(el).overflowX)) continue;
+    const b = el.getBoundingClientRect();
+    left = Math.max(left, b.left); right = Math.min(right, b.right);
+  }
+  return { left, right, top: r.top, bottom: r.bottom };
+}
+
+function checkEdges(root, add) {
+  // Tables that follow each other down a page start and end at the same edges (B16, P7.16). Tables count as
+  // following each other with no more than a heading and a line or two between them.
+  const NEAR = 200, SLACK = 8;
+  const tables = [...root.querySelectorAll("table")]
+    .filter((t) => !skipped(t) && shown(t) && t.rows.length > 0 && !t.closest("dialog, [popover], [role=dialog], [role=menu], td, th"))
+    .map((t) => ({ table: t, ...seenBox(t) }))
+    .filter((b) => b.right - b.left > 0)
+    .sort((a, b) => a.top - b.top);
+  const done = new Set();
+  for (const first of tables) {
+    if (done.has(first)) continue;
+    const run = [first];
+    for (const next of tables) {
+      const last = run.at(-1);
+      if (next === last || done.has(next) || run.includes(next)) continue;
+      if (Math.abs(next.left - first.left) <= 1 && next.top >= last.bottom && next.top - last.bottom <= NEAR) run.push(next);
+    }
+    for (const b of run) done.add(b);
+    if (run.length < 2) continue;
+    const widest = Math.max(...run.map((b) => b.right));
+    const edges = new Set(run.map((b) => Math.round(b.right)));
+    const short = run.filter((b) => widest - b.right > SLACK);
+    if (short.length === 0) continue;
+    add("edges", "B16", "P7.16", short[0].table, `${run.length} tables follow each other here and end at ${edges.size} different edges, from ${Math.round(Math.min(...run.map((b) => b.right)))} to ${Math.round(widest)} px: give them one width`);
+  }
+}
+
+function checkBalance(root, add) {
+  // An extra-large window whose page scrolls on while most of its width stays empty (D2, P7.16). What counts as
+  // content is what is drawn: the letters of a text, not its block, and a control, a picture, a rule or a fill.
+  // Below 1600 px a column of text or a form at its measure is about half the window, and the layout has no
+  // second column to offer (P7.13).
+  if (window.innerWidth < 1600) return;
+  const px = (v) => parseFloat(v) || 0;
+  const alphaOf = (css) => rgba(css)[3];
+  for (const area of root.querySelectorAll("main, [role=main]")) {
+    if (skipped(area) || !shown(area)) continue;
+    const box = area.getBoundingClientRect(), style = getComputedStyle(area);
+    const left = box.left + px(style.paddingLeft), right = box.right - px(style.paddingRight);
+    if (right - left < 600 || box.height <= window.innerHeight) continue; // a page that fits its window has nothing to put beside
+    let end = left;
+    const reach = (r) => { if (r.width > 0 && r.height > 0 && r.left < right) end = Math.max(end, Math.min(r.right, right)); };
+    const walker = document.createTreeWalker(area, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let node = walker.nextNode(); node && end < right - 1; node = walker.nextNode()) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        if (!node.data.trim() || !shown(node.parentElement) || skipped(node.parentElement) || node.parentElement.closest(".ds-visually-hidden, [hidden]")) continue;
+        range.selectNodeContents(node);
+        for (const r of range.getClientRects()) reach(r);
+        continue;
+      }
+      if (!shown(node) || skipped(node)) continue;
+      const s = getComputedStyle(node);
+      const drawn = node.matches("img, svg, canvas, video, input:not([type=hidden]), select, textarea, button, progress, meter, hr") ||
+        alphaOf(s.backgroundColor) > 0 ||
+        ["Top", "Bottom"].some((side) => px(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== "none" && alphaOf(s[`border${side}Color`]) > 0);
+      if (drawn) reach(node.getBoundingClientRect());
+    }
+    const filled = (end - left) / (right - left);
+    if (filled < 0.5) add("balance", "D2", "P7.16", area, `the page is ${Math.round(box.height)} px tall, and what it shows ends at ${Math.round(filled * 100)}% of the main area's ${Math.round(right - left)} px: use the width, with a side column or two columns, or the page stays long and lopsided`);
+  }
+}
+
 function checkEffects(root, add) {
   // Nothing moves at rest (H3): an animation that never ends, outside a process in flight.
   for (const animation of document.getAnimations?.() ?? []) {
@@ -719,7 +795,7 @@ function checkHierarchy(root, add, { views = "" } = {}) {
   }
 }
 
-const RUN = { layers: checkLayers, icons: checkIcons, hierarchy: checkHierarchy, spacing: checkSpacing, loaded: checkLoaded, grid: checkGrid, boxes: checkBoxes, copy: checkCopy, contrast: checkContrast, tokens: checkTokens, components: checkComponents, targets: checkTargets, overflow: checkOverflow, names: checkNames, type: checkType, effects: checkEffects };
+const RUN = { edges: checkEdges, balance: checkBalance, layers: checkLayers, icons: checkIcons, hierarchy: checkHierarchy, spacing: checkSpacing, loaded: checkLoaded, grid: checkGrid, boxes: checkBoxes, copy: checkCopy, contrast: checkContrast, tokens: checkTokens, components: checkComponents, targets: checkTargets, overflow: checkOverflow, names: checkNames, type: checkType, effects: checkEffects };
 
 /**
  * Audits the page as it is drawn now. Run it once the page has finished loading its fonts and data,

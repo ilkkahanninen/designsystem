@@ -28,6 +28,11 @@
     block-size: var(--ds-icon-size-lg);
   }
 
+  /* An icon that stands for a kind of record, beside the record's name: in the app's accent, one hue for every
+     kind. The shape tells the kinds apart, not the colour (P13.5, P8.3). In a muted row it is muted too. */
+  .ds-icon--accent { color: var(--ds-color-accent-fg); }
+  .ds-table__row--muted .ds-icon--accent { color: inherit; }
+
   /* A filled variant pasted inline. From the sprite, use the id "<name>-filled" instead. */
   .ds-icon--filled {
     fill: currentColor;

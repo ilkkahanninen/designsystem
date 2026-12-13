@@ -93,6 +93,52 @@
      to read as one row (P7.1). The columns get more room between them in return. */
   .ds-table--fit { inline-size: auto; }
   .ds-table--fit :is(th, td):not(:last-child) { padding-inline-end: var(--ds-space-32); }
+  /* Tables one under another on a page: each fills its column, so they share both edges. The first column, the
+     row's name, has one width in all of them, and the other columns are as wide as their content, so the data
+     stays close to the names. An empty cell after the last column takes what is left and carries the row's rule
+     to the table's edge (P7.16). */
+  .ds-table--lead tr:not(.ds-table__row--child) > :first-child:not(:last-child) {
+    inline-size: 14rem;
+    min-inline-size: 14rem;
+  }
+  .ds-table--lead :is(th, td):not(:first-child) { padding-inline-end: var(--ds-space-24); }
+  .ds-table--lead tr::after {
+    content: "";
+    display: table-cell;
+    inline-size: 100%;
+    border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+  }
+  .ds-table--lead > thead tr::after {
+    position: sticky;
+    inset-block-start: 0;
+    background: var(--_bg);
+    border-block-end-color: var(--ds-color-border-control);
+  }
+  @media (min-width: 75em) {
+    .ds-table--lead tr:not(.ds-table__row--child) > :first-child:not(:last-child) {
+      inline-size: 19rem;
+      min-inline-size: 19rem;
+    }
+  }
+  /* In a page's side column a list is narrow: the name takes what is left, a long name wraps, and a second
+     column ends at the list's edge. */
+  .ds-page__aside .ds-table--lead tr::after { content: none; }
+  .ds-page__aside .ds-table--lead tr > :first-child {
+    inline-size: 100%;
+    min-inline-size: 0;
+    white-space: normal;
+  }
+  .ds-page__aside .ds-table--lead :is(th, td):last-child:not(:first-child) { padding-inline-end: var(--ds-pad-cell-inline); }
+  /* A table of one column is a list, and its section's heading names it: the column's header is kept for
+     screen readers and hidden from view (P9.14). A rule starts the list in its place. */
+  .ds-table--list > thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ds-table--list > tbody > tr:first-child > * { border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-control); }
   .ds-table--flush :is(th, td):first-child { padding-inline-start: 0; }
   .ds-table--flush :is(th, td):last-child { padding-inline-end: 0; }
   .ds-table > caption {

@@ -526,6 +526,24 @@ export async function runTests({ state, $ }) {
     region.remove();
   }
 
+  // Sheet and Terms: a row's name beside its content when the sheet has the room, above it when not.
+  {
+    const sheet = document.getElementById("x-sheet");
+    const rows = [...sheet.querySelectorAll(".ds-sheet__row")];
+    const beside = sheet.getBoundingClientRect().width >= 600;
+    const top = (el) => el.getBoundingClientRect().top, left = (el) => el.getBoundingClientRect().left;
+    const label = (r) => r.querySelector(".ds-sheet__label"), body = (r) => r.querySelector(".ds-sheet__body");
+    check(beside ? "a sheet's row has its name beside its content" : "a narrow sheet's row has its name above its content",
+      rows.every((r) => beside ? left(body(r)) > left(label(r)) && Math.abs(top(body(r)) - top(label(r))) <= 1 : top(body(r)) > top(label(r)) && Math.abs(left(body(r)) - left(label(r))) <= 1));
+    check("each row of a sheet starts with one rule and is no box", rows.every((r) => px(r, "borderTopWidth") === 1 && px(r, "borderLeftWidth") === 0 && px(r, "borderTopLeftRadius") === 0 && getComputedStyle(r).backgroundColor === "rgba(0, 0, 0, 0)"));
+    const terms = [...sheet.querySelectorAll(".ds-terms > dt")];
+    check("a term sits beside its description and is quieter", terms.every((dt) => left(dt.nextElementSibling) > left(dt) && Math.abs(top(dt) - top(dt.nextElementSibling)) <= 1 && getComputedStyle(dt).color !== getComputedStyle(dt.nextElementSibling).color));
+    const accent = document.querySelector("#x-icon-accent .ds-icon");
+    const probe = document.createElement("span"); probe.style.color = "var(--ds-color-accent-fg)"; document.body.append(probe);
+    check("an icon for a kind of record takes the accent", getComputedStyle(accent).color === getComputedStyle(probe).color && getComputedStyle(accent).color !== getComputedStyle(accent.parentElement).color, getComputedStyle(accent).color);
+    probe.remove();
+  }
+
   // Restraint (P13.14)
   const found = restraint();
   check("no box sits inside another box", found.nested.length === 0, found.nested.slice(0, 3).join(", "));

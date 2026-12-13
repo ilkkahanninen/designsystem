@@ -62,6 +62,7 @@ These were decided by the system's owner on 2026-12-12. They are settled choices
 | Typefaces | Body and UI text: Fira Sans, a humanist sans, self-hosted, in every app, web and native. Headings of 20 px and up: Barlow, a squarish grotesque, for structure and identity. All candidates were measured against written criteria ([`tokens/typefaces.md`](tokens/typefaces.md)). Fira Sans was preferred, in context, over Noto Sans, which also passed. The system UI face, the first choice for native apps, missed the criteria on macOS. | P8.7, P12.2 |
 | Neutral greys | Tinted with each app's accent hue, so every app looks coherent and slightly distinct. The tint is strong enough to read as a slate, not a grey. | P12.2, P8.13 |
 | Palette | Azure is the default accent. Colours are friendly, not corporate: slate greys, clear tints and a bright sky blue, modelled on the Pico CSS palette (2026-12-13). The contrast floors are unchanged. | P12.2, P13.5, P8.1 |
+| Pages of sections | One grid for a page's tables, each section's action beside its heading, short lists in a side column from 1600 px, and text as a sheet, two side by side from 1600 px. Icons for kinds of records take the accent. No hue for each kind and no counts beside headings (2026-12-13, chosen from Tablekeeper's pages with a full campaign). | P7.16, P13.5 |
 | Visual quality | A thirteenth principle for looks: beauty through order and finish, backed by the [aesthetics research](research/topics/visual-aesthetics.md). Visual appeal is measured with VisAWI-S, with a target mean of 4.5 out of 7. | P13 |
 
 ## P1. Accessible by construction
@@ -332,6 +333,17 @@ Protective friction (P2.6) isn't obstruction: it serves the user's interest, not
     - Below that, it moves under the main content or into a bottom sheet.
 
   [material3-layout-2026] [cowan-2001]
+- **P7.16 Should.** A page of several sections sits on one grid:
+  - **Shared edges.** Blocks that follow each other start and end at the same edges. Tables down a page are all as wide as their column, and the column that names the row has one width in every table. A different width for every table gives the page a ragged edge, which reads as disorder. [vangeert-2020] [miniukovich-2014] [altaboli-2011]
+  - **Data near its name.** Inside a table the columns are as wide as their content and sit beside the names. Don't spread a few short columns over a wide page (P7.1).
+  - **No half-empty window.** When the content of a long page fills less than half the width of an extra-large window, use the width: put short lists in a side column, or two sections of text side by side. Don't shrink content to make white space. [coursaris-2012] [fessenden-2018]
+  - **The side column is secondary.** It sits on the trailing side at the fixed pane width, and holds short lists and other secondary sections, never the page's main content, an error or the only copy of a status (P7.8, P7.15). [buscher-2009]
+  - **Places stay put.** A section belongs to one column and keeps its place as its content grows. Don't balance columns by moving sections (P6.4). [halverson-2011]
+  - **The markup's order is the reading order.** One column shows the sections in that order. Columns never reorder what a screen reader or the Tab key meets. [lazar-2007]
+  - **Every section keeps its heading,** with its own action at the end of the heading's line (P7.2, P7.3). [hornof-2001]
+  - **Text keeps the measure, and forms keep one column** (P8.6, P10.1).
+
+  The sources support order, balance and a window that is not half empty. None of them tests a side column or two columns as such (gap #26).
 
 *Open:* how dense experts want it (gap #3); one primary action per panel in multi-panel tools (gap #13). The width classes and pane rules are convention, not evidence ([Material 3 review](research/material3-layout.md)).
 
@@ -536,7 +548,7 @@ Protective friction (P2.6) isn't obstruction: it serves the user's interest, not
 - Looks don't rescue poor usability. After real use, a hard-to-use interface is also rated less beautiful [hamborg-2014] [tuch-2012-aesthetics]. That is why aesthetics comes last in the conflict order. Most of the time the two point the same way.
 
 **Rules**
-- **P13.1 Should.** Order first. Put visual effort into alignment to one grid, consistent spacing steps, balanced frames and a clear reading sequence. On work screens, prefer classical treatments (clean, clear, orderly) to expressive ones. Expressive touches belong on marketing pages, empty states and onboarding. [lavie-2004] [moshagen-2010] [seckler-2015] [altaboli-2011] [reber-2004]
+- **P13.1 Should.** Order first. Put visual effort into alignment to one grid, consistent spacing steps, balanced frames and a clear reading sequence. P7.16 says how for a page of several sections. On work screens, prefer classical treatments (clean, clear, orderly) to expressive ones. Expressive touches belong on marketing pages, empty states and onboarding. [lavie-2004] [moshagen-2010] [seckler-2015] [altaboli-2011] [reber-2004]
 - **P13.2 Should.** Cut noise, not content. On dense screens, remove low-level visual noise first:
   - stacked borders, or gridlines plus stripes plus fills together
   - decorative icons and ornaments
@@ -559,6 +571,7 @@ Protective friction (P2.6) isn't obstruction: it serves the user's interest, not
   - Large surfaces stay light and low in chroma. Saturated colour goes on small key elements: the primary action, the selection, focus and status.
   - Combine colours by shared hue with clear lightness steps, not complementary hues over large areas.
   - Keep accents clear of olive, brown and chartreuse tones.
+  - An icon that stands for a kind of record, beside the record's name, may take the accent. Every kind takes the same one accent, and the shape tells the kinds apart, never the hue (P8.3, P13.2). Colour was the one lever that raised variety without lowering unity in [post-2017].
 
   [palmer-2010] [schloss-2011] [ou-2018] [valdez-1994] [wilms-2018] [cyr-2010]
 - **P13.6 Should.** Finish the typography:

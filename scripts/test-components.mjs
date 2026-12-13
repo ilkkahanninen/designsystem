@@ -33,6 +33,9 @@ const RUNS = [
       ["section=songs", "section=songs&song=3", "section=samples"].map((screen) => [`examples/layout.html?test=1&shell=${shell}&${screen}`, width, 800]),
     ),
   ),
+  ...[500, 900, 1300, 1700].flatMap((width) => ["overview", "sheet"].map((view) => [`examples/page.html?test=1&view=${view}`, width, 800])),
+  ["examples/page.html?test=1&view=overview&theme=dark&density=compact", 1700, 800],
+  ["examples/page.html?test=1&view=overview", 2560, 1200],
   ["examples/tools.html?test=1", 1300, 800],
   ["examples/tools.html?test=1", 1300, 460],
   ["examples/tools.html?test=1", 900, 700],
@@ -42,6 +45,7 @@ const RUNS = [
   ["examples/tools.html?test=1&theme=dark&density=comfortable", 1700, 900],
   // The audit itself: a page of planted faults, and a page without the design system.
   ["../audit/faults.html?test=1", 1300, 800],
+  ["../audit/faults.html?test=1", 1700, 800],
   ["../audit/unstyled.html?test=1", 800, 600],
 ].filter(([page]) => page.includes(filter));
 

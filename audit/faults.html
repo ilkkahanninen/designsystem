@@ -53,6 +53,7 @@
   .planted-scroller { inline-size: var(--ds-space-64); overflow: auto; white-space: nowrap; }
   .planted-tiny { font-size: calc(var(--ds-text-size-caption) * 0.8); line-height: var(--ds-text-line-caption); }
   .planted-unmeasured { max-inline-size: none; }
+  .planted-empty { display: grid; align-content: space-between; inline-size: 56rem; max-inline-size: none; min-block-size: 150vh; }
   /* effects: motion at rest and a gradient */
   @keyframes planted-pulse { 50% { outline-offset: var(--ds-space-2); } }
   .planted-pulse { animation: planted-pulse 1s infinite; }
@@ -254,6 +255,30 @@
   <p>This paragraph runs the whole width of a wide window, which makes each line far longer than the eye can follow back to the start of the next one, so it is reported as soon as the window is wide enough for the line to pass eighty characters.</p>
 </section>
 
+<section data-expect="edges B16">
+  <h2>Tables of different widths, one after another</h2>
+  <table class="ds-table ds-table--fit"><thead><tr><th scope="col">Name</th><th scope="col">Date</th></tr></thead><tbody><tr><th scope="row">Rough mix</th><td>2026-11-02</td></tr></tbody></table>
+  <h3>Samples</h3>
+  <table class="ds-table ds-table--fit"><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Used in</th></tr></thead><tbody><tr><th scope="row">Rain on a tin roof</th><td>Field recording</td><td>Low tide, Harbour lights</td></tr></tbody></table>
+</section>
+
+<section data-expect="none">
+  <h2>Tables of one width, one after another</h2>
+  <table class="ds-table ds-table--lead"><thead><tr><th scope="col">Name</th><th scope="col">Date</th></tr></thead><tbody><tr><th scope="row">Rough mix</th><td>2026-11-02</td></tr></tbody></table>
+  <h3>Samples, on the same grid</h3>
+  <table class="ds-table ds-table--lead"><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Used in</th></tr></thead><tbody><tr><th scope="row">Rain on a tin roof</th><td>Field recording</td><td>Low tide, Harbour lights</td></tr></tbody></table>
+</section>
+
+<section data-expect="balance D2" data-from="1600">
+  <h2>A long page that leaves most of a wide window empty</h2>
+  <div role="main" class="planted-empty"><p>Twelve short lines down the left edge.</p><p>The rest of the window stays empty.</p><p class="planted-empty__end">The last line, a window and a half down.</p></div>
+</section>
+
+<section data-expect="none">
+  <h2>A long page that uses its width</h2>
+  <div role="main" class="planted-empty"><p>Short lines down the left edge.</p><hr><p class="planted-empty__end">A rule runs the whole width and ties them to it.</p></div>
+</section>
+
 <section data-expect="effects H3">
   <h2>Motion at rest</h2>
   <p class="planted-pulse">Pulsing for no reason.</p>
@@ -303,7 +328,8 @@ if (new URLSearchParams(location.search).has("test")) {
     }
     for (const section of document.querySelectorAll("section[data-expect]")) {
       const title = section.querySelector("h2").textContent;
-      const expect = section.dataset.expect;
+      // A fault that only shows in a wide window is expected from that width on.
+      const expect = innerWidth < Number(section.dataset.from ?? 0) ? "none" : section.dataset.expect;
       const inside = result.findings.filter((f) => !claimed.has(f) && f.node instanceof Element && f.node !== document.documentElement && section.contains(f.node));
       if (expect === "none") { check(`"${title}": nothing is reported`, inside.length === 0, inside.map((f) => `${f.check} ${f.message}`).join(" | ")); continue; }
       const [checkName, id, ...rest] = expect.split(" ");

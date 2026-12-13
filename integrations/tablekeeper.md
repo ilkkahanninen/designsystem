@@ -166,18 +166,44 @@ With every page on the new layout, the old one went: its layout template, styles
 | Find | The route had two answers, one for the old header and one for the palette | App decision | One answer: plain links |
 | The app's own notes | Its UI rules described the old buttons, menus and icons | App decision | Rewritten to point here: the principles, the components' rules and the checklist are the app's UI rules |
 
+#### 7. After the move: balance and liveliness, judged on a full campaign
+
+With every page moved, the owner looked at the app and found two things the audit and the screenshots had passed: the campaign page was lopsided, with small tables down its left edge, and the Inspiration view was plain. Both were judged until then on a campaign with one row in each table.
+
+The ideas were checked against the research map first, then built as variants on a campaign of 89 pages and shown side by side at 900, 1300 and 1700 px. The owner chose from the pictures. Nothing in the research tests two columns as such. It supports order, balance and a window that is not half empty.
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| Campaign page | Eleven tables, each as wide as its own content, ended at eleven edges. `ds-table--fit`, added in slice 2 for one short table, was the wrong tool for tables that follow each other | Fault | `ds-table--lead`: each table fills its column, the name column has one width in all of them, and the other columns stay beside the names. Rule P7.16 |
+| Campaign page | The audit passed the ragged edges | Audit gap | The `edges` check (B16), with a planted fault. Run on the pages as they were, it reported all ten campaign screens |
+| Inspiration, home | A long page left more than half of a wide window empty, and the audit passed it | Audit gap | The `balance` check (D2), from 1600 px, with a planted fault. Run on the pages as they were, it reported Inspiration, and the home page once that was captured at 1700 px |
+| The visual tests | One row in each table, and no window wider than 1300 px | Test | A full campaign as a second fixture, and screens at 900, 1300 and 1700 px for the pages with tables |
+| Campaign page | Create sat under each table, a row of its own for every section | Gap | `ds-page__section-header`: the action at the end of the heading's line |
+| Campaign page | A wide window had no use for its width | Gap | `ds-page__split`: short lists in a side column from 1600 px. Sessions, Factions and Facts go there |
+| Campaign page | Two equal columns, the owner's first idea, were tried: half the tables did not fit half a window, so their cells wrapped to two and three lines | Owner decision | Not used. A main column and a side column keep every row on one line |
+| Campaign page | A table of one column showed a Name header under a heading that already named it | Gap | `ds-table--list`: the header is kept for screen readers and hidden from view |
+| Campaign page | In my first build the last column took the spare width, so a number sat 500 px from its row | Fault | An empty cell after the last column takes the spare width and carries the row's rule |
+| Campaign page | In one column, Factions now comes after the wide tables, with Facts | App decision | A section belongs to one column at every width, so the order in one column is the markup's |
+| Inspiration | Headings and bullet lists down the left edge, with nothing to set one calling off from the next | Gap | Sheet and Terms: a row under a rule for each calling and class, its name in a narrow column, beats and fallouts as labelled lines. Two sheets side by side from 1600 px (`ds-page__split--even`) |
+| Every page with a type icon | Pages of names and text had no colour but the links | Owner decision | `ds-icon--accent` for the icon of a kind of record. One accent for every kind. A hue for each kind was shown and not chosen, and so were counts beside headings |
+| Home | With the new check it was reported at 1700 px: a list and two forms in the left third | Fault | The list on the grid, and the two forms as a side column when there are campaigns to list |
+| The full fixture | The audit read straight apostrophes in the campaign's own names as the interface's copy | App decision | The fixture is ours, so it has real apostrophes. A user's text will not. See Left open |
+| Inspiration | A game's class text says "unleash", which the copy check reads as marketing voice | App decision | An exception for the game's rule texts, with its reason |
+| Reference page | Its own list style reached into an example and indented the list in a sheet | Fault | The reference's list style stops at an example |
+
 ## What the design system gained
 
-From the six slices, by kind. The findings above say where each came from.
+From the seven slices, by kind. The findings above say where each came from.
 
-- **Page structure:** `ds-page` and its sections, a page header with actions, a breadcrumb, caption text, a table as wide as its content, muted and child table rows, list rows with an action and group names, `ds-scroll` for content wider than the page.
+- **Page structure:** `ds-page` and its sections, a page header with actions, a breadcrumb, caption text, a table as wide as its content, tables that share a page's grid, a list of one column, a section's action beside its heading, a side column for short lists, a sheet of rows with terms, muted and child table rows, list rows with an action and group names, `ds-scroll` for content wider than the page.
 - **Forms:** an error with no field in the error summary, a file input, a title field in the heading's type, text areas that grow, one line that wraps, a button beside a field, fields side by side under one legend.
 - **Saving without a button:** autosave with the saved field marked and the status line told, a refusal that keeps the field marked and says why, and a Save button that shows when scripts are off.
 - **Editing text:** edit in place for long texts, and completion from the server on a typed marker.
 - **Finding:** results from a server in the command palette, in an order that keeps commands from burying pages.
 - **Menus:** an item that posts a form, and a menu that opens before the script loads.
-- **Icons:** `map` and `filter`.
-- **Audit checks,** each with a planted fault: blocks that touch, more than one primary button, an icon the sprite doesn't have, a label broken inside a word, a sticky header drawn over a fixed bar, a value cut off by its box, labels in a drawing under the caption size, a scrolling region the keyboard can't reach, and an autosave form with no button.
+- **Icons:** `map` and `filter`, and the accent for the icon of a kind of record.
+- **Rules:** P7.16, a page of several sections on one grid.
+- **Audit checks,** each with a planted fault: blocks that touch, more than one primary button, an icon the sprite doesn't have, a label broken inside a word, a sticky header drawn over a fixed bar, a value cut off by its box, labels in a drawing under the caption size, a scrolling region the keyboard can't reach, an autosave form with no button, tables that end at different edges, and a long page that leaves a wide window half empty.
 - **Audit false alarms fixed:** © read as an emoji, links measured against an open dialog or a fixed bar, text hidden for screen readers measured as small type, and the user's own text read as the interface's copy.
 
 ## Left open
@@ -189,5 +215,8 @@ From the six slices, by kind. The findings above say where each came from.
 | The link search | The number of results is not announced |
 | A debrief row saved with scripts off | Lands on the character's page, not back on the session |
 | Dark theme | The app has no setting for it. Only light was audited |
+| The side column's place in the reading order | Sessions comes before the wide tables in the markup, so it is first in one column. In an extra-large window the Tab key therefore starts in the side column, goes to the main column and returns. No one has tried it with a keyboard or a screen reader |
+| A user's own straight quotes | The audit reads them as the interface's copy when they are in a fixture. It has no way to tell whose text a name is |
+| Forms pages past 1300 px | Only the home page, the tables list and the full campaign's pages are captured at 1700 px |
 | Controls no test exercises | Random, Duplicate, linking and unlinking, slots, checklists and the debrief's controls |
 | By a person | No one has used the moved app with a screen reader or on a touch device |

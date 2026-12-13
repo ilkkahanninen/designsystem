@@ -12,19 +12,21 @@ The rules of the loop are in the main [README](../README.md#integrating-into-an-
 
 ## What to expect
 
-Tablekeeper had about 30 templates. Moving it took six slices and logged 89 findings:
+Tablekeeper had about 30 templates. Moving it took six slices, and a seventh after the owner had looked at the result. Together they logged 105 findings:
 
 | Kind | Count | What it means |
 |---|---|---|
-| Gap | 24 | The system lacked a component, variant, icon or rule |
-| Fault | 16 | The system had something wrong |
-| Audit gap | 8 | A fault the eye found and a script could have. Each became a check |
+| Gap | 28 | The system lacked a component, variant, icon or rule |
+| Fault | 20 | The system had something wrong |
+| Audit gap | 10 | A fault the eye found and a script could have. Each became a check |
 | Audit fault | 5 | A false alarm. Each was fixed in the audit |
-| App decision | 27 | Settled in the app: wording, order, what a route answers |
+| App decision | 30 | Settled in the app: wording, order, what a route answers |
 
 The first run of the visual tests, before any screen had moved, reported 22,870 findings on 35 screens. That number is the old stylesheet, not the work: it falls to nothing a slice at a time.
 
-Most gaps came from the two busiest pages. Plan for the design system to change in every slice but the last.
+Most gaps came from the two busiest pages. Plan for the design system to change in every slice but the clean-up.
+
+**Plan for a slice after the move.** The owner's first look at the moved app found what no check had: pages that passed every rule and still looked lopsided or plain. Those findings changed the rules, not only the app. Show the moved app early, with real content in it.
 
 ## The steps
 
@@ -47,8 +49,9 @@ Density, accent and theme, as the main README lists them. Also two things that s
 A browser test opens every screen and runs [`audit/audit.js`](../audit/audit.js) on it.
 
 - **A real server and fixed content.** The same campaigns, records and users on every run, so a finding means the page changed.
+- **As much content as real use has.** Tablekeeper's first fixture had one row in each table. Every page passed, and the owner then found the campaign page lopsided with a real campaign in it. Add a full fixture from the start: ten or more rows in each list, real-length names.
 - **Every state that matters is a screen:** a refused form, an open menu, a dialog, an empty list, a saved field, a search with results.
-- **One width in each width class the app supports.** Tablekeeper used 500, 900 and 1300 px.
+- **One width in each width class the app supports.** Tablekeeper used 500, 900 and 1300 px, and added 1700 px for its fullest pages later. Include the extra-large class from the start: it is where a page shows whether it uses its width.
 - **Report only, then enforced.** Every screen starts as report only, so the first run shows the whole distance. A screen is enforced when its page has moved. The work is done when none is left.
 - **A way to run one screen.** A full run takes minutes, and most fixes concern one screen.
 - **Exceptions carry their reasons.** The user's own text and quoted content are not the interface's copy. Pass them to the audit by selector, each with why.
@@ -114,6 +117,8 @@ These came from looking at screenshots. Most are now checks. The kinds are worth
 | Place names 6 px tall on a map fitted to a narrow window | A check |
 | Twelve commands listed above the page the user typed the name of | An order in the palette, with a test |
 | A table of two short columns stretched across 1,250 px | For the eye. A check fired on tool screens that are right as they are |
+| Eleven tables down a page, each as wide as its own content | A check, and a table that shares the page's grid. The owner saw it, with a full campaign. The audit and I had passed it on one row |
+| A long page that leaves more than half of a wide window empty | A check, and a side column for short lists |
 | A side pane under the content at full width, each button 700 px from its name | A width in the component |
 | A title box running across the whole page | A width in the component |
 | A group's name as close to the group above as to its own | For the eye |

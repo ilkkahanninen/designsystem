@@ -1,12 +1,18 @@
 # Example screens
 
-Two small apps built only from the components. Each runs in a frame here and can be opened in its own window, where it follows the window's width.
+Three small screens built only from the components. Each runs in a frame here and can be opened in its own window, where it follows the window's width.
 
 ## Layout screen
 
 The app shell, panes, a splitter, list-detail and a supporting pane, as a page or as a tool.
 
 <!-- screen: layout -->
+
+## Page screen
+
+A page of several sections on one grid: tables that share their edges, each section's action beside its heading, a side column of short lists in a wide window, and a sheet of text. Open it in its own window and widen it past 1600 px to see the side column.
+
+<!-- screen: page -->
 
 ## Tool screen
 

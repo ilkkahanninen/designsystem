@@ -16,10 +16,12 @@ Review rendered screens, never markup alone. Capture each screen at twice the di
 |---|---|
 | Theme | light, dark |
 | Density | the app's own, since an app has one (P7.12). Both, when the thing under review is a shared component. |
-| Window width | one per width class the app supports: about 500, 700, 900, 1300 and 1700 px |
+| Window width | one per width class the app supports: about 500, 700, 900, 1300 and 1700 px. The extra-large one is easy to forget, and it is where a page shows whether it uses its width. |
 | State | empty, loading, filled, long content, error, one item selected, focus on a control, each menu, dialog and tooltip open |
 
 The filled state uses real content: the longest name, the largest number, a translated label. Placeholder text hides most faults.
+
+Use a realistic amount of it too: a list with the ten or fifty rows it will have, not one. Balance, a page's length and whether tables line up can't be judged on a page with one row in each table.
 
 ### 2. Go through the sections in order
 
@@ -56,7 +58,7 @@ B3  tools screen, dark, 1300 px
 - [ ] **A5 Script.** The copy passes: `node scripts/check-copy.mjs <file.html>` (P9.13, P9.15, P13.6).
 - [ ] **A6 Script.** The components' own tests pass, when a component was changed: `node scripts/test-components.mjs`.
 - [ ] **A7 Measure.** The page loads the whole component stylesheet. A control that looks unstyled, or a toolbar with no separators, usually means a missing file and not a design fault.
-- [ ] **A8 Script.** The page audit reports nothing: `audit()` from [`audit/audit.js`](../audit/audit.js), run on the rendered page at each width. It answers A3, A4, A7, F1, F2, K1 and L5 in full. It also catches the measurable part of C1, C4, C10, D4, D5, E10 (a word broken in the middle), G10, I1 (an icon that draws nothing), E1 to E4 (with the labels in a drawing, at their size on the screen), E6, E11, F11, G1, H3, H10, L3 and M4 (an autosave form with no Save button for a page without scripts), which still need a look for what a script can't judge. Under L5 it also reports a region that scrolls sideways out of the keyboard's reach. An exception needs a reason, and the result lists each one.
+- [ ] **A8 Script.** The page audit reports nothing: `audit()` from [`audit/audit.js`](../audit/audit.js), run on the rendered page at each width. It answers A3, A4, A7, B16, F1, F2, K1 and L5 in full. It also catches the measurable part of C1, C4, C10, D2 (a long page that leaves a wide window half empty), D4, D5, E10 (a word broken in the middle), G10, I1 (an icon that draws nothing), E1 to E4 (with the labels in a drawing, at their size on the screen), E6, E11, F11, G1, H3, H10, L3 and M4 (an autosave form with no Save button for a page without scripts), which still need a look for what a script can't judge. Under L5 it also reports a region that scrolls sideways out of the keyboard's reach. An exception needs a reason, and the result lists each one.
 
 ## B. Grid and alignment
 
@@ -76,6 +78,7 @@ P13.1: alignment to one grid, and a clear reading sequence.
 - [ ] **B12 Measure.** Table rows are one height, with or without a button, a checkbox or an editor in them.
 - [ ] **B13 Measure.** A rule, a border or a divider is one whole pixel wide or two, and sharp. A soft or doubled line means a box at a fraction of a pixel (A3) or two borders stacked (G5).
 - [ ] **B14 Measure.** Rules end where the content ends, or run the full width of the pane. A rule that stops a few pixels short of its neighbour is a fault.
+- [ ] **B16 Script.** Tables that follow each other down a page start and end at the same edges, and their first column is one width (`ds-table--lead`, P7.16). The audit reports tables that end at different edges.
 - [ ] **B15 Look.** The reading order is clear without thought: title, then the main content, then actions. Nothing pulls the eye first that should be read last.
 
 ## C. Spacing and grouping
@@ -99,7 +102,7 @@ P7.1: spacing inside a group is clearly smaller than spacing between groups. P12
 P13.1: balanced frames. P7.4: what must be found at a glance has one reserved feature. P13.14: the main workspace gets the most room.
 
 - [ ] **D1 Look.** The main workspace is the largest area on the screen. Navigation and supporting panes are clearly smaller.
-- [ ] **D2 Look.** The screen is not lopsided. Blur the capture or step back: the weight of text and controls is spread sensibly, and no corner is crowded while another is empty.
+- [ ] **D2 Look.** The screen is not lopsided. Blur the capture or step back: the weight of text and controls is spread sensibly, and no corner is crowded while another is empty. The measured part: in an extra-large window, from 1600 px, a page taller than the window shows something past the middle of its main area. A long page with a half-empty window puts short lists in a side column or two sections of text side by side (P7.16). The audit reports this part.
 - [ ] **D3 Look.** One thing leads. On the blurred capture one area stands out first, and it is the one the user came for.
 - [ ] **D4 Measure.** There is one primary button in a view, and no second control dressed as strongly.
 - [ ] **D5 Measure.** Heading levels are few and distinct: at most three sizes on a screen, each clearly different from the next in size or weight.
@@ -180,7 +183,7 @@ P13.3, P9.1, P9.4, and [`icons/README.md`](../icons/README.md).
 - [ ] **I3 Look.** Icons in one row have the same visual weight. One that looks bolder or smaller than its neighbours is from another set or at another size.
 - [ ] **I4 Measure.** An icon in a line of text sits a whole number of pixels below the baseline and does not make its line taller.
 - [ ] **I5 Measure.** One concept has one icon across the app, and one icon has one meaning.
-- [ ] **I6 Measure.** An icon takes the text colour of its label. A coloured icon carries a status.
+- [ ] **I6 Measure.** An icon takes the text colour of its label. A coloured icon carries a status, with one exception: the icon for a kind of record beside the record's name may take the accent (`ds-icon--accent`). Every kind takes the same accent (P13.5).
 
 ## J. States
 
@@ -217,7 +220,7 @@ Repeat B, C, F and J on each capture from “How to use it”. These checks are 
 - [ ] **L3 Measure.** Compact density stays on the grid: A3 passes, B5 holds for the 24 px control, and every target is still at least 24 px (P5.1).
 - [ ] **L4 Measure.** The layout changes only at the breakpoints: 600, 840, 1200 and 1600 px (P7.13). Resize slowly between them and nothing jumps anywhere else.
 - [ ] **L5 Measure.** Nothing overflows the window sideways at any width, and no text is cut by a pane's edge.
-- [ ] **L6 Look.** At each width class the screen looks designed for that width: no stretched form on a wide window, no squeezed table on a narrow one. A table of a few short columns on a wide page is as wide as its content (`ds-table--fit`), not stretched until the cells of a row drift apart.
+- [ ] **L6 Look.** At each width class the screen looks designed for that width: no stretched form on a wide window, no squeezed table on a narrow one. A table's columns sit beside the names (`ds-table--lead`, or `ds-table--fit` for a table alone in text), not stretched until the cells of a row drift apart.
 - [ ] **L7 Measure.** Under a coarse pointer, targets are at least 44 px (P5.2) and nothing that relied on hover is unreachable.
 - [ ] **L8 Look.** With the longest real content, nothing breaks: names wrap or shorten as intended, numbers keep their column, buttons keep their height.
 - [ ] **L9 Look.** At 200% zoom, and with the browser's default text size raised, the layout holds and text is not clipped.

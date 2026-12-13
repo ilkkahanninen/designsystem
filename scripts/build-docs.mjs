@@ -38,6 +38,7 @@ const PARTS = [
 ];
 const SCREENS = {
   layout: { src: "examples/layout.html", title: "Layout screen" },
+  page: { src: "examples/page.html", title: "Page screen" },
   tools: { src: "examples/tools.html", title: "Tool screen" },
 };
 const ACCENTS = Object.keys(JSON.parse(await readFile(join(ROOT, "tokens/palette.config.json"), "utf8")).accents);

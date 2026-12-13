@@ -59,6 +59,7 @@
 <li><a href="#status-region">Status region</a></li>
 <li><a href="#app-shell">App shell</a></li>
 <li><a href="#breadcrumb">Breadcrumb</a></li>
+<li><a href="#sheet-and-terms">Sheet and Terms</a></li>
 <li><a href="#panes">Panes</a></li>
 <li><a href="#splitter">Splitter</a></li>
 <li><a href="#list-detail">List-detail</a></li>
@@ -75,6 +76,7 @@
 </ul></li>
 <li><a href="#example-screens">Example screens</a><ul>
 <li><a href="#layout-screen">Layout screen</a></li>
+<li><a href="#page-screen">Page screen</a></li>
 <li><a href="#tool-screen">Tool screen</a></li>
 </ul></li>
   </ul>
@@ -556,7 +558,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <h3 id="icon">Icon</h3>
 <div class="ref-example" data-example="icon">
 <div class="example">
-  <p class="caption">16 px beside text (20 px under a coarse pointer), 24 px alone, and a filled variant for a state.</p>
+  <p class="caption">16 px beside text (20 px under a coarse pointer), 24 px alone, a filled variant for a state, and the accent for a kind of record.</p>
   <div class="icons">
     <span><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#folder"/></svg> Songs</span>
     <span><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#file-music"/></svg> Night drive.rtk</span>
@@ -565,6 +567,7 @@ node scripts/build-tokens.mjs --check</code></pre>
     <svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="../dist/icons.svg#settings"/></svg>
     <svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="../dist/icons.svg#star"/></svg>
     <svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="../dist/icons.svg#star-filled"/></svg>
+    <span id="x-icon-accent"><svg class="ds-icon ds-icon--accent" aria-hidden="true"><use href="../dist/icons.svg#file-music"/></svg> <a href="#icon">Night drive</a></span>
   </div>
 </div>
 </div>
@@ -573,6 +576,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li>Which icon stands for which concept: <a href="#icons"><code>icons/README.md</code></a>.</li>
 <li><code>ds-icon--lg</code> is for an icon that stands alone (24 px).</li>
 <li>A filled variant marks a state: use the sprite id <code>&lt;name&gt;-filled</code>.</li>
+<li><code>ds-icon--accent</code> is for the icon that stands for a kind of record, beside the record’s name: a song, a person, a place. Every kind takes the app’s one accent, and the shape tells the kinds apart (P13.5, P8.3). Icons in buttons, menus and navigation stay in the text colour.</li>
 <li>An icon next to its label is <code>aria-hidden</code>. An icon without a label is an Icon button.</li>
 </ul>
 <h3 id="button">Button</h3>
@@ -1159,6 +1163,16 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <ul>
 <li><strong>The page’s heading and its own actions</strong> share <code>ds-page__header</code>: the heading, or the form that holds a title field, then <code>ds-page__actions</code>. On a narrow page the actions go under the heading.</li>
 <li><strong>A section of a page</strong> is <code>ds-page__section</code> inside <code>ds-page</code>: its heading, then its content, close together. Sections sit further apart than a heading sits from its content, so each heading reads with what it heads (P7.1, P7.2).</li>
+<li><strong>A section’s own action,</strong> such as Create, goes at the end of its heading’s line: wrap the heading and the action in <code>ds-page__section-header</code> (P7.3). Every section then has the same two edges, and the page is one row shorter for each section.</li>
+<li><strong>A page of several sections sits on one grid</strong> (P7.16). See it in the <a href="examples/page.html">page screen</a>.
+<ul>
+<li><code>ds-page__split</code> holds <code>ds-page__main</code>, the column of wide content such as tables, and <code>ds-page__aside</code>, a column of short lists or other secondary sections.</li>
+<li>Up to the extra-large width class the parts follow each other in the order of the markup. From 1600 px the asides make a side column at the fixed pane width, on the trailing side (P7.8, P7.15).</li>
+<li>An aside before the main in the markup takes the top of the side column. An aside after it goes under that one. So what comes first in one column is also in the first window when the page is wide.</li>
+<li>Each column is its own stack: a short section leaves no hole beside a long one, and a section stays in its column as its content grows (P6.4).</li>
+<li><code>ds-page__split--even</code> is for two parts of equal weight, such as two sections of text: side by side from 1600 px, one column below that.</li>
+<li>Forms stay in one column (P10.1).</li>
+</ul></li>
 <li><strong><code>ds-caption</code></strong> is secondary text in the caption size: a note under a table, the legal lines at the foot of a page.</li>
 <li><strong><code>ds-scroll</code></strong> is a region for content wider than the page, such as a map or a diagram. Draw it at its own size, so its labels keep theirs (P8.5), and let the region scroll. Give it <code>role="region"</code>, a name and <code>tabindex="0"</code>, as a table’s region has, so the keyboard can scroll it (P1.4, P1.6).</li>
 <li><strong>The navigation is optional.</strong> A shell without it, such as a sign-in page, is the header, the content and the status line.</li>
@@ -1199,6 +1213,53 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong>The separators are drawn,</strong> so a screen reader hears a list of links.</li>
 <li>Each link is a full 24 px target (P5.1).</li>
 </ul>
+<h3 id="sheet-and-terms">Sheet and Terms</h3>
+<div class="ref-example" data-example="sheet">
+<div class="example">
+  <p class="caption">Each row has its name in a narrow column and its content beside it. In a narrow place the name goes above.</p>
+  <div class="ds-sheet" id="x-sheet">
+    <section class="ds-sheet__row" aria-labelledby="x-sheet-1">
+      <div class="ds-sheet__label"><h3 id="x-sheet-1">Glass pad</h3><p class="ds-caption">8 voices</p></div>
+      <div class="ds-sheet__body">
+        <dl class="ds-terms">
+          <dt>Waveform</dt><dd>Sine and triangle, an octave apart</dd>
+          <dt>Envelope</dt><dd>Slow attack, long release</dd>
+          <dt>Used in</dt><dd><ul><li><a href="#x-sheet">Night drive</a></li><li><a href="#x-sheet">Low tide</a></li></ul></dd>
+        </dl>
+      </div>
+    </section>
+    <section class="ds-sheet__row" aria-labelledby="x-sheet-2">
+      <div class="ds-sheet__label"><h3 id="x-sheet-2">Tape strings</h3><p class="ds-caption">6 voices</p></div>
+      <div class="ds-sheet__body">
+        <dl class="ds-terms">
+          <dt>Waveform</dt><dd>Saw, detuned by a few cents so the chords move a little even when held for a whole bar</dd>
+          <dt>Envelope</dt><dd>Slow attack, slow release</dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+</div>
+</div>
+<pre class="ref-code" data-language="html" tabindex="0"><code>&lt;div class="ds-sheet"&gt;
+  &lt;section class="ds-sheet__row" aria-labelledby="pad"&gt;
+    &lt;div class="ds-sheet__label"&gt;&lt;h3 id="pad"&gt;Glass pad&lt;/h3&gt;&lt;p class="ds-caption"&gt;8 voices&lt;/p&gt;&lt;/div&gt;
+    &lt;div class="ds-sheet__body"&gt;
+      &lt;dl class="ds-terms"&gt;
+        &lt;dt&gt;Waveform&lt;/dt&gt;&lt;dd&gt;Sine and triangle&lt;/dd&gt;
+        &lt;dt&gt;Used in&lt;/dt&gt;&lt;dd&gt;&lt;ul&gt;&lt;li&gt;&lt;a href="/songs/1"&gt;Night drive&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;&lt;/dd&gt;
+      &lt;/dl&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/div&gt;</code></pre>
+<p>For text to read and look things up in: a rule book’s entries, a record’s facts, settings with their explanations.</p>
+<ul>
+<li><strong>A sheet is rows under rules.</strong> Each row’s name sits in a narrow column and its content beside it, so the names make one edge to scan down and every content starts at another (P7.2, P13.1). No row is a box (P13.14).</li>
+<li><strong>The name goes above its content</strong> when the sheet is narrower than 600 px, wherever the sheet sits: a page, a pane or half a page.</li>
+<li><strong>The content keeps the measure</strong> (P8.6).</li>
+<li><strong><code>ds-terms</code></strong> is a description list with each term beside what it describes. The term is muted, so the description leads. A list inside a description is plain lines.</li>
+<li><strong>Two sheets side by side</strong> go in <code>ds-page__split--even</code>.</li>
+</ul>
+<p>The layout is a convention from reference books and settings pages. [hornof-2001] supports labelled groups, and no source in the research map tests this layout.</p>
 <h3 id="panes">Panes</h3>
 <p>See it running in the <a href="examples/layout.html">layout screen</a>: panes side by side.</p>
 <p>All content is in a pane, and panes sit side by side (P7.14):</p>
@@ -1613,7 +1674,16 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong>A filter that hides rows says so</strong> above the table, with the way to clear it beside it (P7.10).</li>
 <li><strong>Sorting, filtering and paging belong to whoever holds the data:</strong> the server, or the app’s own state. The header’s link or button asks for the order, and <code>aria-sort</code> with an arrow shows it.</li>
 <li><strong>Numbers end at the same edge, in tabular figures</strong> (<code>ds-table__num</code>), so digits line up for comparing.</li>
-<li><strong>A table fills its pane.</strong> <code>ds-table--fit</code> makes a table of a few short columns as wide as they need on a wide page, so the cells of a row stay close enough to read as one row (P7.1). In a tool’s pane a table still fills the pane: the name sits at the start, the numbers at the end, and the row rules tie them.</li>
+<li><strong>A table fills its pane.</strong> In a tool’s pane the name sits at the start, the numbers at the end, and the row rules tie them.</li>
+<li><strong>Tables one under another on a page share one grid</strong> (<code>ds-table--lead</code>, P7.16):
+<ul>
+<li>Each table fills its column, so all of them start and end at the same two edges.</li>
+<li>The first column, the row’s name, has the same width in every table. The other columns are as wide as their content, so the data stays close to the names (P7.1).</li>
+<li>The row rules run on to the table’s edge.</li>
+<li>In <code>ds-page__aside</code> the name takes the room and wraps when it has to.</li>
+</ul></li>
+<li><strong>A table of one column is a list</strong> (<code>ds-table--list</code>): its section’s heading names it, so the column’s header is kept for screen readers and hidden from view (P9.14).</li>
+<li><strong><code>ds-table--fit</code></strong> makes a single table of a few short columns as wide as they need. Use it for a table that stands alone in running text. Tables that follow each other take <code>ds-table--lead</code>: tables of different widths give a page a ragged edge.</li>
 <li><strong>A row is one line.</strong> A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). <code>ds-table--wrap</code> is for tables of longer text: its cells wrap and align to the top. <code>ds-table--flush</code> drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.</li>
 <li><strong>Selection</strong> (<code>table.js</code>):
 <ul>
@@ -1773,12 +1843,18 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 </section>
 <section class="ref-part" aria-labelledby="example-screens">
 <h2 id="example-screens">Example screens</h2>
-<p>Two small apps built only from the components. Each runs in a frame here and can be opened in its own window, where it follows the window’s width.</p>
+<p>Three small screens built only from the components. Each runs in a frame here and can be opened in its own window, where it follows the window’s width.</p>
 <h3 id="layout-screen">Layout screen</h3>
 <p>The app shell, panes, a splitter, list-detail and a supporting pane, as a page or as a tool.</p>
 <div class="ref-screen">
 <iframe src="examples/layout.html" title="Layout screen" loading="lazy"></iframe>
 <p class="caption"><a href="examples/layout.html">Open the layout screen in its own window</a></p>
+</div>
+<h3 id="page-screen">Page screen</h3>
+<p>A page of several sections on one grid: tables that share their edges, each section’s action beside its heading, a side column of short lists in a wide window, and a sheet of text. Open it in its own window and widen it past 1600 px to see the side column.</p>
+<div class="ref-screen">
+<iframe src="examples/page.html" title="Page screen" loading="lazy"></iframe>
+<p class="caption"><a href="examples/page.html">Open the page screen in its own window</a></p>
 </div>
 <h3 id="tool-screen">Tool screen</h3>
 <p>One screen of a tool: toolbar, menus, a data table, panels, the command palette, a confirm dialog and the shortcut overlay.</p>

@@ -154,8 +154,51 @@
     display: block;
     max-inline-size: none;
   }
-  .ds-page > .ds-page__section:not(:first-child),
-  .ds-page > .ds-page__section + * { margin-block-start: calc(var(--ds-gap-section) - var(--ds-gap-group)); }
+  .ds-page > :is(.ds-page__section, .ds-page__split):not(:first-child),
+  .ds-page > :is(.ds-page__section, .ds-page__split) + * { margin-block-start: calc(var(--ds-gap-section) - var(--ds-gap-group)); }
+  /* A section's heading with the section's own action at the end of its line: the action is beside what it
+     acts on, every section has the same two edges, and the page is shorter by a row for each section (P7.3, P7.16). */
+  .ds-page__section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gap-related) var(--ds-gap-group);
+    min-block-size: var(--ds-control-height);
+  }
+
+  /* A page of sections on one grid (P7.16). In one column the parts follow each other in the order of the markup.
+     In an extra-large window the main column keeps the wide content, and an aside of short lists sits beside it
+     (P7.8). An aside before the main in the markup takes the top of the side column and one after it goes under
+     that, so the reading order never depends on the window. Each column is its own stack: a short section
+     leaves no hole beside a long one. */
+  .ds-page__split,
+  .ds-page__main,
+  .ds-page__aside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--ds-gap-section);
+    min-inline-size: 0;
+  }
+  /* A column of tables stops growing here: past it a section's action would sit a long way from its heading. */
+  .ds-page__main,
+  .ds-page__aside { max-inline-size: 80rem; }
+  @media (min-width: 100em) {
+    .ds-page__split {
+      grid-template-columns: minmax(0, 80rem) var(--ds-pane-width-fixed);
+      grid-template-rows: auto 1fr;
+      column-gap: var(--ds-space-48);
+    }
+    .ds-page__split > .ds-page__main { grid-column: 1; grid-row: 1 / span 2; }
+    .ds-page__split > .ds-page__aside { grid-column: 2; }
+    /* Two parts of equal weight, side by side: two sections of text, each keeping the measure (P8.6). */
+    .ds-page__split--even {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: none;
+      align-items: start;
+    }
+  }
   .ds-page__section > :is(p, ul, ol, dl) { max-inline-size: var(--ds-text-measure-max); }
   .ds-shell--tool > .ds-shell__main {
     display: grid;
