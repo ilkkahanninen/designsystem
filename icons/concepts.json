@@ -836,6 +836,27 @@
         "tablekeeper"
       ],
       "lucide": "map"
+    },
+    "remote-control": {
+      "icon": "device-remote",
+      "usedBy": [
+        "a private app"
+      ],
+      "lucide": null
+    },
+    "sunrise": {
+      "icon": "sunrise",
+      "usedBy": [
+        "a private app"
+      ],
+      "lucide": null
+    },
+    "sunset": {
+      "icon": "sunset",
+      "usedBy": [
+        "a private app"
+      ],
+      "lucide": null
     }
   }
 }

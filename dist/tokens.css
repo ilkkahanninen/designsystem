@@ -242,7 +242,7 @@
 }
 
 /* Mode: light (tokens/theme/light.tokens.json) */
-[data-theme="light"] {
+[data-theme="light"], [data-theme="device"] {
   color-scheme: light;
   --ds-color-bg-canvas: var(--ds-palette-neutral-0);
   --ds-color-bg-surface: var(--ds-palette-neutral-50);
@@ -353,6 +353,65 @@
   --ds-shadow-overlay: 0px 2px 4px 0px rgb(0 0 0 / 0.5), 0px 12px 32px 0px rgb(0 0 0 / 0.6);
   --ds-text-size-caption: var(--ds-font-size-200);
   --ds-text-weight-caption: var(--ds-font-weight-medium);
+}
+
+/* Mode: dark (tokens/theme/dark.tokens.json) */
+@media (prefers-color-scheme: dark) {
+  [data-theme="device"] {
+    color-scheme: dark;
+    --ds-color-bg-canvas: var(--ds-palette-neutral-950);
+    --ds-color-bg-surface: var(--ds-palette-neutral-925);
+    --ds-color-bg-raised: var(--ds-palette-neutral-900);
+    --ds-color-bg-sunken: var(--ds-palette-neutral-975);
+    --ds-color-bg-input: var(--ds-palette-neutral-975);
+    --ds-color-state-hover: rgb(240 240 240 / 0.08);
+    --ds-color-state-active: rgb(240 240 240 / 0.14);
+    --ds-color-fg-default: var(--ds-palette-neutral-150);
+    --ds-color-fg-muted: var(--ds-palette-neutral-400);
+    --ds-color-fg-disabled: var(--ds-palette-neutral-600);
+    --ds-color-border-control: var(--ds-palette-neutral-500);
+    --ds-color-border-button: var(--ds-palette-neutral-800);
+    --ds-color-border-divider: var(--ds-palette-neutral-850);
+    --ds-color-accent-fg: var(--ds-palette-accent-300);
+    --ds-color-accent-solid: var(--ds-palette-accent-500);
+    --ds-color-accent-solid-hover: var(--ds-palette-accent-400);
+    --ds-color-accent-solid-active: var(--ds-palette-accent-300);
+    --ds-color-accent-on-solid: var(--ds-palette-neutral-975);
+    --ds-color-accent-subtle: var(--ds-palette-accent-950);
+    --ds-color-focus-ring: var(--ds-palette-accent-400);
+    --ds-color-selected-bg: var(--ds-palette-accent-950);
+    --ds-color-selected-indicator: var(--ds-palette-accent-400);
+    --ds-color-highlight-bg: var(--ds-palette-highlight-900);
+    --ds-color-danger-fg: var(--ds-palette-danger-300);
+    --ds-color-danger-bg: var(--ds-palette-danger-950);
+    --ds-color-danger-border: var(--ds-palette-danger-400);
+    --ds-color-danger-solid: var(--ds-palette-danger-400);
+    --ds-color-danger-on-solid: var(--ds-palette-neutral-975);
+    --ds-color-danger-solid-hover: var(--ds-palette-danger-300);
+    --ds-color-danger-solid-active: var(--ds-palette-danger-200);
+    --ds-color-warning-fg: var(--ds-palette-warning-300);
+    --ds-color-warning-bg: var(--ds-palette-warning-950);
+    --ds-color-warning-border: var(--ds-palette-warning-400);
+    --ds-color-warning-solid: var(--ds-palette-warning-200);
+    --ds-color-warning-on-solid: var(--ds-palette-neutral-975);
+    --ds-color-success-fg: var(--ds-palette-success-300);
+    --ds-color-success-bg: var(--ds-palette-success-950);
+    --ds-color-success-border: var(--ds-palette-success-400);
+    --ds-color-success-solid: var(--ds-palette-success-500);
+    --ds-color-success-on-solid: var(--ds-palette-neutral-975);
+    --ds-color-info-fg: var(--ds-palette-info-300);
+    --ds-color-info-bg: var(--ds-palette-info-950);
+    --ds-color-info-border: var(--ds-palette-info-400);
+    --ds-color-info-solid: var(--ds-palette-info-300);
+    --ds-color-info-on-solid: var(--ds-palette-neutral-975);
+    --ds-color-scrim: rgb(0 0 0 / 0.6);
+    --ds-shadow-control: 0px 1px 2px 0px rgb(0 0 0 / 0.5);
+    --ds-shadow-well: inset 0px 1px 2px 0px rgb(0 0 0 / 0.5);
+    --ds-shadow-raised: 0px 1px 2px 0px rgb(0 0 0 / 0.4), 0px 4px 12px 0px rgb(0 0 0 / 0.5);
+    --ds-shadow-overlay: 0px 2px 4px 0px rgb(0 0 0 / 0.5), 0px 12px 32px 0px rgb(0 0 0 / 0.6);
+    --ds-text-size-caption: var(--ds-font-size-200);
+    --ds-text-weight-caption: var(--ds-font-weight-medium);
+  }
 }
 
 /* Mode: comfortable (tokens/density/comfortable.tokens.json) */

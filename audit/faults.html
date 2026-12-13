@@ -16,6 +16,7 @@
   section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-gap-related); max-inline-size: var(--ds-text-measure-prose); }
   /* spacing: a heading right on what it heads */
   .planted-tight { display: block; }
+  .planted-close { gap: var(--ds-space-4); }
   .box { box-sizing: border-box; min-block-size: var(--ds-space-64); min-inline-size: var(--ds-space-64); padding: var(--ds-space-8); border: var(--ds-border-width-thin) solid var(--ds-color-border-divider); }
   .row { display: flex; gap: var(--ds-gap-related); }
 
@@ -73,6 +74,25 @@
 <section class="planted-tight" data-expect="spacing C4">
   <h2>A heading on its form</h2>
   <form class="ds-form"><div class="ds-field"><label class="ds-field__label" for="tight-name">Name</label><input class="ds-input" id="tight-name" name="tight"></div></form>
+</section>
+
+<section data-expect="spacing C2">
+  <h2>Fields as close as a label and its box</h2>
+  <form class="ds-form planted-close">
+    <div class="ds-field"><label class="ds-field__label" for="close-a">Latitude</label><input class="ds-input" id="close-a" name="close-a"></div>
+    <div class="ds-field"><label class="ds-field__label" for="close-b">Longitude</label><input class="ds-input" id="close-b" name="close-b"></div>
+  </form>
+</section>
+
+<section data-expect="none">
+  <h2>Fields under one legend, a group apart</h2>
+  <form class="ds-form">
+    <fieldset class="ds-fieldset">
+      <legend class="ds-fieldset__legend">Location</legend>
+      <div class="ds-field"><label class="ds-field__label" for="apart-a">Latitude</label><input class="ds-input" id="apart-a" name="apart-a"></div>
+      <div class="ds-field"><label class="ds-field__label" for="apart-b">Longitude</label><input class="ds-input" id="apart-b" name="apart-b"></div>
+    </fieldset>
+  </form>
 </section>
 
 <section data-expect="grid A3">

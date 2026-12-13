@@ -108,7 +108,7 @@
 <thead><tr><th scope="col">Attribute</th><th scope="col">Values</th><th scope="col">Default</th><th scope="col">Who sets it</th></tr></thead>
 <tbody>
 <tr><td><code>data-density</code></td><td><code>comfortable</code>, <code>compact</code></td><td>comfortable</td><td>The app, once, decided with its owner at integration. Users never switch it (<a href="../principles.md#p7-structure-before-space">P7.12</a>).</td></tr>
-<tr><td><code>data-theme</code></td><td><code>light</code>, <code>dark</code></td><td>light</td><td>The user, in the app’s settings. Remember the choice and set it before first paint. The OS setting is not followed by default (<a href="../principles.md#p8-easy-to-read">P8.4</a>).</td></tr>
+<tr><td><code>data-theme</code></td><td><code>light</code>, <code>dark</code>, <code>device</code></td><td>light</td><td>The user, in the app’s settings. Remember the choice and set it before first paint. <code>device</code> follows the device’s own light or dark setting, with no script. An app starts there only when its owner decides so (<a href="../principles.md#p8-easy-to-read">P8.4</a>).</td></tr>
 <tr><td><code>data-motion</code></td><td><code>reduced</code></td><td>not set</td><td>The app’s own “reduce motion” setting. The OS setting applies anyway, through <code>prefers-reduced-motion</code> (<a href="../principles.md#p1-accessible-by-construction">P1.7</a>).</td></tr>
 </tbody></table></div>
 <p>Three things apply automatically:</p>
@@ -120,6 +120,7 @@
 <p>Set the theme before the first paint, so the page doesn’t flash light first:</p>
 <pre class="ref-code" data-language="html" tabindex="0"><code>&lt;script&gt;try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? "light"; } catch {}&lt;/script&gt;</code></pre>
 <p>Server-rendered apps (partyboi, tablekeeper) can write the attribute straight from the user’s saved setting.</p>
+<p>An app whose owner chose to follow the device writes <code>data-theme="device"</code> in its markup, and the same script with <code>?? "device"</code> applies a choice the user has saved. A page that follows the device never flashes: the stylesheet itself picks the theme.</p>
 <p>Where to put the attributes:</p>
 <ul>
 <li><code>data-theme</code> and <code>data-density</code> also work on part of a page, such as a dark preview panel. The build re-declares every token that depends on a mode, so <code>var()</code> chains resolve again below that element.</li>
@@ -458,6 +459,9 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td>gauge</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#gauge"/></svg><code>gauge</code></span></td><td>yes</td><td>a private game</td><td><code>gauge</code></td></tr>
 <tr><td>atom</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#atom"/></svg><code>atom</code></span></td><td></td><td>a private game</td><td><code>atom</code></td></tr>
 <tr><td>map</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#map"/></svg><code>map</code></span></td><td></td><td>tablekeeper</td><td><code>map</code></td></tr>
+<tr><td>remote-control</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#device-remote"/></svg><code>device-remote</code></span></td><td>yes</td><td>a private app</td><td><code>null</code></td></tr>
+<tr><td>sunrise</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#sunrise"/></svg><code>sunrise</code></span></td><td>yes</td><td>a private app</td><td><code>null</code></td></tr>
+<tr><td>sunset</td><td><span class="ref-icon-cell"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#sunset"/></svg><code>sunset</code></span></td><td>yes</td><td>a private app</td><td><code>null</code></td></tr>
 </tbody></table></div>
 </section>
 <section class="ref-part" aria-labelledby="components">
@@ -756,6 +760,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong>A text area that grows:</strong> <code>ds-input--grow</code> is as tall as its text, so nothing scrolls inside it (P1.6). <code>ds-input--line</code> is one line that wraps, for one value that may be long: Enter sends the form, as in a text box.</li>
 <li><strong>A button beside a control,</strong> such as one that fills it: both go in <code>ds-field__row</code>.</li>
 <li><strong>Fields that answer one question together,</strong> as the parts of a date do, sit side by side in <code>ds-fieldset ds-fieldset--row</code> under its legend. Each control then has an <code>aria-label</code>. Everything else stays in one column (P10.1).</li>
+<li><strong>Whole fields under one legend,</strong> each with its own label, go in a plain <code>ds-fieldset</code>. They are as far apart as fields in a form, so a label is never as close to the box above it as to its own (P7.1).</li>
 <li><strong>Width is an instruction</strong> (P10.4). A text box is 30 characters wide. <code>ds-input--chars-2</code>, <code>-3</code>, <code>-4</code>, <code>-5</code>, <code>-10</code> and <code>-20</code> fit shorter answers, and <code>ds-input--full</code> fills the row. <code>ds-select--auto</code> makes a select as wide as its longest option, for a short choice in a row of controls.</li>
 <li><strong>Required or optional is said in words</strong> (P10.5). Mark the smaller group: <code>&lt;span class="ds-field__mark"&gt;(optional)&lt;/span&gt;</code> in the label when most fields are required.</li>
 <li><strong>Numbers</strong> use <code>inputmode="numeric"</code> on a text box, not <code>type="number"</code>. In some browsers a number box changes its value when the user scrolls over it, and it reports nothing at all when the text isn’t a number.</li>
@@ -1059,7 +1064,8 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong>For long lists</strong> such as countries (P10.6). For a short list, use a radio group.</li>
 <li><strong>Only the listed options can be chosen.</strong> Text that matches nothing is never submitted.</li>
 <li><strong>Include an option with an empty value</strong> if the field may be left empty. Emptying the box chooses it.</li>
-<li>The select fires <code>change</code>, so <code>hx-trigger="change"</code> and framework listeners keep working. A script that sets the select must dispatch <code>change</code> too.</li>
+<li>The select fires <code>change</code>, so <code>hx-trigger="change"</code> and framework listeners keep working.</li>
+<li>The box follows the select when a script or a framework sets its value, selects an option or adds options later, with or without a <code>change</code> event.</li>
 <li>The keyboard model follows the ARIA Authoring Practices combobox with a list popup [aria-apg-2026]. That guide doesn’t cover touch, and neither do our checks yet.</li>
 <li>Options loaded from the server as the user types are not built yet.</li>
 </ul>
@@ -1171,6 +1177,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li>An aside before the main in the markup takes the top of the side column. An aside after it goes under that one. So what comes first in one column is also in the first window when the page is wide.</li>
 <li>Each column is its own stack: a short section leaves no hole beside a long one, and a section stays in its column as its content grows (P6.4).</li>
 <li><code>ds-page__split--even</code> is for two parts of equal weight, such as two sections of text: side by side from 1600 px, one column below that.</li>
+<li><code>ds-page__split--form</code> is for a page of forms, such as settings: the main column is as wide as a form, and the side column sits beside it instead of across the window (P7.1).</li>
 <li>Forms stay in one column (P10.1).</li>
 </ul></li>
 <li><strong><code>ds-caption</code></strong> is secondary text in the caption size: a note under a table, the legal lines at the foot of a page.</li>
@@ -1782,7 +1789,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <ul>
 <li><strong>The build</strong> (<code>node scripts/build-components.mjs --check</code>): every token exists, there are no colour values, properties are logical, classes are <code>ds-*</code> and all rules are layered. Ten planted faults were all reported.</li>
 <li><strong>Contrast:</strong> every colour pair the components use is in <a href="../tokens/contrast.json"><code>tokens/contrast.json</code></a>, and passes in both themes with all eight accents.</li>
-<li><strong>Behaviour</strong> (<a href="#top"><code>docs/index.html?test=1</code></a>, 98 checks, in both themes and densities):
+<li><strong>Behaviour</strong> (<a href="#top"><code>docs/index.html?test=1</code></a>, 153 checks, in both themes and densities):
 <ul>
 <li>names, minimum sizes in both densities, icon size and stroke</li>
 <li>tooltip timing, placement, flipping, hovering, Escape, press, touch, keyboard focus and scrolling</li>
@@ -1790,7 +1797,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li>the busy spinner</li>
 <li>fields: labels, legends, order, widths, heights in both densities, error marking</li>
 <li>radios and checkboxes: size, marks, the row as hit area</li>
-<li>combobox: filtering, accents, arrow keys, Enter, Escape, leaving, clicking, no match, placement</li>
+<li>combobox: filtering, accents, arrow keys, Enter, Escape, leaving, clicking, no match, placement, and following a select that a script changes</li>
 <li>live validation: nothing on focus or while typing, the error on leaving, clearing on the fixing keystroke</li>
 <li>validate on submit: the summary takes focus, repeats each message, links to each field, and answers are kept</li>
 <li>one submit at a time</li>
@@ -1816,6 +1823,8 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 </ul></li>
 <li><strong>Restraint</strong> (<a href="../audit/audit.js"><code>audit/audit.js</code></a>, on the reference page and both example screens, and on the tool screen with a menu, the palette, a dialog and the overlay open): no box inside a box, no row of identical boxes, no line on one edge of a rounded shape. A page with each planted was reported, and so were the pressed buttons as they were before 2026-12-12.</li>
 <li><strong>The pixel grid</strong> (<a href="../audit/audit.js"><code>audit/audit.js</code></a>, in every run above): every box sits on a whole pixel down the page. Before the line height tokens, all 371 boxes on the old components page sat at a fraction of one.</li>
+<li><strong>As touch screens</strong> (<a href="../audit/runner.mjs"><code>audit/runner.mjs</code></a>, in <code>node scripts/test-components.mjs touch</code>): the audit on the three example screens at 500 px and on the tools screen at 900 px, with a coarse pointer and no hover as Chrome emulates them. It measures the 44 px targets and the grid under touch. It is no substitute for a device.</li>
+<li><strong>The device’s theme:</strong> <code>data-theme="device"</code> gives the light canvas on a light device and the dark one on a dark device, and the audit passes in both.</li>
 <li><strong>Alignment,</strong> measured from 4x screenshots: text sits at the same height in every control of one size, icons are centred to the pixel, headers of neighbouring panes share one rule and one baseline, and a list’s first line is level with the pane beside it.</li>
 <li><strong>Rendering:</strong> by eye in light and dark, comfortable and compact.</li>
 </ul>

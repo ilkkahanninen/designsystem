@@ -1,0 +1,283 @@
+// Opens an app's screens in headless Chrome, runs audit.js on each and writes a report.
+// For apps whose tests run on Node. No dependencies: Node 22 or later (for the WebSocket client)
+// and Chrome. Set CHROME_PATH if Chrome is not in its usual place.
+//
+//   import { runScreens } from "<design system>/audit/runner.mjs";
+//
+//   const result = await runScreens({
+//     base: "http://127.0.0.1:8090",          // the app, already running with fixed content
+//     out: "build/visual",                    // screenshots, index.html and findings.txt go here
+//     widths: [500, 900, 1300, 1700],         // one in each width class the app supports
+//     only: process.argv[2],                  // run the screens whose name contains this text
+//     init: "…",                              // script run in every page before the app's own
+//     timezone: "Europe/Helsinki",
+//     allow: [{ check: "copy", selector: ".user-text", reason: "the user's own words" }],
+//     screens: [
+//       { name: "setup", path: "/setup", enforced: true },
+//       { name: "menu", path: "/", full: false, setup: async (page) => { await page.click("#more"); } },
+//       { name: "home-dark", path: "/", scheme: "dark", widths: [500, 1300] },
+//     ],
+//   });
+//   process.exit(result.failed ? 1 : 0);
+//
+// A screen that is not enforced is reported only: its findings never fail the run. A screen is
+// enforced once its page has moved to the design system. See integrations/README.md.
+//
+// A screen's before() runs before its page opens, at every width: it puts the server in the state
+// the screen shows, so the screen is the same whichever screens ran ahead of it.
+//
+// A screen's setup gets a page with these helpers, all of them real input, not scripted events:
+//   page.eval(js)            the value of an expression in the page (promises are awaited)
+//   page.wait(js, ms)        until the expression is truthy, or fail after ms (5000)
+//   page.click(selector)     a mouse click at the element's centre, or a tap in a touch screen
+//   page.type(text)          text into the focused element
+//   page.fill(selector, text) a click on a text box, then the text in place of what it held
+//   page.press(key, mods)    one key, such as "Enter", "Escape", "ArrowDown" or "a"
+//   page.settle()            two animation frames and fonts loaded
+//
+// Screens up to 600 px wide run as a touch screen (a coarse pointer, no hover) unless they say
+// touch: false, so the 44 px target rule is measured where it applies.
+
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const AUDIT = join(dirname(fileURLToPath(import.meta.url)), "audit.js");
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+
+export function chromePath() {
+  const candidates = [
+    process.env.CHROME_PATH,
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  ];
+  return candidates.find((path) => path && existsSync(path));
+}
+
+/** Starts headless Chrome and connects to its one page. Returns { send, close }. */
+export async function launch() {
+  const binary = chromePath();
+  if (!binary) throw new Error("Chrome was not found. Set CHROME_PATH to its executable.");
+  if (typeof WebSocket === "undefined") throw new Error("This script needs Node 22 or later.");
+  const profile = mkdtempSync(join(tmpdir(), "ds-audit-"));
+  const debugPort = 9300 + Math.floor(Math.random() * 600);
+  const chrome = spawn(binary, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
+  const close = () => {
+    chrome.kill();
+    try { rmSync(profile, { recursive: true, force: true }); } catch {}
+  };
+  try {
+    let target = null;
+    for (let i = 0; i < 100 && !target; i++) {
+      await sleep(100);
+      try {
+        target = (await (await fetch(`http://127.0.0.1:${debugPort}/json`)).json()).find((t) => t.type === "page");
+      } catch {}
+    }
+    if (!target) throw new Error("Chrome did not start.");
+    const socket = new WebSocket(target.webSocketDebuggerUrl);
+    await new Promise((done, fail) => { socket.onopen = done; socket.onerror = () => fail(new Error("No connection to Chrome.")); });
+    let id = 0;
+    const waiting = new Map();
+    socket.onmessage = (message) => {
+      const data = JSON.parse(message.data);
+      if (data.id && waiting.has(data.id)) {
+        const { done, fail } = waiting.get(data.id);
+        waiting.delete(data.id);
+        if (data.error) fail(new Error(data.error.message));
+        else done(data.result);
+      }
+    };
+    // Every call has a time limit: a page that hangs must fail its screen, not stall the whole run.
+    const send = (method, params = {}) =>
+      new Promise((done, fail) => {
+        const call = ++id;
+        const timer = setTimeout(() => { waiting.delete(call); fail(new Error(`Chrome did not answer ${method} in 15 s.`)); }, 15000);
+        waiting.set(call, { done: (r) => { clearTimeout(timer); done(r); }, fail: (e) => { clearTimeout(timer); fail(e); } });
+        socket.send(JSON.stringify({ id: call, method, params }));
+      });
+    await send("Page.enable");
+    await send("Emulation.setFocusEmulationEnabled", { enabled: true }); // focus events fire as in a focused window
+    return { send, close };
+  } catch (error) {
+    close();
+    throw error;
+  }
+}
+
+const KEYS = {
+  Enter: [13, "Enter", "\r"], Escape: [27, "Escape"], Tab: [9, "Tab"], Backspace: [8, "Backspace"], Delete: [46, "Delete"],
+  ArrowLeft: [37, "ArrowLeft"], ArrowUp: [38, "ArrowUp"], ArrowRight: [39, "ArrowRight"], ArrowDown: [40, "ArrowDown"],
+  Home: [36, "Home"], End: [35, "End"], " ": [32, "Space", " "], F10: [121, "F10"],
+};
+const MODIFIERS = { Alt: 1, Control: 2, Meta: 4, Shift: 8 };
+
+/** The helpers a screen's setup gets. */
+export function pageFor(send) {
+  const page = {
+    touch: false,
+    async eval(expression) {
+      const result = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+      if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
+      return result.result.value;
+    },
+    async wait(expression, ms = 5000) {
+      const until = Date.now() + ms;
+      for (;;) {
+        if (await page.eval(`!!(${expression})`)) return;
+        if (Date.now() > until) throw new Error(`Waited ${ms} ms for: ${expression}`);
+        await sleep(50);
+      }
+    },
+    settle() {
+      return page.eval("Promise.all([document.fonts.ready, new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))]).then(() => true)");
+    },
+    async click(selector) {
+      await page.wait(`document.querySelector(${JSON.stringify(selector)})`);
+      const at = await page.eval(`(() => {
+        const el = document.querySelector(${JSON.stringify(selector)});
+        el.scrollIntoView({ block: "center", inline: "center" });
+        const r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      })()`);
+      if (page.touch) {
+        await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] });
+        await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      } else {
+        await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
+        await send("Input.dispatchMouseEvent", { type: "mousePressed", ...at, button: "left", clickCount: 1 });
+        await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...at, button: "left", clickCount: 1 });
+      }
+      await page.settle();
+    },
+    async type(text) {
+      await send("Input.insertText", { text });
+      await page.settle();
+    },
+    async fill(selector, text) {
+      await page.click(selector);
+      await page.eval("document.activeElement.select?.()");
+      if (text === "") await page.press("Backspace");
+      else await page.type(text);
+    },
+    async press(key, modifiers = []) {
+      const [code, name, text] = KEYS[key] ?? [key.toUpperCase().charCodeAt(0), `Key${key.toUpperCase()}`, key];
+      const bits = modifiers.reduce((sum, m) => sum | (MODIFIERS[m] ?? 0), 0);
+      const base = { key, code: name, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code, modifiers: bits };
+      await send("Input.dispatchKeyEvent", { type: text && !bits ? "keyDown" : "rawKeyDown", ...base, ...(text && !bits ? { text } : {}) });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", ...base });
+      await page.settle();
+    },
+  };
+  return page;
+}
+
+const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+function writeReport(out, runs) {
+  const lines = [];
+  const failing = runs.filter((r) => r.enforced && (r.error || r.findings.length));
+  lines.push(`${runs.length} runs, ${runs.filter((r) => r.enforced).length} enforced, ${failing.length} enforced with findings, ${runs.reduce((n, r) => n + r.findings.length, 0)} findings in all`);
+  for (const run of runs) {
+    lines.push("", `${run.label} (${run.enforced ? "enforced" : "report only"}): ${run.error ? `error: ${run.error}` : `${run.findings.length} findings`}${run.allowed ? `, ${run.allowed} allowed` : ""}`);
+    if (run.text) lines.push(...run.text.split("\n").map((line) => `  ${line}`));
+  }
+  writeFileSync(join(out, "findings.txt"), lines.join("\n") + "\n");
+
+  const rows = runs.map((run) => {
+    const state = run.error ? "error" : run.findings.length ? (run.enforced ? "fails" : "reported") : "clean";
+    return `<section class="${state}"><h2>${escape(run.label)} <small>${run.enforced ? "enforced" : "report only"}, ${run.error ? "error" : `${run.findings.length} findings`}</small></h2>
+<a href="${escape(run.file)}"><img src="${escape(run.file)}" alt="" loading="lazy"></a>
+<pre>${escape(run.error ?? run.text ?? "")}</pre></section>`;
+  });
+  writeFileSync(join(out, "index.html"), `<!doctype html><html lang="en"><meta charset="utf-8"><title>Visual checks</title>
+<style>
+body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; }
+section { display: grid; grid-template-columns: 320px 1fr; gap: 0 24px; padding: 16px 0; border-top: 1px solid #ccc; }
+h2 { grid-column: 1 / -1; font-size: 16px; margin: 0 0 8px; } small { font-weight: 400; color: #555; }
+img { max-width: 320px; max-height: 480px; border: 1px solid #ccc; } pre { margin: 0; white-space: pre-wrap; }
+.fails h2, .error h2 { color: #b00020; }
+</style>
+<h1>Visual checks</h1><p>${escape(lines[0])}</p>
+${rows.join("\n")}</html>`);
+}
+
+/**
+ * Opens every screen at every width, runs the audit and writes the report.
+ * Returns { runs, failed }: failed counts the enforced runs with a finding or an error.
+ */
+export async function runScreens({ base, out, screens, widths = [500, 900, 1300, 1700], height = 900, allow = [], only = "", init = "", timezone = "", log = console.log }) {
+  const dir = resolve(out);
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  const source = readFileSync(AUDIT, "utf8");
+  const chosen = screens.filter((screen) => screen.name.includes(only ?? ""));
+  if (!chosen.length) throw new Error(`No screen matches "${only}".`);
+  const browser = await launch();
+  const { send } = browser;
+  const runs = [];
+  try {
+    if (timezone) await send("Emulation.setTimezoneOverride", { timezoneId: timezone });
+    if (init) await send("Page.addScriptToEvaluateOnNewDocument", { source: init });
+    const page = pageFor(send);
+    for (const screen of chosen) {
+      for (const width of screen.widths ?? widths) {
+        const label = `${screen.name} at ${width}${screen.scheme ? `, ${screen.scheme}` : ""}`;
+        const file = `${screen.name}-${width}.png`;
+        const run = { label, file, enforced: !!screen.enforced, findings: [], allowed: 0, text: "", error: null };
+        runs.push(run);
+        try {
+          const touch = screen.touch ?? width <= 600;
+          page.touch = touch;
+          await send("Emulation.setDeviceMetricsOverride", { width, height: screen.height ?? height, deviceScaleFactor: 1, mobile: touch });
+          await send("Emulation.setTouchEmulationEnabled", touch ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
+          await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: screen.scheme ?? "light" }, { name: "prefers-reduced-motion", value: "reduce" }] });
+          await send("Page.navigate", { url: "about:blank" });
+          if (screen.before) await screen.before();
+          await send("Page.navigate", { url: base + screen.path });
+          await page.wait("document.readyState === 'complete'", 15000);
+          await page.wait(screen.ready ?? "true", 15000);
+          await page.settle();
+          if (screen.setup) await screen.setup(page);
+          await page.settle();
+
+          const result = await page.eval(`(async () => {
+            const url = URL.createObjectURL(new Blob([${JSON.stringify(source)}], { type: "text/javascript" }));
+            const { audit, report } = await import(url);
+            const result = audit({ allow: ${JSON.stringify([...allow, ...(screen.allow ?? [])])} });
+            return { findings: result.findings.map((f) => ({ check: f.check, id: f.id, rule: f.rule, element: f.element, message: f.message })), allowed: result.allowed.length, text: report(result) };
+          })()`);
+          Object.assign(run, result);
+
+          // A full-page picture is taken in a window as tall as the page, so that nothing fixed to the
+          // window's edge lies across the middle of it. With a menu or dialog open the window stays as it is.
+          if (screen.full !== false) {
+            const tall = await page.eval("Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)");
+            await send("Emulation.setDeviceMetricsOverride", { width, height: Math.min(Math.max(tall, screen.height ?? height), 12000), deviceScaleFactor: 1, mobile: touch });
+            await page.settle();
+          }
+          const shot = await send("Page.captureScreenshot", { format: "png" });
+          writeFileSync(join(dir, file), Buffer.from(shot.data, "base64"));
+        } catch (error) {
+          run.error = error.message;
+          // The picture of where it stopped is the quickest way to see why.
+          try { writeFileSync(join(dir, file), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64")); } catch {}
+        }
+        const bad = run.error || run.findings.length;
+        log(`${bad ? (run.enforced ? "FAIL" : "seen") : "ok  "} ${label}: ${run.error ?? `${run.findings.length} findings`}`);
+      }
+    }
+  } finally {
+    browser.close();
+  }
+  writeReport(dir, runs);
+  const failed = runs.filter((r) => r.enforced && (r.error || r.findings.length)).length;
+  log(`${runs.length} runs, ${failed} enforced runs with findings. Report: ${join(dir, "index.html")}`);
+  return { runs, failed };
+}

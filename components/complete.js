@@ -167,3 +167,6 @@ if (typeof document !== "undefined") {
   window.addEventListener("resize", () => { if (open) place(); });
   document.addEventListener("scroll", () => { if (open) place(); }, true);
 }
+
+// Nothing is exported. This line marks the file as a module for tools that check an app's imports, such as TypeScript.
+export {};

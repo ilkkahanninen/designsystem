@@ -22,6 +22,7 @@ In priority order, it must work for:
 4. **Components: built, as drafts.** [`components/`](components/) holds the foundations (a base stylesheet, Icon, Button, Icon button, Tooltip, a Status region), the forms (Form and Field, Error summary, Radio group, Checkbox, Combobox), the layout (an App shell, Panes, Splitter, List-detail, Supporting pane) and the tools (shortcuts with a shortcut overlay, Menu and Context menu, Toolbar, Dialog and Confirm dialog, Command palette, Data table, Panel, Progress bar), as server-renderable HTML and CSS with thirteen small scripts. The icons are Tabler, chosen against measured criteria ([`tokens/icons.md`](tokens/icons.md)). They stay drafts until a person has run the manual checklist at the end of [`components/README.md`](components/README.md).
 5. **Reference: built.** [`docs/index.html`](docs/index.html) is one page with every token, icon and component: live examples, markup and rules together. `node scripts/build-docs.mjs` generates it from the READMEs, which stay the source. Open it through a local web server, for example `python3 -m http.server`.
 6. **First app: moved, on a branch.** Tablekeeper, a server-rendered app of forms and tables, is built from the design system alone, with the audit run on its 70 screens at up to four widths. The work found 105 things to settle, and the system gained from most of them. The owner's first look at the moved app led to rule P7.16, a page of several sections on one grid. [`integrations/tablekeeper.md`](integrations/tablekeeper.md) is the log, and [`integrations/README.md`](integrations/README.md) the playbook for the next app.
+7. **Second app: begun.** A private single-page app that schedules lights, the first whose pages are drawn in the browser and the first to follow the device's theme. Its shell and settings page have moved. The system gained a test runner for apps on Node, touch runs of the audit, and a theme that follows the device. [`integrations/light-schedule.md`](integrations/light-schedule.md) is the log.
 
 ## Layout
 
@@ -59,7 +60,7 @@ The step-by-step playbook is [`integrations/README.md`](integrations/README.md).
 
 1. **Density: compact or comfortable.** This is fixed per app and users don't switch it ([P7.12](principles.md#p7-structure-before-space)). Compact suits expert tools used daily. Comfortable suits occasional-use, admin and public flows.
 2. **Identity on the shared tokens:** accent, header, icon ([P12.2](principles.md#p12-shared-behaviour-own-identity)). Load one of `dist/accents/*.css`, or add a hue to `tokens/palette.config.json`.
-3. **Theme.** Light is the default. If the app offers dark, put it in the app's settings, remember the choice, and set `data-theme` before first paint. See [`tokens/README.md`](tokens/README.md#using-them-in-an-app).
+3. **Theme.** Light is the default. If the app offers dark, put it in the app's settings, remember the choice, and set `data-theme` before first paint. An app used in the dark as much as in daylight may start from the device's setting with `data-theme="device"`, when its owner decides so. See [`tokens/README.md`](tokens/README.md#using-them-in-an-app).
 
 **What an app serves.** Three folders, with their relative layout kept: `dist/`, `fonts/` and `components/` (only its `.js` files are needed). The build fails if anything in them refers outside them. An app pins one commit of this repo, as a git submodule or a copy, and never edits the files.
 
@@ -75,6 +76,22 @@ The step-by-step playbook is [`integrations/README.md`](integrations/README.md).
 
 Native apps, such as Tauri builds, bundle the same folders so that nothing is downloaded at run time.
 
+**An app with a bundler** (Vite and the like) imports the same files in the same order from its entry script, through an alias to the pinned folder, and the bundler carries the fonts along:
+
+```js
+import "@ds/dist/tokens.css";
+import "@ds/dist/accents/orange.css";
+import "@ds/fonts/fonts.css";
+import "@ds/dist/components.css";
+import "./app.css";
+import "@ds/components/all.js";
+import sprite from "@ds/dist/icons.svg?no-inline"; // then <use href={`${sprite}#trash`}>
+```
+
+- Markup the app renders later is picked up as it arrives: the scripts watch the document.
+- The scripts carry their types in JSDoc. A TypeScript app reads them with `allowJs` and a `paths` entry for the alias.
+- Styles in a component file are the app's own stylesheet too, and the same rule holds for them.
+
 **The app's own stylesheet** places components and lays out the page, with `--ds-*` tokens only. It holds no colour, font, text size or radius values, and it never restyles a `.ds-*` class.
 
 **The audit.** [`audit/audit.js`](audit/audit.js) measures a rendered page against the rules a script can judge. A browser test in the app opens every screen at one width per width class, runs it and fails on any finding:
@@ -86,6 +103,8 @@ if (!result.ok) throw new Error(report(result));
 ```
 
 An exception is `data-ds-audit-skip="reason"` on an element, or an entry in `allow`. Each needs a reason, and each is listed in the result.
+
+An app whose tests run on Node needs no browser library for this. [`audit/runner.mjs`](audit/runner.mjs) starts Chrome, opens each screen at each width, runs the audit and writes the screenshots and a report. Windows up to 600 px wide run as touch screens, and a screen can ask for a dark device.
 
 **The loop.** The design system should be better after every app:
 

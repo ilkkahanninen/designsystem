@@ -405,6 +405,9 @@
   }
   /* A legend takes no part in its fieldset's grid, so it carries the gap itself. */
   .ds-fieldset__legend { margin-block-end: var(--ds-space-4); }
+  /* Whole fields under one legend are as far apart as in a form, so each label reads with its own
+     control and not with the one above it (P7.1). */
+  .ds-fieldset:not(.ds-fieldset--row) > :is(.ds-field, .ds-fieldset) { margin-block-start: calc(var(--ds-gap-group) - var(--ds-space-4)); }
 
   /* "(optional)" or "(required)": status in words, not colour (P10.5). */
   .ds-field__mark {
@@ -1196,6 +1199,9 @@
       grid-template-rows: none;
       align-items: start;
     }
+    /* A page of forms: the main column is as wide as a form's longest line, and the side column sits
+       beside it. Across a wide window it would read as another page (P7.1). */
+    .ds-page__split--form { grid-template-columns: minmax(0, var(--ds-text-measure-max)) var(--ds-pane-width-fixed); }
   }
   .ds-page__section > :is(p, ul, ol, dl) { max-inline-size: var(--ds-text-measure-max); }
   .ds-shell--tool > .ds-shell__main {
@@ -2339,7 +2345,12 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .ds-table--list > tbody > tr:first-child > * { border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-control); }
+  /* The first row carries two rules, so it is one rule taller: its text stays centred on whole
+     pixels when the row is taller than its text, as under a coarse pointer. */
+  .ds-table--list > tbody > tr:first-child > * {
+    border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-control);
+    block-size: calc(var(--ds-control-height) + 2 * var(--ds-border-width-thin));
+  }
   .ds-table--flush :is(th, td):first-child { padding-inline-start: 0; }
   .ds-table--flush :is(th, td):last-child { padding-inline-end: 0; }
   .ds-table > caption {

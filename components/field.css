@@ -53,6 +53,9 @@
   }
   /* A legend takes no part in its fieldset's grid, so it carries the gap itself. */
   .ds-fieldset__legend { margin-block-end: var(--ds-space-4); }
+  /* Whole fields under one legend are as far apart as in a form, so each label reads with its own
+     control and not with the one above it (P7.1). */
+  .ds-fieldset:not(.ds-fieldset--row) > :is(.ds-field, .ds-fieldset) { margin-block-start: calc(var(--ds-gap-group) - var(--ds-space-4)); }
 
   /* "(optional)" or "(required)": status in words, not colour (P10.5). */
   .ds-field__mark {

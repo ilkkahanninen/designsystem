@@ -243,6 +243,23 @@ export async function runTests({ state, $ }) {
   type(cb, "");
   cb.blur();
   check("an emptied box chooses the empty option", sel.value === "" && cb.value === "", `${sel.value}, ${cb.value}`);
+  // A framework sets the select with no event, by its value or by an option, and may add options late.
+  const changesSoFar = changes;
+  sel.value = "SE";
+  await wait(0);
+  check("the box follows a value a script sets without an event", cb.value === "Sweden" && changes === changesSoFar, cb.value);
+  [...sel.options].find((o) => o.value === "NO").selected = true;
+  await wait(0);
+  check("the box follows an option a script selects", cb.value === "Norway", cb.value);
+  const late = new Option("Åland", "AX");
+  sel.append(late);
+  late.selected = true;
+  await wait(0);
+  check("the box follows an option added and selected later", cb.value === "Åland" && sel.value === "AX", cb.value);
+  late.remove();
+  sel.value = "";
+  await wait(0);
+  check("and goes back to empty with the select", cb.value === "" && sel.value === "", `${cb.value}, ${sel.value}`);
   announce("");
 
   // Live validation (P10.3)

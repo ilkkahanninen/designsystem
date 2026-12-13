@@ -89,3 +89,6 @@ if (typeof document !== "undefined") {
     // Changed text waits for the app to format it: the view's observer calls settle then.
   });
 }
+
+// Nothing is exported. This line marks the file as a module for tools that check an app's imports, such as TypeScript.
+export {};

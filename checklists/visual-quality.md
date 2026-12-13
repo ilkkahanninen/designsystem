@@ -89,7 +89,7 @@ P7.1: spacing inside a group is clearly smaller than spacing between groups. P12
 - [ ] **C2 Measure.** Gaps come from role tokens: `gap-inline` between an icon and its label, `gap-related` inside a group, `gap-group` between groups, `gap-section` between sections. One kind of gap has one value on the whole screen.
 - [ ] **C3 Look.** Groups read as groups. The space between two groups is clearly larger than any space inside either. If you have to count pixels to tell, it is a fault.
 - [ ] **C4 Measure.** A heading sits closer to the content it heads than to the content above it.
-- [ ] **C5 Measure.** A label sits closer to its own control than to the control above.
+- [ ] **C5 Measure.** A label sits closer to its own control than to the control above. The audit reports two stacked fields under 12 px apart (its check C2 in the spacing group).
 - [ ] **C6 Measure.** Padding inside one kind of container is the same everywhere: every pane, every dialog, every menu.
 - [ ] **C7 Measure.** A container's padding is even where it should be: the same at the start and end, and the last child adds no extra space at the bottom.
 - [ ] **C8 Measure.** The page margin is the layout margin, 16 px, and 24 px from 600 px of width. Panes side by side are the layout spacer apart, or one divider apart when edge to edge.

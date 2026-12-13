@@ -33,8 +33,9 @@ const fail = (msg) => errors.add(msg);
 // The base set is what :root gets. Each mode overrides some of its tokens under its own selector.
 const BASE_FILES = ["base/typography", "base/space", "base/size", "base/layout", "base/motion", "color/status", "theme/light", "density/comfortable"];
 const MODES = [
-  { name: "light", file: "theme/light", blocks: [{ selector: '[data-theme="light"]' }], scheme: "light" },
-  { name: "dark", file: "theme/dark", blocks: [{ selector: '[data-theme="dark"]' }], scheme: "dark" },
+  // data-theme="device" follows the device's setting: light, and dark under prefers-color-scheme (P8.4).
+  { name: "light", file: "theme/light", blocks: [{ selector: '[data-theme="light"], [data-theme="device"]' }], scheme: "light" },
+  { name: "dark", file: "theme/dark", blocks: [{ selector: '[data-theme="dark"]' }, { media: "(prefers-color-scheme: dark)", selector: '[data-theme="device"]' }], scheme: "dark" },
   { name: "comfortable", file: "density/comfortable", blocks: [{ selector: '[data-density="comfortable"]' }] },
   { name: "compact", file: "density/compact", blocks: [{ selector: '[data-density="compact"]' }] },
   // After the densities: a coarse pointer raises targets whatever the density.

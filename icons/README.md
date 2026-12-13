@@ -159,4 +159,7 @@ The "Lucide name before" column is for migrating a private game, retrotracker an
 | gauge | `gauge` | yes | a private game | `gauge` |
 | atom | `atom` |  | a private game | `atom` |
 | map | `map` |  | tablekeeper | `map` |
+| remote-control | `device-remote` | yes | a private app | `null` |
+| sunrise | `sunrise` | yes | a private app | `null` |
+| sunset | `sunset` | yes | a private app | `null` |
 <!-- concepts:end -->

@@ -138,7 +138,12 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .ds-table--list > tbody > tr:first-child > * { border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-control); }
+  /* The first row carries two rules, so it is one rule taller: its text stays centred on whole
+     pixels when the row is taller than its text, as under a coarse pointer. */
+  .ds-table--list > tbody > tr:first-child > * {
+    border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-control);
+    block-size: calc(var(--ds-control-height) + 2 * var(--ds-border-width-thin));
+  }
   .ds-table--flush :is(th, td):first-child { padding-inline-start: 0; }
   .ds-table--flush :is(th, td):last-child { padding-inline-end: 0; }
   .ds-table > caption {

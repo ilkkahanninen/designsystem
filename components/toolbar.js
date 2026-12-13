@@ -59,3 +59,6 @@ if (typeof document !== "undefined") {
   document.addEventListener("focusin", onFocusin);
   document.addEventListener("keydown", onKeydown);
 }
+
+// Nothing is exported. This line marks the file as a module for tools that check an app's imports, such as TypeScript.
+export {};

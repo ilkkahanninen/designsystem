@@ -4,6 +4,7 @@
 //
 //   node scripts/test-components.mjs              every run below
 //   node scripts/test-components.mjs tools        only the pages whose name contains "tools"
+//   node scripts/test-components.mjs touch        only the audit of the example screens as touch screens
 //   node scripts/test-components.mjs --all        also list the checks that passed
 //
 // It serves the repository on a local port, opens each page with ?test=1 at each window size and
@@ -19,6 +20,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs
 import { tmpdir } from "node:os";
 import { dirname, extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runScreens } from "../audit/runner.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const filter = process.argv.slice(2).find((arg) => !arg.startsWith("--")) ?? "";
@@ -48,6 +50,32 @@ const RUNS = [
   ["../audit/faults.html?test=1", 1700, 800],
   ["../audit/unstyled.html?test=1", 800, 600],
 ].filter(([page]) => page.includes(filter));
+
+// Audited as touch screens at 500 px. One more at 900 px: a tablet.
+const TOUCH = [
+  { name: "page-overview", path: "/docs/examples/page.html?view=overview", enforced: true },
+  { name: "page-sheet", path: "/docs/examples/page.html?view=sheet", enforced: true },
+  ...["page", "tool"].flatMap((shell) =>
+    ["section=songs", "section=songs&song=3", "section=samples"].map((screen, i) => ({ name: `layout-${shell}-${i}`, path: `/docs/examples/layout.html?shell=${shell}&${screen}`, enforced: true })),
+  ),
+  { name: "tools", path: "/docs/examples/tools.html", enforced: true },
+  { name: "tools-tablet", path: "/docs/examples/tools.html", widths: [900], touch: true, enforced: true },
+  // data-theme="device" follows the device's setting (P8.4): the canvas is light, and dark when the device is.
+  ...["light", "dark"].map((scheme) => ({
+    name: `theme-device-${scheme}`,
+    path: "/docs/examples/page.html?view=sheet&theme=device",
+    scheme,
+    enforced: true,
+    setup: async (page) => {
+      const seen = await page.eval(`(() => {
+        const probe = (theme) => { const el = Object.assign(document.createElement("div"), { style: "background: var(--ds-color-bg-canvas)" }); el.dataset.theme = theme; document.body.append(el); const c = getComputedStyle(el).backgroundColor; el.remove(); return c; };
+        return { page: getComputedStyle(document.documentElement).getPropertyValue("--ds-color-bg-canvas").trim() && probe("device"), light: probe("light"), dark: probe("dark"), attr: document.documentElement.dataset.theme };
+      })()`);
+      if (seen.attr !== "device") throw new Error(`the page did not take theme=device: ${seen.attr}`);
+      if (seen.page !== seen[scheme] || seen.light === seen.dark) throw new Error(`on a ${scheme} device the canvas is ${seen.page}, light is ${seen.light}, dark is ${seen.dark}`);
+    },
+  })),
+];
 
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png" };
 
@@ -92,7 +120,7 @@ try {
   const binary = chromePath();
   if (!binary) throw new Error("Chrome was not found. Set CHROME_PATH to its executable.");
   if (typeof WebSocket === "undefined") throw new Error("This script needs Node 22 or later.");
-  if (RUNS.length === 0) throw new Error(`No page matches "${filter}".`);
+  if (RUNS.length === 0 && !"touch".includes(filter)) throw new Error(`No page matches "${filter}".`);
   await new Promise((done) => server.listen(0, "127.0.0.1", done));
   const base = `http://127.0.0.1:${server.address().port}/docs/`;
   profile = mkdtempSync(join(tmpdir(), "ds-test-"));
@@ -161,7 +189,31 @@ try {
     console.log(`${failed.length || !finished ? "FAIL" : "ok  "} ${label}: ${report.passed - (finished ? 1 : 0)} passed, ${report.failed} failed${finished ? "" : `, stopped after "${report.results.at(-1)?.name}"`}`);
     for (const r of report.results) if (!r.pass || showAll) console.log(`       ${r.pass ? "ok  " : "FAIL"} ${r.name}${r.detail ? ` :: ${r.detail}` : ""}`);
   }
-  console.log(failures ? `${failures} of ${RUNS.length} runs failed.` : `All ${RUNS.length} runs pass (${checks} checks).`);
+  // The example screens as touch screens (a coarse pointer, 44 px targets), through the runner that
+  // apps use. The pages' own self-tests measure the mouse sizes, so here only the audit runs.
+  let touchRuns = 0;
+  if ("touch".includes(filter) || TOUCH.some((screen) => screen.path.includes(filter))) {
+    const out = mkdtempSync(join(tmpdir(), "ds-touch-"));
+    try {
+      const result = await runScreens({
+        base: `http://127.0.0.1:${server.address().port}`,
+        out,
+        widths: [500],
+        screens: TOUCH.filter((screen) => "touch".includes(filter) || screen.path.includes(filter)),
+        log: (line) => { if (!line.startsWith("ok") && !line.includes(" runs, ")) console.log(line); },
+      });
+      touchRuns = result.runs.length;
+      failures += result.failed;
+      for (const run of result.runs) {
+        if (run.error || run.findings.length) console.log(run.text.split("\n").map((line) => `       ${line}`).join("\n"));
+        else console.log(`ok   ${run.label}, touch: the audit finds nothing`);
+      }
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  }
+  const total = RUNS.length + touchRuns;
+  console.log(failures ? `${failures} of ${total} runs failed.` : `All ${total} runs pass (${checks} checks).`);
   stop(failures ? 1 : 0);
 } catch (error) {
   console.error(error.message);

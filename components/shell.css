@@ -198,6 +198,9 @@
       grid-template-rows: none;
       align-items: start;
     }
+    /* A page of forms: the main column is as wide as a form's longest line, and the side column sits
+       beside it. Across a wide window it would read as another page (P7.1). */
+    .ds-page__split--form { grid-template-columns: minmax(0, var(--ds-text-measure-max)) var(--ds-pane-width-fixed); }
   }
   .ds-page__section > :is(p, ul, ol, dl) { max-inline-size: var(--ds-text-measure-max); }
   .ds-shell--tool > .ds-shell__main {

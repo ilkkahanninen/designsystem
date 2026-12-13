@@ -600,6 +600,7 @@ function checkSpacing(root, add) {
   const px = (v) => parseFloat(v) || 0;
   const alphaOf = (css) => rgba(css)[3];
   const KEY = "h1, h2, h3, h4, h5, h6, form, table, fieldset";
+  const FIELD = ".ds-field, fieldset";
   // A rule on the touching side alone is a divider, and a divider separates. A border all round is a box.
   const divider = (s, side) => px(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== "none" && alphaOf(s[`border${side}Color`]) > 0 &&
     px(s.borderLeftWidth) === 0 && px(s.borderRightWidth) === 0;
@@ -611,6 +612,16 @@ function checkSpacing(root, add) {
       !/^(inline|inline-block|inline-flex|contents|none)$/.test(getComputedStyle(el).display) && hasContent(el));
     for (let i = 1; i < children.length; i++) {
       const a = children[i - 1], b = children[i];
+      // Two fields, one above the other: the second label must sit further from the control above it than from
+      // its own, or the eye pairs it with the wrong one. Found on the second app, where fields under one legend
+      // were 4 px apart, as far as a label is from its control.
+      if (a.matches(FIELD) && b.matches(FIELD)) {
+        const gap = b.getBoundingClientRect().top - a.getBoundingClientRect().bottom;
+        if (gap >= -0.5 && gap < 12 - 0.01 && a.getBoundingClientRect().width && b.getBoundingClientRect().width) {
+          add("spacing", "C2", "P7.1", b, `${Math.round(gap)} px below ${nameOf(a)}: two fields as close together as a label and its own control`);
+          continue;
+        }
+      }
       // Rows of one list, table or menu space themselves by their own height.
       if (a.tagName === b.tagName && a.className === b.className) continue;
       if (!(a.matches(KEY) || b.matches(KEY) || a.querySelector(CONTROLS) || b.querySelector(CONTROLS))) continue;

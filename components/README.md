@@ -169,6 +169,7 @@ States:
 - **A text area that grows:** `ds-input--grow` is as tall as its text, so nothing scrolls inside it (P1.6). `ds-input--line` is one line that wraps, for one value that may be long: Enter sends the form, as in a text box.
 - **A button beside a control,** such as one that fills it: both go in `ds-field__row`.
 - **Fields that answer one question together,** as the parts of a date do, sit side by side in `ds-fieldset ds-fieldset--row` under its legend. Each control then has an `aria-label`. Everything else stays in one column (P10.1).
+- **Whole fields under one legend,** each with its own label, go in a plain `ds-fieldset`. They are as far apart as fields in a form, so a label is never as close to the box above it as to its own (P7.1).
 - **Width is an instruction** (P10.4). A text box is 30 characters wide. `ds-input--chars-2`, `-3`, `-4`, `-5`, `-10` and `-20` fit shorter answers, and `ds-input--full` fills the row. `ds-select--auto` makes a select as wide as its longest option, for a short choice in a row of controls.
 - **Required or optional is said in words** (P10.5). Mark the smaller group: `<span class="ds-field__mark">(optional)</span>` in the label when most fields are required.
 - **Numbers** use `inputmode="numeric"` on a text box, not `type="number"`. In some browsers a number box changes its value when the user scrolls over it, and it reports nothing at all when the text isn't a number.
@@ -361,7 +362,8 @@ The markup is a native select with `data-ds-combobox` on its wrapper. `combobox.
 - **For long lists** such as countries (P10.6). For a short list, use a radio group.
 - **Only the listed options can be chosen.** Text that matches nothing is never submitted.
 - **Include an option with an empty value** if the field may be left empty. Emptying the box chooses it.
-- The select fires `change`, so `hx-trigger="change"` and framework listeners keep working. A script that sets the select must dispatch `change` too.
+- The select fires `change`, so `hx-trigger="change"` and framework listeners keep working.
+- The box follows the select when a script or a framework sets its value, selects an option or adds options later, with or without a `change` event.
 - The keyboard model follows the ARIA Authoring Practices combobox with a list popup [aria-apg-2026]. That guide doesn't cover touch, and neither do our checks yet.
 - Options loaded from the server as the user types are not built yet.
 
@@ -475,6 +477,7 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
   - An aside before the main in the markup takes the top of the side column. An aside after it goes under that one. So what comes first in one column is also in the first window when the page is wide.
   - Each column is its own stack: a short section leaves no hole beside a long one, and a section stays in its column as its content grows (P6.4).
   - `ds-page__split--even` is for two parts of equal weight, such as two sections of text: side by side from 1600 px, one column below that.
+  - `ds-page__split--form` is for a page of forms, such as settings: the main column is as wide as a form, and the side column sits beside it instead of across the window (P7.1).
   - Forms stay in one column (P10.1).
 - **`ds-caption`** is secondary text in the caption size: a note under a table, the legal lines at the foot of a page.
 - **`ds-scroll`** is a region for content wider than the page, such as a map or a diagram. Draw it at its own size, so its labels keep theirs (P8.5), and let the region scroll. Give it `role="region"`, a name and `tabindex="0"`, as a table’s region has, so the keyboard can scroll it (P1.4, P1.6).
@@ -972,14 +975,14 @@ Automated, in Chrome on macOS. `node scripts/test-components.mjs` runs every sel
 
 - **The build** (`node scripts/build-components.mjs --check`): every token exists, there are no colour values, properties are logical, classes are `ds-*` and all rules are layered. Ten planted faults were all reported.
 - **Contrast:** every colour pair the components use is in [`tokens/contrast.json`](../tokens/contrast.json), and passes in both themes with all eight accents.
-- **Behaviour** ([`docs/index.html?test=1`](../docs/index.html), 98 checks, in both themes and densities):
+- **Behaviour** ([`docs/index.html?test=1`](../docs/index.html), 153 checks, in both themes and densities):
   - names, minimum sizes in both densities, icon size and stroke
   - tooltip timing, placement, flipping, hovering, Escape, press, touch, keyboard focus and scrolling
   - status and alert messages, the event route, focus, clearing
   - the busy spinner
   - fields: labels, legends, order, widths, heights in both densities, error marking
   - radios and checkboxes: size, marks, the row as hit area
-  - combobox: filtering, accents, arrow keys, Enter, Escape, leaving, clicking, no match, placement
+  - combobox: filtering, accents, arrow keys, Enter, Escape, leaving, clicking, no match, placement, and following a select that a script changes
   - live validation: nothing on focus or while typing, the error on leaving, clearing on the fixing keystroke
   - validate on submit: the summary takes focus, repeats each message, links to each field, and answers are kept
   - one submit at a time
@@ -1000,6 +1003,8 @@ Automated, in Chrome on macOS. `node scripts/test-components.mjs` runs every sel
   - Seven faults were planted in a scratch copy, one in each script and one in the table's stylesheet. Six were reported. The seventh, dropping keywords from one matching rule, changed no result, because the near-miss rule reads keywords too.
 - **Restraint** ([`audit/audit.js`](../audit/audit.js), on the reference page and both example screens, and on the tool screen with a menu, the palette, a dialog and the overlay open): no box inside a box, no row of identical boxes, no line on one edge of a rounded shape. A page with each planted was reported, and so were the pressed buttons as they were before 2026-12-12.
 - **The pixel grid** ([`audit/audit.js`](../audit/audit.js), in every run above): every box sits on a whole pixel down the page. Before the line height tokens, all 371 boxes on the old components page sat at a fraction of one.
+- **As touch screens** ([`audit/runner.mjs`](../audit/runner.mjs), in `node scripts/test-components.mjs touch`): the audit on the three example screens at 500 px and on the tools screen at 900 px, with a coarse pointer and no hover as Chrome emulates them. It measures the 44 px targets and the grid under touch. It is no substitute for a device.
+- **The device's theme:** `data-theme="device"` gives the light canvas on a light device and the dark one on a dark device, and the audit passes in both.
 - **Alignment,** measured from 4x screenshots: text sits at the same height in every control of one size, icons are centred to the pixel, headers of neighbouring panes share one rule and one baseline, and a list's first line is level with the pane beside it.
 - **Rendering:** by eye in light and dark, comfortable and compact.
 

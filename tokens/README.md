@@ -21,7 +21,7 @@ Each app chooses its options with attributes on `<html>`:
 | Attribute | Values | Default | Who sets it |
 |---|---|---|---|
 | `data-density` | `comfortable`, `compact` | comfortable | The app, once, decided with its owner at integration. Users never switch it ([P7.12](../principles.md#p7-structure-before-space)). |
-| `data-theme` | `light`, `dark` | light | The user, in the app's settings. Remember the choice and set it before first paint. The OS setting is not followed by default ([P8.4](../principles.md#p8-easy-to-read)). |
+| `data-theme` | `light`, `dark`, `device` | light | The user, in the app's settings. Remember the choice and set it before first paint. `device` follows the device's own light or dark setting, with no script. An app starts there only when its owner decides so ([P8.4](../principles.md#p8-easy-to-read)). |
 | `data-motion` | `reduced` | not set | The app's own "reduce motion" setting. The OS setting applies anyway, through `prefers-reduced-motion` ([P1.7](../principles.md#p1-accessible-by-construction)). |
 
 Three things apply automatically:
@@ -37,6 +37,8 @@ Set the theme before the first paint, so the page doesn't flash light first:
 ```
 
 Server-rendered apps (partyboi, tablekeeper) can write the attribute straight from the user's saved setting.
+
+An app whose owner chose to follow the device writes `data-theme="device"` in its markup, and the same script with `?? "device"` applies a choice the user has saved. A page that follows the device never flashes: the stylesheet itself picks the theme.
 
 Where to put the attributes:
 

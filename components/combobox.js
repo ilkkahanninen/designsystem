@@ -265,6 +265,27 @@ function upgrade(wrapper) {
   select.addEventListener("change", () => { if (!open) sync(); });
   select.form?.addEventListener("reset", () => setTimeout(sync));
 
+  // A framework sets the select's value, or an option's selected, without any event, and may add the
+  // options after the select. The box follows those too, or it would show a choice the form doesn't hold.
+  let queued = false;
+  const follow = () => {
+    if (queued) return;
+    queued = true;
+    queueMicrotask(() => { queued = false; if (!open && document.activeElement !== input) sync(); });
+  };
+  const watch = (target, proto, name) => {
+    const own = Object.getOwnPropertyDescriptor(proto, name);
+    Object.defineProperty(target, name, { configurable: true, enumerable: own.enumerable, get() { return own.get.call(this); }, set(value) { own.set.call(this, value); follow(); } });
+  };
+  const watched = new WeakSet();
+  const watchOptions = () => {
+    for (const option of select.options) if (!watched.has(option)) { watched.add(option); watch(option, HTMLOptionElement.prototype, "selected"); }
+  };
+  watch(select, HTMLSelectElement.prototype, "value");
+  watch(select, HTMLSelectElement.prototype, "selectedIndex");
+  watchOptions();
+  new MutationObserver(() => { watchOptions(); follow(); }).observe(select, { childList: true, subtree: true });
+
   sync();
 }
 
