@@ -173,7 +173,7 @@
 <script type="module">
 import "../../components/all.js";
 import { announce } from "../../components/status.js";
-import { formatShortcut, listShortcuts, openShortcuts } from "../../components/keys.js";
+import { formatShortcut, listShortcuts, openShortcuts, registerShortcut } from "../../components/keys.js";
 import { menuContext, openMenu, closeMenu } from "../../components/menu.js";
 import { confirmDialog } from "../../components/dialog.js";
 import { openPalette, registerCommands } from "../../components/palette.js";
@@ -647,6 +647,54 @@ async function runTests() {
   document.body.dispatchEvent(disabledRun);
   check("a shortcut for an unavailable command does nothing, and the browser's own action is held back", disabledRun.defaultPrevented);
   render();
+
+  // A select is no text field: the page's own undo runs from it, as it does from any other control.
+  key(document.body, "d", mod);
+  await wait(80);
+  const duplicated = samples.length;
+  const typeSelect = $("#p-type");
+  typeSelect.focus();
+  const onSelect = new KeyboardEvent("keydown", { key: "z", bubbles: true, cancelable: true, ...mod });
+  typeSelect.dispatchEvent(onSelect);
+  await wait(80);
+  check("undo runs while a select has the focus", onSelect.defaultPrevented && samples.length === duplicated - 1 && status() === "Undone", `${samples.length} of ${duplicated}, ${status()}`);
+
+  // A shortcut of one key, registered from script, is local to its scope (P1.4)
+  let steps = 0;
+  const forget = registerShortcut({ keys: "J", name: "Next step", group: "Sample", scope: ".ds-panel", run: () => steps++ });
+  $("#p-loop").focus();
+  key($("#p-loop"), "j");
+  check("a registered one-key shortcut runs while the focus is in its scope", steps === 1, steps);
+  $("#p-type").focus();
+  const letterOnSelect = new KeyboardEvent("keydown", { key: "j", bubbles: true, cancelable: true });
+  $("#p-type").dispatchEvent(letterOnSelect);
+  check("but a letter on a select stays the select's, to find an option", steps === 1 && !letterOnSelect.defaultPrevented, steps);
+  $("#p-name").focus();
+  key($("#p-name"), "j");
+  check("and a letter in a text field is typed", steps === 1, steps);
+  document.activeElement.blur();
+  key(document.body, "j");
+  check("outside its scope it does nothing", steps === 1, steps);
+  check("it is listed in the overlay", listShortcuts().some((r) => r.name === "Next step" && r.group === "Sample"));
+  forget();
+  const region = $("[data-ds-shortcut-scope]");
+  const forgetRegion = registerShortcut({ keys: "J", name: "Next step", scope: region, run: () => steps++ });
+  region.focus();
+  key(region, "j");
+  check("the scope may be given as an element", steps === 2, steps);
+  forgetRegion();
+  key(region, "j");
+  check("a shortcut that was removed no longer runs", steps === 2 && !listShortcuts().some((r) => r.name === "Next step"), steps);
+  const warned = [];
+  const warn = console.warn;
+  console.warn = (...args) => warned.push(args.join(" "));
+  const forgetLoose = registerShortcut({ keys: "J", name: "Next step", run: () => steps++ });
+  console.warn = warn;
+  region.focus();
+  key(region, "j");
+  check("a one-key shortcut registered with no scope never runs, and says so in the console", steps === 2 && warned.length === 1 && warned[0].includes("scope"), warned.join(" | "));
+  forgetLoose();
+  document.activeElement.blur();
 
   // ---------- Shortcut overlay
   const listed = listShortcuts();

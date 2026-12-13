@@ -1508,11 +1508,11 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <tr><td>Last part</td><td>A letter, a digit, <code>F1</code> to <code>F12</code>, <code>Enter</code>, <code>Escape</code>, <code>Backspace</code>, <code>Delete</code>, <code>Space</code>, <code>Tab</code>, an arrow (<code>ArrowUp</code>), or a punctuation mark</td></tr>
 </tbody></table></div>
 <ul>
-<li><strong>A shortcut without Mod, Ctrl or Alt is local</strong> (P1.4). It works only while focus is inside the nearest ancestor with <code>data-ds-shortcut-scope</code>, and never while the user types in a text field. Function keys work everywhere.</li>
-<li><strong>The browser’s editing shortcuts stay the browser’s</strong> in a text field: undo, redo, cut, copy, paste and select all.</li>
+<li><strong>A shortcut without Mod, Ctrl or Alt is local</strong> (P1.4). It works only while focus is inside the nearest ancestor with <code>data-ds-shortcut-scope</code>, and never while focus is in a text field or a select, which use letters themselves. Function keys work everywhere.</li>
+<li><strong>The browser’s editing shortcuts stay the browser’s</strong> in a text field: undo, redo, cut, copy, paste and select all. A select edits no text, so from a select they run the page’s commands, as they do from a button.</li>
 <li><strong>While a modal dialog is open, only shortcuts inside it run.</strong></li>
 <li><strong>An unavailable command’s shortcut does nothing,</strong> and holds back the browser’s own action for those keys, which would surprise.</li>
-<li><strong>A shortcut with no control,</strong> such as one for a canvas, is registered from script with <code>registerShortcut({ keys, name, group, run })</code>. It is listed in the overlay too.</li>
+<li><strong>A shortcut with no control,</strong> such as one for a canvas, is registered from script with <code>registerShortcut({ keys, name, group, scope, run })</code>. It is listed in the overlay too. One without Mod, Ctrl or Alt needs a <code>scope</code>, an element or a selector, and runs only while focus is inside it. Without a scope it never runs, and the console says so.</li>
 <li><strong>Pick keys the browser gives up.</strong> A page can take most shortcuts, such as <code>Mod+S</code> and <code>Mod+D</code>, but never the ones for tabs and windows: <code>Mod+T</code>, <code>Mod+W</code> and <code>Mod+N</code>. In a Tauri build all are free.</li>
 <li><code>Mod+/</code> for the overlay and <code>Mod+K</code> for the palette are conventions from other tools. No source in the research map sets them.</li>
 </ul>

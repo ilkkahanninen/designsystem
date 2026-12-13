@@ -744,11 +744,11 @@ One attribute declares a command's shortcut, and `keys.js` does the rest (P6.1):
 | `Ctrl`, `Alt`, `Shift` | Those keys |
 | Last part | A letter, a digit, `F1` to `F12`, `Enter`, `Escape`, `Backspace`, `Delete`, `Space`, `Tab`, an arrow (`ArrowUp`), or a punctuation mark |
 
-- **A shortcut without Mod, Ctrl or Alt is local** (P1.4). It works only while focus is inside the nearest ancestor with `data-ds-shortcut-scope`, and never while the user types in a text field. Function keys work everywhere.
-- **The browser's editing shortcuts stay the browser's** in a text field: undo, redo, cut, copy, paste and select all.
+- **A shortcut without Mod, Ctrl or Alt is local** (P1.4). It works only while focus is inside the nearest ancestor with `data-ds-shortcut-scope`, and never while focus is in a text field or a select, which use letters themselves. Function keys work everywhere.
+- **The browser's editing shortcuts stay the browser's** in a text field: undo, redo, cut, copy, paste and select all. A select edits no text, so from a select they run the page's commands, as they do from a button.
 - **While a modal dialog is open, only shortcuts inside it run.**
 - **An unavailable command's shortcut does nothing,** and holds back the browser's own action for those keys, which would surprise.
-- **A shortcut with no control,** such as one for a canvas, is registered from script with `registerShortcut({ keys, name, group, run })`. It is listed in the overlay too.
+- **A shortcut with no control,** such as one for a canvas, is registered from script with `registerShortcut({ keys, name, group, scope, run })`. It is listed in the overlay too. One without Mod, Ctrl or Alt needs a `scope`, an element or a selector, and runs only while focus is inside it. Without a scope it never runs, and the console says so.
 - **Pick keys the browser gives up.** A page can take most shortcuts, such as `Mod+S` and `Mod+D`, but never the ones for tabs and windows: `Mod+T`, `Mod+W` and `Mod+N`. In a Tauri build all are free.
 - `Mod+/` for the overlay and `Mod+K` for the palette are conventions from other tools. No source in the research map sets them.
 

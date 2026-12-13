@@ -205,9 +205,9 @@ A short list to read before planning, so that nobody has to search every documen
 
 Reported by a dry run from reading the code, and not confirmed on a screen:
 
-- A shortcut of one key, registered with no control, may never run (`components/keys.js`).
-- Undo may do nothing while a select has the focus (`components/keys.js`).
 - The audit's token check may report the rules of a print stylesheet on every screen.
+
+Two more reports of that kind were confirmed and fixed before any app met them: a shortcut of one key registered from script never ran, and undo did nothing while a select had the focus (`components/keys.js`).
 
 ## What a log holds
 

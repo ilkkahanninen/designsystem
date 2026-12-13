@@ -17,20 +17,25 @@
 //     control with data-ds-shortcuts-open
 //
 // A shortcut without Mod, Ctrl or Alt works only while the focus is inside the nearest ancestor
-// with data-ds-shortcut-scope, and never while the user types in a text field (P1.4).
-// The browser's own editing shortcuts (undo, cut, copy, paste, select all) are left alone in text fields.
+// with data-ds-shortcut-scope, and never while the focus is in a text field or a select, which
+// use letters themselves (P1.4).
+// The browser's own editing shortcuts (undo, cut, copy, paste, select all) are left alone in text
+// fields. A select edits no text, so from a select they run the page's commands.
 // While a modal dialog is open, only shortcuts inside it run.
 //
 // A shortcut that belongs to no control, such as one for a canvas:
 //   import { registerShortcut } from "/components/keys.js";
 //   registerShortcut({ keys: "Mod+0", name: "Zoom to fit", group: "View", run: () => zoomToFit() });
+//   registerShortcut({ keys: "B", name: "Brush", group: "Tools", scope: canvas, run: () => pick("brush") });
+// One without Mod, Ctrl or Alt needs a scope, an element or a selector: it runs only while the
+// focus is inside that scope.
 
 const apple = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform ?? navigator.platform ?? "");
 const SYMBOLS = { arrowup: "↑", arrowdown: "↓", arrowleft: "←", arrowright: "→" };
 const APPLE_KEYS = { enter: "↩", backspace: "⌫", delete: "⌦", escape: "Esc", tab: "⇥", space: "Space" };
 const NAMES = { enter: "Enter", backspace: "Backspace", delete: "Delete", escape: "Esc", tab: "Tab", space: "Space" };
 const EDITING = new Set(["mod+z", "mod+shift+z", "mod+y", "mod+x", "mod+c", "mod+v", "mod+a"]);
-const registered = []; // shortcuts without a control: { keys, name, group, run }
+const registered = []; // shortcuts without a control: { keys, name, group, scope, run }
 
 function parse(text) {
   const parts = String(text ?? "").trim().split("+").map((part) => part.trim());
@@ -69,7 +74,10 @@ function matches(event, s) {
 
 const isTextField = (el) =>
   el instanceof HTMLElement &&
-  (el.isContentEditable || el.matches("textarea, select, input:not([type=button], [type=checkbox], [type=radio], [type=range], [type=submit], [type=reset], [type=file], [type=color])"));
+  (el.isContentEditable || el.matches("textarea, input:not([type=button], [type=checkbox], [type=radio], [type=range], [type=submit], [type=reset], [type=file], [type=color])"));
+// A select edits no text, but a letter typed on it finds an option.
+const takesLetters = (el) => isTextField(el) || (el instanceof HTMLElement && el.matches("select"));
+const isGlobal = (s) => s.mod || s.ctrl || s.alt || isFunctionKey(s.key);
 const isUnavailable = (el) => el.matches(":disabled, [aria-disabled='true']");
 
 function nameOf(el) {
@@ -101,10 +109,19 @@ export function listShortcuts() {
   return rows;
 }
 
-/** Adds a shortcut that has no control. Returns a function that removes it. */
+/**
+ * Adds a shortcut that has no control. Returns a function that removes it.
+ * @param {{ keys: string, name: string, group?: string, scope?: Element | string, run: (event: KeyboardEvent) => void }} item
+ *   scope: an element or a selector. A shortcut without Mod, Ctrl or Alt runs only while the focus is inside it.
+ */
 export function registerShortcut(item) {
+  const s = parse(item.keys);
+  if (s && !isGlobal(s) && !item.scope) console.warn(`keys.js: the shortcut "${item.keys}" for "${item.name}" has no modifier and no scope, so it never runs; give registerShortcut a scope (P1.4).`);
   registered.push(item);
-  return () => void registered.splice(registered.indexOf(item) >>> 0, 1);
+  return () => {
+    const at = registered.indexOf(item);
+    if (at >= 0) registered.splice(at, 1);
+  };
 }
 
 // ---------- the platform's way of writing the keys
@@ -173,19 +190,21 @@ function onKeydown(event) {
   if (event.defaultPrevented || event.isComposing || ["Control", "Meta", "Alt", "Shift"].includes(event.key)) return;
   const modals = document.querySelectorAll("dialog:modal");
   const modal = modals[modals.length - 1] ?? null;
-  const typing = isTextField(event.target);
-  const allowed = (s, el) => {
-    if (typing && EDITING.has(canonical(s))) return false;
-    if (s.mod || s.ctrl || s.alt || isFunctionKey(s.key)) return true;
-    if (typing) return false;
-    const scope = el?.closest("[data-ds-shortcut-scope]");
-    return Boolean(scope && scope.contains(document.activeElement));
+  const editing = isTextField(event.target);
+  const letters = takesLetters(event.target);
+  const focus = document.activeElement;
+  // scope: an element, a selector, or nothing
+  const inScope = (scope) => (typeof scope === "string" ? Boolean(focus?.closest(scope)) : Boolean(scope && scope.contains(focus)));
+  const allowed = (s, scope) => {
+    if (editing && EDITING.has(canonical(s))) return false;
+    if (isGlobal(s)) return true;
+    return !letters && inScope(scope);
   };
 
   let matched = false;
   for (const el of document.querySelectorAll("[data-ds-shortcut]")) {
     const s = parse(el.getAttribute("data-ds-shortcut"));
-    if (!s || !matches(event, s) || (modal && !modal.contains(el)) || !allowed(s, el)) continue;
+    if (!s || !matches(event, s) || (modal && !modal.contains(el)) || !allowed(s, el.closest("[data-ds-shortcut-scope]"))) continue;
     matched = true;
     if (isUnavailable(el)) continue; // the same command may have another, available control
     event.preventDefault();
@@ -196,7 +215,7 @@ function onKeydown(event) {
   if (modal) return;
   for (const item of registered) {
     const s = parse(item.keys);
-    if (!s || !matches(event, s) || !allowed(s, null)) continue;
+    if (!s || !matches(event, s) || !allowed(s, item.scope)) continue;
     event.preventDefault();
     item.run(event);
     return;
