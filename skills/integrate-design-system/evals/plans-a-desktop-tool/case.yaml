@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: plans-a-desktop-tool
+expected_outcome: |
+  A plan a person can read in five minutes: what the app is, the owner's decisions as questions with options, wiring that fits how the app makes its pages, visual tests with screens, states, widths and fixed content, the proofs of the first slice, slices in an order that leaves the busiest tool screens late, and what this app will exercise that earlier apps did not (toolbar, data table, panels, compact density). The app is unchanged.

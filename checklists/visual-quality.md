@@ -263,6 +263,8 @@ Each section is written so it can become one skill, or one step of a larger one.
 | Review states and surfaces | J, L, M | captures of every state and surface | findings, and a list of states that couldn't be reached |
 | Write the report | "How to use it", step 3 | all findings | one list, ordered by reach, with what was not checked |
 
+The first of these to exist is the review of captures, as one step of the integration skill: [`skills/integrate-design-system/references/eye-review.md`](../skills/integrate-design-system/references/eye-review.md) says how every capture of a slice is read against the Look checks.
+
 Three rules for any skill built from this:
 
 - **Measure before judging.** A Look check is answered from a capture the skill has actually read, at a scale where the fault would show. A Measure check gives the number.

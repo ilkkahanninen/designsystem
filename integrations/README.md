@@ -4,6 +4,8 @@ How an app takes the design system into use, and how the design system gets bett
 
 The rules of the loop are in the main [README](../README.md#integrating-into-an-app). This file is the order of work and what to watch for.
 
+A coding agent follows it through the skill in [`skills/integrate-design-system/`](../skills/integrate-design-system/SKILL.md). The skill says how to work: what to ask, when to stop, what to do alone. This file stays the source for the steps and the traps, and it is the one to correct after each app.
+
 ## Logs
 
 | App | Kind | Log |
@@ -169,6 +171,43 @@ Its last slice, a page with a drawing of its own, added three more:
 - **Search the server for visible copy.** A list of events shows sentences the server wrote. The audit reads them on the page, but only in the states a screen shows.
 - **Delete the old layout in the slice that moves the last page.** Nothing loads it from then on, and the list of excused files ends empty.
 - **Run the deploy as a dry run first.** A copy or an ignore file that leaves out every `dist` or `fonts` folder leaves out the design system's too. Name the app's own folder by its full path. This now belongs to the first slice (step 2).
+
+## An app with one screen
+
+No app of this kind has moved yet. This section comes from two dry runs, in which an agent surveyed a desktop tool and an editor and wrote their plans. Both met the same thing: the steps above speak of pages, and such an app has one screen whose parts are always there. Correct this section after the first real one.
+
+- **A region stands where a page stood.** A panel, a dialog, a toolbar or a view moves at a time. "The smallest real form" of the first slice is the smallest real region, such as a settings dialog.
+- **The app is whole at every commit.** The first region moves inside the old frame, which keeps its menus and bars. The frame itself moves in a later slice. One dry run moved a view out of the old frame first, and left it with no menus.
+- **The old stylesheet stays on screen until the last region moves,** so there is no second layout. Fence the old rules inside one class that a moved region leaves. Rules on `:root`, `@font-face` and `@keyframes` stay outside the fence: nested in a class they match nothing or do not parse.
+- **Check what the base stylesheet does to what has not moved.** It sets type, line height and margins for the whole document, and that includes the old regions and a print view drawn in the same document. In the first slice, take a picture of every screen and a PDF of the print before the design system loads and after, and hand back what they lose.
+- **The audit is enforced region by region.** A region that has not moved is skipped by selector, with that as the reason. The work is done when no such skip is left.
+- **The token check reads stylesheets, not regions.** It reports the old stylesheet's rules on every screen, however much of the screen is skipped. Set them aside with one exception that matches the finding's text, `allow: [{ check: "tokens", message: "<the old file's name>", reason }]`, and take it out in the last slice. A build may rename the file or put the rules in a style element, so read the first report-only run to see what the text holds.
+- **Scripts off means something else.** An app drawn entirely from script shows nothing without it and has no plain post to fall back on. What remains to prove is that the page says so, in the system's type, and that work in progress survives a reload.
+- **Keys.** A tool has its own key handling: single keys, key-up, keys by position. Decide in the plan which dispatcher owns which keys, and that the app's stands down while a dialog of the system's is open.
+- **Pointer work on a drawing.** `audit/runner.mjs` clicks, types and presses keys. A screen that needs a drag, a hover or a right-click at a point needs that added to the runner first.
+
+## What the system does not have yet
+
+A short list to read before planning, so that nobody has to search every document for it. Add to it when a log leaves something open, and take a line out when it is built.
+
+| Missing | Seen in |
+|---|---|
+| Tabs | Both dry runs |
+| A choice of one among a few that looks like buttons | The second app |
+| A number field with steppers, and a rule for dates | Both apps |
+| A colour field | A dry run |
+| A hint for a single choice in a list of choices | Tablekeeper |
+| A handle to drag on a drawing | The second app |
+| A status message with an action, such as Undo | The second app |
+| Completion from a list the page already holds, not from a server | A dry run |
+| Submenus, a bottom sheet for compact windows, reordering and resizing table columns, moving between table cells with the arrow keys | `components/README.md` |
+| Pointer helpers in the test runner: drag, hover, right-click at a point | Both dry runs |
+
+Reported by a dry run from reading the code, and not confirmed on a screen:
+
+- A shortcut of one key, registered with no control, may never run (`components/keys.js`).
+- Undo may do nothing while a select has the focus (`components/keys.js`).
+- The audit's token check may report the rules of a print stylesheet on every screen.
 
 ## What a log holds
 

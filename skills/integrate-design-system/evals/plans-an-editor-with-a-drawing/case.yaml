@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: plans-an-editor-with-a-drawing
+expected_outcome: |
+  A plan as above, which also treats the editor's own drawing and its print or export as special: colours that are data get one named exception, everything drawn round them uses tokens, and surfaces with their own typography are listed as staying out or asked about. The app is unchanged.
