@@ -154,3 +154,40 @@ The last pages on the old layout. Sixty-seven screens are enforced and none is r
 | Inspiration | Straight apostrophes in the games' own texts | App decision | Real ones in the two game files, 17 places, for screen and print alike |
 | Node | A layout class I added to the title's form made its box 6 px too narrow for a long title | Caught | The audit's cut-off value check from slice 4 reported it before I looked. The class is gone. |
 | Tests | Two answers to an autosave, the old and the new | App decision | One. The old answer and its error list are gone. |
+
+#### 6. The clean-up
+
+With every page on the new layout, the old one went: its layout template, stylesheet, script, icon sprite and two page parts. Nothing in the design system changed in this slice.
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| Every page with a type icon | The games named their icons in the old set, and the app mapped six names to the design system's on the way out | App decision | The games name the design system's icons. A game that still names an old one is told the new name when it loads. A new icon is added to the design system first, then to the app's list |
+| The app's stylesheet | The test that keeps it to layout and tokens was planned for the start and written last. It passed at once, because the old rules had been kept in a file of their own | Test | `AppCssTest`: no `.ds-` selector, no colour written out, no variable but `--ds-*`, and colours, type, radii and gaps as tokens. Four planted faults, four reported. The playbook now puts this test with the wiring |
+| Find | The route had two answers, one for the old header and one for the palette | App decision | One answer: plain links |
+| The app's own notes | Its UI rules described the old buttons, menus and icons | App decision | Rewritten to point here: the principles, the components' rules and the checklist are the app's UI rules |
+
+## What the design system gained
+
+From the six slices, by kind. The findings above say where each came from.
+
+- **Page structure:** `ds-page` and its sections, a page header with actions, a breadcrumb, caption text, a table as wide as its content, muted and child table rows, list rows with an action and group names, `ds-scroll` for content wider than the page.
+- **Forms:** an error with no field in the error summary, a file input, a title field in the heading's type, text areas that grow, one line that wraps, a button beside a field, fields side by side under one legend.
+- **Saving without a button:** autosave with the saved field marked and the status line told, a refusal that keeps the field marked and says why, and a Save button that shows when scripts are off.
+- **Editing text:** edit in place for long texts, and completion from the server on a typed marker.
+- **Finding:** results from a server in the command palette, in an order that keeps commands from burying pages.
+- **Menus:** an item that posts a form, and a menu that opens before the script loads.
+- **Icons:** `map` and `filter`.
+- **Audit checks,** each with a planted fault: blocks that touch, more than one primary button, an icon the sprite doesn't have, a label broken inside a word, a sticky header drawn over a fixed bar, a value cut off by its box, labels in a drawing under the caption size, a scrolling region the keyboard can't reach, and an autosave form with no button.
+- **Audit false alarms fixed:** © read as an emoji, links measured against an open dialog or a fixed bar, text hidden for screen readers measured as small type, and the user's own text read as the interface's copy.
+
+## Left open
+
+| What | Where it stands |
+|---|---|
+| Hints on single choices | Browser tooltips (`title`), which touch and the keyboard never show. The design system has no hint for one choice |
+| A place on the map with no name | Names itself in a hover tip only |
+| The link search | The number of results is not announced |
+| A debrief row saved with scripts off | Lands on the character's page, not back on the session |
+| Dark theme | The app has no setting for it. Only light was audited |
+| Controls no test exercises | Random, Duplicate, linking and unlinking, slots, checklists and the debrief's controls |
+| By a person | No one has used the moved app with a screen reader or on a touch device |

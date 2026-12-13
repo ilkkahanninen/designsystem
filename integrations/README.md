@@ -1,8 +1,8 @@
 # Integrating an app
 
-How an app takes the design system into use, and how the design system gets better from it. This is a draft from the first integration, Tablekeeper. It is rewritten from what actually happened when that one is done.
+How an app takes the design system into use, and how the design system gets better from it. Written from the first integration, Tablekeeper, after it was done. Each later app corrects it.
 
-The rules of the loop are in the main [README](../README.md#integrating-into-an-app). This file is the order of work.
+The rules of the loop are in the main [README](../README.md#integrating-into-an-app). This file is the order of work and what to watch for.
 
 ## Logs
 
@@ -10,28 +10,124 @@ The rules of the loop are in the main [README](../README.md#integrating-into-an-
 |---|---|---|
 | Tablekeeper | Server-rendered forms and tables (Kotlin, Pebble, htmx) | [tablekeeper.md](tablekeeper.md) |
 
+## What to expect
+
+Tablekeeper had about 30 templates. Moving it took six slices and logged 89 findings:
+
+| Kind | Count | What it means |
+|---|---|---|
+| Gap | 24 | The system lacked a component, variant, icon or rule |
+| Fault | 16 | The system had something wrong |
+| Audit gap | 8 | A fault the eye found and a script could have. Each became a check |
+| Audit fault | 5 | A false alarm. Each was fixed in the audit |
+| App decision | 27 | Settled in the app: wording, order, what a route answers |
+
+The first run of the visual tests, before any screen had moved, reported 22,870 findings on 35 screens. That number is the old stylesheet, not the work: it falls to nothing a slice at a time.
+
+Most gaps came from the two busiest pages. Plan for the design system to change in every slice but the last.
+
 ## The steps
 
-1. **Decide** density, accent and theme with the owner. Record them in the log.
-2. **Wire the files in.** Pin one commit of the design system. Serve `dist/`, `fonts/` and `components/*.js` with their layout kept. Load them in the page layout and set `data-theme` and `data-density` on `<html>`.
-3. **Add the visual test suite before changing any screen.** A browser test opens every screen, in every state that matters, at one width per width class the app supports. It runs [`audit/audit.js`](../audit/audit.js), fails on findings and saves a screenshot of each. Start with every screen as "report only", so the first run shows the whole distance.
-4. **Guard the app's stylesheet** with a plain test: no `.ds-` selectors and no colour values.
-5. **Migrate in slices,** smallest first. For each slice:
-   - Replace the markup with design system components. Delete the app's own rules for it.
-   - Where the system lacks something, stop and add it in the design system, with tests and a reference entry. Log it.
-   - Run the audit until clean. Then set the slice's screens to "enforced".
-   - Review the screenshots against [`checklists/visual-quality.md`](../checklists/visual-quality.md). A fault a script could have caught becomes an audit check.
-   - With a menu or dialog open, take the screenshot of the window as it is: resizing the window closes a menu.
-   - Give the test a way to run one screen. A full run takes minutes, and most fixes concern one screen.
-   - Pass the audit its exceptions with their reasons: the user's own text and quoted content are not the interface's copy.
-   - When the audit gains a check, run every screen again, the ones already moved too. A new check is a second look at old work.
-   - Turn scripts off once and try to finish a task. What the page can't do then is a gap in the system or in the app's answers to a plain post.
-   - The app's own drawings (a map, a chart) are drawn at their own size inside `ds-scroll`, with their colours and type from tokens.
-   - Take each screenshot in a window as tall as the page. In a shorter window a bar that sticks to the bottom, such as the status line, lies across the middle of the picture and hides what is under it.
-   - Run one build at a time in the app's folder. A second copy of the app started from the same folder can replace the design system files under the running tests.
-   - A new audit check is first run on the design system's own pages. If it fires on screens that are right as they are, it is a matter for the eye and goes in the checklist, not the audit.
-6. **Clean up:** delete the old stylesheet rules, icons and UI rules that the design system now covers.
-7. **Rewrite this file** from the log: what the order should have been, and what to check first next time.
+### 1. Decide with the owner
+
+Density, accent and theme, as the main README lists them. Also two things that shape the work:
+
+- **What stays out.** Prints, emails and other surfaces with their own typography. Say so in the log.
+- **Where the work lands.** A branch, if the app's main branch deploys by itself.
+
+### 2. Wire the files in
+
+- Pin one commit of the design system. Serve `dist/`, `fonts/` and `components/*.js` with their layout kept.
+- Give the app's build a switch that takes the three folders from a working copy of the design system instead of the pinned one. Every gap is tried this way before it is committed.
+- **Add a second page layout beside the old one.** The new layout loads only the design system and the app's new stylesheet. The old layout keeps the old stylesheet and script to itself. A page moves by changing which layout it extends, and nothing bleeds between the two.
+- **Guard the new stylesheet with a plain test on the first day:** no `.ds-` selector, no colour written out, no variable that isn't `--ds-*`, and colours, type, radii and gaps as tokens. Plant a fault to see it fire. In Tablekeeper this test was written last. It should have been first.
+
+### 3. Add the visual tests before changing any screen
+
+A browser test opens every screen and runs [`audit/audit.js`](../audit/audit.js) on it.
+
+- **A real server and fixed content.** The same campaigns, records and users on every run, so a finding means the page changed.
+- **Every state that matters is a screen:** a refused form, an open menu, a dialog, an empty list, a saved field, a search with results.
+- **One width in each width class the app supports.** Tablekeeper used 500, 900 and 1300 px.
+- **Report only, then enforced.** Every screen starts as report only, so the first run shows the whole distance. A screen is enforced when its page has moved. The work is done when none is left.
+- **A way to run one screen.** A full run takes minutes, and most fixes concern one screen.
+- **Exceptions carry their reasons.** The user's own text and quoted content are not the interface's copy. Pass them to the audit by selector, each with why.
+
+Taking the screenshots has three traps:
+
+- Make the window as tall as the page. In a shorter window a bar fixed to the bottom lies across the middle of a full-page picture and hides what is under it.
+- With a menu or dialog open, take the window as it is. Resizing it closes a menu.
+- Run one build at a time in the app's folder. A second copy of the app started there can replace the design system files under the running tests.
+
+### 4. Choose the order of the slices
+
+1. **The smallest real forms,** such as signing in. They prove the wiring, the error summary and a plain server post, at little cost.
+2. **The shell:** header, navigation, search, the menus every page shares. Every later page sits in it.
+3. **The pages that list things.** Tables, filters, the first autosave.
+4. **The busiest page.** It holds most of the gaps. By now the system has what the simpler pages needed.
+5. **The rest,** the app's own drawings included.
+6. **The clean-up.**
+
+### 5. Move each slice
+
+- Replace the markup with design system components. Write no rule in the app for what a component should do.
+- **Where the system lacks something, stop and add it there,** with its rules, an example and tests. Then use it in the app. Log it.
+- Run the audit until the slice's screens are clean, then enforce them.
+- **Look at the screenshots,** against [`checklists/visual-quality.md`](../checklists/visual-quality.md). A clean audit is not a good page. See the next section for what it misses.
+- **A fault the eye finds becomes a check** when a script could have caught it. Plant the fault on `audit/faults.html` to see the check fire. Run the new check on the design system's own pages first: if it fires on screens that are right as they are, it is a matter for the eye and goes in the checklist.
+- **When the audit gains a check, run every screen again,** the ones already moved too. A new check is a second look at old work. In Tablekeeper a check written in the fifth slice found a fault from the third.
+- **Turn scripts off in the first slice and try to finish a task.** Then again on every page that saves by itself. What the page can't do then is a gap in the system or in what the app answers to a plain post. Tablekeeper did this in the fifth slice and found that two slices had shipped forms that could not be saved.
+- The app's own drawings (a map, a chart) are drawn at their own size inside `ds-scroll`, with their colours and type from tokens. A drawing fitted to a narrow window has names too small to read.
+
+### 6. Commit in this order
+
+1. Commit the design system and publish it.
+2. Move the app's pin to that commit.
+3. Run the app's whole check against the pinned copy. The runs before this used the working copy.
+4. Commit the app.
+
+Between the first and the last of these, the app as it normally runs serves the old pinned files. A page that needs a new script gets nothing for it, and the browser reports a blocked module. Run the app against the working copy until the pin has moved.
+
+### 7. Clean up
+
+- Delete the old layout, stylesheet, script and icons. Search for what still names them: tests, notes, the licence text.
+- Name the design system's icons where the app's own data names icons. Tell whoever still uses an old name what the new one is.
+- Rewrite the app's own UI rules to point at the design system. The rules that remain there are the app's alone: which route answers what, which partial to use.
+- Bring the app's user documentation up to date. Labels and menus have moved.
+
+### 8. Write the log up, and correct this file
+
+Sum up in the log what the system gained and what was left open. Then change this file where the order was wrong or a trap was new.
+
+## What the audit passed and the eye caught
+
+These came from looking at screenshots. Most are now checks. The kinds are worth looking for anyway, since the next one will be new.
+
+| Seen | Now |
+|---|---|
+| A heading sitting right on the form under it | A check |
+| Two primary buttons in one view | A check |
+| A button with no icon, from a name the sprite doesn't have | A check |
+| A navigation label broken inside a word | A check |
+| A sticky table header drawn over the navigation bar | A check |
+| A value cut off by its text box | A check |
+| Place names 6 px tall on a map fitted to a narrow window | A check |
+| Twelve commands listed above the page the user typed the name of | An order in the palette, with a test |
+| A table of two short columns stretched across 1,250 px | For the eye. A check fired on tool screens that are right as they are |
+| A side pane under the content at full width, each button 700 px from its name | A width in the component |
+| A title box running across the whole page | A width in the component |
+| A group's name as close to the group above as to its own | For the eye |
+
+## What to check first next time
+
+Tablekeeper is forms and tables in server-rendered pages. It did not exercise:
+
+- **The tool components:** toolbar, data table with selection, panel, splitter, list-detail, the shortcut overlay. A desktop tool will find their gaps.
+- **Compact density** and **the dark theme.**
+- **A client-rendered app.** Everything here assumed the server writes the markup.
+- **Touch.** No screen was tried on a device.
+
+An app of another kind should expect its first slices to be slower than its size suggests, for that reason.
 
 ## What a log holds
 
@@ -41,5 +137,7 @@ One entry for each finding:
 |---|---|
 | Screen | Where it showed |
 | Finding | What was missing or wrong, in measured terms where possible |
-| Kind | A gap (the system lacks it), a fault (the system has it wrong), an audit gap (a script could have caught it) or an app decision |
+| Kind | A gap (the system lacks it), a fault (the system has it wrong), an audit gap (a script could have caught it), an audit fault (a false alarm) or an app decision |
 | Settled by | The design system change, the app-side decision, or the open question in [`research/gaps.md`](../research/gaps.md) |
+
+A log ends with what the system gained, and what was left open.
