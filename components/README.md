@@ -45,7 +45,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 ```
 
 - `dist/components.css` is every stylesheet here in one file, built by `node scripts/build-components.mjs`.
-- `all.js` loads the thirteen behaviour scripts. Each also loads by itself: `tooltip.js`, `status.js`, `forms.js`, `autosave.js`, `combobox.js`, `panes.js`, `keys.js`, `menu.js`, `toolbar.js`, `dialog.js`, `palette.js`, `table.js`, `panel.js`.
+- `all.js` loads the fifteen behaviour scripts. Each also loads by itself: `tooltip.js`, `status.js`, `forms.js`, `autosave.js`, `inplace.js`, `complete.js`, `combobox.js`, `panes.js`, `keys.js`, `menu.js`, `toolbar.js`, `dialog.js`, `palette.js`, `table.js`, `panel.js`.
 - They are plain modules with no outside dependencies. A few import each other: `status.js` for announcements, `keys.js` for shortcuts, `forms.js` for field errors. Each watches the document, so content swapped in later needs little or no set-up.
 - Without JavaScript, every control still works and keeps its accessible name, and forms validate on the server. Tooltips, announcements, live validation, the combobox's type-ahead, pane resizing, shortcuts, the palette, arrow keys in menus and toolbars, and the table's selection count are missing.
 
@@ -165,6 +165,9 @@ States:
 - **One column, label above the control** (P10.1). `ds-field--inline` puts the label beside it, only for dense property panels (P10.8).
 - **The order inside a field is label, hint, error, control.** The hint and the error are linked with `aria-describedby`, hint first.
 - **A hint states the rule or the format** before the user needs it (P9.5). A placeholder is never the hint: it disappears on typing.
+- **A text area that grows:** `ds-input--grow` is as tall as its text, so nothing scrolls inside it (P1.6). `ds-input--line` is one line that wraps, for one value that may be long: Enter sends the form, as in a text box.
+- **A button beside a control,** such as one that fills it: both go in `ds-field__row`.
+- **Fields that answer one question together,** as the parts of a date do, sit side by side in `ds-fieldset ds-fieldset--row` under its legend. Each control then has an `aria-label`. Everything else stays in one column (P10.1).
 - **Width is an instruction** (P10.4). A text box is 30 characters wide. `ds-input--chars-2`, `-3`, `-4`, `-5`, `-10` and `-20` fit shorter answers, and `ds-input--full` fills the row. `ds-select--auto` makes a select as wide as its longest option, for a short choice in a row of controls.
 - **Required or optional is said in words** (P10.5). Mark the smaller group: `<span class="ds-field__mark">(optional)</span>` in the label when most fields are required.
 - **Numbers** use `inputmode="numeric"` on a text box, not `type="number"`. In some browsers a number box changes its value when the user scrolls over it, and it reports nothing at all when the text isn't a number.
@@ -204,8 +207,41 @@ A form that saves by itself has no Save button, so `autosave.js` shows how each 
 - **Slow:** after a second with no answer the status region says the save is on its way (P4.3).
 - **With htmx** there is nothing more to write. Requests from inside `data-ds-autosave` are followed. A save the server refuses answers with an error status, such as 422, and a short reason as plain text.
 - **Without htmx,** dispatch `ds:saving`, `ds:saved` or `ds:save-failed` (with `detail.message`) on the field that changed.
+- **A long text edited in place** is covered under [Edit in place](#edit-in-place-and-completion).
 - **A title edited in place** is a text box in the heading's type, inside the heading: `ds-input ds-input--heading`, with an `aria-label`. It keeps its edge, so it reads as a field (P8.1), and is wide enough for a long title without spanning a wide page.
 - **Not for a form with a Save button,** and not for an action that can't be undone.
+
+## Edit in place and Completion
+
+<!-- example: inplace -->
+
+```html
+<div class="ds-field ds-inplace" data-ds-inplace>
+  <label class="ds-field__label" for="notes">Notes</label>
+  <div class="ds-inplace__view ds-prose" data-ds-inplace-view>…the text, formatted…</div>
+  <textarea class="ds-input ds-input--grow" id="notes" name="notes" hidden
+            data-ds-complete="[[" data-ds-complete-source="/pages?q={q}" data-ds-complete-label="Pages">…</textarea>
+  <div class="ds-inplace__actions">
+    <button type="button" class="ds-button" data-ds-inplace-edit>Edit<span class="ds-visually-hidden"> notes</span></button>
+  </div>
+</div>
+```
+
+**Edit in place** (`inplace.js`) is for long text that reads better formatted than as typed: notes with bold, lists and links.
+
+- **The server renders one of two states.** With text, the view and the Edit button show and the text box is hidden. Without text, the text box shows and the other two are hidden.
+- **To edit,** press Edit, or press the text itself. The button is the route for the keyboard and for a screen reader (P1.2). A link in the text stays a link.
+- **To finish,** leave the box. The view comes back when the app has put the newly formatted text in it, and at once if nothing changed. Text that could not be saved stays in its box (P2.9).
+- **The app formats the text.** It replaces the view's content when its save answers. With htmx that is an out-of-band swap.
+- **With scripting off** the text box shows instead of the view.
+- **Other buttons that work on the text,** such as one that fills it, go in `ds-inplace__actions` beside Edit.
+
+**Completion** (`complete.js`) offers things to write while typing: mentions, tags, links to other pages.
+
+- **`data-ds-complete`** on a text box is the marker that starts it, such as `[[` or `@`. **`data-ds-complete-source`** is the address asked, with `{q}` for what was typed after the marker.
+- **The server answers with a fragment.** Every element with `data-ds-insert` is one choice. Its content is what the list shows, and the attribute is the text written in place of the marker and what followed it: `<span data-ds-insert="[[Derelict]]">Derelict</span>`.
+- **Keys are a combobox's:** Down and Up move, Enter or Tab chooses, Escape closes and leaves the text as typed. Focus stays in the text box.
+- **`data-ds-complete-label`** names the list for a screen reader.
 
 ## Error message and Error summary
 
@@ -481,6 +517,7 @@ All content is in a pane, and panes sit side by side (P7.14):
 ```
 
 - **Every pane has a visible heading** (P7.2) and is named by it, so it is a landmark. The heading's level follows the page's outline. Its size is the same in every pane.
+- **On a page, the page's own heading can head the main pane.** The header sits above the panes, and the main pane is named by it with `aria-labelledby`. The pane beside it still has its own heading.
 - **A pane is not a card** (P13.14). It has no border, no corner radius and no background of its own. Space, a divider and its heading set it apart.
 - **Panes are `--ds-layout-spacer` apart with a divider between them,** and `--ds-layout-margin` around them. `ds-panes--flush` runs them edge to edge, for compact apps and tools.
 - **`ds-pane--fixed`** is `--ds-pane-width-fixed` wide. The pane beside it takes the rest.
@@ -560,6 +597,10 @@ The behaviour is the same in every app (P7.15), and it is all CSS:
 | Nothing selected | The list | The list, and an empty state in the detail |
 
 - **The server sets `data-ds-view`** from the address: `detail` when an item is open, `list` otherwise. With several items selected, show the list.
+- **A list is also for other rows of things,** outside list-detail:
+  - `ds-list__row` holds a row and one action of its own, such as an icon button that removes it. Where the row is not the way to open the thing, its `ds-list__item` is a `span` with an ordinary link inside, which looks like a link.
+  - A row that does something instead of leading somewhere is a `button class="ds-list__item"`.
+  - `ds-list__label` names a group of rows: a heading, at the level that fits the page, before that group's own list.
 - **The back button is a link to the list,** labelled with the list's name.
 - **The empty state** is `<div class="ds-empty"><p>No song selected</p></div>` in the detail pane's body.
 - **Changing the window's width loses nothing** (P2.8): the selection is in the markup. In a tool the hidden pane keeps its box, so its scroll position is still there.
@@ -580,7 +621,7 @@ See it running in the [layout screen](../docs/examples/layout.html): the support
 
 An inspector, properties or comments, beside the content it belongs to and never over it (P7.14, P7.15).
 
-- **With 840 px of room** it sits on the trailing side at the fixed pane width (P7.8). **With less,** it goes under the content and its splitter disappears.
+- **With 840 px of room** it sits on the trailing side at the fixed pane width (P7.8). **With less,** it goes under the content and its splitter disappears. It keeps the fixed pane width there, so a row's action stays near its name (P7.1). Edge to edge (`ds-panes--flush`) it fills the width.
 - **"Room" is the width of the page or pane the set sits in,** not of the window. Next to a rail, that is a window of about 912 px.
 - **Dense fields fit here:** `ds-field--inline` puts labels beside controls (P10.8).
 - A bottom sheet for compact windows is not built yet.

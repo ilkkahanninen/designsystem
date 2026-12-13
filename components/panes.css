@@ -176,6 +176,9 @@
       border-inline-start: 0;
     }
     .ds-panes:has(> .ds-pane--supporting) > .ds-pane { flex: 0 0 auto; }
+    /* Under the content the pane keeps the width it was made for. Stretched across the page, a row's
+       action would sit far from its name (P7.1). */
+    .ds-panes:not(.ds-panes--flush):has(> .ds-pane--supporting) > .ds-pane--supporting { max-inline-size: var(--ds-pane-width-fixed); }
     .ds-panes:has(> .ds-pane--supporting) > .ds-pane:not(.ds-pane--supporting) { flex: 1 1 auto; }
     .ds-panes:has(> .ds-pane--supporting) > .ds-splitter { display: none; }
     .ds-panes--flush:has(> .ds-pane--supporting) { gap: 0; }
@@ -216,13 +219,45 @@
     color: inherit;
     text-decoration: none;
   }
+  /* A row with an action of its own, such as removing it: the row's link, then the button.
+     <li class="ds-list__row"><a class="ds-list__item" href="…">…</a><button class="ds-icon-button" aria-label="Remove …">…</button></li> */
+  .ds-list__row {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-4);
+  }
+  .ds-list__row > .ds-list__item { flex: 1 1 auto; min-inline-size: 0; }
+  /* A row that does something instead of leading somewhere is a button. */
+  button.ds-list__item {
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    margin: 0;
+    border-block: 0;
+    border-inline-end: 0;
+    background: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  button.ds-list__item:disabled { color: var(--ds-color-fg-disabled); cursor: default; }
+  /* Lists in groups: the name of each group, a heading before its list. */
+  .ds-list__label {
+    margin: 0;
+    padding-block-end: var(--ds-space-4);
+    color: var(--ds-color-fg-muted);
+    font-family: inherit;
+    font-size: var(--ds-text-size-caption);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-line-caption);
+  }
   .ds-list__meta {
     color: var(--ds-color-fg-muted);
     font-size: var(--ds-text-size-caption);
     line-height: var(--ds-text-line-caption);
   }
   @media (hover: hover) {
-    .ds-list__item:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+    :is(a, button).ds-list__item:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
   }
 
   /* Nothing selected: the detail pane says so. */

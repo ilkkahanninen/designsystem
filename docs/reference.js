@@ -219,6 +219,23 @@ document.getElementById("x-autosave")?.addEventListener("change", (event) => {
   setTimeout(() => field.dispatchEvent(new CustomEvent(down ? "ds:save-failed" : "ds:saved", { bubbles: true, detail: down ? { message: "" } : undefined })), 200);
 });
 
+// Edit in place: this page has no server, so leaving the box "formats" the text here, after a moment.
+{
+  const notes = document.getElementById("x-inplace-notes"), view = document.getElementById("x-inplace-view");
+  const format = (text) => text.split(/\n{2,}/).map((part) => {
+    const p = document.createElement("p");
+    p.textContent = part;
+    p.innerHTML = p.innerHTML.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\[\[(.+?)\]\]/g, '<a href="#edit-in-place-and-completion">$1</a>');
+    return p;
+  });
+  notes?.addEventListener("change", () => setTimeout(() => view.replaceChildren(...format(notes.value)), 200));
+  const names = ["Silvia", "Orrin", "Maud", "Teodor"];
+  document.getElementById("x-inplace-random")?.addEventListener("click", () => {
+    const name = document.getElementById("x-inplace-name");
+    name.value = names[(names.indexOf(name.value) + 1) % names.length];
+  });
+}
+
 if (params.get("show") === "errors") demo.requestSubmit(demo.querySelector("[type=submit]"));
 if (params.get("show") === "list") setTimeout(() => { const c = $("f-country"); c.focus(); c.value = "un"; c.dispatchEvent(new Event("input", { bubbles: true })); }, 100);
 

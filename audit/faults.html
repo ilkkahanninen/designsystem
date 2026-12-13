@@ -147,6 +147,22 @@
   <div class="planted-on-top">Scrolling content with a stacking level above the bar’s.</div>
 </section>
 
+<section data-expect="overflow E11">
+  <h2>A value longer than its box</h2>
+  <div class="ds-field">
+    <label class="ds-field__label" for="planted-long">Troubling tale</label>
+    <input class="ds-input ds-input--chars-10" id="planted-long" value="Owes the Plague maze a debt it can never repay">
+  </div>
+</section>
+
+<section data-expect="none">
+  <h2>The user’s own words in a text box</h2>
+  <div class="ds-field">
+    <label class="ds-field__label" for="planted-own">Lurker</label>
+    <textarea class="ds-input" id="planted-own">Tergol's escaped experiment; it hides -- and waits</textarea>
+  </div>
+</section>
+
 <section data-expect="icons I1">
   <h2>An icon that isn’t in the sprite</h2>
   <p><button type="button" class="ds-icon-button" aria-label="More"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#no-such-icon"/></svg></button></p>

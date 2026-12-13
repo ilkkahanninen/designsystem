@@ -323,7 +323,9 @@ async function runTests() {
       check("dragging towards the content makes it wider", near(box(pane).width, start + 30), box(pane).width);
       pane.style.removeProperty("--_pane-size"); localStorage.removeItem("ds-pane:demo-properties"); initPanes();
     } else {
-      check("with less room the supporting pane goes under the content", box(pane).top >= box(mainPane).bottom && near(box(pane).width, box(mainPane).width) && near(box(pane).left, box(mainPane).left), `room ${Math.round(room)}`);
+      check("with less room the supporting pane goes under the content", box(pane).top >= box(mainPane).bottom && near(box(pane).left, box(mainPane).left) &&
+        // Edge to edge it fills the width. Otherwise it keeps the fixed pane width, or the room there is.
+        near(box(pane).width, pane.parentElement.classList.contains("ds-panes--flush") ? box(mainPane).width : Math.min(box(mainPane).width, parseFloat(getComputedStyle(pane).maxInlineSize))), `room ${Math.round(room)}, ${Math.round(box(pane).width)} wide`);
       check("and its splitter is gone", !shown(split));
     }
     const wide = box(mainPane).width, tall = box(mainPane).height;

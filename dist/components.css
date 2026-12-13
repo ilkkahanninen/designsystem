@@ -454,7 +454,8 @@
   .ds-input--chars-5 { --_chars: 5; }
   .ds-input--chars-10 { --_chars: 10; }
   .ds-input--chars-20 { --_chars: 20; }
-  .ds-input--full { max-inline-size: 100%; }
+  .ds-input--full,
+  textarea.ds-input--line.ds-input--full { max-inline-size: 100%; }
   /* A select as wide as its longest option: for a short choice in a row of controls. */
   .ds-select--auto { inline-size: auto; }
   textarea.ds-input { max-inline-size: var(--ds-text-measure-prose); } /* a readable line (P8.5) */
@@ -463,6 +464,57 @@
     min-block-size: calc(3 * var(--ds-control-height));
     padding-block: var(--ds-space-6);
     resize: vertical; /* never a fixed height: the user can grow it (P1.6) */
+  }
+
+  /* A text area as tall as its text, so nothing scrolls inside it (P1.6). forms.js does the same where the
+     browser can't. */
+  textarea.ds-input--grow,
+  textarea.ds-input--line { field-sizing: content; resize: none; overflow: hidden; }
+  /* One value that may be long: a text area one line tall that wraps instead of cutting the text off. */
+  textarea.ds-input--line {
+    /* As wide as a text box, in characters (P10.4), not as wide as a paragraph. */
+    max-inline-size: calc(var(--_chars) * 1ch + 2 * var(--ds-control-pad-inline) + 2 * var(--ds-border-width-thin));
+    min-block-size: var(--ds-control-height);
+    padding-block: calc((var(--ds-control-height) - var(--ds-text-line-ui)) / 2 - var(--ds-border-width-thin));
+  }
+
+  /* A control with a button beside it, such as a text box and the button that fills it:
+     <div class="ds-field__row"><input class="ds-input" …><button class="ds-button">Random</button></div> */
+  .ds-field__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--ds-gap-related);
+    inline-size: 100%; /* the control inside keeps its own width, in characters (P10.4) */
+  }
+  .ds-field__row > :is(.ds-input, .ds-select, .ds-combobox) { flex: 1 1 8rem; inline-size: auto; }
+
+  /* Fields that belong to one question, side by side under its legend, as the parts of a date are:
+     <fieldset class="ds-fieldset ds-fieldset--row"><legend class="ds-fieldset__legend">Beat 1</legend> fields </fieldset> */
+  .ds-fieldset--row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--ds-gap-related);
+  }
+  .ds-fieldset--row > .ds-fieldset__legend { flex: 1 0 100%; }
+  .ds-fieldset--row > .ds-field { flex: 0 1 auto; inline-size: auto; }
+  .ds-fieldset--row > .ds-field:has(textarea, .ds-input--full) { flex: 1 1 12rem; }
+
+  /* Edit in place: formatted text that turns into its text box (inplace.js). */
+  .ds-inplace__view { max-inline-size: var(--ds-text-measure-prose); cursor: text; }
+  .ds-inplace__view :is(a, button) { cursor: pointer; }
+  .ds-inplace__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-gap-related);
+  }
+  .ds-inplace__actions:not(:has(> :not([hidden]))) { display: none; }
+  /* With scripting off the Edit button can't work, so the text box shows instead of the view. */
+  @media (scripting: none) {
+    .ds-inplace__view,
+    .ds-inplace [data-ds-inplace-edit] { display: none; }
+    .ds-inplace > textarea[hidden] { display: block; }
   }
 
   .ds-input::placeholder { color: var(--ds-color-fg-muted); opacity: 1; }
@@ -1464,6 +1516,9 @@
       border-inline-start: 0;
     }
     .ds-panes:has(> .ds-pane--supporting) > .ds-pane { flex: 0 0 auto; }
+    /* Under the content the pane keeps the width it was made for. Stretched across the page, a row's
+       action would sit far from its name (P7.1). */
+    .ds-panes:not(.ds-panes--flush):has(> .ds-pane--supporting) > .ds-pane--supporting { max-inline-size: var(--ds-pane-width-fixed); }
     .ds-panes:has(> .ds-pane--supporting) > .ds-pane:not(.ds-pane--supporting) { flex: 1 1 auto; }
     .ds-panes:has(> .ds-pane--supporting) > .ds-splitter { display: none; }
     .ds-panes--flush:has(> .ds-pane--supporting) { gap: 0; }
@@ -1504,13 +1559,45 @@
     color: inherit;
     text-decoration: none;
   }
+  /* A row with an action of its own, such as removing it: the row's link, then the button.
+     <li class="ds-list__row"><a class="ds-list__item" href="…">…</a><button class="ds-icon-button" aria-label="Remove …">…</button></li> */
+  .ds-list__row {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-4);
+  }
+  .ds-list__row > .ds-list__item { flex: 1 1 auto; min-inline-size: 0; }
+  /* A row that does something instead of leading somewhere is a button. */
+  button.ds-list__item {
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    margin: 0;
+    border-block: 0;
+    border-inline-end: 0;
+    background: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  button.ds-list__item:disabled { color: var(--ds-color-fg-disabled); cursor: default; }
+  /* Lists in groups: the name of each group, a heading before its list. */
+  .ds-list__label {
+    margin: 0;
+    padding-block-end: var(--ds-space-4);
+    color: var(--ds-color-fg-muted);
+    font-family: inherit;
+    font-size: var(--ds-text-size-caption);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-line-caption);
+  }
   .ds-list__meta {
     color: var(--ds-color-fg-muted);
     font-size: var(--ds-text-size-caption);
     line-height: var(--ds-text-line-caption);
   }
   @media (hover: hover) {
-    .ds-list__item:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+    :is(a, button).ds-list__item:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
   }
 
   /* Nothing selected: the detail pane says so. */

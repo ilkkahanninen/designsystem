@@ -107,7 +107,8 @@
   .ds-input--chars-5 { --_chars: 5; }
   .ds-input--chars-10 { --_chars: 10; }
   .ds-input--chars-20 { --_chars: 20; }
-  .ds-input--full { max-inline-size: 100%; }
+  .ds-input--full,
+  textarea.ds-input--line.ds-input--full { max-inline-size: 100%; }
   /* A select as wide as its longest option: for a short choice in a row of controls. */
   .ds-select--auto { inline-size: auto; }
   textarea.ds-input { max-inline-size: var(--ds-text-measure-prose); } /* a readable line (P8.5) */
@@ -116,6 +117,57 @@
     min-block-size: calc(3 * var(--ds-control-height));
     padding-block: var(--ds-space-6);
     resize: vertical; /* never a fixed height: the user can grow it (P1.6) */
+  }
+
+  /* A text area as tall as its text, so nothing scrolls inside it (P1.6). forms.js does the same where the
+     browser can't. */
+  textarea.ds-input--grow,
+  textarea.ds-input--line { field-sizing: content; resize: none; overflow: hidden; }
+  /* One value that may be long: a text area one line tall that wraps instead of cutting the text off. */
+  textarea.ds-input--line {
+    /* As wide as a text box, in characters (P10.4), not as wide as a paragraph. */
+    max-inline-size: calc(var(--_chars) * 1ch + 2 * var(--ds-control-pad-inline) + 2 * var(--ds-border-width-thin));
+    min-block-size: var(--ds-control-height);
+    padding-block: calc((var(--ds-control-height) - var(--ds-text-line-ui)) / 2 - var(--ds-border-width-thin));
+  }
+
+  /* A control with a button beside it, such as a text box and the button that fills it:
+     <div class="ds-field__row"><input class="ds-input" …><button class="ds-button">Random</button></div> */
+  .ds-field__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--ds-gap-related);
+    inline-size: 100%; /* the control inside keeps its own width, in characters (P10.4) */
+  }
+  .ds-field__row > :is(.ds-input, .ds-select, .ds-combobox) { flex: 1 1 8rem; inline-size: auto; }
+
+  /* Fields that belong to one question, side by side under its legend, as the parts of a date are:
+     <fieldset class="ds-fieldset ds-fieldset--row"><legend class="ds-fieldset__legend">Beat 1</legend> fields </fieldset> */
+  .ds-fieldset--row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--ds-gap-related);
+  }
+  .ds-fieldset--row > .ds-fieldset__legend { flex: 1 0 100%; }
+  .ds-fieldset--row > .ds-field { flex: 0 1 auto; inline-size: auto; }
+  .ds-fieldset--row > .ds-field:has(textarea, .ds-input--full) { flex: 1 1 12rem; }
+
+  /* Edit in place: formatted text that turns into its text box (inplace.js). */
+  .ds-inplace__view { max-inline-size: var(--ds-text-measure-prose); cursor: text; }
+  .ds-inplace__view :is(a, button) { cursor: pointer; }
+  .ds-inplace__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-gap-related);
+  }
+  .ds-inplace__actions:not(:has(> :not([hidden]))) { display: none; }
+  /* With scripting off the Edit button can't work, so the text box shows instead of the view. */
+  @media (scripting: none) {
+    .ds-inplace__view,
+    .ds-inplace [data-ds-inplace-edit] { display: none; }
+    .ds-inplace > textarea[hidden] { display: block; }
   }
 
   .ds-input::placeholder { color: var(--ds-color-fg-muted); opacity: 1; }

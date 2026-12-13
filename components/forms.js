@@ -177,7 +177,49 @@ export function initForms() {
   }).observe(document.documentElement, { childList: true, subtree: true });
 }
 
+// ---------- Text areas that grow (ds-input--grow, ds-input--line)
+const GROW = "textarea.ds-input--grow, textarea.ds-input--line";
+
+// One line that wraps holds one value: Enter sends the form, as in a text box, and a pasted line break
+// becomes a space.
+function onLineKey(event) {
+  const area = event.target;
+  if (!(area instanceof HTMLTextAreaElement) || !area.matches("textarea.ds-input--line")) return;
+  if (event.type === "keydown" && event.key === "Enter" && !event.isComposing && !event.defaultPrevented) {
+    event.preventDefault();
+    area.form?.requestSubmit();
+  } else if (event.type === "input" && /[\r\n]/.test(area.value)) {
+    const at = area.selectionStart;
+    area.value = area.value.replace(/\s*[\r\n]+\s*/g, " ");
+    area.setSelectionRange(at, at);
+  }
+}
+
+// Where the browser has no field-sizing, the height is set from the text. A hidden one can't be
+// measured, so it is measured when it shows.
+function grow(area) {
+  if (!area.offsetParent) return;
+  area.style.blockSize = "auto";
+  area.style.blockSize = `${area.scrollHeight + area.offsetHeight - area.clientHeight}px`;
+}
+function initGrow() {
+  document.addEventListener("keydown", onLineKey);
+  document.addEventListener("input", onLineKey);
+  if (globalThis.CSS?.supports?.("field-sizing", "content")) return;
+  const all = (root) => { if (root.matches?.(GROW)) grow(root); root.querySelectorAll?.(GROW).forEach(grow); };
+  for (const type of ["input", "change"]) document.addEventListener(type, (event) => { if (event.target.matches?.(GROW)) grow(event.target); });
+  window.addEventListener("resize", () => all(document));
+  new MutationObserver((records) => {
+    for (const record of records) {
+      if (record.type === "attributes") all(record.target);
+      else for (const node of record.addedNodes) if (node.nodeType === 1) all(node);
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  all(document);
+}
+
 if (typeof document !== "undefined") {
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initForms);
-  else initForms();
+  const init = () => { initForms(); initGrow(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 }

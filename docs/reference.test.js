@@ -346,6 +346,94 @@ export async function runTests({ state, $ }) {
   escape();
   await wait(50);
 
+  // Edit in place, completion, and the field pieces beside them
+  {
+    const notes = document.getElementById("x-inplace-notes"), view = document.getElementById("x-inplace-view");
+    const edit = document.querySelector("#x-inplace [data-ds-inplace-edit]");
+    check("with text, the view and Edit show and the text box is hidden", notes.hidden && !view.hidden && !edit.hidden);
+    edit.click();
+    await wait(50);
+    check("Edit shows the text box, hides the view and the button, and moves focus", !notes.hidden && view.hidden && edit.hidden && document.activeElement === notes);
+    check("the text box is as tall as its text", notes.scrollHeight <= notes.clientHeight + 1 && getComputedStyle(notes).resize === "none", `${notes.scrollHeight} ${notes.clientHeight}`);
+    notes.blur();
+    await wait(50);
+    check("leaving it unchanged brings the view back at once", notes.hidden && !view.hidden && !edit.hidden);
+    view.querySelector("p").click();
+    await wait(50);
+    check("a press on the text edits it too", !notes.hidden && document.activeElement === notes);
+    notes.value = "A dead station. **Empty** now.";
+    notes.dispatchEvent(new Event("change", { bubbles: true }));
+    notes.blur();
+    await wait(50);
+    check("changed text stays in its box until the app has formatted it", !notes.hidden && view.hidden);
+    await wait(400);
+    check("the view comes back with the new text", notes.hidden && !view.hidden && view.textContent.includes("Empty now") && Boolean(view.querySelector("strong")), view.textContent);
+    edit.click();
+    notes.value = "";
+    notes.blur();
+    await wait(50);
+    check("an empty text keeps its box", !notes.hidden);
+    notes.focus();
+    notes.value = "First words";
+    notes.dispatchEvent(new Event("change", { bubbles: true }));
+    notes.blur();
+    await wait(400);
+    check("text typed into an empty box shows formatted once the app has it", notes.hidden && !view.hidden && view.textContent.includes("First words"), view.textContent);
+    edit.click();
+    notes.setAttribute("data-ds-save-failed", "");
+    notes.value = "Not saved yet";
+    view.replaceChildren(document.createElement("p"));
+    await wait(50);
+    check("text that could not be saved stays in its box", !notes.hidden && view.hidden);
+    notes.removeAttribute("data-ds-save-failed");
+
+    // Completion
+    const popup = () => document.querySelector(".ds-combobox__popup:popover-open");
+    const options = () => [...(popup()?.querySelectorAll("[role=option]") ?? [])];
+    const type = async (text) => { notes.focus(); notes.value = text; notes.setSelectionRange(text.length, text.length); notes.dispatchEvent(new Event("input", { bubbles: true })); await wait(500); };
+    await type("Ask [[Der");
+    check("the marker opens a list of the server's choices", options().length === 3 && notes.getAttribute("aria-expanded") === "true", String(options().length));
+    check("the first choice is active, and focus stays in the text box", options()[0]?.getAttribute("aria-selected") === "true" && notes.getAttribute("aria-activedescendant") === options()[0]?.id && document.activeElement === notes);
+    const list = popup()?.getBoundingClientRect(), box = notes.getBoundingClientRect();
+    check("the list sits under the text box", Boolean(list) && Math.abs(list.top - box.bottom - 4) <= 1 && Math.abs(list.left - box.left) <= 1, list && `${list.top} ${box.bottom}`);
+    key(notes, "ArrowDown");
+    check("Down moves to the next choice", options()[1]?.getAttribute("aria-selected") === "true" && notes.getAttribute("aria-activedescendant") === options()[1]?.id);
+    key(notes, "Enter");
+    await wait(50);
+    check("Enter writes the choice in place of the marker and what followed it", notes.value === "Ask [[Derelict]]" && !popup() && notes.selectionStart === notes.value.length, notes.value);
+    await type("Ask [[Derelict]] and [[");
+    key(notes, "Escape");
+    check("Escape closes the list and leaves the text as typed", !popup() && notes.value === "Ask [[Derelict]] and [[" && notes.getAttribute("aria-expanded") === "false");
+    await type("No marker here");
+    check("without the marker there is no list", !popup());
+    await type("Closed [[Silvia]] already");
+    check("a marker already closed asks nothing", !popup());
+    notes.value = "A dead station. **Empty** now.";
+    notes.dispatchEvent(new Event("change", { bubbles: true }));
+    notes.blur();
+    await wait(400);
+
+    // The pieces beside them
+    const beat = document.getElementById("x-inplace-beat"), kind = document.querySelector("#x-inplace select[name=kind]");
+    check("one line that wraps starts as tall as a control", (() => { const old = beat.value; beat.value = "Short"; beat.dispatchEvent(new Event("input", { bubbles: true })); const h = beat.getBoundingClientRect().height; beat.value = old; beat.dispatchEvent(new Event("input", { bubbles: true })); return h === kind.closest(".ds-select").getBoundingClientRect().height; })(), String(beat.getBoundingClientRect().height));
+    let sent = 0;
+    const form = document.getElementById("x-inplace");
+    const onSubmit = (event) => { sent += 1; event.preventDefault(); };
+    form.addEventListener("submit", onSubmit);
+    key(beat, "Enter");
+    check("Enter in it sends the form and adds no line", sent === 1 && !beat.value.includes("\n"));
+    form.removeEventListener("submit", onSubmit);
+    beat.value = "one\ntwo";
+    beat.dispatchEvent(new Event("input", { bubbles: true }));
+    check("a pasted line break becomes a space", beat.value === "one two", JSON.stringify(beat.value));
+    beat.value = "Take a resource from a place the Hound has marked as its own";
+    beat.dispatchEvent(new Event("input", { bubbles: true }));
+    const legend = document.querySelector("#x-inplace .ds-fieldset--row > legend").getBoundingClientRect();
+    check("fields of one question sit side by side under its legend", Math.abs(kind.getBoundingClientRect().top - beat.getBoundingClientRect().top) <= 1 && beat.getBoundingClientRect().left > kind.getBoundingClientRect().right && legend.bottom <= kind.getBoundingClientRect().top);
+    const name = document.getElementById("x-inplace-name"), random = document.getElementById("x-inplace-random");
+    check("a button beside a control is level with it and as tall", name.getBoundingClientRect().top === random.getBoundingClientRect().top && name.getBoundingClientRect().height === random.getBoundingClientRect().height && random.getBoundingClientRect().left - name.getBoundingClientRect().right === parseFloat(getComputedStyle(name.parentElement).columnGap), `${random.getBoundingClientRect().left - name.getBoundingClientRect().right}`);
+  }
+
   // Autosave
   {
     const title = document.getElementById("x-autosave-title"), composer = document.getElementById("x-autosave-composer"), down = document.getElementById("x-autosave-down");

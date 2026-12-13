@@ -101,3 +101,31 @@ The page with a table for each kind of page in the campaign. Twenty-five screens
 | All, with a menu open | Making the window taller for the screenshot closed the menu | Test | With a menu or dialog open the screenshot is of the window as it is. In the playbook. |
 | Campaign | Each table's Create button said only "Create" | App decision | "Create landmark", "Create NPC": the type's name as it reads in a sentence |
 | Campaign | Print was a link beside the type line, which the navigation now makes redundant | App decision | Print moved into the More menu, and says it opens a PDF in a new tab |
+
+#### 4. The node page, with a session's debrief
+
+A page of any type: its title, its fields, long texts, links to other pages, and on a session the debrief. Fifty-four screens are enforced. Twenty-nine of them are this page: one of each type in two games, and a landmark in nine states (the More menu, the Delete dialog and its page, notes being edited, a mention being completed, notes saved, a link search, the Create linked page menu, a title refused).
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| Node | Long texts show formatted until clicked, then as a text box. The old page gave the keyboard no way in. | Gap | New `inplace.js`, Edit in place: an Edit button is the route for the keyboard, a press on the text works too, and the view comes back when the app has formatted the saved text. Text that could not be saved stays in its box. Twelve tests. |
+| Node | Typing `[[` in notes offers pages to mention | Gap | New `complete.js`, Completion: a marker, a server address and a fragment of choices. Keys as a combobox's. Nine tests. |
+| Node | Text areas grew with their text by a script | Gap | New `ds-input--grow` and `ds-input--line` (one line that wraps, where Enter sends the form). CSS where the browser can, `forms.js` where it can't. |
+| Node | A Random button beside a field | Gap | New `ds-field__row` |
+| Node | A beat's kind and text side by side under one legend | Gap | New `ds-fieldset--row`. Everything else is one column (P10.1). |
+| Node | Links to other pages, each with a remove button, in groups | Gap | New `ds-list__row`, `ds-list__label`, and a `button` as a `ds-list__item`. A row that is not the way to open the thing holds an ordinary link. |
+| Node | The page's heading sits above two panes, and the main one has no heading of its own | Gap in the rules | Panes: on a page, the page's own heading can head the main pane |
+| Node, under 840 px | The links pane went under the fields at full width, and each remove button sat 700 px from its name. The audit passed it. | Fault | A supporting pane under the content keeps the fixed pane width (P7.1). The layout screen's test is updated. Left to the eye (checklist L6). |
+| Node | A text box showed "Owes the [[Plague maze" and cut the rest off. The audit passed it. | Fault, audit gap | `ds-field__row` takes the field's width. The audit's `overflow` check now reports a value that doesn't fit its box (E11). Planted fault. In Tablekeeper every free-text field is one line that wraps. |
+| Node | The audit measured the hidden words inside the Edit button at half a pixel | Audit fault | The whole-pixel check leaves out text clipped away for a screen reader. Our own reference page failed before the fix and passes after. |
+| Node | The audit read the user's notes, and a text box's value, as interface copy | Audit fault | The copy check leaves out what is in a `textarea`. Planted as a case that must pass. Tablekeeper's audit call lists two exceptions with reasons: the user's formatted text, and a game's rule texts. |
+| Node | Every link search result said "Choose how to link it" | Fault | The line is gone. A result with one way to link says which. |
+| Node | A linked values table had no name | App decision | Its caption is the link it comes through, such as "Connects" |
+| Node | An empty title was dropped without a word | App decision | The server refuses it with status 422 and the reason |
+| Node | Delete asked through the browser's own confirm box | None | The Confirm dialog, with a page that asks the same question |
+| Node | "Add new" was up to seven buttons in a row | App decision | One "Create linked page" menu in the links pane's header |
+| Node | A slot's empty choice read "— Pool —" | App decision | "Nowhere" |
+| Session | The debrief showed errors in a list of its own, and asked before taking a thing from a character | App decision | Every control is an autosave form: the status line confirms and says why a change is refused. Taking a thing from a character can be undone by adding it again, so it no longer asks. |
+| Session | A dead character's debrief row was greyed | App decision | Not carried over. The Dead box beside the name says it. |
+| Node | Hints on choices are browser tooltips (`title`), which touch and the keyboard never show | Open | Not settled. The design system has no hint for one choice among several. |
+| Visual test | Pressing End before typing stopped the mention list from opening in headless Chromium on macOS | Test | The test types without it. Not looked into further. |

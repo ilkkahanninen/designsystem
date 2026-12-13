@@ -137,6 +137,8 @@ export function offGrid(root = document.body) {
     if (display === "inline" || display === "contents") continue; // an inline box is as tall as its font, not its line
     const box = el.getBoundingClientRect();
     if (box.width === 0 || box.height === 0) continue;
+    // Text kept for a screen reader and clipped away draws nothing, so it has no place to be off.
+    if (box.width <= 1 && box.height <= 1 && getComputedStyle(el).clipPath !== "none") continue;
     const top = box.top + window.scrollY;
     if (!whole(top) || !whole(box.height)) found.push({ element: el, top, height: box.height });
   }
@@ -220,7 +222,7 @@ export function restraint(root = document.body) {
 
 // ---------------------------------------------------------------- the checks
 
-const LITERAL_TEXT = "code, pre, kbd, samp, script, style, noscript, template";
+const LITERAL_TEXT = "code, pre, kbd, samp, script, style, noscript, template, textarea, [contenteditable]"; // code as typed, and what the user typed: neither is the interface's copy
 
 function checkLoaded(root, add) {
   const style = getComputedStyle(document.documentElement);
@@ -468,6 +470,11 @@ function checkOverflow(root, add) {
     const s = getComputedStyle(el);
     if (!/hidden|clip/.test(s.overflowX) || s.textOverflow === "ellipsis" || el.clientWidth <= 1) continue;
     if (el.scrollWidth > el.clientWidth + 1) add("overflow", "E11", "P1.6", el, `text is clipped: ${el.scrollWidth - el.clientWidth} px of it is cut off with no ellipsis`);
+  }
+  // A text box narrower than what is in it: the value is cut off until the user scrolls inside the box.
+  for (const el of root.querySelectorAll("input")) {
+    if (!/^(text|search|url|tel|email|)$/.test(el.getAttribute("type") ?? "") || skipped(el) || !shown(el) || el === document.activeElement) continue;
+    if (el.value && el.scrollWidth > el.clientWidth + 1) add("overflow", "E11", "P10.4", el, `the value is cut off: ${el.scrollWidth - el.clientWidth} px of it doesn't fit. Make the box as wide as the answer, or use one that wraps`);
   }
   // A word broken in the middle: the box is too narrow for it, and a rule that lets words break anywhere
   // hid that (E10). Only where such a rule is on, since elsewhere a word can't break.
