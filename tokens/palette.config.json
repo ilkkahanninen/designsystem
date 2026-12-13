@@ -1,15 +1,15 @@
 {
-  "$description": "Input for scripts/gen-palette.mjs, which writes tokens/color/*.tokens.json. Ramps are built in OKLCH (P8.13): each step has a fixed lightness, so the same step has about the same contrast in every hue. Chroma follows a curve scaled by the ramp's peak (a ramp may override steps of the curve) and is capped at 92% of what still fits in sRGB, so no colour depends on browser gamut mapping. The curve is fullest from step 400 to 600, so light steps are clear tints and not greyed ones. Neutrals are tinted with the app's accent hue, strongly enough to read as a slate and not a grey (owner decisions, 2026-12-12). An accent may set its own neutral hue and tint strength.",
+  "$description": "Input for scripts/gen-palette.mjs, which writes tokens/color/*.tokens.json. Ramps are built in OKLCH (P8.13): each step has a fixed lightness, so the same step has about the same contrast in every hue. Chroma follows a curve scaled by the ramp's peak (a ramp may override steps of the curve) and is capped at 92% of what still fits in sRGB, so no colour depends on browser gamut mapping. The curve is fullest from step 400 to 600, so light steps are clear tints and not greyed ones. Neutrals are tinted with the app's accent hue, strongly enough to read as a slate and not a grey (owner decisions, 2026-12-12). An accent may set its own neutral hue and tint strength. Neutral steps 50 to 150 are the page's own greys in the light theme, so they sit clearly below white, and steps 200 and 300 are the lines drawn on them (owner decision, 2026-12-13).",
   "lightness": {
     "neutral": {
       "0": 0.995,
-      "50": 0.975,
-      "100": 0.955,
+      "50": 0.968,
+      "100": 0.945,
       "150": 0.93,
-      "200": 0.9,
-      "300": 0.84,
+      "200": 0.875,
+      "300": 0.8,
       "400": 0.72,
-      "500": 0.62,
+      "500": 0.6,
       "600": 0.535,
       "700": 0.45,
       "800": 0.37,

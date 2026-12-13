@@ -44,7 +44,7 @@
   },
   "radius": {
     "$type": "dimension",
-    "$description": "Corner radii. Rounding reads as friendlier and safer than sharp corners, while pill shapes are not preferred and rounding doesn't change clicks (P13.4, [chuquichambi-2022], [zhuo-2025], [gleichauf-2025], [kohavi-2026]). The exact values are identity (P12.2): the owner chose generous ones on 2026-12-12. Controls are never square or pill-shaped; the build checks it. radius.control is set per density, in tokens/density/.",
+    "$description": "Corner radii. Rounding reads as friendlier and safer than sharp corners, and rounding doesn't change clicks (P13.4, [chuquichambi-2022], [zhuo-2025], [gleichauf-2025], [kohavi-2026]). The values are identity (P12.2): on 2026-12-13 the owner chose to round as far as a shape allows, so a control of one line is a pill, against the sources' finding of no preference for pills. Components use the three roles (control, box, panel), never a raw step.",
     "none": {
       "$value": {
         "value": 0,
@@ -56,23 +56,31 @@
       "$value": {
         "value": 4,
         "unit": "px"
-      }
+      },
+      "$description": "The tick box (P13.4)."
     },
     "md": {
       "$value": {
-        "value": 6,
+        "value": 8,
         "unit": "px"
-      }
+      },
+      "$description": "The tile behind a kind icon (P13.5)."
     },
     "lg": {
       "$value": {
-        "value": 8,
+        "value": 12,
         "unit": "px"
       }
     },
     "xl": {
       "$value": {
-        "value": 12,
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "2xl": {
+      "$value": {
+        "value": 20,
         "unit": "px"
       }
     },
@@ -81,10 +89,14 @@
         "value": 9999,
         "unit": "px"
       },
-      "$description": "Badges, avatars and round indicators, not buttons (P13.4)."
+      "$description": "A pill or a circle: the ends are half the shape's height."
+    },
+    "control": {
+      "$value": "{radius.full}",
+      "$description": "Every control of one line is a pill: buttons, text boxes, selects, chips, navigation items (owner decision 2026-12-13; P13.4, P12.2)."
     },
     "panel": {
-      "$value": "{radius.xl}",
+      "$value": "{radius.2xl}",
       "$description": "Dialogs, the command palette and messages (P13.4, P12.2)."
     }
   },

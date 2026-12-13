@@ -47,7 +47,7 @@ Known tensions and how we resolve them:
 
 ## Decisions
 
-These were decided by the system's owner on 2026-12-12. They are settled choices, not evidence; change one only by recording a new decision here.
+These were decided by the system's owner, on 2026-12-12 unless a row gives another date. They are settled choices, not evidence; change one only by recording a new decision here.
 
 | Decision | Choice | Rules |
 |---|---|---|
@@ -58,8 +58,9 @@ These were decided by the system's owner on 2026-12-12. They are settled choices
 | Buttons | Three variants: primary, secondary and a rarely used destructive variant. | P2.10, P3.4 |
 | Copy and restraint | Visible copy has no em dashes, semicolons or centre dots, doesn't explain the obvious, and speaks about the user's task in a literal voice. Tags and status dots only for exceptional states. Every flourish needs a job. Based on the owner's rules and a practitioner catalogue [birep-2026-ui-smells]. | P9.12–P9.15, P13.11–P13.15 |
 | Icons | Tabler Icons, outline style, self-hosted, in every app. One icon per concept, listed in [`icons/README.md`](icons/README.md). Chosen in context from four sets that met the [criteria](tokens/icons.md). | P13.3 |
+| Identity | Decided on 2026-12-13 from variants compared on a real app's pages. The page is a light grey tinted with the app's accent hue, and controls are near white. Headings are in Barlow Condensed. A control of one line is a pill. The header is a band of ink with the app's name. Short options in a row are chips that keep their tick box. A kind icon sits on a tile in the accent. Accents stay vivid. Not taken: a paper tone, a hue for each kind of record, sharp corners. | P13.4, P13.5, P13.15, P12.2, P8.7 |
 | Conflict order | As listed above: floor, the user's work, fairness, the most frequent user, consistency, aesthetics. | — |
-| Typefaces | Body and UI text: Fira Sans, a humanist sans, self-hosted, in every app, web and native. Headings of 20 px and up: Barlow, a squarish grotesque, for structure and identity. All candidates were measured against written criteria ([`tokens/typefaces.md`](tokens/typefaces.md)). Fira Sans was preferred, in context, over Noto Sans, which also passed. The system UI face, the first choice for native apps, missed the criteria on macOS. | P8.7, P12.2 |
+| Typefaces | Body and UI text: Fira Sans, a humanist sans, self-hosted, in every app, web and native. Headings of 20 px and up: Barlow Condensed, a narrow grotesque, for structure and identity. It replaced Barlow on 2026-12-13, which was too close to the body face to read as a second one. All candidates were measured against written criteria ([`tokens/typefaces.md`](tokens/typefaces.md)). Fira Sans was preferred, in context, over Noto Sans, which also passed. The system UI face, the first choice for native apps, missed the criteria on macOS. | P8.7, P12.2 |
 | Neutral greys | Tinted with each app's accent hue, so every app looks coherent and slightly distinct. The tint is strong enough to read as a slate, not a grey. | P12.2, P8.13 |
 | Palette | Azure is the default accent. Colours are friendly, not corporate: slate greys, clear tints and a bright sky blue, modelled on the Pico CSS palette (2026-12-13). The contrast floors are unchanged. | P12.2, P13.5, P8.1 |
 | Pages of sections | One grid for a page's tables, each section's action beside its heading, short lists in a side column from 1600 px, and text as a sheet, two side by side from 1600 px. Icons for kinds of records take the accent. No hue for each kind and no counts beside headings (2026-12-13, chosen from Tablekeeper's pages with a full campaign). | P7.16, P13.5 |
@@ -561,17 +562,19 @@ Protective friction (P2.6) isn't obstruction: it serves the user's interest, not
   - one radius scale
 
   [post-2017] [reber-2004] [moshagen-2010]
-- **P13.4 Should.** Round corners clearly, short of a pill: every component gets a radius from the scale (`--ds-radius-control`, `--ds-radius-panel`).
-  - Never square corners on interactive controls.
-  - No pill-shaped buttons by default.
-  - A control's radius is a quarter of its height: 8 px at comfortable density and 6 px at compact. Dialogs and messages take 12 px (owner decision 2026-12-12, following current platform styles).
+- **P13.4 Should.** Round corners as far as the shape allows: every component gets its radius from one of three roles (`--ds-radius-control`, `--ds-radius-box`, `--ds-radius-panel`).
+  - A control of one line is a pill: a button, a text box, a select, a chip, an item in a menu.
+  - A control or popup of several lines takes half a control's height, so its corner has the curve of the pill beside it: 16 px at comfortable density and 12 px at compact. Dialogs and messages take 20 px.
+  - Never square corners on interactive controls. A tick box keeps 4 px, so it can't be taken for a radio button.
+  - A pane, a table and a row in a pane stay square (P13.13, P13.14).
 
-  Radius is for friendliness and coherence. It doesn't raise clicks. The sources support rounded over sharp and find no preference for pills. They don't set a size, so the values are identity (P12.2). [chuquichambi-2022] [bar-2006] [zhuo-2025] [gleichauf-2025] [kohavi-2026]
+  Radius is for friendliness and coherence. It doesn't raise clicks. The sources support rounded over sharp and find no preference for pills. They don't set a size, so the values are identity (P12.2). The owner chose pills on 2026-12-13, replacing the quarter-height corners of 2026-12-12. It is a choice of identity, and the sources neither support nor oppose it. [chuquichambi-2022] [bar-2006] [zhuo-2025] [gleichauf-2025] [kohavi-2026]
 - **P13.5 Should.** Use colour as a spotlight:
   - Large surfaces stay light and low in chroma. Saturated colour goes on small key elements: the primary action, the selection, focus and status.
+  - The page is a light grey with a little of the app's accent hue, and what the user types into or presses is near white, so controls stand out as objects without heavier edges (owner decision 2026-12-13).
   - Combine colours by shared hue with clear lightness steps, not complementary hues over large areas.
   - Keep accents clear of olive, brown and chartreuse tones.
-  - An icon that stands for a kind of record, beside the record's name, may take the accent. Every kind takes the same one accent, and the shape tells the kinds apart, never the hue (P8.3, P13.2). Colour was the one lever that raised variety without lowering unity in [post-2017].
+  - An icon that stands for a kind of record, beside the record's name, may take the accent, on a small tile in the accent's tint. Every kind takes the same one accent, and the shape tells the kinds apart, never the hue (P8.3, P13.2). Colour was the one lever that raised variety without lowering unity in [post-2017].
 
   [palmer-2010] [schloss-2011] [ou-2018] [valdez-1994] [wilms-2018] [cyr-2010]
 - **P13.6 Should.** Finish the typography:
@@ -613,7 +616,7 @@ Protective friction (P2.6) isn't obstruction: it serves the user's interest, not
   - no emoji in controls, headings or navigation
   - no icon that adds only colour (P9.4)
   - monospace only for code, identifiers and terminal output
-  - no accent line on one edge of a rounded shape: the corners bend its ends into a "fingernail". A bar that marks a selected row or the current destination sits on a square edge. A rounded control that is on gets an edge all the way round.
+  - no accent line on one edge of a rounded shape: the corners bend its ends into a "fingernail". A bar that marks a selected row or the current destination sits on a square edge. A rounded control that is on gets an edge all the way round, and so does the active row of a rounded popup, which is a pill.
 
   [birep-2026-ui-smells] [post-2017]
 - **P13.14 Should.** Structure with space and type before boxes. Separate content with spacing, a divider or the type hierarchy (P7.1).
@@ -623,7 +626,7 @@ Protective friction (P2.6) isn't obstruction: it serves the user's interest, not
   - The main workspace gets the most room.
 
   [birep-2026-ui-smells] [wagemans-2012]
-- **P13.15 Should.** The look fits the domain, not a trend. That rules out the generic template look (violet gradients, rounded cards in a three-column grid) and equally its fashionable opposite (cream paper, an editorial serif, terracotta). An app's identity comes from its accent, header and icon on the shared base (P12.2). [birep-2026-ui-smells]
+- **P13.15 Should.** The look fits the domain, not a trend. That rules out the generic template look (violet gradients, rounded cards in a three-column grid) and equally its fashionable opposite (cream paper, an editorial serif, terracotta). An app's identity comes from its accent, the greys tinted with it, its name in the ink header and its icon, on the shared base (P12.2). [birep-2026-ui-smells]
 
 *Open:* whether order makes our dense tool screens look good without removing content (gap #21); a VisAWI-S baseline for our existing apps (gap #22). Nearly all the evidence comes from websites and phone prototypes ([visual-aesthetics](research/topics/visual-aesthetics.md)).
 

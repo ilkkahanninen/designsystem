@@ -244,6 +244,19 @@
     cursor: pointer;
   }
   button.ds-list__item:disabled { color: var(--ds-color-fg-disabled); cursor: default; }
+  /* A row that holds its link beside other things: the name is a link by its place, as a row that is
+     itself the link. In ink, and underlined under the pointer or with the focus (P8.3). */
+  .ds-list__item a {
+    color: inherit;
+    text-decoration-line: none;
+  }
+  .ds-list__item a:focus-visible { text-decoration-line: underline; }
+  @media (hover: hover) {
+    .ds-list__item a:hover {
+      color: var(--ds-color-accent-fg);
+      text-decoration-line: underline;
+    }
+  }
   /* Lists in groups: the name of each group, a heading before its list. */
   .ds-list__label {
     margin: 0;

@@ -157,10 +157,23 @@
     block-size: var(--ds-icon-size-lg);
   }
 
-  /* An icon that stands for a kind of record, beside the record's name: in the app's accent, one hue for every
-     kind. The shape tells the kinds apart, not the colour (P13.5, P8.3). In a muted row it is muted too. */
-  .ds-icon--accent { color: var(--ds-color-accent-fg); }
-  .ds-table__row--muted .ds-icon--accent { color: inherit; }
+  /* An icon that stands for a kind of record, beside the record's name: on a small tile in the app's accent,
+     one hue for every kind. The shape tells the kinds apart, not the colour (P13.5, P8.3). The tile is painted
+     round the icon's own box and takes no room, so a row keeps its height (P13.1): it is not a shadow (P13.11).
+     In a muted row it is muted too. */
+  .ds-icon--accent {
+    --_tile: var(--ds-color-selected-bg);
+    /* the tile starts at the text's edge, and the name after it stays clear of it */
+    margin-inline: var(--ds-space-4) var(--ds-space-8);
+    border-radius: var(--ds-radius-sm); /* with the tile's 4 px round it, an 8 px corner on 24 px */
+    background-color: var(--_tile);
+    box-shadow: 0 0 0 var(--ds-space-4) var(--_tile);
+    color: var(--ds-color-accent-fg);
+  }
+  .ds-table__row--muted .ds-icon--accent {
+    --_tile: var(--ds-color-bg-sunken);
+    color: inherit;
+  }
 
   /* A filled variant pasted inline. From the sprite, use the id "<name>-filled" instead. */
   .ds-icon--filled {
@@ -472,6 +485,9 @@
     min-block-size: calc(3 * var(--ds-control-height));
     padding-block: var(--ds-space-6);
     resize: vertical; /* never a fixed height: the user can grow it (P1.6) */
+    /* A box of several lines can't be a pill. Its corner is half a control's height, the curve of the
+       one-line box beside it (P13.4). */
+    border-radius: var(--ds-radius-box);
   }
 
   /* A text area as tall as its text, so nothing scrolls inside it (P1.6). forms.js does the same where the
@@ -588,13 +604,37 @@
   /* The page's title as a field: a text box in the heading's type, for a title that is edited in place.
      <h1><input class="ds-input ds-input--heading" aria-label="Song name" value="Night drive"></h1> */
   .ds-input--heading {
-    min-block-size: calc(var(--ds-text-line-heading-1) + var(--ds-space-12));
-    /* Room for a long title, and no wider: a box across a wide page reads as a search bar (P10.4). */
+    min-block-size: calc(var(--ds-text-line-heading-1) + var(--ds-space-8));
+    /* Room for a long title, and no wider (P10.4). */
     max-inline-size: min(100%, 32em);
+    /* It reads as the page's heading, not as a form: no box, and a rule under it that says it can be
+       edited. The rule has a control's contrast, and darkens under the pointer (P8.1, P13.14). */
+    padding-inline: 0;
+    border-color: transparent;
+    border-block-end-color: var(--ds-color-border-control);
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
     font-family: var(--ds-text-family-heading-1);
     font-size: var(--ds-text-size-heading-1);
     font-weight: var(--ds-text-weight-heading);
     line-height: var(--ds-text-line-heading-1);
+  }
+  /* The rule is as long as the title where the browser can size a field by its content. */
+  @supports (field-sizing: content) {
+    .ds-input--heading {
+      field-sizing: content;
+      inline-size: auto;
+      min-inline-size: 8ch;
+    }
+  }
+  @media (hover: hover) {
+    .ds-input--heading:hover { border-block-end-color: var(--ds-color-fg-default); }
+  }
+  /* With the focus the ring takes over from the rule, a little off the text. */
+  .ds-input--heading:focus-visible {
+    border-block-end-color: transparent;
+    outline-offset: var(--ds-space-4);
   }
 
   /* Autosave (autosave.js). A field whose change was just saved: a brief highlight that fades (P4.5).
@@ -676,11 +716,12 @@
     display: grid;
     justify-items: start;
   }
-  /* A few short options may sit on one line. */
+  /* A few short options on one line are chips: each is a pill that holds its tick box or radio button, so
+     what is on reads at a glance, and the box still says whether one or several can be chosen (P8.3, P13.4). */
   .ds-choices--row {
     display: flex;
     flex-wrap: wrap;
-    column-gap: var(--ds-gap-group);
+    gap: var(--ds-gap-related);
   }
 
   .ds-choice {
@@ -787,6 +828,42 @@
     .ds-choice > input { appearance: auto; }
     .ds-choice > input::before { content: none; }
   }
+
+  /* A chip is pressed like a button, so it is lifted like one. One that is on is set down, with a tint and
+     an edge in the accent all the way round, as a toggle button that is on (P13.11). */
+  .ds-choices--row > .ds-choice {
+    box-sizing: border-box;
+    padding-inline: var(--ds-space-8) var(--ds-control-pad-inline);
+    border: var(--ds-border-width-thin) solid var(--ds-color-border-button);
+    border-radius: var(--ds-radius-control);
+    background-color: var(--ds-color-bg-raised);
+    box-shadow: var(--ds-shadow-control);
+    transition:
+      background-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard),
+      border-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard);
+  }
+  .ds-choices--row > .ds-choice > input { box-shadow: none; } /* the chip is what is lifted */
+  @media (hover: hover) {
+    .ds-choices--row > .ds-choice:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+  }
+  .ds-choices--row > .ds-choice:has(> input:checked) {
+    border-color: var(--ds-color-selected-indicator);
+    background-color: var(--ds-color-selected-bg);
+    box-shadow: none;
+  }
+  .ds-choices--row > .ds-choice:has(> input:disabled) {
+    box-shadow: none;
+    cursor: default;
+  }
+  /* The ring goes round the whole chip. */
+  .ds-choices--row > .ds-choice:has(> input:focus-visible) {
+    outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);
+    outline-offset: var(--ds-focus-ring-offset);
+  }
+  .ds-choices--row > .ds-choice > input:focus-visible { outline: none; }
+  @media (prefers-contrast: more) {
+    .ds-choices--row > .ds-choice { border-color: var(--ds-color-border-control); }
+  }
 }
 
 /* Error summary: every error of a failed submit, at the top of the form, each a link to its field (P10.2).
@@ -860,13 +937,13 @@
     position: fixed;
     inset: auto;
     margin: 0;
-    /* Options are bands the full width of the list, as in a menu (P13.3). The padding is as deep as
-       the corner is round, so the corner never cuts the first or last one (P13.13). */
-    padding: var(--ds-radius-control) 0;
+    /* Options are pills set in from the list's edge, as in a menu, so its corner never cuts one
+       (P13.3, P13.4, P13.13). */
+    padding: var(--ds-space-4);
     overflow-y: auto;
     overscroll-behavior: contain;
     border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
-    border-radius: var(--ds-radius-control);
+    border-radius: var(--ds-radius-box);
     background: var(--ds-color-bg-raised);
     box-shadow: var(--ds-shadow-raised);
     color: var(--ds-color-fg-default);
@@ -885,16 +962,17 @@
     justify-content: space-between;
     gap: var(--ds-gap-related);
     min-block-size: var(--ds-control-height);
-    /* A row is a square band, so the bar that marks it is straight (P13.13). */
     /* an option's text starts where the box's own text starts */
-    padding-inline: calc(var(--ds-control-pad-inline) - var(--ds-border-width-thick)) var(--ds-control-pad-inline);
-    border-inline-start: var(--ds-border-width-thick) solid transparent;
+    padding-inline: calc(var(--ds-control-pad-inline) - var(--ds-space-4) - var(--ds-border-width-thin));
+    border: var(--ds-border-width-thin) solid transparent;
+    border-radius: var(--ds-radius-control);
     cursor: pointer;
   }
-  /* The option the arrow keys are on: a tint and a bar, so it doesn't rest on a tint alone (P8.3). */
+  /* The option the arrow keys are on: a tint and an edge all the way round, so it doesn't rest on a
+     tint alone (P8.3). */
   .ds-combobox__option[aria-selected="true"] {
-    background: var(--ds-color-selected-bg);
-    border-inline-start-color: var(--ds-color-selected-indicator);
+    background-color: var(--ds-color-selected-bg);
+    border-color: var(--ds-color-selected-indicator);
   }
   @media (hover: hover) {
     .ds-combobox__option:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
@@ -904,7 +982,7 @@
 
   /* "No matches", or how many of the matches are listed. */
   .ds-combobox__note {
-    padding: var(--ds-space-4) var(--ds-control-pad-inline);
+    padding: var(--ds-space-4) calc(var(--ds-control-pad-inline) - var(--ds-space-4));
     color: var(--ds-color-fg-muted);
   }
 }
@@ -1022,9 +1100,10 @@
     inset: auto;
     margin: 0;
     max-inline-size: 20rem;
-    padding: var(--ds-space-4) var(--ds-space-8);
+    padding: var(--ds-space-4) var(--ds-space-12);
     border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
-    border-radius: var(--ds-radius-control);
+    /* a pill on one line, and a box with the same curve when the text wraps (P13.4) */
+    border-radius: var(--ds-radius-box);
     background: var(--ds-color-bg-raised);
     box-shadow: var(--ds-shadow-raised);
     color: var(--ds-color-fg-default);
@@ -1221,7 +1300,12 @@
     padding-block: env(safe-area-inset-top, 0px) 0;
     padding-inline: var(--ds-layout-margin);
     border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+    /* The header is the app's mark: a band of ink with the app's name in the heading face. It takes the
+       dark theme's tokens (dist/tokens.css gives them to this class), so every control in it is the
+       dark theme's own and keeps its contrast (P12.2, P13.15, P8.1). In the dark theme it is as before. */
+    color-scheme: dark;
     background: var(--ds-color-bg-surface);
+    color: var(--ds-color-fg-default);
   }
   .ds-shell__title {
     display: inline-flex;
@@ -1229,9 +1313,10 @@
     min-block-size: var(--ds-target-min); /* a link on its own, so a full target (P5.1) */
     margin-inline-end: auto;
     color: inherit;
-    font-family: var(--ds-text-family-heading-3);
-    font-size: var(--ds-text-size-heading-3);
-    line-height: var(--ds-text-line-heading-3);
+    /* 20 px, the smallest size the heading face is used at (P8.7) */
+    font-family: var(--ds-font-family-heading);
+    font-size: var(--ds-font-size-600);
+    line-height: var(--ds-text-line-heading-2);
     font-weight: var(--ds-text-weight-heading);
     text-decoration: none;
   }
@@ -1884,6 +1969,19 @@
     cursor: pointer;
   }
   button.ds-list__item:disabled { color: var(--ds-color-fg-disabled); cursor: default; }
+  /* A row that holds its link beside other things: the name is a link by its place, as a row that is
+     itself the link. In ink, and underlined under the pointer or with the focus (P8.3). */
+  .ds-list__item a {
+    color: inherit;
+    text-decoration-line: none;
+  }
+  .ds-list__item a:focus-visible { text-decoration-line: underline; }
+  @media (hover: hover) {
+    .ds-list__item a:hover {
+      color: var(--ds-color-accent-fg);
+      text-decoration-line: underline;
+    }
+  }
   /* Lists in groups: the name of each group, a heading before its list. */
   .ds-list__label {
     margin: 0;
@@ -2098,13 +2196,13 @@
     margin: auto;
     min-inline-size: 12rem;
     max-inline-size: min(24rem, calc(100vw - 1rem));
-    /* As deep as the corner is round, so the first and last items are whole bands and the corner
-       never cuts one (P13.13). */
-    padding: var(--ds-radius-control) 0;
+    /* A floating surface is rounded, so its items are pills set in from its edge, and its corner
+       never cuts one (P13.4, P13.13). */
+    padding: var(--ds-space-4);
     overflow-y: auto;
     overscroll-behavior: contain;
     border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
-    border-radius: var(--ds-radius-control);
+    border-radius: var(--ds-radius-box);
     background: var(--ds-color-bg-raised);
     box-shadow: var(--ds-shadow-raised);
     color: var(--ds-color-fg-default);
@@ -2128,9 +2226,9 @@
     inline-size: 100%;
     min-block-size: var(--ds-control-height);
     /* an item's text starts where the label of the button above it starts */
-    padding: var(--ds-space-2) var(--ds-control-pad-inline);
+    padding: var(--ds-space-2) calc(var(--ds-control-pad-inline) - var(--ds-space-4));
     border: 0;
-    border-radius: 0;
+    border-radius: var(--ds-radius-control);
     background: none;
     color: inherit;
     font: inherit;
@@ -2163,7 +2261,7 @@
 
   .ds-menu__separator {
     block-size: var(--ds-border-width-thin);
-    margin: var(--ds-space-4) 0;
+    margin: var(--ds-space-4) calc(var(--ds-control-pad-inline) - var(--ds-space-4));
     border: 0;
     background: var(--ds-color-border-divider);
   }
@@ -2326,8 +2424,8 @@
   .ds-palette__results {
     overflow-y: auto;
     overscroll-behavior: contain;
-    /* The end is as deep as the corner is round, so the corner never cuts the last option's band (P13.13). */
-    padding-block: var(--ds-space-4) var(--ds-radius-panel);
+    /* Options are pills set in from the edge, so the dialog's corner never cuts the last one (P13.4, P13.13). */
+    padding: var(--ds-space-4);
   }
   .ds-palette__list {
     display: grid;
@@ -2337,7 +2435,7 @@
   }
   /* "Recent" and "Commands": the name of a part of the list. */
   .ds-palette__group-label {
-    padding: var(--ds-space-8) var(--ds-space-12) var(--ds-space-2);
+    padding: var(--ds-space-8) var(--ds-space-8) var(--ds-space-2);
     color: var(--ds-color-fg-muted);
     font-size: var(--ds-text-size-caption);
     line-height: var(--ds-text-line-caption);
@@ -2348,10 +2446,10 @@
     align-items: center;
     gap: var(--ds-gap-related);
     min-block-size: var(--ds-control-height);
-    /* A row is a square band, so the bar that marks it is straight (P13.13). */
     padding-block: var(--ds-space-2);
-    padding-inline: calc(var(--ds-space-12) - var(--ds-border-width-thick)) var(--ds-space-12);
-    border-inline-start: var(--ds-border-width-thick) solid transparent;
+    padding-inline: calc(var(--ds-space-8) - var(--ds-border-width-thin));
+    border: var(--ds-border-width-thin) solid transparent;
+    border-radius: var(--ds-radius-control);
     cursor: pointer;
   }
   .ds-palette__option > .ds-icon { flex: none; }
@@ -2364,13 +2462,14 @@
     margin-inline-start: auto;
     padding-inline-start: var(--ds-space-16);
   }
-  /* The option the arrow keys are on: a tint and a bar, so it doesn't rest on a tint alone (P8.3). */
+  /* The option the arrow keys are on: a tint and an edge all the way round, so it doesn't rest on a
+     tint alone (P8.3). */
   .ds-palette__option[aria-selected="true"] {
-    background: var(--ds-color-selected-bg);
-    border-inline-start-color: var(--ds-color-selected-indicator);
+    background-color: var(--ds-color-selected-bg);
+    border-color: var(--ds-color-selected-indicator);
   }
   .ds-palette__empty {
-    padding: var(--ds-space-12);
+    padding: var(--ds-space-8);
     color: var(--ds-color-fg-muted);
   }
 }
@@ -2550,6 +2649,19 @@
   }
   /* The name of a row. */
   .ds-table > tbody th { font-weight: var(--ds-font-weight-medium); }
+  /* A row's name is a link by its place: in ink, and underlined under the pointer or with the focus. A link in
+     any other cell is a link in text and keeps its underline (P8.3). */
+  .ds-table > tbody th a {
+    color: inherit;
+    text-decoration-line: none;
+  }
+  .ds-table > tbody th a:focus-visible { text-decoration-line: underline; }
+  @media (hover: hover) {
+    .ds-table > tbody th a:hover {
+      color: var(--ds-color-accent-fg);
+      text-decoration-line: underline;
+    }
+  }
 
   /* Numbers: at the end of the cell, so digits of the same place line up. */
   .ds-table .ds-table__num { text-align: end; }
@@ -2704,7 +2816,7 @@
     overflow: hidden;
     /* The edge goes all the way round: it has the contrast that the empty part alone would lack (P8.2). */
     border: var(--ds-border-width-thin) solid var(--ds-color-border-control);
-    border-radius: var(--ds-radius-sm);
+    border-radius: var(--ds-radius-control);
     background: none;
     color: var(--ds-color-accent-solid);
   }

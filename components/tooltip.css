@@ -15,9 +15,10 @@
     inset: auto;
     margin: 0;
     max-inline-size: 20rem;
-    padding: var(--ds-space-4) var(--ds-space-8);
+    padding: var(--ds-space-4) var(--ds-space-12);
     border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
-    border-radius: var(--ds-radius-control);
+    /* a pill on one line, and a box with the same curve when the text wraps (P13.4) */
+    border-radius: var(--ds-radius-box);
     background: var(--ds-color-bg-raised);
     box-shadow: var(--ds-shadow-raised);
     color: var(--ds-color-fg-default);

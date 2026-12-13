@@ -12,7 +12,7 @@ The measurements were made with a page, `docs/typefaces.html`, which was removed
 **Decided on 2026-12-12 by the owner:**
 
 - **Body and UI text:** Fira Sans in every app, web and native.
-- **Headings of 20 px and up:** Barlow.
+- **Headings of 20 px and up:** Barlow. Replaced on 2026-12-13 by Barlow Condensed, its narrow cut (see [Heading face](#heading-face)).
 
 How we got there:
 
@@ -25,7 +25,7 @@ How we got there:
 | Role | Face | Where it is used | Tokens |
 |---|---|---|---|
 | Body and UI | Fira Sans 400, 500, 600 and 700, with italics at 400 and 700 | All text below 20 px: prose, labels, controls, tables, menus, captions, and panel headings (`heading-3`) | `--ds-font-family-ui`, `--ds-font-family-prose`, `--ds-text-family-heading-3` |
-| Headings | Barlow 600 | `heading-1` (24 px) and `heading-2` (20 px) only | `--ds-text-family-heading-1`, `--ds-text-family-heading-2`, `--ds-text-weight-heading` |
+| Headings | Barlow Condensed 600 | `heading-1` (32 px), `heading-2` (24 px) and the app's name in the header (20 px) | `--ds-text-family-heading-1`, `--ds-text-family-heading-2`, `--ds-text-weight-heading` |
 | Code and identifiers | The platform's monospace | Code, and IDs where every character must be unambiguous | `--ds-font-family-mono` |
 
 Why two faces:
@@ -105,6 +105,9 @@ Measured on 2026-12-12 in Chrome on macOS, from 200 px renderings at regular wei
 - **Only three candidates are measurably squarer than the body faces:** Saira (0.906), Archivo (0.842) and Barlow (0.831), against 0.815 for Fira Sans and 0.818 for Noto Sans. Space Grotesk, IBM Plex Sans, Schibsted Grotesk and Chivo are grotesques, but no squarer than the body face, so they wouldn't create the intended contrast.
 - **The owner chose Barlow.** It is DIN-like, slightly rounded and narrow, so headings stay compact in narrow panels.
 - **Barlow's I and l are identical bars.** That's acceptable because headings are words read in context. IDs inside headings should still use the monospace face.
+- **On 2026-12-13 the owner replaced it with Barlow Condensed.** On real pages Barlow at 600 was too close to Fira Sans to read as a second face. Six candidates were set as the title, the section headings and the app's name on an app's own pages: Barlow, Barlow Semi Condensed, Barlow Condensed, Bricolage Grotesque, Zilla Slab and Fraunces. The owner chose Barlow Condensed. Its width sets it apart from the body face at every size.
+- **The headings grew with it,** because a narrow face reads smaller: the page title from 24 px to 32 px, and a section heading from 20 px to 24 px.
+- **This choice was made by eye.** Barlow Condensed was not run through the measurements above. It is the same design as Barlow in a narrower cut, so its I and l are the same bars.
 
 ## Caveats
 
@@ -118,5 +121,5 @@ Measured on 2026-12-12 in Chrome on macOS, from 200 px renderings at regular wei
 
 - **`fonts/fonts.css`** declares both families. Every app loads it, and native apps bundle `fonts/` so nothing is downloaded at run time.
 - **`fonts/fira-sans/`**: weights 400, 500, 600 and 700, plus italic 400 and 700, in latin and latin-ext subsets: 332 KB in all. Browsers download only the files a page uses. For Finnish text that is about 17 KB per weight and style.
-- **`fonts/barlow/`**: weights 500, 600 and 700, latin and latin-ext, 84 KB in all, about 16 KB per weight for Finnish.
+- **`fonts/barlow-condensed/`**: weights 500, 600 and 700, latin and latin-ext, 72 KB in all, about 15 KB per weight for Finnish.
 - **Licences:** each folder's `OFL.txt` (SIL Open Font License 1.1).

@@ -11,13 +11,25 @@
   </fieldset>
 </div>
 <div class="example">
-  <p class="caption">A few short options may share a line.</p>
+  <p class="caption">A few short options share a line as chips. Each chip keeps its radio button or tick box.</p>
   <fieldset class="ds-fieldset">
     <legend class="ds-fieldset__legend">Loop</legend>
     <div class="ds-choices ds-choices--row">
-      <label class="ds-choice"><input type="radio" name="c-loop" value="off"><span>Off</span></label>
-      <label class="ds-choice"><input type="radio" name="c-loop" value="pattern" checked><span>Pattern</span></label>
+      <label class="ds-choice"><input type="radio" name="c-loop" id="c-loop-off" value="off"><span>Off</span></label>
+      <label class="ds-choice"><input type="radio" name="c-loop" id="c-loop-pattern" value="pattern" checked><span>Pattern</span></label>
       <label class="ds-choice"><input type="radio" name="c-loop" value="song"><span>Song</span></label>
+    </div>
+  </fieldset>
+</div>
+<div class="example">
+  <p class="caption">Several can be on at once, so these chips hold tick boxes.</p>
+  <fieldset class="ds-fieldset">
+    <legend class="ds-fieldset__legend">Tracks to export</legend>
+    <div class="ds-choices ds-choices--row">
+      <label class="ds-choice"><input type="checkbox" name="c-tracks-out" value="drums" checked><span>Drums</span></label>
+      <label class="ds-choice"><input type="checkbox" name="c-tracks-out" value="bass" checked><span>Bass</span></label>
+      <label class="ds-choice"><input type="checkbox" name="c-tracks-out" value="lead"><span>Lead</span></label>
+      <label class="ds-choice"><input type="checkbox" name="c-tracks-out" value="vocals"><span>Vocals</span></label>
     </div>
   </fieldset>
 </div>

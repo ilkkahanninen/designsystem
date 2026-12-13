@@ -35,7 +35,12 @@ const BASE_FILES = ["base/typography", "base/space", "base/size", "base/layout",
 const MODES = [
   // data-theme="device" follows the device's setting: light, and dark under prefers-color-scheme (P8.4).
   { name: "light", file: "theme/light", blocks: [{ selector: '[data-theme="light"], [data-theme="device"]' }], scheme: "light" },
-  { name: "dark", file: "theme/dark", blocks: [{ selector: '[data-theme="dark"]' }, { media: "(prefers-color-scheme: dark)", selector: '[data-theme="device"]' }], scheme: "dark" },
+  { name: "dark", file: "theme/dark", blocks: [
+    { selector: '[data-theme="dark"]' },
+    // The header is a band of ink in every theme: it takes the dark theme's tokens, and shell.css sets its
+    // color-scheme. Custom properties only, so this is no restyle of the component (P12.2, P13.15).
+    { selector: ".ds-shell__header", tokensOnly: true },
+    { media: "(prefers-color-scheme: dark)", selector: '[data-theme="device"]' }], scheme: "dark" },
   { name: "comfortable", file: "density/comfortable", blocks: [{ selector: '[data-density="comfortable"]' }] },
   { name: "compact", file: "density/compact", blocks: [{ selector: '[data-density="compact"]' }] },
   // After the densities: a coarse pointer raises targets whatever the density.
@@ -405,10 +410,13 @@ const RULES = [
   }],
   ["P1.7", "reduced motion sets every movement duration to zero", () =>
     ["motion.duration.move", "motion.duration.move-large"].every((n) => toMs(val(ctx.reduced, n)) === 0)],
-  ["P13.4", "radius.control is rounded but not pill-shaped: above 0 and below half the shortest control height", () =>
+  ["P13.4", "a control of one line is a pill, and radius.box is half the control height, smaller than radius.panel", () =>
     ["comfortable", "compact"].every((d) => {
-      const r = toPx(val(ctx[d], "radius.control"));
-      return r > 0 && r < toPx(val(ctx[d], "control.height")) / 2;
+      const height = toPx(val(ctx[d], "control.height"));
+      // 22 px is half the 44 px a control grows to under a coarse pointer (P5.1)
+      return toPx(val(ctx[d], "radius.control")) >= Math.max(height / 2, 22) &&
+        toPx(val(ctx[d], "radius.box")) === height / 2 &&
+        toPx(val(ctx[d], "radius.box")) < toPx(val(ctx[d], "radius.panel"));
     })],
   ["P7.12", "density changes no text size: every text.size token is the same in both densities", () =>
     [...fullBase.keys()].filter((n) => n.startsWith("text.size.")).every((n) =>
@@ -573,7 +581,7 @@ for (const m of MODES) {
   const lines = [...(m.scheme ? [`  color-scheme: ${m.scheme};`] : []), ...modeTokens(files[m.file])];
   for (const b of m.blocks) {
     out.push(`\n/* Mode: ${m.name} (tokens/${m.file}.tokens.json) */\n`);
-    out.push(block(b.selector, lines, b.media));
+    out.push(block(b.selector, b.tokensOnly ? lines.filter((l) => l.trimStart().startsWith("--")) : lines, b.media));
   }
 }
 

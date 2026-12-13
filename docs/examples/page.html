@@ -363,6 +363,10 @@ function runTests() {
     check("so the second column starts at one edge too", same(seconds), seconds.join(" "));
     const rows = all(".ds-page__main tbody tr").map((r) => box(r).height);
     check("a row is one line", same(rows), [...new Set(rows)].join(" "));
+    const nameLinks = all(".ds-page__main tbody th a");
+    check("a row's name is a link by its place: in ink, with no underline until the pointer or the focus is on it (P8.3)", nameLinks.length > 0 && nameLinks.every((l) => getComputedStyle(l).textDecorationLine === "none" && getComputedStyle(l).color === getComputedStyle(l.closest("th")).color));
+    const tiles = all(".ds-page__main tbody .ds-icon--accent");
+    check("a kind icon's tile starts at the column's edge and stays clear of the name", tiles.every((t) => Math.round(box(t).left - box(t.closest("th")).left - parseFloat(getComputedStyle(t.closest("th")).paddingLeft)) === 4 && box(t.nextElementSibling).left - box(t).right >= 11), tiles.slice(0, 1).map((t) => `${box(t).left - box(t.closest("th")).left} ${box(t.nextElementSibling).left - box(t).right}`).join());
     const spread = tables.map((t) => box([...t.querySelectorAll("thead th")].at(-1)).right - box(t).left);
     check("columns stay close to the names: no table spreads its columns over the whole width", innerWidth < 900 || spread.every((w, i) => w < box(tables[i]).width - 40), spread.join(" "));
     const ends = tables.flatMap((t) => [...t.rows].map((r) => getComputedStyle(r, "::after").borderBottomWidth));

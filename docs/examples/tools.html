@@ -467,7 +467,7 @@ async function runTests() {
   check("focus is on the first item", document.activeElement === $('[data-type=""]', typeMenu));
   const mb = box(typeMenu), tb = box(typeButton);
   check("the menu sits under its button, inside the window", near(mb.top, tb.bottom + 4, 2) && near(mb.left, tb.left, 2) && mb.right <= innerWidth && mb.bottom <= innerHeight, `${Math.round(mb.top)} ${Math.round(tb.bottom)} ${Math.round(mb.left)} ${Math.round(tb.left)}`);
-  check("menu items are at least 24 px high and as wide as the menu (P5.1)", $$(".ds-menu__item", typeMenu).every((i) => box(i).height >= 24 && near(box(i).width, typeMenu.clientWidth, 1)));
+  check("menu items are at least 24 px high, and pills set 4 px in from the menu's edge (P5.1, P13.4)", $$(".ds-menu__item", typeMenu).every((i) => box(i).height >= 24 && near(box(i).width, typeMenu.clientWidth - 8, 1) && parseFloat(getComputedStyle(i).borderTopLeftRadius) >= box(i).height / 2));
   key(document.activeElement, "ArrowDown");
   check("the down arrow moves to the next item", document.activeElement === $('[data-type="Drum"]', typeMenu));
   key(document.activeElement, "End");
@@ -746,7 +746,7 @@ async function runTests() {
   key(input, "ArrowDown");
   check("the down arrow moves the active result, and focus stays in the text box", options()[1].getAttribute("aria-selected") === "true" && input.getAttribute("aria-activedescendant") === options()[1].id && document.activeElement === input);
   const act = options()[1];
-  check("the active result has a tint and a straight bar (P8.3, P13.13)", getComputedStyle(act).backgroundColor !== getComputedStyle(options()[0]).backgroundColor && getComputedStyle(act).borderInlineStartColor !== getComputedStyle(options()[0]).borderInlineStartColor && getComputedStyle(act).borderRadius === "0px");
+  check("the active result has a tint and an edge all the way round (P8.3, P13.13)", getComputedStyle(act).backgroundColor !== getComputedStyle(options()[0]).backgroundColor && ["Top", "Right", "Bottom", "Left"].every((e) => getComputedStyle(act)[`border${e}Color`] !== getComputedStyle(options()[0])[`border${e}Color`] && getComputedStyle(act)[`border${e}Width`] === "1px"));
   type("zzzz");
   check("no match says so", options().length === 0 && $(".ds-palette__empty", palette).textContent === "No command matches “zzzz”");
   type("dupl");

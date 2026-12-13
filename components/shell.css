@@ -77,7 +77,12 @@
     padding-block: env(safe-area-inset-top, 0px) 0;
     padding-inline: var(--ds-layout-margin);
     border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+    /* The header is the app's mark: a band of ink with the app's name in the heading face. It takes the
+       dark theme's tokens (dist/tokens.css gives them to this class), so every control in it is the
+       dark theme's own and keeps its contrast (P12.2, P13.15, P8.1). In the dark theme it is as before. */
+    color-scheme: dark;
     background: var(--ds-color-bg-surface);
+    color: var(--ds-color-fg-default);
   }
   .ds-shell__title {
     display: inline-flex;
@@ -85,9 +90,10 @@
     min-block-size: var(--ds-target-min); /* a link on its own, so a full target (P5.1) */
     margin-inline-end: auto;
     color: inherit;
-    font-family: var(--ds-text-family-heading-3);
-    font-size: var(--ds-text-size-heading-3);
-    line-height: var(--ds-text-line-heading-3);
+    /* 20 px, the smallest size the heading face is used at (P8.7) */
+    font-family: var(--ds-font-family-heading);
+    font-size: var(--ds-font-size-600);
+    line-height: var(--ds-text-line-heading-2);
     font-weight: var(--ds-text-weight-heading);
     text-decoration: none;
   }

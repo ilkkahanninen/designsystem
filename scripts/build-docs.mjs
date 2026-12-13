@@ -157,7 +157,7 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
 <a class="ds-skip-link" href="#main">Skip to content</a>
-<header class="ref-header">
+<header class="ds-shell__header ref-header">
   <a class="ref-header__title" href="#top">${TITLE}</a>
   <div class="ref-switches">
     ${switchGroup("theme", "Theme", [["light", "Light"], ["dark", "Dark"]])}

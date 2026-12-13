@@ -9,7 +9,7 @@ To see them all, open the [reference page](../docs/index.html) through any local
 ```html
 <html lang="fi" data-density="compact">
 <head>
-  <link rel="stylesheet" href="fonts/fonts.css">            <!-- Fira Sans and Barlow -->
+  <link rel="stylesheet" href="fonts/fonts.css">            <!-- Fira Sans and Barlow Condensed -->
   <link rel="stylesheet" href="dist/tokens.css">
   <link rel="stylesheet" href="dist/accents/orange.css">    <!-- the app's accent -->
 ```
@@ -119,10 +119,11 @@ Window-width classes and layout tokens (P7.13, P7.14). The class and the values 
 - **Status:** colour plus an icon plus text, never colour alone (P8.3).
 - **Changed content:** show `highlight.bg` and fade it out over `motion.duration.highlight`. Announce the change too (P4.5, P1.5).
 - **Busy indicators:** wait for `motion.delay.indicator` (500 ms) before showing one, and always show one by 1 s ([P4.3](../principles.md#p4-respond-at-the-speed-of-perception-and-show-what-changed)).
-- **Headings:** use `--ds-text-family-heading-N`, `--ds-text-size-heading-N` and `--ds-text-weight-heading` together. Levels 1 and 2 are set in Barlow, and level 3 (panel headings) in Fira Sans. Never use `--ds-font-family-heading` below 20 px ([`typefaces.md`](typefaces.md)).
+- **Headings:** use `--ds-text-family-heading-N`, `--ds-text-size-heading-N` and `--ds-text-weight-heading` together. Levels 1 and 2 are set in Barlow Condensed, and level 3 (panel headings) in Fira Sans. Never use `--ds-font-family-heading` below 20 px ([`typefaces.md`](typefaces.md)).
 - **Typographic finish:** keep kerning and common ligatures on (`font-kerning: normal; font-variant-ligatures: common-ligatures`). Use real characters, such as the en dash in 8–64, the ellipsis … and the apostrophe ’, and no em dashes ([P13.6](../principles.md#p13-beautiful-through-order-and-finish)).
 - **Icons:** size them with `--ds-icon-size` (or `--ds-icon-size-lg` when an icon stands alone) and leave the stroke to `--ds-icon-stroke`. See [`icons/README.md`](../icons/README.md).
-- **Corners:** controls use `--ds-radius-control` and panels `--ds-radius-panel`. Interactive controls are never square and never pill-shaped. `radius.full` is for badges and avatars (P13.4).
+- **Corners:** a control of one line uses `--ds-radius-control` and is a pill. A control or popup of several lines uses `--ds-radius-box`, half a control's height. Dialogs and messages use `--ds-radius-panel`. Interactive controls are never square. Never use a raw step such as `--ds-radius-lg` (P13.4).
+- **Surfaces:** the page (`bg.canvas`) is a light grey tinted with the accent. What the user types into takes `bg.input` and what they press takes `bg.raised`, both near white, so controls stand out from the page. Bands such as the navigation take `bg.surface` (P13.5).
 - **Colour as a spotlight:** large surfaces use the neutral `bg.*` roles. Accent and status solids go only on small key elements: the primary action, the selection, focus and status (P13.5).
 - **Numbers:** use `font-variant-numeric: tabular-nums` wherever numbers sit in columns or update in place: tables, totals, timers, counters. Fira Sans figures are proportional by default.
 - **Line heights:** every text size has a line height of its own, `--ds-text-line-<role>`, and the two are always set together: `font-size: var(--ds-text-size-ui); line-height: var(--ds-text-line-ui)`. Each is a whole number of pixels on the 4 px grid (20 px for 14 px UI text, 16 px for captions, 24 px for prose), so every box and rule lands on a whole pixel (P13.1). The build checks this. Don't write a ratio such as `1.35`: it puts everything below it at a fraction of a pixel.
@@ -187,7 +188,7 @@ On the current tokens:
   - P4.3 and P4.8: indicator delay and durations.
   - P8.7: the heading face is used only at 20 px and up.
   - P1.7: reduced motion stops all movement.
-  - P13.4: control corners are rounded, but never pill-shaped.
+  - P13.4: a control of one line is a pill, and `radius.box` is half the control height and smaller than `radius.panel`.
 - **Structure:**
   - DTCG names, types and value shapes.
   - Alias targets and alias cycles.
@@ -206,7 +207,7 @@ To confirm the checks can fail, I planted five faults in a copy: a dark muted co
 | Width classes, margins, spacer, fixed pane widths | Classes at 600, 840, 1200 and 1600 px. Margins 16 or 24 px. Spacer 24 px. Fixed panes 360 or 412 px. | Material Design 3 convention, not evidence (P7.13, P7.14). See [the review](../research/material3-layout.md). |
 | Change highlight duration | 1 s fade | Test it: gap #20 |
 | Filled controls in dark | Light step with dark text, the same pattern for accent and danger | Convention. It keeps `solid` at 3:1 or more against the dark page in every state. |
-| Radii and shadows | Controls a quarter of their height (8 px comfortable, 6 px compact), 12 px dialogs and messages, 4 px checkboxes, two soft shadows for floating surfaces, a small one for pressable controls and a small inner one for text boxes | Rounding is supported by evidence (P13.4). The exact values and the shadows are identity (P12.2). Apps may change them, but controls stay rounded and not pill-shaped. |
+| Radii and shadows | Pills for controls of one line, half a control's height for those of several lines (16 px comfortable, 12 px compact), 20 px dialogs and messages, 4 px checkboxes, two soft shadows for floating surfaces, a small one for pressable controls and a small inner one for text boxes | Rounding is supported by evidence (P13.4). The exact values and the shadows are identity (P12.2). Apps may change them, but controls stay rounded. |
 | Palette character | Azure default (hue 243), slate neutrals with chroma up to 0.045, ramps fullest from step 400 to 600 | Identity (P12.2), owner decision 2026-12-13, modelled on the Pico CSS palette. Contrast is checked the same as before. |
 | Colour-vision simulation (P8.12) | Not automated | The lightness check covers the status colours. Chart palettes (P8.11) need a simulator check when DataViz components arrive. |
 | APCA | Not computed | Advisory only (P8.13). WCAG 2 is the gate. |

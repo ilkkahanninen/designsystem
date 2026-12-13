@@ -13,7 +13,7 @@
 </head>
 <body>
 <a class="ds-skip-link" href="#main">Skip to content</a>
-<header class="ref-header">
+<header class="ds-shell__header ref-header">
   <a class="ref-header__title" href="#top">Design system reference</a>
   <div class="ref-switches">
     <span class="ref-switch"><span id="l-theme">Theme</span><span class="ref-switch__options" role="group" aria-labelledby="l-theme" data-switch="theme"><button type="button" class="ds-button" data-v="light">Light</button><button type="button" class="ds-button" data-v="dark">Dark</button></span></span>
@@ -101,7 +101,7 @@
 <h3 id="tokens-using-them-in-an-app">Using them in an app</h3>
 <pre class="ref-code" data-language="html" tabindex="0"><code>&lt;html lang="fi" data-density="compact"&gt;
 &lt;head&gt;
-  &lt;link rel="stylesheet" href="fonts/fonts.css"&gt;            &lt;!-- Fira Sans and Barlow --&gt;
+  &lt;link rel="stylesheet" href="fonts/fonts.css"&gt;            &lt;!-- Fira Sans and Barlow Condensed --&gt;
   &lt;link rel="stylesheet" href="dist/tokens.css"&gt;
   &lt;link rel="stylesheet" href="dist/accents/orange.css"&gt;    &lt;!-- the app's accent --&gt;</code></pre>
 <p>Copy <code>dist/</code> and <code>fonts/</code> into the app for now. A package can come later.</p>
@@ -209,10 +209,11 @@
 <li><strong>Status:</strong> colour plus an icon plus text, never colour alone (P8.3).</li>
 <li><strong>Changed content:</strong> show <code>highlight.bg</code> and fade it out over <code>motion.duration.highlight</code>. Announce the change too (P4.5, P1.5).</li>
 <li><strong>Busy indicators:</strong> wait for <code>motion.delay.indicator</code> (500 ms) before showing one, and always show one by 1 s (<a href="../principles.md#p4-respond-at-the-speed-of-perception-and-show-what-changed">P4.3</a>).</li>
-<li><strong>Headings:</strong> use <code>--ds-text-family-heading-N</code>, <code>--ds-text-size-heading-N</code> and <code>--ds-text-weight-heading</code> together. Levels 1 and 2 are set in Barlow, and level 3 (panel headings) in Fira Sans. Never use <code>--ds-font-family-heading</code> below 20 px (<a href="../tokens/typefaces.md"><code>typefaces.md</code></a>).</li>
+<li><strong>Headings:</strong> use <code>--ds-text-family-heading-N</code>, <code>--ds-text-size-heading-N</code> and <code>--ds-text-weight-heading</code> together. Levels 1 and 2 are set in Barlow Condensed, and level 3 (panel headings) in Fira Sans. Never use <code>--ds-font-family-heading</code> below 20 px (<a href="../tokens/typefaces.md"><code>typefaces.md</code></a>).</li>
 <li><strong>Typographic finish:</strong> keep kerning and common ligatures on (<code>font-kerning: normal; font-variant-ligatures: common-ligatures</code>). Use real characters, such as the en dash in 8–64, the ellipsis … and the apostrophe ’, and no em dashes (<a href="../principles.md#p13-beautiful-through-order-and-finish">P13.6</a>).</li>
 <li><strong>Icons:</strong> size them with <code>--ds-icon-size</code> (or <code>--ds-icon-size-lg</code> when an icon stands alone) and leave the stroke to <code>--ds-icon-stroke</code>. See <a href="#icons"><code>icons/README.md</code></a>.</li>
-<li><strong>Corners:</strong> controls use <code>--ds-radius-control</code> and panels <code>--ds-radius-panel</code>. Interactive controls are never square and never pill-shaped. <code>radius.full</code> is for badges and avatars (P13.4).</li>
+<li><strong>Corners:</strong> a control of one line uses <code>--ds-radius-control</code> and is a pill. A control or popup of several lines uses <code>--ds-radius-box</code>, half a control’s height. Dialogs and messages use <code>--ds-radius-panel</code>. Interactive controls are never square. Never use a raw step such as <code>--ds-radius-lg</code> (P13.4).</li>
+<li><strong>Surfaces:</strong> the page (<code>bg.canvas</code>) is a light grey tinted with the accent. What the user types into takes <code>bg.input</code> and what they press takes <code>bg.raised</code>, both near white, so controls stand out from the page. Bands such as the navigation take <code>bg.surface</code> (P13.5).</li>
 <li><strong>Colour as a spotlight:</strong> large surfaces use the neutral <code>bg.*</code> roles. Accent and status solids go only on small key elements: the primary action, the selection, focus and status (P13.5).</li>
 <li><strong>Numbers:</strong> use <code>font-variant-numeric: tabular-nums</code> wherever numbers sit in columns or update in place: tables, totals, timers, counters. Fira Sans figures are proportional by default.</li>
 <li><strong>Line heights:</strong> every text size has a line height of its own, <code>--ds-text-line-&lt;role&gt;</code>, and the two are always set together: <code>font-size: var(--ds-text-size-ui); line-height: var(--ds-text-line-ui)</code>. Each is a whole number of pixels on the 4 px grid (20 px for 14 px UI text, 16 px for captions, 24 px for prose), so every box and rule lands on a whole pixel (P13.1). The build checks this. Don’t write a ratio such as <code>1.35</code>: it puts everything below it at a fraction of a pixel.</li>
@@ -282,7 +283,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li>P4.3 and P4.8: indicator delay and durations.</li>
 <li>P8.7: the heading face is used only at 20 px and up.</li>
 <li>P1.7: reduced motion stops all movement.</li>
-<li>P13.4: control corners are rounded, but never pill-shaped.</li>
+<li>P13.4: a control of one line is a pill, and <code>radius.box</code> is half the control height and smaller than <code>radius.panel</code>.</li>
 </ul></li>
 <li><strong>Structure:</strong>
 <ul>
@@ -303,7 +304,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td>Width classes, margins, spacer, fixed pane widths</td><td>Classes at 600, 840, 1200 and 1600 px. Margins 16 or 24 px. Spacer 24 px. Fixed panes 360 or 412 px.</td><td>Material Design 3 convention, not evidence (P7.13, P7.14). See <a href="../research/material3-layout.md">the review</a>.</td></tr>
 <tr><td>Change highlight duration</td><td>1 s fade</td><td>Test it: gap #20</td></tr>
 <tr><td>Filled controls in dark</td><td>Light step with dark text, the same pattern for accent and danger</td><td>Convention. It keeps <code>solid</code> at 3:1 or more against the dark page in every state.</td></tr>
-<tr><td>Radii and shadows</td><td>Controls a quarter of their height (8 px comfortable, 6 px compact), 12 px dialogs and messages, 4 px checkboxes, two soft shadows for floating surfaces, a small one for pressable controls and a small inner one for text boxes</td><td>Rounding is supported by evidence (P13.4). The exact values and the shadows are identity (P12.2). Apps may change them, but controls stay rounded and not pill-shaped.</td></tr>
+<tr><td>Radii and shadows</td><td>Pills for controls of one line, half a control’s height for those of several lines (16 px comfortable, 12 px compact), 20 px dialogs and messages, 4 px checkboxes, two soft shadows for floating surfaces, a small one for pressable controls and a small inner one for text boxes</td><td>Rounding is supported by evidence (P13.4). The exact values and the shadows are identity (P12.2). Apps may change them, but controls stay rounded.</td></tr>
 <tr><td>Palette character</td><td>Azure default (hue 243), slate neutrals with chroma up to 0.045, ramps fullest from step 400 to 600</td><td>Identity (P12.2), owner decision 2026-12-13, modelled on the Pico CSS palette. Contrast is checked the same as before.</td></tr>
 <tr><td>Colour-vision simulation (P8.12)</td><td>Not automated</td><td>The lightness check covers the status colours. Chart palettes (P8.11) need a simulator check when DataViz components arrive.</td></tr>
 <tr><td>APCA</td><td>Not computed</td><td>Advisory only (P8.13). WCAG 2 is the gate.</td></tr>
@@ -536,7 +537,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <p>The new state shows from the first frame, nothing lasts over 200 ms, and leaving a state is at once. Menus, tooltips and dialogs open with no animation (P4.7). Under reduced motion nothing moves.</p></li>
 <li><strong>Restraint.</strong> A component has no animation, gradient or shadow without a job (P13.11), no eyebrow labels or emoji (P13.13), and no badge for a normal state (P13.12). Example copy follows P9.12–P9.15: <code>node scripts/check-copy.mjs</code> checks the reference page and the example screens.</li>
 <li><strong>No boxes around content</strong> (P13.14). A border on all four sides is for a control, a message that needs attention or a floating surface. Sections, panes and groups are set apart by space, a divider or a heading. <a href="../audit/audit.js"><code>audit/audit.js</code></a> checks rendered pages for boxes in boxes.</li>
-<li><strong>No fingernails</strong> (P13.13). Never draw an accent line on one edge of a rounded shape, by a one-sided border or an offset inset shadow. Rows that can be selected are square and take a bar on the leading edge. Rounded controls take an edge all the way round. The same script checks for it.</li>
+<li><strong>No fingernails</strong> (P13.13). Never draw an accent line on one edge of a rounded shape, by a one-sided border or an offset inset shadow. Rows in a pane that can be selected are square and take a bar on the leading edge. Rounded controls take an edge all the way round, and so does the active row of a menu or a list of options, which is a pill. The same script checks for it.</li>
 </ul>
 <h3 id="base-stylesheet">Base stylesheet</h3>
 <div class="ref-example" data-example="base">
@@ -557,7 +558,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <ul>
 <li><strong>Text:</strong> the page font, size and line height, the three heading sizes, and kerning and ligatures always on (P13.6).</li>
 <li><strong>Prose:</strong> <code>ds-prose</code> sets running text at 16 px with a measure of at most 66 characters (P8.5, P8.6).</li>
-<li><strong>Links</strong> are underlined, so they don’t rest on colour (P8.3).</li>
+<li><strong>Links</strong> in text are underlined, so they don’t rest on colour (P8.3). The name of a row, in a list or in a table’s row header, is a link by its place: it is in ink, and the underline comes under the pointer and with the focus.</li>
 <li><strong>Focus:</strong> one ring for every focusable thing, the same in every component (P1.1).</li>
 <li><strong>Keys:</strong> <code>&lt;kbd&gt;</code> shows a shortcut. <code>data-ds-keys="Mod+K"</code> writes it for the user’s platform.</li>
 <li><strong>Reduced motion:</strong> a safety net stops every animation and transition when the user asks for less motion (P1.7).</li>
@@ -584,7 +585,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li>Which icon stands for which concept: <a href="#icons"><code>icons/README.md</code></a>.</li>
 <li><code>ds-icon--lg</code> is for an icon that stands alone (24 px).</li>
 <li>A filled variant marks a state: use the sprite id <code>&lt;name&gt;-filled</code>.</li>
-<li><code>ds-icon--accent</code> is for the icon that stands for a kind of record, beside the record’s name: a song, a person, a place. Every kind takes the app’s one accent, and the shape tells the kinds apart (P13.5, P8.3). Icons in buttons, menus and navigation stay in the text colour.</li>
+<li><code>ds-icon--accent</code> is for the icon that stands for a kind of record, beside the record’s name: a song, a person, a place. It sits on a small tile in the accent’s tint, which is painted round the icon and takes no room, so a row keeps its height. Every kind takes the app’s one accent, and the shape tells the kinds apart (P13.5, P8.3). Icons in buttons, menus and navigation stay in the text colour and have no tile.</li>
 <li>An icon next to its label is <code>aria-hidden</code>. An icon without a label is an Icon button.</li>
 </ul>
 <h3 id="button">Button</h3>
@@ -811,7 +812,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong>With htmx</strong> there is nothing more to write. Requests from inside <code>data-ds-autosave</code> are followed. A save the server refuses answers with an error status, such as 422, and a short reason as plain text.</li>
 <li><strong>Without htmx,</strong> dispatch <code>ds:saving</code>, <code>ds:saved</code> or <code>ds:save-failed</code> (with <code>detail.message</code>) on the field that changed.</li>
 <li><strong>A long text edited in place</strong> is covered under <a href="#edit-in-place-and-completion">Edit in place</a>.</li>
-<li><strong>A title edited in place</strong> is a text box in the heading’s type, inside the heading: <code>ds-input ds-input--heading</code>, with an <code>aria-label</code>. It keeps its edge, so it reads as a field (P8.1), and is wide enough for a long title without spanning a wide page.</li>
+<li><strong>A title edited in place</strong> is a text box in the heading’s type, inside the heading: <code>ds-input ds-input--heading</code>, with an <code>aria-label</code>. It has no box, so it reads as the page’s heading. A rule under it, with a control’s contrast, says it can be edited (P8.1). The rule is as long as the title where the browser can size a field by its content, and the focus ring takes its place while the title is edited.</li>
 <li><strong>Not for a form with a Save button,</strong> and not for an action that can’t be undone.</li>
 </ul>
 <h3 id="edit-in-place-and-completion">Edit in place and Completion</h3>
@@ -982,13 +983,25 @@ node scripts/build-tokens.mjs --check</code></pre>
   </fieldset>
 </div>
 <div class="example">
-  <p class="caption">A few short options may share a line.</p>
+  <p class="caption">A few short options share a line as chips. Each chip keeps its radio button or tick box.</p>
   <fieldset class="ds-fieldset">
     <legend class="ds-fieldset__legend">Loop</legend>
     <div class="ds-choices ds-choices--row">
-      <label class="ds-choice"><input type="radio" name="c-loop" value="off"><span>Off</span></label>
-      <label class="ds-choice"><input type="radio" name="c-loop" value="pattern" checked><span>Pattern</span></label>
+      <label class="ds-choice"><input type="radio" name="c-loop" id="c-loop-off" value="off"><span>Off</span></label>
+      <label class="ds-choice"><input type="radio" name="c-loop" id="c-loop-pattern" value="pattern" checked><span>Pattern</span></label>
       <label class="ds-choice"><input type="radio" name="c-loop" value="song"><span>Song</span></label>
+    </div>
+  </fieldset>
+</div>
+<div class="example">
+  <p class="caption">Several can be on at once, so these chips hold tick boxes.</p>
+  <fieldset class="ds-fieldset">
+    <legend class="ds-fieldset__legend">Tracks to export</legend>
+    <div class="ds-choices ds-choices--row">
+      <label class="ds-choice"><input type="checkbox" name="c-tracks-out" value="drums" checked><span>Drums</span></label>
+      <label class="ds-choice"><input type="checkbox" name="c-tracks-out" value="bass" checked><span>Bass</span></label>
+      <label class="ds-choice"><input type="checkbox" name="c-tracks-out" value="lead"><span>Lead</span></label>
+      <label class="ds-choice"><input type="checkbox" name="c-tracks-out" value="vocals"><span>Vocals</span></label>
     </div>
   </fieldset>
 </div>
@@ -1028,7 +1041,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <ul>
 <li><strong>A short single-choice list is a radio group, never a select</strong> (P10.6): options hidden in a select are chosen less often. Use the Combobox for long lists.</li>
 <li><strong>Every group is a fieldset with a legend.</strong> The legend is the question.</li>
-<li><strong>Options stack.</strong> <code>ds-choices--row</code> puts a few short ones on a line.</li>
+<li><strong>Options stack.</strong> <code>ds-choices--row</code> puts a few short ones on a line as chips: each option is a pill that holds its tick box or radio button. The box stays, so the state doesn’t rest on a tint and it shows whether one or several can be chosen (P8.3). A chip that is on has a tint and an edge in the accent all the way round.</li>
 <li><strong>The whole row is the hit area</strong> (P5.3), at least as tall as a control.</li>
 <li><strong>Preselect an option only when it serves the user</strong> (P3.5). Never preselect an opt-in.</li>
 <li>These are native inputs, so the arrow keys, Space and form submission work as they always do. A “partly on” checkbox is the native <code>indeterminate</code> property.</li>
@@ -1287,6 +1300,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong><code>ds-caption</code></strong> is secondary text in the caption size: a note under a table, the legal lines at the foot of a page.</li>
 <li><strong><code>ds-scroll</code></strong> is a region for content wider than the page, such as a map or a diagram. Draw it at its own size, so its labels keep theirs (P8.5), and let the region scroll. Give it <code>role="region"</code>, a name and <code>tabindex="0"</code>, as a table’s region has, so the keyboard can scroll it (P1.4, P1.6).</li>
 <li><strong>The navigation is optional.</strong> A shell without it, such as a sign-in page, is the header, the content and the status line.</li>
+<li><strong>The header is the app’s mark:</strong> a band of ink with the app’s name in the heading face, in the light theme and the dark one (P12.2, P13.15). It takes the dark theme’s tokens, so a button, a link or an icon button placed in it is the dark theme’s own and keeps its contrast. It holds the app’s name and the actions that belong to the whole app, and nothing of the page’s.</li>
 <li><strong>A page’s content goes in <code>ds-page</code>:</strong> one column, with the page heading and each block a group gap apart. Put it on the main element, <code>&lt;main class="ds-shell__main ds-page"&gt;</code>, or on a block inside it. The base stylesheet gives headings and paragraphs no margins, so a container always sets the space between blocks (P7.1, P12.7).</li>
 <li><strong>A tool keeps its navigation at the side at every width.</strong> Its parts collapse and stay in place (P7.13, P6.4).</li>
 <li><strong>Up to five destinations.</strong> The bar has no room for more, and there is no “More” menu yet.</li>
@@ -1581,7 +1595,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong>Checkable items:</strong> a <code>menuitemcheckbox</code> flips and the menu stays open, so several can be flipped in one visit. A <code>menuitemradio</code> turns on, its siblings in the same <code>role="group"</code> turn off, and the menu closes. Both fire <code>ds:menu-check</code>.</li>
 <li><strong>One menu can serve every row.</strong> In an item’s click handler, <code>menuContext(item)</code> gives the element the menu was opened for. It is null when a shortcut or the palette ran the command, which then acts on the selection.</li>
 <li><strong>Icons only where they help find the command,</strong> such as one the same command has in a toolbar (P9.4). Otherwise the label is enough.</li>
-<li><strong>Items are square bands the width of the menu</strong> (P13.13). The focused item has the focus ring, inside the band.</li>
+<li><strong>Items are pills, set 4 px in from the menu’s edge</strong> (P13.4). The focused item has the focus ring, inside the pill.</li>
 <li><strong>No destructive colour in a menu.</strong> A command that can’t be undone opens a Confirm dialog, which carries the warning.</li>
 <li>The menu opens in the top layer and is placed by the script: under its button, or above where there is no room, always inside the window. It follows the button when the page scrolls.</li>
 <li>Without JavaScript the button still opens the menu, in the middle of the window, and its items still work.</li>

@@ -173,6 +173,19 @@
   }
   /* The name of a row. */
   .ds-table > tbody th { font-weight: var(--ds-font-weight-medium); }
+  /* A row's name is a link by its place: in ink, and underlined under the pointer or with the focus. A link in
+     any other cell is a link in text and keeps its underline (P8.3). */
+  .ds-table > tbody th a {
+    color: inherit;
+    text-decoration-line: none;
+  }
+  .ds-table > tbody th a:focus-visible { text-decoration-line: underline; }
+  @media (hover: hover) {
+    .ds-table > tbody th a:hover {
+      color: var(--ds-color-accent-fg);
+      text-decoration-line: underline;
+    }
+  }
 
   /* Numbers: at the end of the cell, so digits of the same place line up. */
   .ds-table .ds-table__num { text-align: end; }

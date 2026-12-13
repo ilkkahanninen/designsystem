@@ -33,13 +33,13 @@
     margin: auto;
     min-inline-size: 12rem;
     max-inline-size: min(24rem, calc(100vw - 1rem));
-    /* As deep as the corner is round, so the first and last items are whole bands and the corner
-       never cuts one (P13.13). */
-    padding: var(--ds-radius-control) 0;
+    /* A floating surface is rounded, so its items are pills set in from its edge, and its corner
+       never cuts one (P13.4, P13.13). */
+    padding: var(--ds-space-4);
     overflow-y: auto;
     overscroll-behavior: contain;
     border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
-    border-radius: var(--ds-radius-control);
+    border-radius: var(--ds-radius-box);
     background: var(--ds-color-bg-raised);
     box-shadow: var(--ds-shadow-raised);
     color: var(--ds-color-fg-default);
@@ -63,9 +63,9 @@
     inline-size: 100%;
     min-block-size: var(--ds-control-height);
     /* an item's text starts where the label of the button above it starts */
-    padding: var(--ds-space-2) var(--ds-control-pad-inline);
+    padding: var(--ds-space-2) calc(var(--ds-control-pad-inline) - var(--ds-space-4));
     border: 0;
-    border-radius: 0;
+    border-radius: var(--ds-radius-control);
     background: none;
     color: inherit;
     font: inherit;
@@ -98,7 +98,7 @@
 
   .ds-menu__separator {
     block-size: var(--ds-border-width-thin);
-    margin: var(--ds-space-4) 0;
+    margin: var(--ds-space-4) calc(var(--ds-control-pad-inline) - var(--ds-space-4));
     border: 0;
     background: var(--ds-color-border-divider);
   }

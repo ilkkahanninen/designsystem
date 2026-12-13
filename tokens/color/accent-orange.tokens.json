@@ -142,22 +142,22 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.975,
-            0.0065,
+            0.968,
+            0.007,
             70
           ],
-          "hex": "#faf6f2"
+          "hex": "#f8f4ef"
         }
       },
       "100": {
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.955,
-            0.0079,
+            0.945,
+            0.0086,
             70
           ],
-          "hex": "#f4efeb"
+          "hex": "#f1ece7"
         }
       },
       "150": {
@@ -175,22 +175,22 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.9,
-            0.0117,
+            0.875,
+            0.0133,
             70
           ],
-          "hex": "#e3ddd6"
+          "hex": "#dcd4cd"
         }
       },
       "300": {
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.84,
-            0.0155,
+            0.8,
+            0.0178,
             70
           ],
-          "hex": "#d1c9c0"
+          "hex": "#c5bcb2"
         }
       },
       "400": {
@@ -208,11 +208,11 @@
         "$value": {
           "colorSpace": "oklch",
           "components": [
-            0.62,
-            0.0254,
+            0.6,
+            0.0259,
             70
           ],
-          "hex": "#908476"
+          "hex": "#8b7e70"
         }
       },
       "600": {

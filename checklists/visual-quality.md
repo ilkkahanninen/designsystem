@@ -149,7 +149,7 @@ P8.1 to P8.4, P13.5, P13.8, P7.4.
 
 P13.3, P13.4, P13.11, P13.14.
 
-- [ ] **G1 Measure.** Controls use the control radius, a quarter of their height (8 px comfortable, 6 px compact), and dialogs and messages the panel radius (12 px). No square controls and no pill-shaped buttons.
+- [ ] **G1 Measure.** A control of one line is a pill. A control or popup of several lines has the box radius, half a control's height (16 px comfortable, 12 px compact), and dialogs and messages the panel radius (20 px). No square controls.
 - [ ] **G9 Measure.** A rounded surface with full-width rows inside, such as a menu or a list, has padding at least as deep as its corner radius, so the corner never cuts a highlighted row (P13.13).
 - [ ] **G2 Measure.** A shape inside a rounded shape has a smaller radius, so the two curves stay parallel: the outer radius less the gap between them. A highlight that pokes out of a rounded corner is a fault.
 - [ ] **G3 Measure.** A four-sided border is only on a control, a message that needs attention or a surface that floats. A pane, a section or a field group has none, and no background or radius of its own (P13.14).
@@ -185,7 +185,7 @@ P13.3, P9.1, P9.4, and [`icons/README.md`](../icons/README.md).
 - [ ] **I4 Measure.** An icon in a line of text sits a whole number of pixels below the baseline and does not make its line taller.
 - [ ] **I5 Measure.** One concept has one icon across the app, and one icon has one meaning.
 - [ ] **I7 Script.** Every select shows the set's arrow, so it never reads as a text box. `audit/audit.js` reports one without.
-- [ ] **I6 Measure.** An icon takes the text colour of its label. A coloured icon carries a status, with one exception: the icon for a kind of record beside the record's name may take the accent (`ds-icon--accent`). Every kind takes the same accent (P13.5).
+- [ ] **I6 Measure.** An icon takes the text colour of its label. A coloured icon carries a status, with one exception: the icon for a kind of record beside the record's name may take the accent, on a tile in its tint (`ds-icon--accent`). Every kind takes the same accent (P13.5).
 
 ## J. States
 

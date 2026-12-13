@@ -72,7 +72,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
   The new state shows from the first frame, nothing lasts over 200 ms, and leaving a state is at once. Menus, tooltips and dialogs open with no animation (P4.7). Under reduced motion nothing moves.
 - **Restraint.** A component has no animation, gradient or shadow without a job (P13.11), no eyebrow labels or emoji (P13.13), and no badge for a normal state (P13.12). Example copy follows P9.12–P9.15: `node scripts/check-copy.mjs` checks the reference page and the example screens.
 - **No boxes around content** (P13.14). A border on all four sides is for a control, a message that needs attention or a floating surface. Sections, panes and groups are set apart by space, a divider or a heading. [`audit/audit.js`](../audit/audit.js) checks rendered pages for boxes in boxes.
-- **No fingernails** (P13.13). Never draw an accent line on one edge of a rounded shape, by a one-sided border or an offset inset shadow. Rows that can be selected are square and take a bar on the leading edge. Rounded controls take an edge all the way round. The same script checks for it.
+- **No fingernails** (P13.13). Never draw an accent line on one edge of a rounded shape, by a one-sided border or an offset inset shadow. Rows in a pane that can be selected are square and take a bar on the leading edge. Rounded controls take an edge all the way round, and so does the active row of a menu or a list of options, which is a pill. The same script checks for it.
 
 ## Base stylesheet
 
@@ -82,7 +82,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 
 - **Text:** the page font, size and line height, the three heading sizes, and kerning and ligatures always on (P13.6).
 - **Prose:** `ds-prose` sets running text at 16 px with a measure of at most 66 characters (P8.5, P8.6).
-- **Links** are underlined, so they don't rest on colour (P8.3).
+- **Links** in text are underlined, so they don't rest on colour (P8.3). The name of a row, in a list or in a table's row header, is a link by its place: it is in ink, and the underline comes under the pointer and with the focus.
 - **Focus:** one ring for every focusable thing, the same in every component (P1.1).
 - **Keys:** `<kbd>` shows a shortcut. `data-ds-keys="Mod+K"` writes it for the user's platform.
 - **Reduced motion:** a safety net stops every animation and transition when the user asks for less motion (P1.7).
@@ -99,7 +99,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 - Which icon stands for which concept: [`icons/README.md`](../icons/README.md).
 - `ds-icon--lg` is for an icon that stands alone (24 px).
 - A filled variant marks a state: use the sprite id `<name>-filled`.
-- `ds-icon--accent` is for the icon that stands for a kind of record, beside the record's name: a song, a person, a place. Every kind takes the app's one accent, and the shape tells the kinds apart (P13.5, P8.3). Icons in buttons, menus and navigation stay in the text colour.
+- `ds-icon--accent` is for the icon that stands for a kind of record, beside the record's name: a song, a person, a place. It sits on a small tile in the accent's tint, which is painted round the icon and takes no room, so a row keeps its height. Every kind takes the app's one accent, and the shape tells the kinds apart (P13.5, P8.3). Icons in buttons, menus and navigation stay in the text colour and have no tile.
 - An icon next to its label is `aria-hidden`. An icon without a label is an Icon button.
 
 ## Button
@@ -214,7 +214,7 @@ A form that saves by itself shows no Save button, so `autosave.js` shows how eac
 - **With htmx** there is nothing more to write. Requests from inside `data-ds-autosave` are followed. A save the server refuses answers with an error status, such as 422, and a short reason as plain text.
 - **Without htmx,** dispatch `ds:saving`, `ds:saved` or `ds:save-failed` (with `detail.message`) on the field that changed.
 - **A long text edited in place** is covered under [Edit in place](#edit-in-place-and-completion).
-- **A title edited in place** is a text box in the heading's type, inside the heading: `ds-input ds-input--heading`, with an `aria-label`. It keeps its edge, so it reads as a field (P8.1), and is wide enough for a long title without spanning a wide page.
+- **A title edited in place** is a text box in the heading's type, inside the heading: `ds-input ds-input--heading`, with an `aria-label`. It has no box, so it reads as the page's heading. A rule under it, with a control's contrast, says it can be edited (P8.1). The rule is as long as the title where the browser can size a field by its content, and the focus ring takes its place while the title is edited.
 - **Not for a form with a Save button,** and not for an action that can't be undone.
 
 ## Edit in place and Completion
@@ -328,7 +328,7 @@ The server validates every submit and renders the errors. This is the whole flow
 
 - **A short single-choice list is a radio group, never a select** (P10.6): options hidden in a select are chosen less often. Use the Combobox for long lists.
 - **Every group is a fieldset with a legend.** The legend is the question.
-- **Options stack.** `ds-choices--row` puts a few short ones on a line.
+- **Options stack.** `ds-choices--row` puts a few short ones on a line as chips: each option is a pill that holds its tick box or radio button. The box stays, so the state doesn't rest on a tint and it shows whether one or several can be chosen (P8.3). A chip that is on has a tint and an edge in the accent all the way round.
 - **The whole row is the hit area** (P5.3), at least as tall as a control.
 - **Preselect an option only when it serves the user** (P3.5). Never preselect an opt-in.
 - These are native inputs, so the arrow keys, Space and form submission work as they always do. A "partly on" checkbox is the native `indeterminate` property.
@@ -534,6 +534,7 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
 - **`ds-caption`** is secondary text in the caption size: a note under a table, the legal lines at the foot of a page.
 - **`ds-scroll`** is a region for content wider than the page, such as a map or a diagram. Draw it at its own size, so its labels keep theirs (P8.5), and let the region scroll. Give it `role="region"`, a name and `tabindex="0"`, as a table’s region has, so the keyboard can scroll it (P1.4, P1.6).
 - **The navigation is optional.** A shell without it, such as a sign-in page, is the header, the content and the status line.
+- **The header is the app's mark:** a band of ink with the app's name in the heading face, in the light theme and the dark one (P12.2, P13.15). It takes the dark theme's tokens, so a button, a link or an icon button placed in it is the dark theme's own and keeps its contrast. It holds the app's name and the actions that belong to the whole app, and nothing of the page's.
 - **A page's content goes in `ds-page`:** one column, with the page heading and each block a group gap apart. Put it on the main element, `<main class="ds-shell__main ds-page">`, or on a block inside it. The base stylesheet gives headings and paragraphs no margins, so a container always sets the space between blocks (P7.1, P12.7).
 - **A tool keeps its navigation at the side at every width.** Its parts collapse and stay in place (P7.13, P6.4).
 - **Up to five destinations.** The bar has no room for more, and there is no "More" menu yet.
@@ -798,7 +799,7 @@ The ARIA Authoring Practices menu button [aria-apg-2026]. A context menu is the 
 - **Checkable items:** a `menuitemcheckbox` flips and the menu stays open, so several can be flipped in one visit. A `menuitemradio` turns on, its siblings in the same `role="group"` turn off, and the menu closes. Both fire `ds:menu-check`.
 - **One menu can serve every row.** In an item's click handler, `menuContext(item)` gives the element the menu was opened for. It is null when a shortcut or the palette ran the command, which then acts on the selection.
 - **Icons only where they help find the command,** such as one the same command has in a toolbar (P9.4). Otherwise the label is enough.
-- **Items are square bands the width of the menu** (P13.13). The focused item has the focus ring, inside the band.
+- **Items are pills, set 4 px in from the menu's edge** (P13.4). The focused item has the focus ring, inside the pill.
 - **No destructive colour in a menu.** A command that can't be undone opens a Confirm dialog, which carries the warning.
 - The menu opens in the top layer and is placed by the script: under its button, or above where there is no room, always inside the window. It follows the button when the page scrolls.
 - Without JavaScript the button still opens the menu, in the middle of the window, and its items still work.

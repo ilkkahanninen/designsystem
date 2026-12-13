@@ -13,13 +13,13 @@
   --ds-palette-accent-900: #03395a;
   --ds-palette-accent-950: #09293f;
   --ds-palette-neutral-0: #fcfdff;
-  --ds-palette-neutral-50: #f3f7fe;
-  --ds-palette-neutral-100: #ebf0f9;
+  --ds-palette-neutral-50: #f0f5fd;
+  --ds-palette-neutral-100: #e7edf7;
   --ds-palette-neutral-150: #e2e8f3;
-  --ds-palette-neutral-200: #d7dfeb;
-  --ds-palette-neutral-300: #c1cbdc;
+  --ds-palette-neutral-200: #cdd6e5;
+  --ds-palette-neutral-300: #b3bfd1;
   --ds-palette-neutral-400: #98a5bc;
-  --ds-palette-neutral-500: #7787a0;
+  --ds-palette-neutral-500: #71819b;
   --ds-palette-neutral-600: #5e6e88;
   --ds-palette-neutral-700: #47566e;
   --ds-palette-neutral-800: #334056;
@@ -34,7 +34,7 @@
 :root {
   color-scheme: light;
   --ds-font-family-sans: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --ds-font-family-heading: Barlow, "Fira Sans", system-ui, sans-serif;
+  --ds-font-family-heading: "Barlow Condensed", "Fira Sans", system-ui, sans-serif;
   --ds-font-family-mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, "Noto Sans Mono", "Liberation Mono", monospace;
   --ds-font-family-ui: var(--ds-font-family-sans);
   --ds-font-family-prose: var(--ds-font-family-ui);
@@ -45,7 +45,7 @@
   --ds-font-size-500: 1.125rem;
   --ds-font-size-600: 1.25rem;
   --ds-font-size-700: 1.5rem;
-  --ds-font-size-800: 1.875rem;
+  --ds-font-size-800: 2rem;
   --ds-font-weight-regular: 400;
   --ds-font-weight-medium: 500;
   --ds-font-weight-semibold: 600;
@@ -53,15 +53,15 @@
   --ds-text-size-ui: var(--ds-font-size-300);
   --ds-text-size-prose: var(--ds-font-size-400);
   --ds-text-size-help: var(--ds-font-size-500);
-  --ds-text-size-heading-1: var(--ds-font-size-700);
-  --ds-text-size-heading-2: var(--ds-font-size-600);
+  --ds-text-size-heading-1: var(--ds-font-size-800);
+  --ds-text-size-heading-2: var(--ds-font-size-700);
   --ds-text-size-heading-3: var(--ds-font-size-400);
   --ds-text-line-ui: 1.25rem;
   --ds-text-line-caption: 1rem;
   --ds-text-line-prose: 1.5rem;
   --ds-text-line-help: 1.75rem;
-  --ds-text-line-heading-1: 1.75rem;
-  --ds-text-line-heading-2: 1.5rem;
+  --ds-text-line-heading-1: 2.5rem;
+  --ds-text-line-heading-2: 1.75rem;
   --ds-text-line-heading-3: 1.25rem;
   --ds-text-family-heading-1: var(--ds-font-family-heading);
   --ds-text-family-heading-2: var(--ds-font-family-heading);
@@ -89,11 +89,13 @@
   --ds-border-width-thick: 2px;
   --ds-radius-none: 0px;
   --ds-radius-sm: 4px;
-  --ds-radius-md: 6px;
-  --ds-radius-lg: 8px;
-  --ds-radius-xl: 12px;
+  --ds-radius-md: 8px;
+  --ds-radius-lg: 12px;
+  --ds-radius-xl: 16px;
+  --ds-radius-2xl: 20px;
   --ds-radius-full: 9999px;
-  --ds-radius-panel: var(--ds-radius-xl);
+  --ds-radius-control: var(--ds-radius-full);
+  --ds-radius-panel: var(--ds-radius-2xl);
   --ds-focus-ring-width: var(--ds-border-width-thick);
   --ds-focus-ring-offset: 2px;
   --ds-icon-size: 1rem;
@@ -177,10 +179,10 @@
   --ds-palette-highlight-800: #524804;
   --ds-palette-highlight-900: #3c3610;
   --ds-palette-highlight-950: #2c270a;
-  --ds-color-bg-canvas: var(--ds-palette-neutral-0);
-  --ds-color-bg-surface: var(--ds-palette-neutral-50);
+  --ds-color-bg-canvas: var(--ds-palette-neutral-50);
+  --ds-color-bg-surface: var(--ds-palette-neutral-100);
   --ds-color-bg-raised: var(--ds-palette-neutral-0);
-  --ds-color-bg-sunken: var(--ds-palette-neutral-100);
+  --ds-color-bg-sunken: var(--ds-palette-neutral-150);
   --ds-color-bg-input: var(--ds-palette-neutral-0);
   --ds-color-state-hover: rgb(36 36 36 / 0.06);
   --ds-color-state-active: rgb(36 36 36 / 0.12);
@@ -238,16 +240,16 @@
   --ds-pad-panel: var(--ds-space-16);
   --ds-pad-cell-inline: var(--ds-space-12);
   --ds-pad-cell-block: var(--ds-space-6);
-  --ds-radius-control: var(--ds-radius-lg);
+  --ds-radius-box: var(--ds-radius-xl);
 }
 
 /* Mode: light (tokens/theme/light.tokens.json) */
 [data-theme="light"], [data-theme="device"] {
   color-scheme: light;
-  --ds-color-bg-canvas: var(--ds-palette-neutral-0);
-  --ds-color-bg-surface: var(--ds-palette-neutral-50);
+  --ds-color-bg-canvas: var(--ds-palette-neutral-50);
+  --ds-color-bg-surface: var(--ds-palette-neutral-100);
   --ds-color-bg-raised: var(--ds-palette-neutral-0);
-  --ds-color-bg-sunken: var(--ds-palette-neutral-100);
+  --ds-color-bg-sunken: var(--ds-palette-neutral-150);
   --ds-color-bg-input: var(--ds-palette-neutral-0);
   --ds-color-state-hover: rgb(36 36 36 / 0.06);
   --ds-color-state-active: rgb(36 36 36 / 0.12);
@@ -301,6 +303,62 @@
 /* Mode: dark (tokens/theme/dark.tokens.json) */
 [data-theme="dark"] {
   color-scheme: dark;
+  --ds-color-bg-canvas: var(--ds-palette-neutral-950);
+  --ds-color-bg-surface: var(--ds-palette-neutral-925);
+  --ds-color-bg-raised: var(--ds-palette-neutral-900);
+  --ds-color-bg-sunken: var(--ds-palette-neutral-975);
+  --ds-color-bg-input: var(--ds-palette-neutral-975);
+  --ds-color-state-hover: rgb(240 240 240 / 0.08);
+  --ds-color-state-active: rgb(240 240 240 / 0.14);
+  --ds-color-fg-default: var(--ds-palette-neutral-150);
+  --ds-color-fg-muted: var(--ds-palette-neutral-400);
+  --ds-color-fg-disabled: var(--ds-palette-neutral-600);
+  --ds-color-border-control: var(--ds-palette-neutral-500);
+  --ds-color-border-button: var(--ds-palette-neutral-800);
+  --ds-color-border-divider: var(--ds-palette-neutral-850);
+  --ds-color-accent-fg: var(--ds-palette-accent-300);
+  --ds-color-accent-solid: var(--ds-palette-accent-500);
+  --ds-color-accent-solid-hover: var(--ds-palette-accent-400);
+  --ds-color-accent-solid-active: var(--ds-palette-accent-300);
+  --ds-color-accent-on-solid: var(--ds-palette-neutral-975);
+  --ds-color-accent-subtle: var(--ds-palette-accent-950);
+  --ds-color-focus-ring: var(--ds-palette-accent-400);
+  --ds-color-selected-bg: var(--ds-palette-accent-950);
+  --ds-color-selected-indicator: var(--ds-palette-accent-400);
+  --ds-color-highlight-bg: var(--ds-palette-highlight-900);
+  --ds-color-danger-fg: var(--ds-palette-danger-300);
+  --ds-color-danger-bg: var(--ds-palette-danger-950);
+  --ds-color-danger-border: var(--ds-palette-danger-400);
+  --ds-color-danger-solid: var(--ds-palette-danger-400);
+  --ds-color-danger-on-solid: var(--ds-palette-neutral-975);
+  --ds-color-danger-solid-hover: var(--ds-palette-danger-300);
+  --ds-color-danger-solid-active: var(--ds-palette-danger-200);
+  --ds-color-warning-fg: var(--ds-palette-warning-300);
+  --ds-color-warning-bg: var(--ds-palette-warning-950);
+  --ds-color-warning-border: var(--ds-palette-warning-400);
+  --ds-color-warning-solid: var(--ds-palette-warning-200);
+  --ds-color-warning-on-solid: var(--ds-palette-neutral-975);
+  --ds-color-success-fg: var(--ds-palette-success-300);
+  --ds-color-success-bg: var(--ds-palette-success-950);
+  --ds-color-success-border: var(--ds-palette-success-400);
+  --ds-color-success-solid: var(--ds-palette-success-500);
+  --ds-color-success-on-solid: var(--ds-palette-neutral-975);
+  --ds-color-info-fg: var(--ds-palette-info-300);
+  --ds-color-info-bg: var(--ds-palette-info-950);
+  --ds-color-info-border: var(--ds-palette-info-400);
+  --ds-color-info-solid: var(--ds-palette-info-300);
+  --ds-color-info-on-solid: var(--ds-palette-neutral-975);
+  --ds-color-scrim: rgb(0 0 0 / 0.6);
+  --ds-shadow-control: 0px 1px 2px 0px rgb(0 0 0 / 0.5);
+  --ds-shadow-well: inset 0px 1px 2px 0px rgb(0 0 0 / 0.5);
+  --ds-shadow-raised: 0px 1px 2px 0px rgb(0 0 0 / 0.4), 0px 4px 12px 0px rgb(0 0 0 / 0.5);
+  --ds-shadow-overlay: 0px 2px 4px 0px rgb(0 0 0 / 0.5), 0px 12px 32px 0px rgb(0 0 0 / 0.6);
+  --ds-text-size-caption: var(--ds-font-size-200);
+  --ds-text-weight-caption: var(--ds-font-weight-medium);
+}
+
+/* Mode: dark (tokens/theme/dark.tokens.json) */
+.ds-shell__header {
   --ds-color-bg-canvas: var(--ds-palette-neutral-950);
   --ds-color-bg-surface: var(--ds-palette-neutral-925);
   --ds-color-bg-raised: var(--ds-palette-neutral-900);
@@ -425,7 +483,7 @@
   --ds-pad-panel: var(--ds-space-16);
   --ds-pad-cell-inline: var(--ds-space-12);
   --ds-pad-cell-block: var(--ds-space-6);
-  --ds-radius-control: var(--ds-radius-lg);
+  --ds-radius-box: var(--ds-radius-xl);
 }
 
 /* Mode: compact (tokens/density/compact.tokens.json) */
@@ -439,7 +497,7 @@
   --ds-pad-panel: var(--ds-space-12);
   --ds-pad-cell-inline: var(--ds-space-8);
   --ds-pad-cell-block: var(--ds-space-2);
-  --ds-radius-control: var(--ds-radius-md);
+  --ds-radius-box: var(--ds-radius-lg);
 }
 
 /* Mode: pointer-coarse (tokens/modes/pointer-coarse.tokens.json) */

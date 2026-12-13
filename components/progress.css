@@ -53,7 +53,7 @@
     overflow: hidden;
     /* The edge goes all the way round: it has the contrast that the empty part alone would lack (P8.2). */
     border: var(--ds-border-width-thin) solid var(--ds-color-border-control);
-    border-radius: var(--ds-radius-sm);
+    border-radius: var(--ds-radius-control);
     background: none;
     color: var(--ds-color-accent-solid);
   }

@@ -12,14 +12,13 @@ html { scroll-padding-block-start: calc(var(--ref-header-size, 4rem) + var(--ds-
   gap: var(--ds-gap-related) var(--ds-gap-group);
   padding: var(--ds-space-12) var(--ds-layout-margin);
   border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
-  background: var(--ds-color-bg-canvas);
 }
 .ref-header__title {
   margin-inline-end: auto;
   color: inherit;
-  font-family: var(--ds-text-family-heading-3);
-  font-size: var(--ds-text-size-heading-3);
-  line-height: var(--ds-text-line-heading-3);
+  font-family: var(--ds-font-family-heading);
+  font-size: var(--ds-font-size-600);
+  line-height: var(--ds-text-line-heading-2);
   font-weight: var(--ds-text-weight-heading);
   text-decoration-line: none;
 }
@@ -101,7 +100,7 @@ html { scroll-padding-block-start: calc(var(--ref-header-size, 4rem) + var(--ds-
 .ref-code {
   overflow-x: auto;
   padding: var(--ds-space-12) var(--ds-space-16);
-  border-radius: var(--ds-radius-control);
+  border-radius: var(--ds-radius-box);
   background: var(--ds-color-bg-sunken);
   font-size: var(--ds-text-size-ui);
   line-height: var(--ds-text-line-ui);
@@ -128,7 +127,7 @@ html { scroll-padding-block-start: calc(var(--ref-header-size, 4rem) + var(--ds-
 /* ---------- token specimens */
 .ref-roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--ds-gap-related) var(--ds-gap-group); }
 .ref-role { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--ds-gap-related); align-items: center; }
-.ref-chip { inline-size: var(--ds-space-40); block-size: var(--ds-space-40); border-radius: var(--ds-radius-control); box-shadow: inset 0 0 0 var(--ds-border-width-thin) var(--ds-color-border-divider); }
+.ref-chip { inline-size: var(--ds-space-40); block-size: var(--ds-space-40); border-radius: var(--ds-radius-md); box-shadow: inset 0 0 0 var(--ds-border-width-thin) var(--ds-color-border-divider); }
 .ref-role__name { display: block; font-family: var(--ds-font-family-mono); font-size: var(--ds-text-size-caption); line-height: var(--ds-text-line-caption); overflow-wrap: anywhere; }
 .ref-ramps { display: grid; gap: var(--ds-space-2); }
 .ref-ramp { display: grid; grid-template-columns: 6rem repeat(16, minmax(0, 1fr)); gap: var(--ds-space-2); }
@@ -140,7 +139,7 @@ html { scroll-padding-block-start: calc(var(--ref-header-size, 4rem) + var(--ds-
 .ref-line__name { font-family: var(--ds-font-family-mono); }
 .ref-bar { block-size: var(--ds-space-12); border-radius: var(--ds-radius-sm); background: var(--ds-color-accent-solid); }
 .ref-track { padding-block: var(--ds-gap-related); }
-.ref-mover { inline-size: var(--ds-space-48); block-size: var(--ds-space-48); border-radius: var(--ds-radius-control); background: var(--ds-color-accent-solid); transition: translate var(--ds-motion-duration-move-large) var(--ds-motion-easing-standard); }
+.ref-mover { inline-size: var(--ds-space-48); block-size: var(--ds-space-48); border-radius: var(--ds-radius-box); background: var(--ds-color-accent-solid); transition: translate var(--ds-motion-duration-move-large) var(--ds-motion-easing-standard); }
 .ref-track[data-moved] .ref-mover { translate: 12rem 0; }
 
 /* ---------- the status line stays in view, so an announcement is seen wherever it was caused (P11.2) */

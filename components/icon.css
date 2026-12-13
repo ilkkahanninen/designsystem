@@ -28,10 +28,23 @@
     block-size: var(--ds-icon-size-lg);
   }
 
-  /* An icon that stands for a kind of record, beside the record's name: in the app's accent, one hue for every
-     kind. The shape tells the kinds apart, not the colour (P13.5, P8.3). In a muted row it is muted too. */
-  .ds-icon--accent { color: var(--ds-color-accent-fg); }
-  .ds-table__row--muted .ds-icon--accent { color: inherit; }
+  /* An icon that stands for a kind of record, beside the record's name: on a small tile in the app's accent,
+     one hue for every kind. The shape tells the kinds apart, not the colour (P13.5, P8.3). The tile is painted
+     round the icon's own box and takes no room, so a row keeps its height (P13.1): it is not a shadow (P13.11).
+     In a muted row it is muted too. */
+  .ds-icon--accent {
+    --_tile: var(--ds-color-selected-bg);
+    /* the tile starts at the text's edge, and the name after it stays clear of it */
+    margin-inline: var(--ds-space-4) var(--ds-space-8);
+    border-radius: var(--ds-radius-sm); /* with the tile's 4 px round it, an 8 px corner on 24 px */
+    background-color: var(--_tile);
+    box-shadow: 0 0 0 var(--ds-space-4) var(--_tile);
+    color: var(--ds-color-accent-fg);
+  }
+  .ds-table__row--muted .ds-icon--accent {
+    --_tile: var(--ds-color-bg-sunken);
+    color: inherit;
+  }
 
   /* A filled variant pasted inline. From the sprite, use the id "<name>-filled" instead. */
   .ds-icon--filled {

@@ -50,9 +50,9 @@
   },
   "radius": {
     "$type": "dimension",
-    "control": {
-      "$value": "{radius.lg}",
-      "$description": "Buttons, inputs and other controls: clearly rounded, never square or pill-shaped (P13.4, P12.2). A quarter of the 32 px control height."
+    "box": {
+      "$value": "{radius.xl}",
+      "$description": "A control or popup of several lines: a text area, a menu, a list of options. Half the 32 px control height, so its corner has the curve of the pill beside it (P13.4)."
     }
   }
 }

@@ -201,6 +201,23 @@ export async function runTests({ state, $ }) {
   $("c-wav").click();
   const tick = (id) => getComputedStyle($(id), "::before").maskImage;
   check("a checkbox shows off, on and partly on differently", mark("c-samples") === "0" && mark("c-patterns") === "1" && mark("c-tracks") === "1" && tick("c-patterns").includes("M5 12l5 5l10 -10") && tick("c-tracks").includes("M6 12h12"));
+  {
+    // Chips: a row of choices (P13.4, P8.3)
+    const off = $("c-loop-off").closest("label"), on = $("c-loop-pattern").closest("label");
+    const cs = (el) => getComputedStyle(el);
+    check("a choice in a row is a chip: a pill with an edge, lifted like a button", px(off, "borderTopLeftRadius") >= off.getBoundingClientRect().height / 2 && px(off, "borderTopWidth") === 1 && cs(off).boxShadow !== "none", `${cs(off).borderTopLeftRadius} ${cs(off).boxShadow}`);
+    check("a chip that is on has a tint and an edge all the way round, and is set down", cs(on).backgroundColor !== cs(off).backgroundColor && ["Top", "Right", "Bottom", "Left"].every((e) => cs(on)[`border${e}Color`] !== cs(off)[`border${e}Color`]) && cs(on).boxShadow === "none");
+    check("a chip keeps its radio button or tick box, so its state doesn't rest on a tint (P8.3)", px($("c-loop-off"), "width") === 16 && cs($("c-loop-off")).display !== "none" && mark("c-loop-pattern") === "1");
+    check("chips are one height, a control high or more", off.getBoundingClientRect().height === on.getBoundingClientRect().height && off.getBoundingClientRect().height >= 24);
+  }
+  {
+    // Corners (P13.4): one line is a pill, several lines take half a control's height
+    const probe = document.createElement("div"); probe.style.cssText = "block-size: var(--ds-control-height); inline-size: var(--ds-radius-box);"; document.body.append(probe);
+    const control = probe.getBoundingClientRect().height, boxRadius = probe.getBoundingClientRect().width; probe.remove();
+    const button = document.querySelector("main button.ds-button"), input = document.querySelector("input.ds-input:not(.ds-input--heading)"), area = $("f-notes");
+    check("a button and a text box of one line are pills", [button, input].every((el) => px(el, "borderTopLeftRadius") >= el.getBoundingClientRect().height / 2), `${getComputedStyle(button).borderTopLeftRadius} ${getComputedStyle(input).borderTopLeftRadius}`);
+    check("a text area's corner is half a control's height", px(area, "borderTopLeftRadius") === boxRadius && boxRadius === control / 2, `${px(area, "borderTopLeftRadius")} against ${control}`);
+  }
   check("the dot and the tick are whole pixels, centred in the control", getComputedStyle($("c-wav"), "::before").width === "6px" && getComputedStyle($("c-patterns"), "::before").width === "14px");
   check("a group with an error marks its boxes", getComputedStyle($("c-comp-demo")).borderColor !== getComputedStyle($("c-mp3")).borderColor);
 
@@ -496,8 +513,9 @@ export async function runTests({ state, $ }) {
     const status = () => document.querySelector(".ds-status [role=status]").textContent.trim();
     const alertText = () => document.querySelector(".ds-status [role=alert]").textContent.trim();
     const change = async (field, value) => { field.value = value; field.dispatchEvent(new Event("change", { bubbles: true })); await wait(400); };
-    check("the title field is a text box in the page heading's type", getComputedStyle(title).fontSize === getComputedStyle(document.querySelector("h1")).fontSize &&
-      getComputedStyle(title).borderTopWidth === "1px" && title.getBoundingClientRect().height === 40, `${getComputedStyle(title).fontSize} ${title.getBoundingClientRect().height}`);
+    check("the title field is in the page heading's type, with no box and a rule under it (P13.14)", getComputedStyle(title).fontSize === getComputedStyle(document.querySelector("h1")).fontSize &&
+      getComputedStyle(title).borderTopColor !== getComputedStyle(title).borderBottomColor && getComputedStyle(title).borderBottomWidth === "1px" &&
+      getComputedStyle(title).borderRadius === "0px" && getComputedStyle(title).boxShadow === "none" && title.getBoundingClientRect().height === 48, `${getComputedStyle(title).fontSize} ${title.getBoundingClientRect().height}`);
     await change(composer, "A. Virta");
     check("a saved field is marked, and the status line says so", composer.hasAttribute("data-ds-saved") && status() === "Changes saved.", status());
     check("the mark is the change highlight, fading", getComputedStyle(composer).animationName === "ds-field-saved");
@@ -594,6 +612,11 @@ export async function runTests({ state, $ }) {
     const probe = document.createElement("span"); probe.style.color = "var(--ds-color-accent-fg)"; document.body.append(probe);
     check("an icon for a kind of record takes the accent", getComputedStyle(accent).color === getComputedStyle(probe).color && getComputedStyle(accent).color !== getComputedStyle(accent.parentElement).color, getComputedStyle(accent).color);
     probe.remove();
+    const plain = document.querySelector("main .ds-button > .ds-icon");
+    check("it sits on a tile painted round it, which takes no room: the icon keeps its size (P13.1)", /\b4px\b/.test(getComputedStyle(accent).boxShadow) && getComputedStyle(accent).backgroundColor !== "rgba(0, 0, 0, 0)" &&
+      accent.getBoundingClientRect().height === plain.getBoundingClientRect().height && accent.parentElement.getBoundingClientRect().height <= 24, getComputedStyle(accent).boxShadow);
+    const header = document.querySelector(".ds-shell__header"), lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r + g + b) / 3; };
+    check("the header is a band of ink in every theme, with light text (P13.15)", lum(getComputedStyle(header).backgroundColor) < 60 && lum(getComputedStyle(header).color) > 180, `${getComputedStyle(header).backgroundColor} ${getComputedStyle(header).color}`);
   }
 
   // Restraint (P13.14)

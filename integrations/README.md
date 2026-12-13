@@ -193,7 +193,6 @@ A short list to read before planning, so that nobody has to search every documen
 | Missing | Seen in |
 |---|---|
 | Tabs | Both dry runs |
-| A choice of one among a few that looks like buttons | The second app |
 | A number field with steppers, and a rule for dates | Both apps |
 | A colour field | A dry run |
 | A hint for a single choice in a list of choices | Tablekeeper |

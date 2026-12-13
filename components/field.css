@@ -120,6 +120,9 @@
     min-block-size: calc(3 * var(--ds-control-height));
     padding-block: var(--ds-space-6);
     resize: vertical; /* never a fixed height: the user can grow it (P1.6) */
+    /* A box of several lines can't be a pill. Its corner is half a control's height, the curve of the
+       one-line box beside it (P13.4). */
+    border-radius: var(--ds-radius-box);
   }
 
   /* A text area as tall as its text, so nothing scrolls inside it (P1.6). forms.js does the same where the
@@ -236,13 +239,37 @@
   /* The page's title as a field: a text box in the heading's type, for a title that is edited in place.
      <h1><input class="ds-input ds-input--heading" aria-label="Song name" value="Night drive"></h1> */
   .ds-input--heading {
-    min-block-size: calc(var(--ds-text-line-heading-1) + var(--ds-space-12));
-    /* Room for a long title, and no wider: a box across a wide page reads as a search bar (P10.4). */
+    min-block-size: calc(var(--ds-text-line-heading-1) + var(--ds-space-8));
+    /* Room for a long title, and no wider (P10.4). */
     max-inline-size: min(100%, 32em);
+    /* It reads as the page's heading, not as a form: no box, and a rule under it that says it can be
+       edited. The rule has a control's contrast, and darkens under the pointer (P8.1, P13.14). */
+    padding-inline: 0;
+    border-color: transparent;
+    border-block-end-color: var(--ds-color-border-control);
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
     font-family: var(--ds-text-family-heading-1);
     font-size: var(--ds-text-size-heading-1);
     font-weight: var(--ds-text-weight-heading);
     line-height: var(--ds-text-line-heading-1);
+  }
+  /* The rule is as long as the title where the browser can size a field by its content. */
+  @supports (field-sizing: content) {
+    .ds-input--heading {
+      field-sizing: content;
+      inline-size: auto;
+      min-inline-size: 8ch;
+    }
+  }
+  @media (hover: hover) {
+    .ds-input--heading:hover { border-block-end-color: var(--ds-color-fg-default); }
+  }
+  /* With the focus the ring takes over from the rule, a little off the text. */
+  .ds-input--heading:focus-visible {
+    border-block-end-color: transparent;
+    outline-offset: var(--ds-space-4);
   }
 
   /* Autosave (autosave.js). A field whose change was just saved: a brief highlight that fades (P4.5).

@@ -4,24 +4,24 @@
     "$type": "color",
     "bg": {
       "canvas": {
-        "$value": "{palette.neutral.0}",
-        "$description": "Page background (P8.4)."
+        "$value": "{palette.neutral.50}",
+        "$description": "Page background: a light grey tinted with the app's accent hue, so the controls on it stand out as objects (owner decision 2026-12-13; P8.4, P12.2, P13.5)."
       },
       "surface": {
-        "$value": "{palette.neutral.50}",
-        "$description": "Panels, cards and bands that group content (P7.1)."
+        "$value": "{palette.neutral.100}",
+        "$description": "Bands that group content, such as the navigation (P7.1)."
       },
       "raised": {
         "$value": "{palette.neutral.0}",
-        "$description": "Menus, popovers and dialogs, which sit above the page (P7.1)."
+        "$description": "Buttons, chips, menus, popovers and dialogs: the lightest surface, a step above the page (P7.1, P13.11)."
       },
       "sunken": {
-        "$value": "{palette.neutral.100}",
+        "$value": "{palette.neutral.150}",
         "$description": "Wells: table headers, code and read-only values (P7.1)."
       },
       "input": {
         "$value": "{palette.neutral.0}",
-        "$description": "Text fields and other editable controls (P8.1)."
+        "$description": "Text fields and other editable controls: near white on the tinted page (P8.1)."
       }
     },
     "state": {

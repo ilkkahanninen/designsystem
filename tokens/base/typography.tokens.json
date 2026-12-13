@@ -18,12 +18,12 @@
       },
       "heading": {
         "$value": [
-          "Barlow",
+          "Barlow Condensed",
           "Fira Sans",
           "system-ui",
           "sans-serif"
         ],
-        "$description": "A squarish grotesque for headings of 20 px and up only. It adds structure and identity next to the humanist body face. Apps may override it (owner decision 2026-12-12; P8.7, P12.2)."
+        "$description": "A narrow grotesque for headings of 20 px and up only: page titles, section headings and the app's name. Its width sets it clearly apart from the humanist body face at any size. Apps may override it (owner decision 2026-12-13, replacing Barlow; P8.7, P12.2)."
       },
       "mono": {
         "$value": [
@@ -49,7 +49,7 @@
     },
     "size": {
       "$type": "dimension",
-      "$description": "The type scale, in rem (P1.6). At the default 16 px root: 100 = 12 px, 200 = 13, 300 = 14, 400 = 16, 500 = 18, 600 = 20, 700 = 24, 800 = 30.",
+      "$description": "The type scale, in rem (P1.6). At the default 16 px root: 100 = 12 px, 200 = 13, 300 = 14, 400 = 16, 500 = 18, 600 = 20, 700 = 24, 800 = 32.",
       "100": {
         "$value": {
           "value": 0.75,
@@ -94,14 +94,14 @@
       },
       "800": {
         "$value": {
-          "value": 1.875,
+          "value": 2,
           "unit": "rem"
         }
       }
     },
     "weight": {
       "$type": "fontWeight",
-      "$description": "Weights shipped in fonts/ for Fira Sans; Barlow has 500–700 (P8.7).",
+      "$description": "Weights shipped in fonts/ for Fira Sans; Barlow Condensed has 500–700 (P8.7).",
       "regular": {
         "$value": 400
       },
@@ -132,11 +132,11 @@
         "$description": "Long help and documentation: 18 px (P8.5)."
       },
       "heading-1": {
-        "$value": "{font.size.700}",
+        "$value": "{font.size.800}",
         "$description": "Page title. Headings mark every page, panel and dialog (P1.9, P7.2)."
       },
       "heading-2": {
-        "$value": "{font.size.600}",
+        "$value": "{font.size.700}",
         "$description": "Section heading (P1.9, P7.2)."
       },
       "heading-3": {
@@ -177,14 +177,14 @@
       },
       "heading-1": {
         "$value": {
-          "value": 1.75,
+          "value": 2.5,
           "unit": "rem"
         },
         "$description": "28 px for the 24 px page title."
       },
       "heading-2": {
         "$value": {
-          "value": 1.5,
+          "value": 1.75,
           "unit": "rem"
         },
         "$description": "24 px for 20 px section headings."
