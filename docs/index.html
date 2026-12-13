@@ -828,6 +828,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <ul>
 <li><strong>Show every error at once,</strong> in the summary and at its field, in the same words. Keep every answer (P10.1).</li>
 <li><strong>The summary is the first thing in the form.</strong> <code>forms.js</code> moves focus to it when the page loads or a swap brings it in. Its links move focus to their fields. A link to a radio group points at the first option.</li>
+<li><strong>An error that belongs to no one field</strong> goes in the summary only, as a list item with no link: a wrong name or password, or too many tries. Name no field in it when naming one would tell an attacker which half was right.</li>
 <li><strong>Start the page title with “Error: “</strong> so a screen-reader user hears it first.</li>
 <li><strong>Wording</strong> (P9.7): say what to do, or what the rule is. “Enter a song name”. “Tempo must be between 40 and 300”. Never “invalid”, “required field” or “please” [govuk-error-message-2026].</li>
 <li><strong>An error is an icon, a colour and words,</strong> plus a thicker border on the control (P8.3).</li>
@@ -1052,6 +1053,8 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <tr><td>Large and up, from 1200 px</td><td>A list at the side, icon beside label</td><td>The same</td></tr>
 </tbody></table></div>
 <ul>
+<li><strong>The navigation is optional.</strong> A shell without it, such as a sign-in page, is the header, the content and the status line.</li>
+<li><strong>A page’s content goes in <code>ds-page</code>:</strong> one column, with the page heading and each block a group gap apart. Put it on the main element, <code>&lt;main class="ds-shell__main ds-page"&gt;</code>, or on a block inside it. The base stylesheet gives headings and paragraphs no margins, so a container always sets the space between blocks (P7.1, P12.7).</li>
 <li><strong>A tool keeps its navigation at the side at every width.</strong> Its parts collapse and stay in place (P7.13, P6.4).</li>
 <li><strong>Up to five destinations.</strong> The bar has no room for more, and there is no “More” menu yet.</li>
 <li><strong><code>aria-current="page"</code></strong> marks where the user is, with a tint and a straight bar (P8.3): at the window’s edge in the rail and the side list, along the top edge in the bottom bar. Navigation items are square bands the width of the navigation, so the bar never curves (P13.13).</li>
@@ -1253,6 +1256,8 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <tr><td>Shift with a right-click</td><td>Leaves the browser’s own menu</td></tr>
 </tbody></table></div>
 <ul>
+<li><strong>The button works before the script loads.</strong> <code>popovertarget</code> opens and closes the menu by itself. The script adds the keys and the focus handling.</li>
+<li><strong>An item that sends a form</strong> is a submit button of a form that sits outside the menu: <code>&lt;button type="submit" form="logout" class="ds-menu__item" role="menuitem"&gt;Log out&lt;/button&gt;</code>, with <code>&lt;form id="logout" method="post" action="/logout" hidden&gt;&lt;/form&gt;</code> beside the menu. A form inside the menu would come between the menu and its items.</li>
 <li><strong>Items never reorder</strong> by recency or frequency (P6.4). An item that can’t be used now stays in its place with <code>aria-disabled="true"</code>: it can be focused, so its name can be read, and it does nothing.</li>
 <li><strong>Every item with a shortcut shows it</strong> (P6.1), at the end of the row.</li>
 <li><strong>A context menu never holds the only route to a command</strong> (P6.6). Give each row a visible button that opens the same menu.</li>

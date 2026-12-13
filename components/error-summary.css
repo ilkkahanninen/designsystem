@@ -44,8 +44,10 @@
     padding-inline-start: calc(var(--ds-icon-size) + var(--ds-gap-inline));
     list-style: none;
   }
-  .ds-error-summary__list a {
+  /* An error that belongs to no one field is plain text, in the same colour and weight as the links. */
+  .ds-error-summary__list > li {
     color: var(--ds-color-danger-fg);
     font-weight: var(--ds-font-weight-medium);
   }
+  .ds-error-summary__list a { color: inherit; }
 }

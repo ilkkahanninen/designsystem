@@ -105,6 +105,17 @@
     container-type: inline-size; /* what's inside lays itself out by this width (P7.13) */
   }
   .ds-shell__main:focus { outline: none; } /* the skip link's target, not a control */
+
+  /* A page's content in one column: the page heading, then its blocks, a group gap apart (P7.1). The base
+     stylesheet gives headings and paragraphs no margins of their own, so a container always sets the space.
+     On <main class="ds-shell__main ds-page">, or on any block inside it. */
+  .ds-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--ds-gap-group);
+  }
+  .ds-page > :is(p, ul, ol, dl) { max-inline-size: var(--ds-text-measure-max); }
   .ds-shell--tool > .ds-shell__main {
     display: grid;
     min-block-size: 0;
@@ -228,7 +239,8 @@
       border-block-start: var(--ds-border-width-thick) solid transparent;
     }
     .ds-shell:not(.ds-shell--tool) > .ds-nav .ds-nav__item[aria-current="page"] { border-block-start-color: var(--ds-color-selected-indicator); }
-    .ds-shell:not(.ds-shell--tool) > .ds-shell__status {
+    /* The status line sits above the bar. A shell with no navigation has no bar to clear. */
+    .ds-shell:not(.ds-shell--tool):has(> .ds-nav) > .ds-shell__status {
       inset-block-end: calc(var(--_bar-size) + env(safe-area-inset-bottom, 0px));
       padding-block-end: 0;
     }

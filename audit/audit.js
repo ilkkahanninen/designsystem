@@ -32,6 +32,7 @@ export const CHECKS = {
   names: "controls have names, fields have labels, headings don't skip a level, ids are unique",
   type: "no capitals for multi-word text, nothing smaller than the caption size, prose within its measure",
   effects: "nothing moves at rest, and no gradient decorates",
+  spacing: "a heading, a form or a table never touches the block above or below it",
 };
 
 // ---------------------------------------------------------------- copy rules (shared with scripts/check-copy.mjs)
@@ -516,6 +517,40 @@ function checkType(root, add) {
   probe.remove();
 }
 
+// Blocks that touch. Something always separates two blocks of a page: space, or space and a rule (P7.1). A heading
+// set right on a form, or a line of text right under a button, reads as one thing or as a mistake. Found by eye on
+// the first app's sign-in pages, where a page heading sat on the form below it.
+function checkSpacing(root, add) {
+  const px = (v) => parseFloat(v) || 0;
+  const alphaOf = (css) => rgba(css)[3];
+  const KEY = "h1, h2, h3, h4, h5, h6, form, table, fieldset";
+  // A rule on the touching side alone is a divider, and a divider separates. A border all round is a box.
+  const divider = (s, side) => px(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== "none" && alphaOf(s[`border${side}Color`]) > 0 &&
+    px(s.borderLeftWidth) === 0 && px(s.borderRightWidth) === 0;
+  const visibleEdge = (s, side) => (px(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== "none" && alphaOf(s[`border${side}Color`]) > 0) || alphaOf(s.backgroundColor) > 0;
+  const hasContent = (el) => el.innerText?.trim() || el.querySelector?.("img, svg, input:not([type=hidden]), select, textarea, button");
+  for (const parent of [root, ...root.querySelectorAll("*")]) {
+    if (parent.children.length < 2 || skipped(parent) || !shown(parent) || parent.matches("table, thead, tbody, tfoot, tr")) continue;
+    const children = [...parent.children].filter((el) => shown(el) && !/^(absolute|fixed)$/.test(getComputedStyle(el).position) &&
+      !/^(inline|inline-block|inline-flex|contents|none)$/.test(getComputedStyle(el).display) && hasContent(el));
+    for (let i = 1; i < children.length; i++) {
+      const a = children[i - 1], b = children[i];
+      // Rows of one list, table or menu space themselves by their own height.
+      if (a.tagName === b.tagName && a.className === b.className) continue;
+      if (!(a.matches(KEY) || b.matches(KEY) || a.querySelector(CONTROLS) || b.querySelector(CONTROLS))) continue;
+      const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      if (rb.top < ra.bottom - 0.5 || ra.width === 0 || rb.width === 0) continue; // side by side, or overlapping on purpose
+      // Padding separates only when it is inside nothing visible: padding inside a bordered or filled box is that box's own.
+      const sa = getComputedStyle(a), sb = getComputedStyle(b);
+      if (divider(sa, "Bottom") || divider(sb, "Top")) continue;
+      const space = (rb.top - ra.bottom) + (visibleEdge(sa, "Bottom") ? 0 : px(sa.paddingBottom)) + (visibleEdge(sb, "Top") ? 0 : px(sb.paddingTop));
+      if (space >= 4 - 0.01) continue;
+      const heading = a.matches("h1, h2, h3, h4, h5, h6");
+      add("spacing", heading ? "C4" : "C10", "P7.1", b, `${Math.round(space)} px below ${nameOf(a)}: nothing separates the two`);
+    }
+  }
+}
+
 function checkEffects(root, add) {
   // Nothing moves at rest (H3): an animation that never ends, outside a process in flight.
   for (const animation of document.getAnimations?.() ?? []) {
@@ -537,7 +572,7 @@ function checkEffects(root, add) {
   }
 }
 
-const RUN = { loaded: checkLoaded, grid: checkGrid, boxes: checkBoxes, copy: checkCopy, contrast: checkContrast, tokens: checkTokens, components: checkComponents, targets: checkTargets, overflow: checkOverflow, names: checkNames, type: checkType, effects: checkEffects };
+const RUN = { spacing: checkSpacing, loaded: checkLoaded, grid: checkGrid, boxes: checkBoxes, copy: checkCopy, contrast: checkContrast, tokens: checkTokens, components: checkComponents, targets: checkTargets, overflow: checkOverflow, names: checkNames, type: checkType, effects: checkEffects };
 
 /**
  * Audits the page as it is drawn now. Run it once the page has finished loading its fonts and data,

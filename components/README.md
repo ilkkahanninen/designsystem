@@ -215,6 +215,7 @@ The server validates every submit and renders the errors. This is the whole flow
 
 - **Show every error at once,** in the summary and at its field, in the same words. Keep every answer (P10.1).
 - **The summary is the first thing in the form.** `forms.js` moves focus to it when the page loads or a swap brings it in. Its links move focus to their fields. A link to a radio group points at the first option.
+- **An error that belongs to no one field** goes in the summary only, as a list item with no link: a wrong name or password, or too many tries. Name no field in it when naming one would tell an attacker which half was right.
 - **Start the page title with "Error: "** so a screen-reader user hears it first.
 - **Wording** (P9.7): say what to do, or what the rule is. "Enter a song name". "Tempo must be between 40 and 300". Never "invalid", "required field" or "please" [govuk-error-message-2026].
 - **An error is an icon, a colour and words,** plus a thicker border on the control (P8.3).
@@ -398,6 +399,8 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
 | Medium and expanded | A rail at the side, icon above label | The same |
 | Large and up, from 1200 px | A list at the side, icon beside label | The same |
 
+- **The navigation is optional.** A shell without it, such as a sign-in page, is the header, the content and the status line.
+- **A page's content goes in `ds-page`:** one column, with the page heading and each block a group gap apart. Put it on the main element, `<main class="ds-shell__main ds-page">`, or on a block inside it. The base stylesheet gives headings and paragraphs no margins, so a container always sets the space between blocks (P7.1, P12.7).
 - **A tool keeps its navigation at the side at every width.** Its parts collapse and stay in place (P7.13, P6.4).
 - **Up to five destinations.** The bar has no room for more, and there is no "More" menu yet.
 - **`aria-current="page"`** marks where the user is, with a tint and a straight bar (P8.3): at the window's edge in the rail and the side list, along the top edge in the bottom bar. Navigation items are square bands the width of the navigation, so the bar never curves (P13.13).
@@ -596,6 +599,8 @@ The ARIA Authoring Practices menu button [aria-apg-2026]. A context menu is the 
 | The platform's context menu key | Opens a context menu at the focused element. The key is Shift+F10 or the menu key on Windows and Linux, and Ctrl+Enter on macOS 15 and later. |
 | Shift with a right-click | Leaves the browser's own menu |
 
+- **The button works before the script loads.** `popovertarget` opens and closes the menu by itself. The script adds the keys and the focus handling.
+- **An item that sends a form** is a submit button of a form that sits outside the menu: `<button type="submit" form="logout" class="ds-menu__item" role="menuitem">Log out</button>`, with `<form id="logout" method="post" action="/logout" hidden></form>` beside the menu. A form inside the menu would come between the menu and its items.
 - **Items never reorder** by recency or frequency (P6.4). An item that can't be used now stays in its place with `aria-disabled="true"`: it can be focused, so its name can be read, and it does nothing.
 - **Every item with a shortcut shows it** (P6.1), at the end of the row.
 - **A context menu never holds the only route to a command** (P6.6). Give each row a visible button that opens the same menu.

@@ -12,9 +12,10 @@
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../dist/components.css">
 <style>
-  body { margin: var(--ds-layout-margin); }
-  section { margin-block-end: var(--ds-gap-section); max-inline-size: var(--ds-text-measure-prose); }
-  h2 { margin-block: 0 var(--ds-gap-related); }
+  body { display: grid; gap: var(--ds-gap-section); margin: var(--ds-layout-margin); }
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-gap-related); max-inline-size: var(--ds-text-measure-prose); }
+  /* spacing: a heading right on what it heads */
+  .planted-tight { display: block; }
   .box { box-sizing: border-box; min-block-size: var(--ds-space-64); min-inline-size: var(--ds-space-64); padding: var(--ds-space-8); border: var(--ds-border-width-thin) solid var(--ds-color-border-divider); }
   .row { display: flex; gap: var(--ds-gap-related); }
 
@@ -54,6 +55,11 @@
   <p>A paragraph, a button and a field, all from the system.</p>
   <div class="ds-field"><label class="ds-field__label" for="ok-name">Song name</label><input class="ds-input" id="ok-name" name="name" value="Night drive"></div>
   <p><button type="button" class="ds-button">Save song</button></p>
+</section>
+
+<section class="planted-tight" data-expect="spacing C4">
+  <h2>A heading on its form</h2>
+  <form class="ds-form"><div class="ds-field"><label class="ds-field__label" for="tight-name">Name</label><input class="ds-input" id="tight-name" name="tight"></div></form>
 </section>
 
 <section data-expect="grid A3">
