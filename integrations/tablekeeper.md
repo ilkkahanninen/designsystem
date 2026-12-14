@@ -221,6 +221,15 @@ On 2026-12-14 the system moved to plain HTML (P12.8): an element or role is the 
 | A page's first section after a note sits a section gap below it | Settled by the system | The saved and refused states of the campaign's name. A split always did this, and a single column now does the same |
 | The same pixels | Checked | Every screen was compared with a picture taken before the move. Apart from the line above, the differences are the select's arrow, drawn by the stylesheet now, and the map, which lays its places out from page ids that change on every import |
 
+### After the integration: pages of one task
+
+On 2026-12-14 the owner found the sign-in pages lopsided: a small form in the top corner of an empty window, in this app and in Partyboi. The audit had passed them, because its balance check covered long pages only.
+
+| Finding | Kind | What happened |
+|---|---|---|
+| Log in, sign up and change password sit in the window's top corner | Fixed in the design system | `<main class="task">`: the column is as wide as a fixed pane and sits in the middle across, a fixed distance below the header. Its text boxes fill the column. The shell template takes a `main_class` block |
+| A short page with no navigation beside it, its content at the start edge | New audit check | D2 now reports it from 840 px, citing P13.1. Run on every app's enforced screens, it found only the account page here once the two sign-in pages had moved. The delete confirmations and the tables pages also sit to the start, but beside the navigation, which holds that edge. The check leaves them alone |
+
 ## What the design system gained
 
 From the seven slices, by kind. The findings above say where each came from.

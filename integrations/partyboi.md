@@ -138,6 +138,12 @@ Found while building the fixture. They are the app's, not the design system's, a
 - A new slide has no required field, so an empty one is added without a word.
 - A post the form reader can't read (found by sending the sign-in form url-encoded, not as the multipart form it is) answers 400 with the old error page, headed "FormError": a name from the code (P9.12). The error pages move with the shell.
 
+### The owner's look at slice 1
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| Log in, register, reset password, set a new password | The owner found the pages lopsided: a small form in the top corner of an empty window. Tablekeeper had the same. The audit's balance check covered long pages only. | Gap | `<main class="task">` centres a page of one short task across, a fixed distance below the header. It is not centred down the window: that put every line on half pixels at most heights (A3), and the form would move up while the user retries, when an error summary appears above it (P6.4). The balance check (D2) now also reports a short page with no navigation beside it whose content sits in the start corner. `DsPage` takes `task = true` |
+
 ### The pace of the work
 
 The first slice took a few hours for four pages. Most of it was waiting and tooling, not the pages:

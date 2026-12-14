@@ -814,23 +814,34 @@ function checkEdges(root, add) {
 }
 
 function checkBalance(root, add) {
-  // An extra-large window whose page scrolls on while most of its width stays empty (D2, P7.16). What counts as
-  // content is what is drawn: the letters of a text, not its block, and a control, a picture, a rule or a fill.
-  // Below 1600 px a column of text or a form at its measure is about half the window, and the layout has no
-  // second column to offer (P7.13).
-  if (window.innerWidth < 1600) return;
+  // Two ways a page leaves its window lopsided (D2). What counts as content is what is drawn: the letters of a
+  // text, not its block, and a control, a picture, a rule or a fill.
+  // - A long page in an extra-large window whose content stays in less than half its width (P7.16). Below
+  //   1600 px a column of text or a form at its measure is about half the window, and the layout has no
+  //   second column to offer (P7.13).
+  // - A short page, from the expanded width class, whose content huddles at the start edge of the window: a
+  //   small form in the top corner of an empty window (P13.1). Found on the sign-in pages of two apps. A page
+  //   of one short task centres its column (class="task"). A page with the navigation beside it is not one:
+  //   the navigation holds the start edge, and the content reads as part of the app's frame.
+  if (window.innerWidth < 840) return;
   const px = (v) => parseFloat(v) || 0;
   const alphaOf = (css) => rgba(css)[3];
   for (const area of root.querySelectorAll("main, [role=main]")) {
     if (skipped(area) || !shown(area)) continue;
     const box = area.getBoundingClientRect(), style = getComputedStyle(area);
     const left = box.left + px(style.paddingLeft), right = box.right - px(style.paddingRight);
-    if (right - left < 600 || box.height <= window.innerHeight) continue; // a page that fits its window has nothing to put beside
-    let end = left;
-    const reach = (r) => { if (r.width > 0 && r.height > 0 && r.left < right) end = Math.max(end, Math.min(r.right, right)); };
+    const short = box.height <= window.innerHeight;
+    if (right - left < 600 || (!short && window.innerWidth < 1600)) continue;
+    if (short && [...document.querySelectorAll("nav, [role=navigation], aside")].some((n) => {
+      if (n.contains(area) || area.contains(n) || !shown(n)) return false;
+      const r = n.getBoundingClientRect();
+      return r.width > 0 && r.right <= box.left + 1 && r.bottom > box.top && r.top < box.bottom;
+    })) continue; // the navigation sits beside it and holds the start edge
+    let end = left, start = right;
+    const reach = (r) => { if (r.width > 0 && r.height > 0 && r.left < right) { end = Math.max(end, Math.min(r.right, right)); start = Math.min(start, Math.max(r.left, left)); } };
     const walker = document.createTreeWalker(area, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
     const range = document.createRange();
-    for (let node = walker.nextNode(); node && end < right - 1; node = walker.nextNode()) {
+    for (let node = walker.nextNode(); node && (short || end < right - 1); node = walker.nextNode()) {
       if (node.nodeType === Node.TEXT_NODE) {
         if (!node.data.trim() || !shown(node.parentElement) || skipped(node.parentElement) || node.parentElement.closest(".visually-hidden, [hidden]")) continue;
         range.selectNodeContents(node);
@@ -844,7 +855,13 @@ function checkBalance(root, add) {
         ["Top", "Bottom"].some((side) => px(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== "none" && alphaOf(s[`border${side}Color`]) > 0);
       if (drawn) reach(node.getBoundingClientRect());
     }
-    const filled = (end - left) / (right - left);
+    const width = right - left, filled = (end - left) / width;
+    if (short) {
+      // Its middle, across, sits in the first third of the area, and it takes less than half of it.
+      const middle = ((start + end) / 2 - left) / width;
+      if (end > start && middle < 1 / 3 && (end - start) / width < 0.5) add("balance", "D2", "P13.1", area, `a short page sits in the window's start corner: what it shows runs from ${Math.round((start - left) / width * 100)}% to ${Math.round(filled * 100)}% of the main area's ${Math.round(width)} px, and the rest is empty. Centre a page of one short task with class="task", or give the content the width`);
+      continue;
+    }
     if (filled < 0.5) add("balance", "D2", "P7.16", area, `the page is ${Math.round(box.height)} px tall, and what it shows ends at ${Math.round(filled * 100)}% of the main area's ${Math.round(right - left)} px: use the width, with a side column or two columns, or the page stays long and lopsided`);
   }
 }

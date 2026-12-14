@@ -1425,6 +1425,25 @@
     gap: var(--ds-gap-group);
   }
   :where(.shell:not(.tool) > main, .page) > :is(p, ul, ol, dl):where(:not([data-ds-off], [data-ds-off] *)) { max-inline-size: var(--ds-text-measure-max); }
+
+  /* A page of one short task, such as signing in, registering or setting a new password. Its column is as
+     wide as a fixed pane and sits in the middle of the main area, so the window is balanced instead of
+     holding a small form in its top corner (P13.1, D2). Found on the sign-in pages of two apps. Its text
+     boxes fill the column unless their size says otherwise.
+     From the medium width class the column starts further down, a fixed distance from the top. It is not
+     centred down the window: the free space would put it on half pixels (A3), and the form would move up
+     when an error summary appears above it, while the user retries (P6.4).
+       <main id="main" class="task"><h1>Log in</h1><form>…</form><p>…</p></main> */
+  .shell > main.task:where(:not([data-ds-off], [data-ds-off] *)) {
+    grid-template-columns: minmax(0, var(--ds-pane-width-fixed));
+    justify-content: center;
+  }
+  .shell > main.task :is(input:not([type]), input:is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"])):not([size]):where(:not([data-ds-off], [data-ds-off] *)) {
+    max-inline-size: none;
+  }
+  @media (min-width: 37.5em) {
+    .shell > main.task:where(:not([data-ds-off], [data-ds-off] *)) { padding-block-start: calc(var(--ds-layout-margin) + var(--ds-space-64)); }
+  }
   /* The page's heading with the page's own actions beside it. The heading takes the room, the actions
      keep to the end, and on a narrow page they go under it. */
   /* A page that is saved as a whole: its form's actions stay in view while the form is longer than

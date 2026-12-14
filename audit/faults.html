@@ -65,6 +65,8 @@
   .planted-unmeasured { max-inline-size: none; }
   .planted-unmeasured-hint, .planted-unmeasured-hint div, .planted-unmeasured-hint small { max-inline-size: none; }
   .planted-empty { display: grid; align-content: space-between; inline-size: 56rem; max-inline-size: none; min-block-size: 150vh; }
+  .planted-short { display: grid; gap: var(--ds-gap-group); inline-size: 56rem; max-inline-size: none; padding: var(--ds-layout-margin); }
+  .planted-short.centred { grid-template-columns: minmax(0, var(--ds-pane-width-fixed)); justify-content: center; }
   /* effects: motion at rest and a gradient */
   @keyframes planted-pulse { 50% { outline-offset: var(--ds-space-2); } }
   .planted-pulse { animation: planted-pulse 1s infinite; }
@@ -352,6 +354,16 @@
 <section data-expect="balance D2" data-from="1600">
   <h2>A long page that leaves most of a wide window empty</h2>
   <div role="main" class="planted-empty"><p>Twelve short lines down the left edge.</p><p>The rest of the window stays empty.</p><p class="planted-empty__end">The last line, a window and a half down.</p></div>
+</section>
+
+<section data-expect="balance D2" data-from="840">
+  <h2>A short page with a small form in its top corner</h2>
+  <div role="main" class="planted-short"><h3>Log in</h3><div><label for="planted-short-name">User name</label><input id="planted-short-name" autocomplete="off"></div><p><button type="button">Log in</button></p></div>
+</section>
+
+<section data-expect="none">
+  <h2>A short page of one task, its column in the middle</h2>
+  <div role="main" class="planted-short centred"><h3>Log in</h3><div><label for="planted-short-centred-name">User name</label><input id="planted-short-centred-name" autocomplete="off"></div><p><button type="button">Log in</button></p></div>
 </section>
 
 <section data-expect="none">
