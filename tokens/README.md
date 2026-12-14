@@ -71,7 +71,7 @@ The colour roles:
 | Change | `color.highlight.bg` | Fades out over `--ds-motion-duration-highlight` (P4.5). |
 | Status | `color.{danger,warning,success,info}.fg`, `.bg`, `.border`, `.solid`, `.on-solid`, and also `color.danger.solid-hover` and `.solid-active` for destructive buttons | `fg` is 4.5:1 or more on the page and on its own `bg`. The solids differ in lightness, not only in hue (P8.3). |
 | Overlay | `color.scrim`, `shadow.raised`, `shadow.overlay` | None. |
-| Pressable and typed in | `shadow.control`, `shadow.well` | None. `shadow.control` is the small shadow under buttons, selects, checkboxes and radios. `shadow.well` is the small inner shadow of a text box. Each control keeps its edge, so nothing depends on the shadow (P13.11). |
+| Pressable and typed in | `shadow.control`, `shadow.well`, `color.sheen.top`, `.bottom` | None. `shadow.control` is the small shadow under buttons, selects, checkboxes and radios. `shadow.well` is the small inner shadow of a text box. Each control keeps its edge, so nothing depends on the shadow (P13.11). The sheen is a very gentle gradient from `sheen.top` to `sheen.bottom` over the fill of a button, a chip, a file button and a select: one colour fading in, darker toward the bottom in light and lighter toward the top in dark, as if lit from above (owner decision 2026-12-14). Every label is checked on both ends of it. |
 
 ## Specimens
 
@@ -194,7 +194,7 @@ node scripts/build-tokens.mjs --check
 On the current tokens:
 
 - **Contrast:**
-  - 2,096 WCAG 2 contrast pairs: 262 per accent, in both themes, for all 8 accents and their complements. The 8-bit sRGB values shipped in the CSS are what get checked.
+  - 2,288 WCAG 2 contrast pairs: 286 per accent, in both themes, for all 8 accents and their complements. The 8-bit sRGB values shipped in the CSS are what get checked.
   - The tightest pairs are 3.14:1 for `border.control` on `bg.sunken` (light theme, teal accent, needs 3:1), and 4.53:1 for `accent.on-solid` on `accent.solid` (light theme, green accent, needs 4.5:1).
 - **Lightness:** the four status solids differ by at least 0.06 in OKLCH lightness in both themes, so status survives colour-vision deficiency and greyscale (P8.3). The selection's tint differs from each page grey (`bg.canvas`, `bg.surface`, `bg.raised`, `bg.sunken`, `bg.input`) by at least 0.045, so a selection never rests on hue.
 - **Distances:** 576 pairs, 72 per accent. Each mark of an accent (text, fill, focus ring, selection line) and of its complement (text, fill) is 0.06 or more in OKLab from each of danger's and warning's text, fill and border, in both themes (P7.4). The steps compared are read from the theme files, so drift and per-step nudges count. Info, success and highlight are not checked, and since 2026-12-14 neither is any band of olive, brown or chartreuse, nor the complement's distance from its accent. `scripts/test-palette-checks.mjs` plants a complement and an accent on a protected hue, and one complement step set by hand onto danger's hue, and the build reports each.

@@ -199,6 +199,7 @@
     border: var(--ds-border-width-thin) solid var(--ds-color-border-button);
     border-radius: var(--ds-radius-control);
     background-color: var(--ds-color-bg-raised);
+    background-image: linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom));
     box-shadow: var(--ds-shadow-control);
     color: var(--ds-color-fg-default);
     font: inherit;
@@ -207,8 +208,9 @@
     cursor: pointer;
   }
   @media (hover: hover) {
-    .ds-file::file-selector-button:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+    .ds-file::file-selector-button:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)), linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); }
   }
+  .ds-file:disabled::file-selector-button { background-image: none; box-shadow: none; }
   .ds-file[aria-invalid="true"]::file-selector-button { border-color: var(--ds-color-danger-border); }
 
   /* Select: the native control, with the set's own arrow.
@@ -225,8 +227,9 @@
     max-inline-size: 100%;
   }
   .ds-select > select { cursor: pointer; }
-  /* A select is pressed, not typed in, so it is lifted like a button. A text box stays flat. */
-  .ds-select > select:not(:disabled) { box-shadow: var(--ds-shadow-control); }
+  /* A select is pressed, not typed in, so it is lifted like a button, with its sheen and shadow. A text
+     box stays flat. */
+  .ds-select > select:not(:disabled) { background-image: linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); box-shadow: var(--ds-shadow-control); }
   .ds-select > .ds-icon,
   .ds-combobox > .ds-icon {
     position: absolute;

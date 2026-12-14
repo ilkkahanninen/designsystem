@@ -214,6 +214,7 @@
        so a button and a field don't look alike. */
     --_border: var(--ds-color-border-button);
     --_overlay: transparent;
+    --_sheen: none;
 
     appearance: none;
     position: relative;
@@ -230,7 +231,7 @@
     border: var(--ds-border-width-thin) solid var(--_border);
     border-radius: var(--ds-radius-control);
     background-color: var(--_bg);
-    background-image: linear-gradient(var(--_overlay), var(--_overlay));
+    background-image: linear-gradient(var(--_overlay), var(--_overlay)), var(--_sheen);
     color: var(--_fg);
     font: inherit;
     font-weight: var(--ds-font-weight-medium);
@@ -249,15 +250,18 @@
       translate var(--ds-motion-duration-settle) var(--ds-motion-easing-settle);
   }
 
-  /* A button with a surface is lifted a little off the page: the lightest fill and a small shadow say
-     it can be pressed (P13.11). Pressing it sets it down. An Icon button has no surface, so no shadow. */
+  /* A button with a surface is lifted a little off the page: the lightest fill, a very gentle sheen lit
+     from above and a small shadow say it can be pressed (P13.11). Pressing it sets it down, flat. An Icon
+     button has no surface, so no sheen and no shadow. */
   .ds-button {
     --_bg: var(--ds-color-bg-raised);
+    --_sheen: linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom));
     box-shadow: var(--ds-shadow-control);
   }
   /* Pressing sets the button down on the page: it sinks by a hairline as its shadow goes, at once.
      Letting go, it rises back with a small spring (P4.10). The layout around it never moves. */
   .ds-button:active:not(:disabled, [aria-disabled="true"]) {
+    --_sheen: none;
     box-shadow: none;
     translate: 0 var(--ds-border-width-thin);
     transition-duration: calc(var(--ds-motion-duration-feedback) / 2);
@@ -320,6 +324,7 @@
     --_bg: var(--ds-color-selected-bg);
     --_fg: var(--ds-color-fg-default);
     --_border: var(--ds-color-selected-indicator);
+    --_sheen: none;
     box-shadow: none;
   }
 
@@ -329,6 +334,7 @@
     --_fg: var(--ds-color-fg-disabled);
     --_border: var(--ds-color-border-divider);
     --_overlay: transparent;
+    --_sheen: none;
     box-shadow: none;
     cursor: not-allowed;
   }
@@ -566,6 +572,7 @@
     border: var(--ds-border-width-thin) solid var(--ds-color-border-button);
     border-radius: var(--ds-radius-control);
     background-color: var(--ds-color-bg-raised);
+    background-image: linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom));
     box-shadow: var(--ds-shadow-control);
     color: var(--ds-color-fg-default);
     font: inherit;
@@ -574,8 +581,9 @@
     cursor: pointer;
   }
   @media (hover: hover) {
-    .ds-file::file-selector-button:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+    .ds-file::file-selector-button:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)), linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); }
   }
+  .ds-file:disabled::file-selector-button { background-image: none; box-shadow: none; }
   .ds-file[aria-invalid="true"]::file-selector-button { border-color: var(--ds-color-danger-border); }
 
   /* Select: the native control, with the set's own arrow.
@@ -592,8 +600,9 @@
     max-inline-size: 100%;
   }
   .ds-select > select { cursor: pointer; }
-  /* A select is pressed, not typed in, so it is lifted like a button. A text box stays flat. */
-  .ds-select > select:not(:disabled) { box-shadow: var(--ds-shadow-control); }
+  /* A select is pressed, not typed in, so it is lifted like a button, with its sheen and shadow. A text
+     box stays flat. */
+  .ds-select > select:not(:disabled) { background-image: linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); box-shadow: var(--ds-shadow-control); }
   .ds-select > .ds-icon,
   .ds-combobox > .ds-icon {
     position: absolute;
@@ -834,14 +843,16 @@
     .ds-choice > input::before { content: none; }
   }
 
-  /* A chip is pressed like a button, so it is lifted like one. One that is on is set down, with a tint and
-     an edge in the accent all the way round, as a toggle button that is on (P13.11). */
+  /* A chip is pressed like a button, so it is lifted like one, with its sheen and shadow. One that is on is
+     set down, flat, with a tint and an edge in the accent all the way round, as a toggle button that is on
+     (P13.11). */
   .ds-choices--row > .ds-choice {
     box-sizing: border-box;
     padding-inline: var(--ds-space-8) var(--ds-control-pad-inline);
     border: var(--ds-border-width-thin) solid var(--ds-color-border-button);
     border-radius: var(--ds-radius-control);
     background-color: var(--ds-color-bg-raised);
+    background-image: linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom));
     box-shadow: var(--ds-shadow-control);
     transition:
       background-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard),
@@ -849,14 +860,16 @@
   }
   .ds-choices--row > .ds-choice > input { box-shadow: none; } /* the chip is what is lifted */
   @media (hover: hover) {
-    .ds-choices--row > .ds-choice:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+    .ds-choices--row > .ds-choice:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)), linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); }
   }
   .ds-choices--row > .ds-choice:has(> input:checked) {
     border-color: var(--ds-color-selected-indicator);
     background-color: var(--ds-color-selected-bg);
+    background-image: none;
     box-shadow: none;
   }
   .ds-choices--row > .ds-choice:has(> input:disabled) {
+    background-image: none;
     box-shadow: none;
     cursor: default;
   }

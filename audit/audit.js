@@ -756,18 +756,41 @@ function checkEffects(root, add) {
     const endless = animation.effect.getComputedTiming().iterations === Infinity && animation.playState === "running";
     if (endless && !el.closest("[aria-busy='true'], progress, .htmx-request, [role=progressbar]")) add("effects", "H3", "P13.11", el, "moves at rest: an animation that never ends, with no process in flight");
   }
-  // A gradient that fills an area is decoration (F11). A mask, or a bar that shows progress, is not.
+  // A gradient that fills an area is decoration (F11). A mask, or a bar that shows progress, is not. Nor is
+  // a control's sheen: one colour fading in and out on something that can be pressed, which with the small
+  // shadow shows that it stands up from the page (P13.11, owner decision 2026-12-14).
   for (const el of root.querySelectorAll("*")) {
     if (skipped(el) || !shown(el) || el.matches("progress") || el.closest("svg")) continue;
     const image = getComputedStyle(el).backgroundImage;
-    if (/gradient\(/.test(image)) {
-      // A "gradient" of one colour is a flat layer, as a button's hover tint is.
-      const stops = image.match(/rgba?\([^)]*\)|color\([^)]*\)|oklch\([^)]*\)|#[0-9a-f]{3,8}/gi) ?? [];
-      const r = el.getBoundingClientRect();
-      if (new Set(stops).size > 1 && r.width >= 24 && r.height >= 24) add("effects", "F11", "P13.11", el, "a gradient fills this area");
-    }
+    if (!/gradient\(/.test(image)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 24 || r.height < 24) continue;
+    const pressable = el.matches(PRESSABLE);
+    const decorates = imageLayers(image).some((layer) => {
+      const stops = layer.match(/rgba?\([^)]*\)|color\([^)]*\)|oklch\([^)]*\)|#[0-9a-f]{3,8}/gi) ?? [];
+      if (new Set(stops).size <= 1) return false; // one colour: a flat layer, as a button's hover tint is
+      return !(pressable && new Set(stops.map(withoutAlpha)).size === 1);
+    });
+    if (decorates) add("effects", "F11", "P13.11", el, "a gradient fills this area");
   }
 }
+
+const PRESSABLE = "button, select, label, a[href], input, [role=button]";
+
+// The layers of a background-image, split at the commas between them, not those inside a colour.
+function imageLayers(image) {
+  const layers = [];
+  let depth = 0, start = 0;
+  for (let i = 0; i < image.length; i++) {
+    if (image[i] === "(") depth++;
+    else if (image[i] === ")") depth--;
+    else if (image[i] === "," && depth === 0) { layers.push(image.slice(start, i)); start = i + 1; }
+  }
+  return [...layers, image.slice(start)].map((l) => l.trim());
+}
+
+// A colour without its alpha, so that one colour fading out compares equal to itself.
+const withoutAlpha = (c) => c.replace(/\s*\/\s*[\d.]+%?\s*\)$/, ")").replace(/^rgba\((\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+)\s*,\s*[\d.]+\s*\)$/, "rgb($1)");
 
 // An icon that draws nothing: its <use> names a symbol the sprite doesn't have, or the sprite isn't there.
 // The control it sits in then looks empty (I1). The sprite is read once and the symbol looked up in it:

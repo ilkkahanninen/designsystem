@@ -50,6 +50,33 @@
         "$description": "Translucent pressed layer (P1.1, P4.2)."
       }
     },
+    "sheen": {
+      "$description": "A very gentle gradient on a control that can be pressed: a button, a chip, a select. With the small shadow it shows the control stands up from the page, lit from above. It goes when the control is pressed, on or unavailable, as the shadow does (P13.11, owner decision 2026-12-14). Labels keep their contrast on both ends: contrast.json checks them.",
+      "top": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.955,
+            0,
+            0
+          ],
+          "alpha": 0.06
+        },
+        "$description": "The top of the gradient: the fill a little lighter, as if lit from above."
+      },
+      "bottom": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.955,
+            0,
+            0
+          ],
+          "alpha": 0
+        },
+        "$description": "The bottom of the gradient: the control's own fill."
+      }
+    },
     "fg": {
       "default": {
         "$value": "{palette.neutral.150}",

@@ -142,7 +142,7 @@ P8.1 to P8.4, P13.5, P13.8, P7.4.
 - [ ] **F8 Look.** The selection, the focus ring and an error are each recognisable at a glance and can't be mistaken for one another (P7.4). A focused control does not look like a toggle that is on.
 - [ ] **F9 Look.** Tints are calm. A selected row or current destination is a quiet tint, not a block of saturated colour, in both themes.
 - [ ] **F10 Look.** Dark theme: surfaces are dark greys with clear steps between them, not pure black with glowing accents. Borders are visible and quiet.
-- [ ] **F11 Measure.** No gradient, glow or coloured shadow, unless it shows a state (P13.11).
+- [ ] **F11 Measure.** No gradient, glow or coloured shadow, unless it shows a state (P13.11). The one exception is the sheen on a control that can be pressed: one colour fading in, from `color.sheen.top` to `color.sheen.bottom`.
 - [ ] **F12 Look.** Buttons with a label have a quiet edge, clearly weaker than a text box's outline. A screen where every button is outlined as strongly as its fields is a fault (P8.1, P13.2).
 
 ## G. Shape, borders and depth

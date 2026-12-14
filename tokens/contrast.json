@@ -24,7 +24,11 @@
         "color.danger.bg",
         "color.warning.bg",
         "color.success.bg",
-        "color.info.bg"
+        "color.info.bg",
+        "color.bg.raised+color.sheen.top",
+        "color.bg.raised+color.sheen.bottom",
+        "color.bg.input+color.sheen.top",
+        "color.bg.input+color.sheen.bottom"
       ],
       "min": 7,
       "rule": "P8.2"
@@ -80,7 +84,11 @@
       "bg": [
         "color.accent.solid",
         "color.accent.solid-hover",
-        "color.accent.solid-active"
+        "color.accent.solid-active",
+        "color.accent.solid+color.sheen.top",
+        "color.accent.solid+color.sheen.bottom",
+        "color.accent.solid-hover+color.sheen.top",
+        "color.accent.solid-hover+color.sheen.bottom"
       ],
       "min": 4.5,
       "rule": "P8.1"
@@ -214,7 +222,11 @@
       "bg": [
         "color.danger.solid",
         "color.danger.solid-hover",
-        "color.danger.solid-active"
+        "color.danger.solid-active",
+        "color.danger.solid+color.sheen.top",
+        "color.danger.solid+color.sheen.bottom",
+        "color.danger.solid-hover+color.sheen.top",
+        "color.danger.solid-hover+color.sheen.bottom"
       ],
       "min": 4.5,
       "rule": "P8.1"

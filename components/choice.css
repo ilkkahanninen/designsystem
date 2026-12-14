@@ -131,14 +131,16 @@
     .ds-choice > input::before { content: none; }
   }
 
-  /* A chip is pressed like a button, so it is lifted like one. One that is on is set down, with a tint and
-     an edge in the accent all the way round, as a toggle button that is on (P13.11). */
+  /* A chip is pressed like a button, so it is lifted like one, with its sheen and shadow. One that is on is
+     set down, flat, with a tint and an edge in the accent all the way round, as a toggle button that is on
+     (P13.11). */
   .ds-choices--row > .ds-choice {
     box-sizing: border-box;
     padding-inline: var(--ds-space-8) var(--ds-control-pad-inline);
     border: var(--ds-border-width-thin) solid var(--ds-color-border-button);
     border-radius: var(--ds-radius-control);
     background-color: var(--ds-color-bg-raised);
+    background-image: linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom));
     box-shadow: var(--ds-shadow-control);
     transition:
       background-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard),
@@ -146,14 +148,16 @@
   }
   .ds-choices--row > .ds-choice > input { box-shadow: none; } /* the chip is what is lifted */
   @media (hover: hover) {
-    .ds-choices--row > .ds-choice:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+    .ds-choices--row > .ds-choice:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)), linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); }
   }
   .ds-choices--row > .ds-choice:has(> input:checked) {
     border-color: var(--ds-color-selected-indicator);
     background-color: var(--ds-color-selected-bg);
+    background-image: none;
     box-shadow: none;
   }
   .ds-choices--row > .ds-choice:has(> input:disabled) {
+    background-image: none;
     box-shadow: none;
     cursor: default;
   }

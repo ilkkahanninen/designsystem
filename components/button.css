@@ -28,6 +28,7 @@
        so a button and a field don't look alike. */
     --_border: var(--ds-color-border-button);
     --_overlay: transparent;
+    --_sheen: none;
 
     appearance: none;
     position: relative;
@@ -44,7 +45,7 @@
     border: var(--ds-border-width-thin) solid var(--_border);
     border-radius: var(--ds-radius-control);
     background-color: var(--_bg);
-    background-image: linear-gradient(var(--_overlay), var(--_overlay));
+    background-image: linear-gradient(var(--_overlay), var(--_overlay)), var(--_sheen);
     color: var(--_fg);
     font: inherit;
     font-weight: var(--ds-font-weight-medium);
@@ -63,15 +64,18 @@
       translate var(--ds-motion-duration-settle) var(--ds-motion-easing-settle);
   }
 
-  /* A button with a surface is lifted a little off the page: the lightest fill and a small shadow say
-     it can be pressed (P13.11). Pressing it sets it down. An Icon button has no surface, so no shadow. */
+  /* A button with a surface is lifted a little off the page: the lightest fill, a very gentle sheen lit
+     from above and a small shadow say it can be pressed (P13.11). Pressing it sets it down, flat. An Icon
+     button has no surface, so no sheen and no shadow. */
   .ds-button {
     --_bg: var(--ds-color-bg-raised);
+    --_sheen: linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom));
     box-shadow: var(--ds-shadow-control);
   }
   /* Pressing sets the button down on the page: it sinks by a hairline as its shadow goes, at once.
      Letting go, it rises back with a small spring (P4.10). The layout around it never moves. */
   .ds-button:active:not(:disabled, [aria-disabled="true"]) {
+    --_sheen: none;
     box-shadow: none;
     translate: 0 var(--ds-border-width-thin);
     transition-duration: calc(var(--ds-motion-duration-feedback) / 2);
@@ -134,6 +138,7 @@
     --_bg: var(--ds-color-selected-bg);
     --_fg: var(--ds-color-fg-default);
     --_border: var(--ds-color-selected-indicator);
+    --_sheen: none;
     box-shadow: none;
   }
 
@@ -143,6 +148,7 @@
     --_fg: var(--ds-color-fg-disabled);
     --_border: var(--ds-color-border-divider);
     --_overlay: transparent;
+    --_sheen: none;
     box-shadow: none;
     cursor: not-allowed;
   }

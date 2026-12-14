@@ -153,7 +153,7 @@
 <tr><td>Change</td><td><code>color.highlight.bg</code></td><td>Fades out over <code>--ds-motion-duration-highlight</code> (P4.5).</td></tr>
 <tr><td>Status</td><td><code>color.{danger,warning,success,info}.fg</code>, <code>.bg</code>, <code>.border</code>, <code>.solid</code>, <code>.on-solid</code>, and also <code>color.danger.solid-hover</code> and <code>.solid-active</code> for destructive buttons</td><td><code>fg</code> is 4.5:1 or more on the page and on its own <code>bg</code>. The solids differ in lightness, not only in hue (P8.3).</td></tr>
 <tr><td>Overlay</td><td><code>color.scrim</code>, <code>shadow.raised</code>, <code>shadow.overlay</code></td><td>None.</td></tr>
-<tr><td>Pressable and typed in</td><td><code>shadow.control</code>, <code>shadow.well</code></td><td>None. <code>shadow.control</code> is the small shadow under buttons, selects, checkboxes and radios. <code>shadow.well</code> is the small inner shadow of a text box. Each control keeps its edge, so nothing depends on the shadow (P13.11).</td></tr>
+<tr><td>Pressable and typed in</td><td><code>shadow.control</code>, <code>shadow.well</code>, <code>color.sheen.top</code>, <code>.bottom</code></td><td>None. <code>shadow.control</code> is the small shadow under buttons, selects, checkboxes and radios. <code>shadow.well</code> is the small inner shadow of a text box. Each control keeps its edge, so nothing depends on the shadow (P13.11). The sheen is a very gentle gradient from <code>sheen.top</code> to <code>sheen.bottom</code> over the fill of a button, a chip, a file button and a select: one colour fading in, darker toward the bottom in light and lighter toward the top in dark, as if lit from above (owner decision 2026-12-14). Every label is checked on both ends of it.</td></tr>
 </tbody></table></div>
 <h3 id="tokens-specimens">Specimens</h3>
 <p>The reference page draws the live values under each heading here. They follow its theme, density and accent switches.</p>
@@ -290,7 +290,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <ul>
 <li><strong>Contrast:</strong>
 <ul>
-<li>2,096 WCAG 2 contrast pairs: 262 per accent, in both themes, for all 8 accents and their complements. The 8-bit sRGB values shipped in the CSS are what get checked.</li>
+<li>2,288 WCAG 2 contrast pairs: 286 per accent, in both themes, for all 8 accents and their complements. The 8-bit sRGB values shipped in the CSS are what get checked.</li>
 <li>The tightest pairs are 3.14:1 for <code>border.control</code> on <code>bg.sunken</code> (light theme, teal accent, needs 3:1), and 4.53:1 for <code>accent.on-solid</code> on <code>accent.solid</code> (light theme, green accent, needs 4.5:1).</li>
 </ul></li>
 <li><strong>Lightness:</strong> the four status solids differ by at least 0.06 in OKLCH lightness in both themes, so status survives colour-vision deficiency and greyscale (P8.3). The selection’s tint differs from each page grey (<code>bg.canvas</code>, <code>bg.surface</code>, <code>bg.raised</code>, <code>bg.sunken</code>, <code>bg.input</code>) by at least 0.045, so a selection never rests on hue.</li>
@@ -550,7 +550,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li>The build enforces the last three, and that every token a component uses exists.</li>
 <li><strong>Whole pixels</strong> (P13.1). Every text size is set with its line height token (<code>--ds-text-line-*</code>), so every box, rule and baseline sits on a whole pixel. <a href="../audit/audit.js"><code>audit/audit.js</code></a> checks a rendered page for boxes that don’t.</li>
 <li><strong>Optical alignment.</strong> A Tabler icon’s drawing stops 2 px inside its box. Where an icon starts a row of text (a Button, a navigation item, the status line) it gives up that margin, so the space beside it looks the same as the space beside text. An icon inside a line of text sits a whole number of pixels below the baseline.</li>
-<li><strong>Shadows have three jobs</strong> (P13.11). <code>--ds-shadow-raised</code> and <code>--ds-shadow-overlay</code> are for surfaces that float over the page. <code>--ds-shadow-control</code> lifts controls that are pressed: a Button with a surface, a select, a checkbox and a radio. It goes when the control is pressed, on or unavailable. <code>--ds-shadow-well</code> sets a text box into the page, so a field and a button don’t look alike. It goes when the box is unavailable or read-only.</li>
+<li><strong>Shadows have three jobs</strong> (P13.11). <code>--ds-shadow-raised</code> and <code>--ds-shadow-overlay</code> are for surfaces that float over the page. <code>--ds-shadow-control</code> lifts controls that are pressed: a Button with a surface, a select, a checkbox and a radio. It goes when the control is pressed, on or unavailable. A Button with a surface, a chip, the file button and a select also take a very gentle sheen, <code>linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom))</code>, that goes with the shadow (owner decision 2026-12-14). Checkboxes and radios are too small to show one. <code>--ds-shadow-well</code> sets a text box into the page, so a field and a button don’t look alike. It goes when the box is unavailable or read-only.</li>
 <li><strong>Motion on a state change</strong> (P4.10). A control may move a little when its own state changes, and only then:
 <ul>
 <li>a Button sinks by a hairline when pressed and rises with a small spring</li>
@@ -665,7 +665,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong>Three variants</strong> (owner decision):
 <ul>
 <li>Secondary is the default. It has a quiet edge (<code>--ds-color-border-button</code>): its label identifies it, so the edge needn’t reach 3:1 (P8.1), and a toolbar of strong outlines competes with the content (P13.2). A text box keeps the strong outline, so the two don’t look alike. Under <code>prefers-contrast: more</code> the button takes the strong outline too.</li>
-<li>Every button with a surface is lifted a little: the lightest fill and a small shadow say it can be pressed. The shadow goes when the button is pressed, on or unavailable. An Icon button has no surface and no shadow.</li>
+<li>Every button with a surface is lifted a little: the lightest fill, a very gentle sheen lit from above and a small shadow say it can be pressed. The sheen and the shadow go when the button is pressed, on or unavailable. An Icon button has no surface, so neither.</li>
 <li>Primary is the one main action of a form or view. Keep the hierarchy for ordinary tasks. Give both choices equal weight where one benefits the service at the user’s possible expense (P3.4).</li>
 <li>Destructive is only for serious actions that can’t be undone (P2.10). A delete that can be undone uses the ordinary styles.</li>
 </ul></li>

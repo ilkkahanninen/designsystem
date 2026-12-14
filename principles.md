@@ -609,6 +609,7 @@ Protective friction (P2.6) isn't obstruction: it serves the user's interest, not
 - **P13.10 Default.** Measure visual appeal. After usability sessions on key screens, ask the four VisAWI-S items. The target is a mean of at least 4.5 out of 7. Report it next to SUS or UMUX-Lite and track it between releases (owner decision 2026-12-12). [moshagen-2013] [hirschfeld-2015] [moshagen-2010]
 - **P13.11 Should.** Every flourish has a job. An animation, gradient, shadow, border or colour is there to show a state, a hierarchy or where to act. "It looked too plain without it" is not a reason.
   - no decorative gradients, glows, background blur or parallax
+  - one gradient has a job (owner decision 2026-12-14): a very gentle sheen, one colour fading in, on a control that can be pressed (a button, a chip, a select). With the small shadow it shows the control stands up from the page, lit from above. It goes when the shadow goes, and a label keeps its contrast at both ends.
   - a flat colour wherever one works
   - a shadow has three jobs only (owner decision 2026-12-12):
     - A large one shows that a surface floats over the page: a menu, a tooltip, a dialog.

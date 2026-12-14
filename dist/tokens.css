@@ -197,6 +197,8 @@
   --ds-color-bg-input: var(--ds-palette-neutral-0);
   --ds-color-state-hover: rgb(36 36 36 / 0.06);
   --ds-color-state-active: rgb(36 36 36 / 0.12);
+  --ds-color-sheen-top: rgb(36 36 36 / 0);
+  --ds-color-sheen-bottom: rgb(36 36 36 / 0.06);
   --ds-color-fg-default: var(--ds-palette-neutral-900);
   --ds-color-fg-muted: var(--ds-palette-neutral-700);
   --ds-color-fg-disabled: var(--ds-palette-neutral-500);
@@ -268,6 +270,8 @@
   --ds-color-bg-input: var(--ds-palette-neutral-0);
   --ds-color-state-hover: rgb(36 36 36 / 0.06);
   --ds-color-state-active: rgb(36 36 36 / 0.12);
+  --ds-color-sheen-top: rgb(36 36 36 / 0);
+  --ds-color-sheen-bottom: rgb(36 36 36 / 0.06);
   --ds-color-fg-default: var(--ds-palette-neutral-900);
   --ds-color-fg-muted: var(--ds-palette-neutral-700);
   --ds-color-fg-disabled: var(--ds-palette-neutral-500);
@@ -329,6 +333,8 @@
   --ds-color-bg-input: var(--ds-palette-neutral-975);
   --ds-color-state-hover: rgb(240 240 240 / 0.08);
   --ds-color-state-active: rgb(240 240 240 / 0.14);
+  --ds-color-sheen-top: rgb(240 240 240 / 0.06);
+  --ds-color-sheen-bottom: rgb(240 240 240 / 0);
   --ds-color-fg-default: var(--ds-palette-neutral-150);
   --ds-color-fg-muted: var(--ds-palette-neutral-400);
   --ds-color-fg-disabled: var(--ds-palette-neutral-600);
@@ -389,6 +395,8 @@
   --ds-color-bg-input: var(--ds-palette-neutral-975);
   --ds-color-state-hover: rgb(240 240 240 / 0.08);
   --ds-color-state-active: rgb(240 240 240 / 0.14);
+  --ds-color-sheen-top: rgb(240 240 240 / 0.06);
+  --ds-color-sheen-bottom: rgb(240 240 240 / 0);
   --ds-color-fg-default: var(--ds-palette-neutral-150);
   --ds-color-fg-muted: var(--ds-palette-neutral-400);
   --ds-color-fg-disabled: var(--ds-palette-neutral-600);
@@ -451,6 +459,8 @@
     --ds-color-bg-input: var(--ds-palette-neutral-975);
     --ds-color-state-hover: rgb(240 240 240 / 0.08);
     --ds-color-state-active: rgb(240 240 240 / 0.14);
+    --ds-color-sheen-top: rgb(240 240 240 / 0.06);
+    --ds-color-sheen-bottom: rgb(240 240 240 / 0);
     --ds-color-fg-default: var(--ds-palette-neutral-150);
     --ds-color-fg-muted: var(--ds-palette-neutral-400);
     --ds-color-fg-disabled: var(--ds-palette-neutral-600);

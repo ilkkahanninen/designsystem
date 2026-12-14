@@ -64,6 +64,7 @@
   @keyframes planted-pulse { 50% { outline-offset: var(--ds-space-2); } }
   .planted-pulse { animation: planted-pulse 1s infinite; }
   .planted-gradient { block-size: var(--ds-space-48); background-image: linear-gradient(var(--ds-color-accent-solid), var(--ds-color-bg-canvas)); }
+  .planted-fade { block-size: var(--ds-space-48); background-image: linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); }
 </style>
 </head>
 <body>
@@ -328,6 +329,16 @@
 <section data-expect="effects F11">
   <h2>A gradient</h2>
   <div class="planted-gradient"></div>
+</section>
+
+<section data-expect="effects F11">
+  <h2>A sheen on something that can’t be pressed</h2>
+  <div class="planted-fade"></div>
+</section>
+
+<section data-expect="none">
+  <h2>A sheen on a button</h2>
+  <p><button type="button" class="ds-button">Save</button> <span class="ds-select"><select aria-label="Size"><option>Small</option></select><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#selector"/></svg></span></p>
 </section>
 
 <section data-expect="none" id="skipped">
