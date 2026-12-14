@@ -220,7 +220,7 @@ addEventListener("load", () => {
 // ---------- self-test: open with ?test=1 and read the JSON in #json.
 if (params.has("test")) document.fonts.ready.then(runTests).catch((e) => { document.getElementById("json").textContent = JSON.stringify({ error: String(e && e.stack || e) }); });
 
-function runTests() {
+async function runTests() {
   const results = [];
   const report = () => { document.getElementById("json").textContent = JSON.stringify({ where: `${innerWidth} px`, passed: results.filter((r) => r.pass).length, failed: results.filter((r) => !r.pass).length, results }); };
   const check = (name, pass, detail = "") => { results.push({ name, pass: Boolean(pass), detail: String(detail) }); report(); };
@@ -293,6 +293,17 @@ function runTests() {
   check("every box sits on whole pixels down the page (P13.1)", offPixel.length === 0, `${offPixel.length}: ${describeGrid(offPixel)}`);
   const audited = audit();
   check("the audit finds nothing on this screen", audited.ok, auditReport(audited, 6));
+
+  // The status line shows only while it says something (owner decision, 2026-12-14).
+  const line = $("[data-ds-status]").parentElement;
+  const looks = () => `${box(line).height} px high, a ${css(line).borderTopWidth} rule`;
+  check("an empty status line takes no room and draws no rule", box(line).height <= 1 && css(line).borderTopWidth === "0px", looks());
+  document.dispatchEvent(new CustomEvent("ds:announce", { detail: { message: "Song saved", tone: "success" } }));
+  check("a message brings the line in at once, before its text is written", box(line).height >= 24 && css(line).borderTopWidth !== "0px", looks());
+  await new Promise((resolve) => setTimeout(resolve, 150));
+  check("the message shows in the line", $('[data-ds-status] > [role="status"]').textContent === "Song saved" && box(line).height >= 24, looks());
+  document.dispatchEvent(new CustomEvent("ds:announce", { detail: { message: "" } }));
+  check("cleared, the line takes no room again", box(line).height <= 1 && css(line).borderTopWidth === "0px", looks());
   results.push({ name: "all tests ran", pass: true, detail: "" });
   report();
 }

@@ -757,6 +757,7 @@ function checkSpacing(root, add) {
       if (!(a.matches(KEY) || b.matches(KEY) || a.querySelector(CONTROLS) || b.querySelector(CONTROLS))) continue;
       const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
       if (rb.top < ra.bottom - 0.5 || ra.width === 0 || rb.width === 0) continue; // side by side, or overlapping on purpose
+      if (ra.height === 0 || rb.height === 0) continue; // takes no room, such as an empty status line: nothing to keep apart
       // Padding separates only when it is inside nothing visible: padding inside a bordered or filled box is that box's own.
       const sa = getComputedStyle(a), sb = getComputedStyle(b);
       if (divider(sa, "Bottom") || divider(sb, "Top")) continue;

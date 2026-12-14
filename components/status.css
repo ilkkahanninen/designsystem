@@ -43,6 +43,11 @@
   [data-ds-status][data-tone="danger"] > .icon[data-tone="danger"] { display: inline-block; color: var(--ds-color-danger-fg); }
 
   /* A new message is marked with a brief highlight that fades (P4.5). Zero under reduced motion (P1.7). */
+  /* Empty, the region takes no room: the status line shows only while it says something (owner decision,
+     2026-12-14). It stays in the page, so screen readers still hear what comes (P1.5). status.js sets the tone
+     as soon as a message starts, so the line doesn't blink out between clearing and writing. */
+  [data-ds-status]:not([data-tone]):has(> [role="status"]:empty + [role="alert"]:empty) { min-block-size: 0; }
+
   [data-ds-status][data-fresh] {
     animation: ds-status-fresh var(--ds-motion-duration-highlight) var(--ds-motion-easing-standard);
   }

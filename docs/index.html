@@ -1186,7 +1186,7 @@ node scripts/build-tokens.mjs --check</code></pre>
   </div>
 </div>
 </div>
-<p>The page’s one live region, and its persistent status line. Put it in the base layout, present and empty from page load (P1.5):</p>
+<p>The page’s one live region, and its status line. Put it in the base layout, present and empty from page load (P1.5). While it’s empty it takes no room and draws nothing. A message, or a background job’s progress, brings the line in with it:</p>
 <pre class="ref-code" data-language="html" tabindex="0"><code>&lt;div data-ds-status&gt;
   &lt;svg class="icon" data-tone="info" aria-hidden="true"&gt;&lt;use href="/dist/icons.svg#info-circle"/&gt;&lt;/svg&gt;
   &lt;svg class="icon" data-tone="success" aria-hidden="true"&gt;&lt;use href="/dist/icons.svg#circle-check"/&gt;&lt;/svg&gt;
@@ -1205,6 +1205,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong><code>tone</code></strong> picks the icon: <code>info</code>, <code>success</code>, <code>warning</code> or <code>danger</code>. Status always carries an icon as well as a colour (P8.3).</li>
 <li><strong>The message stays</strong> until the next one. Nothing disappears on its own (P11.8). Call <code>clearStatus()</code> when a message no longer applies.</li>
 <li><strong>Focus never moves</strong> (P1.5, P11.2).</li>
+<li><strong>Keep the two messages in this order,</strong> status then alert. The line tells that it is empty by them.</li>
 <li>A page with no room for a status line adds <code>class="visually-hidden"</code> to the region: it then only speaks.</li>
 <li>Validation errors don’t go here: they go next to the field and into the error summary (P10, the forms components).</li>
 <li>Whether htmx swaps are announced reliably this way on each screen reader is not tested yet (<a href="../research/gaps.md#1-test-it-ourselves">gap #5</a>).</li>
@@ -1325,7 +1326,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong>Up to five destinations.</strong> The bar has no room for more, and there is no “More” menu yet.</li>
 <li><strong><code>aria-current="page"</code></strong> marks where the user is, with a tint and a darker, heavier label (P8.3). The tint differs from the navigation’s grey in lightness, so the mark doesn’t rest on hue, and no line goes with it (P13.13). An item is a rounded shape set in from the navigation’s edges: a pill in the side list, a rounded block in the rail and the bottom bar (P13.4).</li>
 <li><strong>The skip link is the first element in the body</strong> (WCAG 2.4.1). It shows only when focused.</li>
-<li><strong>The status line stays in view</strong> at the bottom of the window (P1.5, P11.8). On a compact page it sits above the navigation bar.</li>
+<li><strong>The status line stays in view</strong> at the bottom of the window while it says something (P1.5, P11.8). Empty, it takes no room and draws no rule. On a compact page it sits above the navigation bar.</li>
 <li><strong>Safe areas:</strong> with <code>viewport-fit=cover</code> the shell keeps clear of a notch and the home indicator.</li>
 <li><strong>One <code>h1</code> per page,</strong> in the first pane.</li>
 </ul>

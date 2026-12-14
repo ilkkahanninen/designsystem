@@ -420,7 +420,7 @@ Two kinds:
 
 <!-- example: status -->
 
-The page's one live region, and its persistent status line. Put it in the base layout, present and empty from page load (P1.5):
+The page's one live region, and its status line. Put it in the base layout, present and empty from page load (P1.5). While it's empty it takes no room and draws nothing. A message, or a background job's progress, brings the line in with it:
 
 ```html
 <div data-ds-status>
@@ -449,6 +449,7 @@ HX-Trigger: {"ds:announce": {"message": "Song saved", "tone": "success"}}
 - **`tone`** picks the icon: `info`, `success`, `warning` or `danger`. Status always carries an icon as well as a colour (P8.3).
 - **The message stays** until the next one. Nothing disappears on its own (P11.8). Call `clearStatus()` when a message no longer applies.
 - **Focus never moves** (P1.5, P11.2).
+- **Keep the two messages in this order,** status then alert. The line tells that it is empty by them.
 - A page with no room for a status line adds `class="visually-hidden"` to the region: it then only speaks.
 - Validation errors don't go here: they go next to the field and into the error summary (P10, the forms components).
 - Whether htmx swaps are announced reliably this way on each screen reader is not tested yet ([gap #5](../research/gaps.md#1-test-it-ourselves)).
@@ -548,7 +549,7 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
 - **Up to five destinations.** The bar has no room for more, and there is no "More" menu yet.
 - **`aria-current="page"`** marks where the user is, with a tint and a darker, heavier label (P8.3). The tint differs from the navigation's grey in lightness, so the mark doesn't rest on hue, and no line goes with it (P13.13). An item is a rounded shape set in from the navigation's edges: a pill in the side list, a rounded block in the rail and the bottom bar (P13.4).
 - **The skip link is the first element in the body** (WCAG 2.4.1). It shows only when focused.
-- **The status line stays in view** at the bottom of the window (P1.5, P11.8). On a compact page it sits above the navigation bar.
+- **The status line stays in view** at the bottom of the window while it says something (P1.5, P11.8). Empty, it takes no room and draws no rule. On a compact page it sits above the navigation bar.
 - **Safe areas:** with `viewport-fit=cover` the shell keeps clear of a notch and the home indicator.
 - **One `h1` per page,** in the first pane.
 

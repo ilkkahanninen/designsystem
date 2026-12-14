@@ -318,6 +318,7 @@
 
 <script type="module">
 import { audit, report as auditReport, restraint, offGrid, describe as describeGrid } from "../../audit/audit.js";
+import { announce } from "../../components/status.js";
 
 const params = new URLSearchParams(location.search);
 const view = window.demoView;
@@ -452,6 +453,11 @@ function runTests() {
     check("the page is longer than the window, so the bar has something to stay over", document.documentElement.scrollHeight > innerHeight + 100, document.documentElement.scrollHeight);
     scrollTo(0, 0);
     check("at the top of a long page the Save bar is in view, right above the status line", near(box(bar).bottom, box(status).top) && box(bar).top >= 0, `${box(bar).bottom} against ${box(status).top}`);
+    // The status line takes room only while it says something: the bar rides on it then (owner decision, 2026-12-14).
+    announce("Mix saved", { tone: "success" });
+    check("with a message in the status line, the bar sits right above it", box(status).height > 20 && near(box(bar).bottom, box(status).top), `${box(bar).bottom} against ${box(status).top}, the line ${box(status).height} px high`);
+    announce("");
+    check("cleared, the line takes no room and the bar drops to it", box(status).height <= 1 && near(box(bar).bottom, box(status).top), `${box(bar).bottom} against ${box(status).top}`);
     check("the bar runs from edge to edge of the main area, with a rule over it", near(box(bar).left, box(main).left) && near(box(bar).right, box(main).right) && parseFloat(getComputedStyle(bar).borderTopWidth) === 1, `${box(bar).left} to ${box(bar).right} in ${box(main).left} to ${box(main).right}`);
     check("its buttons keep the page's margin", near(box(bar.querySelector("button")).left, box(root.querySelector("h1")).left));
     const covered = document.elementFromPoint(box(bar).left + 40, box(bar).top + box(bar).height / 2);

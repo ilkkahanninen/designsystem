@@ -1220,6 +1220,11 @@
   [data-ds-status][data-tone="danger"] > .icon[data-tone="danger"]:where(:not([data-ds-off], [data-ds-off] *)) { display: inline-block; color: var(--ds-color-danger-fg); }
 
   /* A new message is marked with a brief highlight that fades (P4.5). Zero under reduced motion (P1.7). */
+  /* Empty, the region takes no room: the status line shows only while it says something (owner decision,
+     2026-12-14). It stays in the page, so screen readers still hear what comes (P1.5). status.js sets the tone
+     as soon as a message starts, so the line doesn't blink out between clearing and writing. */
+  [data-ds-status]:not([data-tone]):has(> [role="status"]:empty + [role="alert"]:empty):where(:not([data-ds-off], [data-ds-off] *)) { min-block-size: 0; }
+
   [data-ds-status][data-fresh]:where(:not([data-ds-off], [data-ds-off] *)) {
     animation: ds-status-fresh var(--ds-motion-duration-highlight) var(--ds-motion-easing-standard);
   }
@@ -1423,12 +1428,12 @@
   /* The page's heading with the page's own actions beside it. The heading takes the room, the actions
      keep to the end, and on a narrow page they go under it. */
   /* A page that is saved as a whole: its form's actions stay in view while the form is longer than
-     the window (P5.7). The bar sits above the status line, which is a control high, and above the
-     navigation bar of a compact window. It lets go where the form ends.
+     the window (P5.7). The bar sits above the status line, which is a control high while it says
+     something, and above the navigation bar of a compact window. It lets go where the form ends.
        <div class="sticky"><button class="primary">…</button></div>          the form's actions */
   .sticky:where(:not([data-ds-off], [data-ds-off] *)) {
     position: sticky;
-    inset-block-end: calc(var(--ds-control-height) + var(--ds-border-width-thin));
+    inset-block-end: var(--_status-size, calc(var(--ds-control-height) + var(--ds-border-width-thin)));
     z-index: 1; /* under the shell's bars, level with a table's header */
     margin-inline: calc(-1 * var(--ds-layout-margin));
     justify-self: stretch;
@@ -1440,7 +1445,7 @@
   .shell:where(.tool) .sticky:where(:not([data-ds-off], [data-ds-off] *)) { inset-block-end: 0; } /* a tool's panes scroll, and the status line is outside them */
   @media not (min-width: 37.5em) {
     .shell:not(.tool):has(> nav) .sticky:where(:not([data-ds-off], [data-ds-off] *)) {
-      inset-block-end: calc(var(--ds-control-height) + var(--ds-border-width-thin) + var(--_bar-size) + env(safe-area-inset-bottom, 0px));
+      inset-block-end: calc(var(--_status-size) + var(--_bar-size) + env(safe-area-inset-bottom, 0px));
     }
   }
 
@@ -1538,7 +1543,7 @@
   /* Panes that run edge to edge take the margin away. */
   .shell > main:has(> .panes.flush):where(:not([data-ds-off], [data-ds-off] *)) { padding: 0; }
 
-  /* ---------- status line: always in view (P1.5, P11.8) */
+  /* ---------- status line: in view while it says something (P1.5, P11.8) */
   .shell > div:has(> [data-ds-status]):where(:not([data-ds-off], [data-ds-off] *)) {
     grid-area: status;
     position: sticky;
@@ -1553,6 +1558,16 @@
     flex-wrap: wrap;
     align-items: center;
     column-gap: var(--ds-gap-group);
+  }
+  /* Empty, it draws no rule and takes no room (owner decision, 2026-12-14). A message or a background job's
+     progress brings it back. The region stays in the page for screen readers (P1.5). What stays in view above
+     it, such as a form's Save bar, sits on --_status-size. */
+  .shell:where(:not([data-ds-off], [data-ds-off] *)) { --_status-size: calc(var(--ds-control-height) + var(--ds-border-width-thin)); }
+  .shell:has(> div > [data-ds-status]:not([data-tone]) > [role="status"]:empty + [role="alert"]:empty):not(:has(> div > div > progress)):where(:not([data-ds-off], [data-ds-off] *)) {
+    --_status-size: 0px;
+  }
+  .shell > div:has(> [data-ds-status]:not([data-tone]) > [role="status"]:empty + [role="alert"]:empty):not(:has(> div > progress)):where(:not([data-ds-off], [data-ds-off] *)) {
+    border-block-start-width: 0;
   }
   /* The status line keeps the window's margins: its text starts under the header's title. */
   .shell > div:has(> [data-ds-status]) > [data-ds-status]:where(:not([data-ds-off], [data-ds-off] *)) {
