@@ -74,6 +74,9 @@
     color: var(--ds-color-danger-fg);
     font-weight: var(--ds-font-weight-medium);
   }
+  /* Fixed while the user is still in the field: gone from sight, but its room stays until they leave,
+     so the control doesn't move under their hands (P6.11). */
+  .ds-field__error[data-ds-cleared] { visibility: hidden; }
   /* centred on the first line, on a whole pixel */
   .ds-field__error > .ds-icon { margin-block-start: calc((var(--ds-text-line-ui) - var(--ds-icon-size)) / 2); }
 

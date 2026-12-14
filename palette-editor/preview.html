@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-density="comfortable">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Components</title>
+<link rel="stylesheet" href="../dist/tokens.css">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../dist/components.css">
+<link rel="stylesheet" href="editor.css">
+<script>
+  // The palette editor shows this page in a frame and writes the edited palette into it. A parameter in the
+  // address sets the theme and the density, so the page also works opened by itself.
+  (() => {
+    const params = new URLSearchParams(location.search);
+    document.documentElement.dataset.theme = params.get("theme") || "light";
+    document.documentElement.dataset.density = params.get("density") || "comfortable";
+  })();
+</script>
+<script type="module" src="../components/all.js"></script>
+</head>
+<body class="ds-shell">
+<a class="ds-skip-link" href="#main">Skip to content</a>
+<header class="ds-shell__header">
+  <a class="ds-shell__title" href="preview.html"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="../dist/icons.svg#map"/></svg>Harbour</a>
+  <div class="ds-shell__actions">
+    <button type="button" class="ds-icon-button" aria-label="Search" data-ds-tooltip>
+      <svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#search"/></svg>
+    </button>
+    <button type="button" class="ds-button">Sign out</button>
+  </div>
+</header>
+<nav class="ds-nav" aria-label="Main">
+  <ul class="ds-nav__list">
+    <li><a class="ds-nav__item" href="#actions" aria-current="page"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#map-pin"/></svg><span>Places</span></a></li>
+    <li><a class="ds-nav__item" href="#records"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#calendar"/></svg><span>Visits</span></a></li>
+    <li><a class="ds-nav__item" href="#forms"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#settings"/></svg><span>Settings</span></a></li>
+  </ul>
+</nav>
+
+<main class="ds-shell__main ds-page" id="main" tabindex="-1">
+  <nav class="ds-breadcrumb" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="#main">Places</a></li>
+      <li><a href="#main">North shore</a></li>
+    </ol>
+  </nav>
+  <div class="ds-page__header">
+    <h1>Lighthouse point</h1>
+    <div class="ds-page__actions">
+      <button type="button" class="ds-button">Share</button>
+      <button type="button" class="ds-button ds-button--primary">Plan a visit</button>
+    </div>
+  </div>
+
+  <div class="ds-note" data-tone="info">
+    <svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#info-circle"/></svg>
+    <div class="ds-note__body"><p>The path to the point closes at high tide. <a href="#records">See the tide times</a></p></div>
+  </div>
+
+  <section class="ds-page__section" aria-labelledby="actions">
+    <h2 id="actions">Actions</h2>
+    <div class="ds-toolbar" role="toolbar" aria-label="Map">
+      <button type="button" class="ds-icon-button" aria-label="Undo" data-ds-tooltip data-ds-shortcut="Mod+Z">
+        <svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#arrow-back-up"/></svg>
+      </button>
+      <button type="button" class="ds-icon-button" aria-label="Redo" data-ds-tooltip data-ds-shortcut="Mod+Shift+Z" disabled>
+        <svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#arrow-forward-up"/></svg>
+      </button>
+      <span class="ds-toolbar__separator" role="separator" aria-orientation="vertical"></span>
+      <button type="button" class="ds-button" aria-pressed="true" data-toggle>Show paths</button>
+      <button type="button" class="ds-button" aria-pressed="false" data-toggle>Show depths</button>
+      <span class="ds-toolbar__spacer"></span>
+      <button type="button" class="ds-button" aria-haspopup="menu" aria-controls="place-menu" popovertarget="place-menu">
+        Place <svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#chevron-down"/></svg>
+      </button>
+    </div>
+    <div class="pe-row">
+      <button type="button" class="ds-button">Duplicate</button>
+      <button type="button" class="ds-button" disabled>Export</button>
+      <button type="button" class="ds-button ds-button--destructive" data-ds-dialog="delete-place">Delete place</button>
+    </div>
+    <p class="ds-prose">The point is a short walk from the <a href="#records">north car park</a>. Visits in the last week are under Records.</p>
+  </section>
+
+  <section class="ds-page__section" aria-labelledby="records">
+    <h2 id="records">Records</h2>
+    <div class="ds-table-scroll" role="region" aria-labelledby="records" tabindex="0">
+      <table class="ds-table ds-table--lead">
+        <thead>
+          <tr><th scope="col">Name</th><th scope="col">Kind</th><th scope="col" class="ds-table__num">Visitors</th><th scope="col">Last visit</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><svg class="ds-icon ds-icon--kind" aria-hidden="true"><use href="../dist/icons.svg#map-pin"/></svg> <a href="#records">Lighthouse point</a></th><td>Place</td><td class="ds-table__num">1,204</td><td>2026-12-12</td></tr>
+          <tr aria-current="true"><th scope="row"><svg class="ds-icon ds-icon--kind" aria-hidden="true"><use href="../dist/icons.svg#route"/></svg> <a href="#records">Shore path</a></th><td>Route</td><td class="ds-table__num">860</td><td>2026-12-13</td></tr>
+          <tr><th scope="row"><svg class="ds-icon ds-icon--kind" aria-hidden="true"><use href="../dist/icons.svg#user"/></svg> <a href="#records">Aino Lehtonen</a></th><td>Guide</td><td class="ds-table__num">312</td><td>2026-12-10</td></tr>
+          <tr class="ds-table__row--muted"><th scope="row"><svg class="ds-icon ds-icon--kind" aria-hidden="true"><use href="../dist/icons.svg#map-pin"/></svg> <a href="#records">Old pier (closed)</a></th><td>Place</td><td class="ds-table__num">0</td><td>2025-08-01</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ds-progress">
+      <label class="ds-progress__label" for="sync">Syncing the map</label>
+      <progress id="sync" value="64" max="100" aria-describedby="sync-value"></progress>
+      <p class="ds-progress__value" id="sync-value">64 of 100 tiles</p>
+    </div>
+  </section>
+
+  <section class="ds-page__section" aria-labelledby="forms">
+    <h2 id="forms">Forms</h2>
+    <form class="ds-form" novalidate>
+      <div class="ds-error-summary" tabindex="-1" aria-labelledby="errors-title">
+        <h3 class="ds-error-summary__title" id="errors-title">
+          <svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg>
+          The visit wasn’t saved
+        </h3>
+        <ul class="ds-error-summary__list"><li><a href="#visit-size">Group size must be between 1 and 40</a></li></ul>
+      </div>
+      <div class="ds-field">
+        <label class="ds-field__label" for="visit-name">Name of the visit</label>
+        <p class="ds-field__hint" id="visit-name-hint">Shown on the guide’s list</p>
+        <input class="ds-input" id="visit-name" value="Morning walk" aria-describedby="visit-name-hint" autocomplete="off">
+      </div>
+      <div class="ds-field">
+        <label class="ds-field__label" for="visit-size">Group size</label>
+        <p class="ds-field__error" id="visit-size-error">
+          <svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg>
+          <span><span class="ds-visually-hidden">Error: </span>Group size must be between 1 and 40</span>
+        </p>
+        <input class="ds-input ds-input--chars-4" id="visit-size" inputmode="numeric" value="60" aria-describedby="visit-size-error" aria-invalid="true" autocomplete="off">
+      </div>
+      <div class="ds-field">
+        <label class="ds-field__label" for="visit-guide">Guide</label>
+        <span class="ds-select" data-ds-combobox>
+          <select id="visit-guide">
+            <option value=""></option>
+            <option selected>Aino Lehtonen</option>
+            <option>Mikko Saarinen</option>
+            <option>Sanna Koivu</option>
+          </select>
+          <svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#selector"/></svg>
+        </span>
+      </div>
+      <fieldset class="ds-fieldset">
+        <legend class="ds-fieldset__legend">Time of day</legend>
+        <div class="ds-choices ds-choices--row">
+          <label class="ds-choice"><input type="radio" name="time" checked><span>Morning</span></label>
+          <label class="ds-choice"><input type="radio" name="time"><span>Afternoon</span></label>
+          <label class="ds-choice"><input type="radio" name="time"><span>Evening</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="ds-fieldset">
+        <legend class="ds-fieldset__legend">Bring along</legend>
+        <div class="ds-choices">
+          <label class="ds-choice"><input type="checkbox" checked><span>Tide table</span></label>
+          <label class="ds-choice"><input type="checkbox"><span>Binoculars</span></label>
+          <label class="ds-choice"><input type="checkbox" disabled><span>Boat (none free)</span></label>
+        </div>
+      </fieldset>
+      <div class="ds-field">
+        <label class="ds-field__label" for="visit-pace">Walking pace</label>
+        <div class="ds-field__row">
+          <input class="ds-range" type="range" id="visit-pace" min="0" max="100" value="40">
+          <output class="ds-range__value" for="visit-pace">40 %</output>
+        </div>
+      </div>
+      <div class="ds-field">
+        <label class="ds-field__label" for="visit-notes">Notes <span class="ds-field__mark">(optional)</span></label>
+        <textarea class="ds-input" id="visit-notes" rows="2">Meet at the gate.</textarea>
+      </div>
+      <div class="ds-form__actions">
+        <button type="button" class="ds-button">Save visit</button>
+        <button type="button" class="ds-button" id="show-change">Show a saved change</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="ds-page__section" aria-labelledby="messages">
+    <h2 id="messages">Messages</h2>
+    <div class="ds-note" data-tone="success">
+      <svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#circle-check"/></svg>
+      <div class="ds-note__body"><p>All 12 visits this week have a guide.</p></div>
+    </div>
+    <div class="ds-note" data-tone="warning">
+      <svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#alert-triangle"/></svg>
+      <div class="ds-note__body"><p>Strong wind is expected on Saturday. Visits to the point may move.</p></div>
+    </div>
+    <div class="ds-note" data-tone="danger">
+      <svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg>
+      <div class="ds-note__body"><p>The map couldn’t be synced. Your changes are kept on this device.</p></div>
+    </div>
+  </section>
+
+  <section class="ds-page__section" aria-labelledby="places">
+    <h2 id="places">Places nearby</h2>
+    <div class="ds-panes ds-list-detail pe-preview-panes" data-ds-view="detail">
+      <section class="ds-pane ds-list-detail__list" aria-labelledby="near-title">
+        <header class="ds-pane__header"><h3 class="ds-pane__title" id="near-title">Nearby</h3></header>
+        <div class="ds-pane__body">
+          <ul class="ds-list">
+            <li><a class="ds-list__item" href="#places"><span>Seal rocks</span><span class="ds-list__meta">400 m</span></a></li>
+            <li><a class="ds-list__item" href="#places" aria-current="true"><span>Bird hide</span><span class="ds-list__meta">650 m</span></a></li>
+            <li><a class="ds-list__item" href="#places"><span>Old pier</span><span class="ds-list__meta">1.2 km</span></a></li>
+          </ul>
+        </div>
+      </section>
+      <section class="ds-pane ds-list-detail__detail" aria-labelledby="hide-title">
+        <header class="ds-pane__header"><h3 class="ds-pane__title" id="hide-title">Bird hide</h3></header>
+        <div class="ds-pane__body">
+          <details class="ds-panel" open>
+            <summary class="ds-panel__summary"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#chevron-right"/></svg><h4 class="ds-panel__title">Facts</h4></summary>
+            <div class="ds-panel__body">
+              <dl class="ds-terms"><dt>Opens</dt><dd>At dawn</dd><dt>Seats</dt><dd>8</dd><dt>Step free</dt><dd>Yes</dd></dl>
+            </div>
+          </details>
+          <div class="ds-empty"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="../dist/icons.svg#calendar"/></svg><p>No visit planned here</p></div>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<div class="ds-shell__status">
+  <div class="ds-status" data-ds-status>
+    <svg class="ds-icon" data-tone="info" aria-hidden="true"><use href="../dist/icons.svg#info-circle"/></svg>
+    <svg class="ds-icon" data-tone="success" aria-hidden="true"><use href="../dist/icons.svg#circle-check"/></svg>
+    <svg class="ds-icon" data-tone="warning" aria-hidden="true"><use href="../dist/icons.svg#alert-triangle"/></svg>
+    <svg class="ds-icon" data-tone="danger" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg>
+    <p role="status"></p>
+    <p role="alert"></p>
+  </div>
+</div>
+
+<div class="ds-menu" id="place-menu" role="menu" aria-label="Place" popover="manual">
+  <button type="button" class="ds-menu__item" role="menuitem">Rename</button>
+  <button type="button" class="ds-menu__item" role="menuitem" aria-disabled="true">Move to another area</button>
+  <hr class="ds-menu__separator">
+  <button type="button" class="ds-menu__item" role="menuitemcheckbox" aria-checked="true"><svg class="ds-icon ds-menu__check" aria-hidden="true"><use href="../dist/icons.svg#check"/></svg>Show on the map</button>
+</div>
+
+<dialog class="ds-dialog" id="delete-place" aria-labelledby="delete-place-title">
+  <h2 class="ds-dialog__title" id="delete-place-title">Delete the place Lighthouse point?</h2>
+  <p>Its 14 visits are deleted for good. This can’t be undone.</p>
+  <form class="ds-form" method="dialog">
+    <div class="ds-form__actions">
+      <button type="submit" class="ds-button ds-button--destructive">Delete place</button>
+      <button type="button" class="ds-button" data-ds-dialog-close autofocus>Keep place</button>
+    </div>
+  </form>
+</dialog>
+
+<pre id="json" hidden></pre>
+
+<script type="module">
+import { announce } from "../components/status.js";
+import { audit, report as auditReport, restraint, offGrid, describe as describeGrid } from "../audit/audit.js";
+
+for (const button of document.querySelectorAll("[data-toggle]")) {
+  button.addEventListener("click", () => button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true")));
+}
+const pace = document.getElementById("visit-pace");
+pace.addEventListener("input", () => { pace.nextElementSibling.textContent = `${pace.value} %`; });
+// The highlight on changed content fades in a second, so a button shows it again (P4.5).
+document.getElementById("show-change").addEventListener("click", () => {
+  const field = document.getElementById("visit-name");
+  field.removeAttribute("data-ds-saved");
+  void field.offsetWidth;
+  field.setAttribute("data-ds-saved", "");
+  announce("Saved the visit", { tone: "success" });
+});
+announce("Synced 64 of 100 tiles", { tone: "info" });
+
+// ---------- self-test: open with ?test=1 and read the JSON in #json.
+if (new URLSearchParams(location.search).has("test")) document.fonts.ready.then(runTests).catch((e) => { document.getElementById("json").textContent = JSON.stringify({ error: String(e && e.stack || e) }); });
+
+function runTests() {
+  const results = [];
+  const report = () => { document.getElementById("json").textContent = JSON.stringify({ where: `${innerWidth} px`, passed: results.filter((r) => r.pass).length, failed: results.filter((r) => !r.pass).length, results }); };
+  const check = (name, pass, detail = "") => { results.push({ name, pass: Boolean(pass), detail: String(detail) }); report(); };
+  const style = (sel, prop) => getComputedStyle(document.querySelector(sel))[prop];
+  const probe = (token) => { const el = document.createElement("span"); el.style.color = `var(${token})`; document.body.append(el); const c = getComputedStyle(el).color; el.remove(); return c; };
+
+  check("the primary button takes the accent", style(".ds-button--primary", "backgroundColor") === probe("--ds-color-accent-solid"));
+  check("a kind icon takes the complement", style(".ds-icon--kind", "color") === probe("--ds-color-complement-fg"));
+  check("every status shows: a note of each tone and a field error", ["info", "success", "warning", "danger"].every((t) => document.querySelector(`.ds-note[data-tone="${t}"]`)) && document.querySelector(".ds-field__error"));
+  check("the selection shows in the table, the list and the navigation", document.querySelector("tr[aria-current]") && document.querySelector(".ds-list__item[aria-current]") && document.querySelector(".ds-nav__item[aria-current]"));
+  // A palette written into the page, as the editor writes one, recolours it without a rebuild.
+  // The button's own colour eases to the new one, so the test reads the role it takes its colour from.
+  const role = () => getComputedStyle(document.querySelector(".ds-button--primary")).getPropertyValue("--ds-color-accent-solid").trim().toLowerCase();
+  const before = role();
+  const written = Object.assign(document.createElement("style"), { textContent: ":root { --ds-palette-accent-600: #123456; --ds-palette-accent-500: #123456; }" });
+  document.head.append(written);
+  check("a palette written into the page recolours its components", role() === "#123456" && before !== "#123456", `${before} → ${role()}`);
+  written.remove();
+
+  const found = restraint();
+  check("no box sits inside another box", found.nested.length === 0, found.nested.slice(0, 3).join(", "));
+  check("no row of identical boxes", found.rows.length === 0, found.rows.join(", "));
+  check("no line on one edge of a rounded shape", found.fingernails.length === 0, found.fingernails.slice(0, 4).join(", "));
+  const offPixel = offGrid();
+  check("every box sits on whole pixels down the page (P13.1)", offPixel.length === 0, `${offPixel.length}: ${describeGrid(offPixel)}`);
+  const audited = audit();
+  check("the audit finds nothing on this screen", audited.ok, auditReport(audited, 4));
+  results.push({ name: "all tests ran", pass: true, detail: "" });
+  report();
+}
+</script>
+</body>
+</html>

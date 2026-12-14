@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-density="comfortable">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick preview</title>
+<link rel="stylesheet" href="../dist/tokens.css">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../dist/components.css">
+<link rel="stylesheet" href="editor.css">
+<script>
+  // The palette editor shows this page beside the ramp being edited and writes the edited palette into it.
+  // Every colour role is here at least once, in both themes, so a change shows where it lands at a glance.
+  (() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get("density")) document.documentElement.dataset.density = params.get("density");
+  })();
+</script>
+<script type="module" src="../components/all.js"></script>
+</head>
+<body class="pe-quick">
+<main id="main">
+  <h1 class="ds-visually-hidden">Quick preview</h1>
+  <section class="pe-quick__theme" data-theme="light" aria-labelledby="light-title">
+    <h2 class="ds-visually-hidden" id="light-title">Light theme</h2>
+    <header class="ds-shell__header">
+      <a class="ds-shell__title" href="#main"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="../dist/icons.svg#map"/></svg>Harbour</a>
+      <div class="ds-shell__actions"><button type="button" class="ds-button">Sign out</button></div>
+    </header>
+    <div class="pe-quick__body"></div>
+  </section>
+  <section class="pe-quick__theme" data-theme="dark" aria-labelledby="dark-title">
+    <h2 class="ds-visually-hidden" id="dark-title">Dark theme</h2>
+    <header class="ds-shell__header">
+      <a class="ds-shell__title" href="#main"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="../dist/icons.svg#map"/></svg>Harbour</a>
+      <div class="ds-shell__actions"><button type="button" class="ds-button">Sign out</button></div>
+    </header>
+    <div class="pe-quick__body"></div>
+  </section>
+</main>
+
+<template id="body">
+  <div class="pe-row">
+    <button type="button" class="ds-button ds-button--primary" data-primary>Plan a visit</button>
+    <button type="button" class="ds-button">Share</button>
+    <button type="button" class="ds-button ds-button--destructive">Delete</button>
+  </div>
+  <div class="ds-table-scroll" role="region" aria-label="Places" tabindex="0">
+    <table class="ds-table">
+      <thead><tr><th scope="col">Place</th><th scope="col" class="ds-table__num">Visitors</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><svg class="ds-icon ds-icon--kind" aria-hidden="true"><use href="../dist/icons.svg#map-pin"/></svg> <a href="#main">Lighthouse point</a></th><td class="ds-table__num">1,204</td></tr>
+        <tr aria-current="true"><th scope="row"><svg class="ds-icon ds-icon--kind" aria-hidden="true"><use href="../dist/icons.svg#route"/></svg> <a href="#main">Shore path</a></th><td class="ds-table__num">860</td></tr>
+        <tr class="ds-table__row--muted"><th scope="row"><svg class="ds-icon ds-icon--kind" aria-hidden="true"><use href="../dist/icons.svg#user"/></svg> <a href="#main">Old pier (closed)</a></th><td class="ds-table__num">0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ds-choices ds-choices--row" role="radiogroup" aria-label="Time of day">
+    <label class="ds-choice"><input type="radio" name="time" checked><span>Morning</span></label>
+    <label class="ds-choice"><input type="radio" name="time"><span>Evening</span></label>
+  </div>
+  <div class="ds-field">
+    <label class="ds-field__label">Party size</label>
+    <p class="ds-field__error"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg><span>Enter a number from 1 to 12</span></p>
+    <input class="ds-input ds-input--chars-5" inputmode="numeric" value="40" aria-invalid="true">
+  </div>
+  <p class="ds-prose">The point is a short walk from the <a href="#main">north car park</a>.</p>
+  <div class="ds-note" data-tone="info"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#info-circle"/></svg><div class="ds-note__body"><p>The path closes at high tide.</p></div></div>
+  <div class="ds-note" data-tone="success"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#circle-check"/></svg><div class="ds-note__body"><p>Your visit is booked.</p></div></div>
+  <div class="ds-note" data-tone="warning"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#alert-triangle"/></svg><div class="ds-note__body"><p>Strong wind this afternoon.</p></div></div>
+  <div class="ds-note" data-tone="danger"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg><div class="ds-note__body"><p>The old pier is unsafe.</p></div></div>
+  <div class="ds-progress">
+    <label class="ds-progress__label">Syncing the map</label>
+    <progress value="64" max="100"></progress>
+  </div>
+</template>
+
+<pre id="json" hidden></pre>
+<script type="module">
+// Both themes show the same parts. Ids are made per theme, so every label still names its own control.
+for (const section of document.querySelectorAll(".pe-quick__theme")) {
+  const theme = section.dataset.theme;
+  const body = section.querySelector(".pe-quick__body");
+  body.append(document.getElementById("body").content.cloneNode(true));
+  for (const input of body.querySelectorAll('input[name="time"]')) input.name = `time-${theme}`;
+  const size = body.querySelector(".ds-input"), sizeLabel = body.querySelector(".ds-field__label"), sizeError = body.querySelector(".ds-field__error");
+  size.id = `size-${theme}`; sizeLabel.htmlFor = size.id; sizeError.id = `size-${theme}-error`;
+  size.setAttribute("aria-describedby", sizeError.id);
+  const progress = body.querySelector("progress"), progressLabel = body.querySelector(".ds-progress__label");
+  progress.id = `sync-${theme}`; progressLabel.htmlFor = progress.id;
+  body.querySelector(".ds-table-scroll").setAttribute("aria-label", `Places, ${theme} theme`);
+  body.querySelector('[role="radiogroup"]').setAttribute("aria-label", `Time of day, ${theme} theme`);
+}
+
+// ---------- self-test: open with ?test=1 and read the JSON in #json.
+if (new URLSearchParams(location.search).has("test")) document.fonts.ready.then(runTests).catch((e) => { document.getElementById("json").textContent = JSON.stringify({ error: String(e && e.stack || e) }); });
+
+async function runTests() {
+  const { audit, report: auditReport, restraint, offGrid, describe: describeGrid } = await import("../audit/audit.js");
+  const results = [];
+  const report = () => { document.getElementById("json").textContent = JSON.stringify({ where: `${innerWidth} px`, passed: results.filter((r) => r.pass).length, failed: results.filter((r) => !r.pass).length, results }); };
+  const check = (name, pass, detail = "") => { results.push({ name, pass: Boolean(pass), detail: String(detail) }); report(); };
+  const [light, dark] = document.querySelectorAll(".pe-quick__theme");
+  const bg = (el) => getComputedStyle(el).backgroundColor;
+  check("both themes show, each on its own canvas", bg(light) !== bg(dark), `${bg(light)} and ${bg(dark)}`);
+  check("each theme shows every status, the selection, the accent and the complement",
+    [light, dark].every((s) => ["info", "success", "warning", "danger"].every((t) => s.querySelector(`.ds-note[data-tone="${t}"]`)) && s.querySelector("tr[aria-current]") && s.querySelector(".ds-button--primary") && s.querySelector(".ds-icon--kind") && s.querySelector(".ds-field__error")));
+  const role = () => getComputedStyle(dark.querySelector(".ds-button--primary")).getPropertyValue("--ds-color-accent-solid").trim().toLowerCase();
+  const written = Object.assign(document.createElement("style"), { textContent: ":root { --ds-palette-accent-500: #123456; }" });
+  document.head.append(written);
+  check("a palette written into the page reaches the dark theme too", role() === "#123456", role());
+  written.remove();
+  const found = restraint();
+  check("no box sits inside another box", found.nested.length === 0, found.nested.slice(0, 3).join(", "));
+  check("no row of identical boxes", found.rows.length === 0, found.rows.join(", "));
+  check("no line on one edge of a rounded shape", found.fingernails.length === 0, found.fingernails.slice(0, 4).join(", "));
+  const offPixel = offGrid();
+  check("every box sits on whole pixels down the page (P13.1)", offPixel.length === 0, `${offPixel.length}: ${describeGrid(offPixel)}`);
+  const audited = audit({ views: ".pe-quick__theme" }); // each theme is a view of its own, with its own primary button
+  check("the audit finds nothing on this screen", audited.ok, auditReport(audited, 4));
+  results.push({ name: "all tests ran", pass: true, detail: "" });
+  report();
+}
+</script>
+</body>
+</html>

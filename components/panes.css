@@ -285,6 +285,10 @@
     color: var(--ds-color-fg-muted);
     text-align: center;
   }
+  /* A stand-alone icon above the words takes the complement: it says what would be here (P13.5). */
+  .ds-empty > .ds-icon {
+    color: var(--ds-color-complement-fg);
+  }
 
   /* One pane at a time below the expanded width. data-ds-view says which: "list" or "detail". */
   @media not (min-width: 52.5em) {

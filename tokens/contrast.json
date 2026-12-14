@@ -99,6 +99,46 @@
     },
     {
       "fg": [
+        "color.complement.fg"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.raised",
+        "color.bg.sunken",
+        "color.bg.input",
+        "color.bg.canvas+color.state.hover",
+        "color.bg.raised+color.state.hover",
+        "color.complement.subtle"
+      ],
+      "min": 4.5,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.complement.on-solid"
+      ],
+      "bg": [
+        "color.complement.solid"
+      ],
+      "min": 4.5,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
+        "color.complement.solid"
+      ],
+      "bg": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "color.bg.raised",
+        "color.bg.sunken"
+      ],
+      "min": 3,
+      "rule": "P8.1"
+    },
+    {
+      "fg": [
         "color.border.control"
       ],
       "bg": [

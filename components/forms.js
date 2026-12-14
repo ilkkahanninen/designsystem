@@ -7,7 +7,9 @@
 // 2. Live validation, only where asked for (P10.3). A control with data-ds-validate is checked
 //    against its own constraints (required, pattern, min, max, minlength, maxlength, type) when the
 //    user leaves it with a value in it. Never on focus, never while typing, never when empty. The
-//    error goes away on the keystroke that fixes it. The messages are yours, in data attributes:
+//    error goes away on the keystroke that fixes it, but its room stays until the user leaves the
+//    field, so the box being typed in doesn't jump up under the caret (P6.11). The messages are
+//    yours, in data attributes:
 //
 //      <input class="ds-input ds-input--chars-4" id="tempo" name="tempo" inputmode="numeric"
 //             required pattern="[0-9]+" min="40" max="300" data-ds-validate
@@ -109,6 +111,7 @@ export function showError(control, message) {
   prefix.textContent = document.documentElement.dataset.dsErrorPrefix ?? "Error: ";
   text.replaceChildren(prefix, message);
   el.hidden = false;
+  delete el.dataset.dsCleared;
   if (!el.id) el.id = `${control.id || control.name}-error`;
   const described = (control.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
   if (!described.includes(el.id)) control.setAttribute("aria-describedby", [...described, el.id].join(" "));
@@ -118,11 +121,18 @@ export function showError(control, message) {
   announce(message, { tone: "danger" });
 }
 
-/** Removes the error message that showError put at a field. */
-export function clearError(control) {
+/** Removes the error message that showError put at a field. With keepRoom, the message goes from
+    sight and from the field's description, but keeps its height until the user leaves the field. */
+export function clearError(control, { keepRoom = false } = {}) {
   const el = errorElement(control, false);
-  if (el) {
+  if (el && keepRoom && !el.hidden) {
+    el.dataset.dsCleared = "";
+    const described = (control.getAttribute("aria-describedby") ?? "").split(/\s+/).filter((id) => id && id !== el.id);
+    if (described.length) control.setAttribute("aria-describedby", described.join(" "));
+    else control.removeAttribute("aria-describedby");
+  } else if (el) {
     el.hidden = true;
+    delete el.dataset.dsCleared;
     (el.querySelector(":scope > span") ?? el).replaceChildren();
   }
   control.removeAttribute("aria-invalid");
@@ -131,6 +141,8 @@ export function clearError(control) {
 
 function onLeave(event) {
   const control = event.target;
+  const kept = control.closest ? errorElement(control, false) : null;
+  if (kept && "dsCleared" in kept.dataset) clearError(control); // the room it kept goes now
   if (!control.matches?.("[data-ds-validate]") || control.value === "") return; // an empty field waits for submit
   const message = messageFor(control);
   if (message) showError(control, message);
@@ -141,7 +153,7 @@ function onType(event) {
   const control = event.target;
   // Only an error this script raised is cleared here. One the server rendered stays until the next submit:
   // the server may know a rule the attributes don't.
-  if (control.matches?.("[data-ds-validate]") && "dsLiveError" in control.dataset && !messageFor(control)) clearError(control);
+  if (control.matches?.("[data-ds-validate]") && "dsLiveError" in control.dataset && !messageFor(control)) clearError(control, { keepRoom: control === document.activeElement });
 }
 
 // ---------- 3. one submit at a time

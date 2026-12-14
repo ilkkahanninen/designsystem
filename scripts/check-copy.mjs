@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks visible copy against the punctuation and voice rules (P9.13, P9.15, P13.6, P13.13). No dependencies.
 //
-// Reads   the HTML files given, or docs/*.html and docs/examples/*.html
+// Reads   the HTML files given, or docs/*.html, docs/examples/*.html and palette-editor/*.html
 // Checks  text and the attributes people read or hear (aria-label, title, alt, placeholder, data-ds-tooltip):
 //         - no em dash, and no spaced en dash used the same way (an en dash in a range, 8–64, is fine)
 //         - no semicolon
@@ -26,7 +26,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 // The reference page (generated from the READMEs, so this checks their prose too) and the example screens.
 const htmlIn = async (dir) => (await readdir(join(ROOT, dir))).filter((f) => f.endsWith(".html")).sort().map((f) => join(ROOT, dir, f));
-const files = args.length ? args : [...(await htmlIn("docs")), ...(await htmlIn("docs/examples"))];
+const files = args.length ? args : [...(await htmlIn("docs")), ...(await htmlIn("docs/examples")), ...(await htmlIn("palette-editor"))];
 
 // The rules themselves live in the audit, which applies them to a rendered page.
 const RULES = COPY_RULES;

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Runs the self-tests of the reference page and the two example screens in headless Chrome, in real
+// Runs the self-tests of the reference page, the example screens and the palette editor in headless Chrome, in real
 // time, and prints the results.
 //
 //   node scripts/test-components.mjs              every run below
@@ -16,11 +16,12 @@
 
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, extname, join, normalize, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runScreens } from "../audit/runner.mjs";
+import { serveFile } from "./lib/serve.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const filter = process.argv.slice(2).find((arg) => !arg.startsWith("--")) ?? "";
@@ -47,6 +48,12 @@ const RUNS = [
   ["examples/tools.html?test=1", 500, 700],
   ["examples/tools.html?test=1&theme=dark&density=comfortable", 1300, 800],
   ["examples/tools.html?test=1&theme=dark&density=comfortable", 1700, 900],
+  // The palette editor, read-only under this server, and its gallery of components.
+  ...[500, 900, 1300, 1700].map((width) => ["../palette-editor/index.html?test=1", width, 800]),
+  ...[380, 1300].map((width) => ["../palette-editor/quick.html?test=1", width, 800]),
+  ["../palette-editor/index.html?test=1&theme=dark", 1300, 800],
+  ...[500, 900, 1300].map((width) => ["../palette-editor/preview.html?test=1", width, 800]),
+  ["../palette-editor/preview.html?test=1&theme=dark&density=compact", 1300, 800],
   // The audit itself: a page of planted faults, and a page without the design system.
   ["../audit/faults.html?test=1", 1300, 800],
   ["../audit/faults.html?test=1", 1700, 800],
@@ -72,6 +79,10 @@ const TOUCH = [
     ["section=songs", "section=songs&song=3", "section=samples"].map((screen, i) => ({ name: `layout-${shell}-${i}`, path: `/docs/examples/layout.html?shell=${shell}&${screen}`, enforced: true })),
   ),
   { name: "tools", path: "/docs/examples/tools.html", enforced: true },
+  { name: "palette-editor", path: "/palette-editor/index.html", enforced: true },
+  { name: "palette-editor-step", path: "/palette-editor/index.html#palette/accent/pink", enforced: true },
+  { name: "palette-preview", path: "/palette-editor/preview.html", enforced: true },
+  { name: "palette-quick", path: "/palette-editor/quick.html", views: ".pe-quick__theme", enforced: true },
   { name: "tools-tablet", path: "/docs/examples/tools.html", widths: [900], touch: true, enforced: true },
   // data-theme="device" follows the device's setting (P8.4): the canvas is light, and dark when the device is.
   ...["light", "dark"].map((scheme) => ({
@@ -90,8 +101,6 @@ const TOUCH = [
   })),
 ];
 
-const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png" };
-
 function chromePath() {
   const candidates = [
     process.env.CHROME_PATH,
@@ -107,15 +116,7 @@ function chromePath() {
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
-const server = createServer((request, response) => {
-  const path = normalize(join(ROOT, decodeURIComponent(new URL(request.url, "http://x").pathname)));
-  if (!path.startsWith(ROOT) || !existsSync(path) || !statSync(path).isFile()) {
-    response.writeHead(404).end("Not found");
-    return;
-  }
-  response.writeHead(200, { "Content-Type": TYPES[extname(path)] ?? "application/octet-stream", "Cache-Control": "no-store" });
-  response.end(readFileSync(path));
-});
+const server = createServer((request, response) => serveFile(ROOT, request, response));
 
 let chrome = null;
 let profile = null;
@@ -152,8 +153,15 @@ try {
   await new Promise((done, fail) => { socket.onopen = done; socket.onerror = () => fail(new Error("No connection to Chrome.")); });
   let id = 0;
   const waiting = new Map();
+  const dialogs = [];
   socket.onmessage = (message) => {
     const data = JSON.parse(message.data);
+    // A page that asks before it is left is let go, and the question is reported: no self-test should
+    // leave unsaved changes behind.
+    if (data.method === "Page.javascriptDialogOpening") {
+      dialogs.push(data.params.type);
+      socket.send(JSON.stringify({ id: ++id, method: "Page.handleJavaScriptDialog", params: { accept: true } }));
+    }
     if (data.id && waiting.has(data.id)) {
       waiting.get(data.id)(data.result);
       waiting.delete(data.id);
@@ -175,6 +183,17 @@ try {
   for (const [page, width, height] of RUNS) {
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
     await send("Page.navigate", { url: "about:blank" });
+    // A page that listens for beforeunload is left later: wait until the blank page is in, or Chrome
+    // drops the next navigation.
+    for (let i = 0; i < 50; i++) {
+      const at = await send("Runtime.evaluate", { expression: "location.href", returnByValue: true });
+      if (at?.result?.value === "about:blank") break;
+      await sleep(100);
+    }
+    if (dialogs.length) {
+      failures++;
+      console.log(`FAIL the run before ${page} at ${width}×${height} asked before it was left (${dialogs.splice(0).join(", ")})`);
+    }
     await send("Page.navigate", { url: base + page });
     // Wait for the page to finish. A run that reports nothing new for 20 s has stalled.
     let text = "";

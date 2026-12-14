@@ -101,7 +101,26 @@
       },
       "subtle": {
         "$value": "{palette.accent.100}",
-        "$description": "A light accent tint for small marks that are no state, such as the tile under a kind icon. Lighter than selected.bg (P7.4, P13.5)."
+        "$description": "A light accent tint for a small mark that is no state. Lighter than selected.bg, so it is never taken for the selection. The tile under a kind icon took complement.subtle on 2026-12-14 (P7.4, P13.5)."
+      }
+    },
+    "complement": {
+      "$description": "The accent's partner, for content and identity: what a thing is, not what the user can do with it. It never marks an action, a state or the selection, which stay the accent's, so it has no hover or pressed step. It adds variety to screens of one accent [post-2017] (owner decision 2026-12-14; P7.4, P13.5).",
+      "fg": {
+        "$value": "{palette.complement.700}",
+        "$description": "Icons and short text in the complement: the icon of a kind of record, the app's icon in the header, an empty state's icon. At least 4.5:1 on every page background and on its own tile. On a selected row the icon keeps its tile, so it is never drawn on the selection's tint (P8.1)."
+      },
+      "solid": {
+        "$value": "{palette.complement.600}",
+        "$description": "Filled marks in the complement: a person's initials, a chart's second series. At least 3:1 against the page (P8.1, P8.11)."
+      },
+      "on-solid": {
+        "$value": "{palette.neutral.0}",
+        "$description": "Text and icons on complement.solid: at least 4.5:1 (P8.1)."
+      },
+      "subtle": {
+        "$value": "{palette.complement.100}",
+        "$description": "The light tile under the icon of a kind of record (P13.5)."
       }
     },
     "focus": {

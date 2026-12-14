@@ -58,12 +58,13 @@ These were decided by the system's owner, on 2026-12-12 unless a row gives anoth
 | Buttons | Three variants: primary, secondary and a rarely used destructive variant. | P2.10, P3.4 |
 | Copy and restraint | Visible copy has no em dashes, semicolons or centre dots, doesn't explain the obvious, and speaks about the user's task in a literal voice. Tags and status dots only for exceptional states. Every flourish needs a job. Based on the owner's rules and a practitioner catalogue [birep-2026-ui-smells]. | P9.12–P9.15, P13.11–P13.15 |
 | Icons | Tabler Icons, outline style, self-hosted, in every app. One icon per concept, listed in [`icons/README.md`](icons/README.md). Chosen in context from four sets that met the [criteria](tokens/icons.md). | P13.3 |
-| Identity | Decided on 2026-12-13 from variants compared on a real app's pages. The page is a light grey tinted with the app's accent hue, and controls are near white. Headings are in Barlow Condensed. A control of one line is a pill. The header is a band of ink with the app's name. Short options in a row are chips that keep their tick box. A kind icon sits on a tile in the accent. Accents stay vivid. The selection is a tint with no bar beside it, a step stronger than the tile's, and the build checks that it differs from every page grey in lightness. Not taken: a paper tone, a hue for each kind of record, sharp corners. | P13.4, P13.5, P13.15, P12.2, P8.7 |
+| Identity | Decided on 2026-12-13 from variants compared on a real app's pages. The page is a light grey tinted with the app's accent hue, and controls are near white. Headings are in Barlow Condensed. A control of one line is a pill. The header is a band of ink with the app's name. Short options in a row are chips that keep their tick box. A kind icon sits on a tile in the accent (in its complement since 2026-12-14). Accents stay vivid. The selection is a tint with no bar beside it, a step stronger than the tile's, and the build checks that it differs from every page grey in lightness. Not taken: a paper tone, a hue for each kind of record, sharp corners. | P13.4, P13.5, P13.15, P12.2, P8.7 |
 | Conflict order | As listed above: floor, the user's work, fairness, the most frequent user, consistency, aesthetics. | — |
 | Typefaces | Body and UI text: Fira Sans, a humanist sans, self-hosted, in every app, web and native. Headings of 20 px and up: Barlow Condensed, a narrow grotesque, for structure and identity. It replaced Barlow on 2026-12-13, which was too close to the body face to read as a second one. All candidates were measured against written criteria ([`tokens/typefaces.md`](tokens/typefaces.md)). Fira Sans was preferred, in context, over Noto Sans, which also passed. The system UI face, the first choice for native apps, missed the criteria on macOS. | P8.7, P12.2 |
 | Neutral greys | Tinted with each app's accent hue, so every app looks coherent and slightly distinct. The tint is strong enough to read as a slate, not a grey. | P12.2, P8.13 |
-| Palette | Azure is the default accent. Colours are friendly, not corporate: slate greys, clear tints and a bright sky blue, modelled on the Pico CSS palette (2026-12-13). The contrast floors are unchanged. | P12.2, P13.5, P8.1 |
-| Pages of sections | One grid for a page's tables, each section's action beside its heading, short lists in a side column from 1600 px, and text as a sheet, two side by side from 1600 px. Icons for kinds of records take the accent. No hue for each kind and no counts beside headings (2026-12-13, chosen from Tablekeeper's pages with a full campaign). | P7.16, P13.5 |
+| Palette | Colours are friendly, not corporate: greys tinted with the accent and clear tints, modelled on the Pico CSS palette (2026-12-13). One accent is the default, for apps that haven't chosen their own. The exact hues and ramps are not set here: they are in [`tokens/palette.config.json`](tokens/palette.config.json), which the palette editor edits and the build checks. The contrast floors are unchanged. Since 2026-12-14 a ramp's hue may drift a little with lightness, set ramp by ramp, so its tints and shades stay clean instead of turning muddy. On 2026-12-14 the owner removed the rule that kept accents clear of olive, brown and chartreuse, so an app may take any hue and the build no longer checks for them. | P12.2, P13.5, P8.1 |
+| Complement | Decided on 2026-12-14, because screens in one accent looked monotonous. Each accent has a partner hue chosen by hand: start from the opposite hue and move only as far as the distance from the protected status colours requires. The pairs themselves are in [`tokens/palette.config.json`](tokens/palette.config.json). The accent keeps everything the user can act on. The complement marks what things are: the icon of a kind of record, the app's icon in the header, an empty state's icon, initials and a chart's second series. It is never an action, a state, the selection or a status. **Protected colours:** only the status colours that warn of something unexpected or dangerous, danger and warning, are protected. Neither the accent nor the complement may be taken for one. Every mark of the accent (text, fill, focus ring, selection line) and of the complement (text, fill) keeps a distance of 0.06 or more in OKLab from danger's and warning's text, fill and border, in both themes. The distance counts lightness, chroma and hue together, and is measured on the colours the marks actually show [css-color-4-2026] [szafir-2018]. 0.06 is three times what CSS Color 4 treats as just noticeable. History, all on 2026-12-14: the build first kept the complement's hue 25° from every status hue at one middle step. The owner took info off the list, because an info message matters less than a warning or an error and seldom asks the user to act. Then success and highlight came off, because neither warns of anything. The distance in OKLab replaced the hue rule, because hue alone ignored chroma and the drift of the lighter and darker steps, and the accent is now checked as well. The owner also removed the rule that kept the complement 60° from its accent, so an app may choose a complement near its accent's own hue. Variety from colour raised appreciation without lowering unity in [post-2017]. Not taken: a strict 180° partner, which often lands on a status hue, and one partner shared by every app. | P13.5, P13.2, P7.4, P12.2 |
+| Pages of sections | One grid for a page's tables, each section's action beside its heading, short lists in a side column from 1600 px, and text as a sheet, two side by side from 1600 px. Icons for kinds of records take the accent (the complement since 2026-12-14). No hue for each kind and no counts beside headings (2026-12-13, chosen from Tablekeeper's pages with a full campaign). | P7.16, P13.5 |
 | Visual quality | A thirteenth principle for looks: beauty through order and finish, backed by the [aesthetics research](research/topics/visual-aesthetics.md). Visual appeal is measured with VisAWI-S, with a target mean of 4.5 out of 7. | P13 |
 
 ## P1. Accessible by construction
@@ -271,6 +272,13 @@ Protective friction (P2.6) isn't obstruction: it serves the user's interest, not
 - **P6.8 Should.** Novice aids (onboarding hints, inline explanations) can be dismissed and fade with use. [sweller-2019]
 - **P6.9 Should.** Icon-only controls only for frequent, learned actions in dense expert toolbars, always with an accessible name and a focusable tooltip (P9.1, P9.3). [wiedenbeck-1999] [leung-2011]
 - **P6.10 Should.** If we build radial or marking menus: at most 8 items and 2 levels, for a few frequent canvas commands. [kurtenbach-1993] [kurtenbach-1994]
+- **P6.11 Must.** A control never moves while the user adjusts its value. What the adjustment changes goes where it moves nothing the user is working with:
+  - Results that come and go, such as a check, a count or a list of problems, go after the controls or in room that is always kept for them. Never put them above or before the control.
+  - A readout beside a control keeps its width as its value grows: tabular figures and a minimum width.
+  - A message that goes away while the user is still in the field keeps its room until they leave it. So does a list that gets shorter.
+  - Validation messages appear when the user leaves the field (P10.3). The field may move then, because the user's hands have left it.
+
+  Owner decision 2026-12-14. [cockburn-2007] [scarr-2013-spatial]
 
 *Open:* icon-only versus labels for experts (gap #7); command palettes and shortcut discovery in the browser (gap #9).
 
@@ -469,7 +477,7 @@ Protective friction (P2.6) isn't obstruction: it serves the user's interest, not
   [bargas-avila-2007] [govuk-validation-2026] [wcag22-2023]
 - **P10.3 Should.** Live validation only for rules users can't guess:
   - it runs when the user leaves the field, never on focus or the first keystroke
-  - the error clears on the keystroke that fixes it
+  - the error clears on the keystroke that fixes it, but keeps its room until the user leaves the field (P6.11)
   - trivial fields get no success ticks
 
   [wroblewski-2009] [scott-2024-inline]
@@ -553,7 +561,7 @@ Protective friction (P2.6) isn't obstruction: it serves the user's interest, not
 - **P13.2 Should.** Cut noise, not content. On dense screens, remove low-level visual noise first:
   - stacked borders, or gridlines plus stripes plus fills together
   - decorative icons and ornaments
-  - more than one accent colour in a region
+  - more than one colour for actions in a region. The accent's complement may share the region, on what things are, never on what can be done (P13.5).
 
   Keep the content (P7). More white space is not the goal. [pieters-2010] [miniukovich-2014] [tuch-2009] [vangeert-2020] [coursaris-2012]
 - **P13.3 Should.** Keep the whole system unified, applied through tokens and shared components, with no one-off variants:
@@ -573,8 +581,8 @@ Protective friction (P2.6) isn't obstruction: it serves the user's interest, not
   - Large surfaces stay light and low in chroma. Saturated colour goes on small key elements: the primary action, the selection, focus and status.
   - The page is a light grey with a little of the app's accent hue, and what the user types into or presses is near white, so controls stand out as objects without heavier edges (owner decision 2026-12-13).
   - Combine colours by shared hue with clear lightness steps, not complementary hues over large areas.
-  - Keep accents clear of olive, brown and chartreuse tones.
-  - An icon that stands for a kind of record, beside the record's name, may take the accent, on a small tile in the accent's tint. Every kind takes the same one accent, and the shape tells the kinds apart, never the hue (P8.3, P13.2). Colour was the one lever that raised variety without lowering unity in [post-2017].
+  - Each accent has a complement, a second hue for small marks of content and identity: what a thing is, never what can be done with it, and never a state or a status. It brings variety to screens of one accent without new shapes or faces, which is how [post-2017] raised variety without lowering unity (owner decision 2026-12-14, P7.4).
+  - An icon that stands for a kind of record, beside the record's name, takes the complement, on a small tile in the complement's tint. Every kind takes the same one complement, and the shape tells the kinds apart, never the hue (P8.3, P13.2). Colour was the one lever that raised variety without lowering unity in [post-2017].
 
   [palmer-2010] [schloss-2011] [ou-2018] [valdez-1994] [wilms-2018] [cyr-2010]
 - **P13.6 Should.** Finish the typography:
@@ -626,7 +634,7 @@ Protective friction (P2.6) isn't obstruction: it serves the user's interest, not
   - The main workspace gets the most room.
 
   [birep-2026-ui-smells] [wagemans-2012]
-- **P13.15 Should.** The look fits the domain, not a trend. That rules out the generic template look (violet gradients, rounded cards in a three-column grid) and equally its fashionable opposite (cream paper, an editorial serif, terracotta). An app's identity comes from its accent, the greys tinted with it, its name in the ink header and its icon, on the shared base (P12.2). [birep-2026-ui-smells]
+- **P13.15 Should.** The look fits the domain, not a trend. That rules out the generic template look (violet gradients, rounded cards in a three-column grid) and equally its fashionable opposite (cream paper, an editorial serif, terracotta). An app's identity comes from its accent and the accent's complement, the greys tinted with the accent, its name and icon in the ink header, on the shared base (P12.2). [birep-2026-ui-smells]
 
 *Open:* whether order makes our dense tool screens look good without removing content (gap #21); a VisAWI-S baseline for our existing apps (gap #22). Nearly all the evidence comes from websites and phone prototypes ([visual-aesthetics](research/topics/visual-aesthetics.md)).
 
@@ -651,7 +659,7 @@ These rules imply the first tokens and components. The tokens are built: see [`t
 |---|---|---|
 | Tokens: targets (built) | `--ds-target-min` (24 px hit area), `--ds-target-touch` (44 px), `--ds-target-gap` (4 px, 8 px on touch), `--ds-control-height` per density | P5.1, P5.2, P5.5 |
 | Tokens: type (built) | `--ds-text-size-prose` (16 px), `--ds-text-measure-prose` (66ch), `--ds-text-line-prose` (24 px, 1.5 times the size), a whole-pixel line height for every text size, sizes in `rem`, `--ds-text-size-caption` larger in dark; Fira Sans for body and UI text, Barlow for headings of 20 px and up | P1.6, P8.4–P8.7 |
-| Tokens: colour (built) | OKLCH ramps with accent-tinted neutrals; `--ds-color-*` roles for a light and a dark theme; text and UI pairs checked against WCAG 2 in the build; status solids that differ in lightness | P8.1–P8.4, P8.13 |
+| Tokens: colour (built) | OKLCH ramps whose hue drifts with lightness, with accent-tinted neutrals and a complement for each accent; `--ds-color-*` roles for a light and a dark theme; text and UI pairs checked against WCAG 2 in the build; status solids that differ in lightness; a complement kept clear of the status hues | P8.1–P8.4, P8.13, P13.5 |
 | Tokens: space and density (built) | `--ds-gap-related`, `--ds-gap-group` (at least twice as large) and `--ds-gap-section`; compact and comfortable sets, each app picking one, with the same text sizes | P7.1, P7.12 |
 | Tokens: layout (built) | Breakpoints 600, 840, 1200 and 1600 px (in `tokens.json`; written in `em` in queries); `--ds-layout-margin` (16 px, 24 px from medium), `--ds-layout-spacer` (24 px), `--ds-pane-width-fixed` (360 px, 412 px from large) | P7.13, P7.14 |
 | Tokens: motion (built) | `--ds-motion-duration-*` (100–300 ms), `--ds-motion-easing-*`, `--ds-motion-delay-indicator`; `settle` with a small spring for a control's own state change; a reduced-motion mode | P4.3, P4.8, P4.10, P1.7 |

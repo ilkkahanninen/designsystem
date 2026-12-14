@@ -23,6 +23,14 @@ export function inSrgbGamut(L, C, H) {
   return oklchToLinearSrgb(L, C, H).every((v) => v >= -EPS && v <= 1 + EPS);
 }
 
+/** Distance between two OKLCH colours in OKLab (ΔEOK, as CSS Color 4 defines it): lightness, chroma and hue
+    together. CSS Color 4's gamut mapping treats 0.02 as just noticeable. */
+export function deltaEOK([L1, C1, H1], [L2, C2, H2]) {
+  const da = C1 * Math.cos(H1 * toRad) - C2 * Math.cos(H2 * toRad);
+  const db = C1 * Math.sin(H1 * toRad) - C2 * Math.sin(H2 * toRad);
+  return Math.hypot(L1 - L2, da, db);
+}
+
 /** Largest chroma at this lightness and hue that still fits in sRGB. */
 export function maxChroma(L, H) {
   let lo = 0, hi = 0.5;

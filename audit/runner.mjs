@@ -16,6 +16,7 @@
 //       { name: "setup", path: "/setup", enforced: true },
 //       { name: "menu", path: "/", full: false, setup: async (page) => { await page.click("#more"); } },
 //       { name: "home-dark", path: "/", scheme: "dark", widths: [500, 1300] },
+//       { name: "themes", path: "/themes", views: ".theme" },  // parts that each count as a view of their own
 //     ],
 //   });
 //   process.exit(result.failed ? 1 : 0);
@@ -259,7 +260,7 @@ export async function runScreens({ base, out, screens, widths = [500, 900, 1300,
           const result = await page.eval(`(async () => {
             const url = URL.createObjectURL(new Blob([${JSON.stringify(source)}], { type: "text/javascript" }));
             const { audit, report } = await import(url);
-            const result = audit({ allow: ${JSON.stringify([...allow, ...(screen.allow ?? [])])} });
+            const result = audit({ allow: ${JSON.stringify([...allow, ...(screen.allow ?? [])])}, views: ${JSON.stringify(screen.views ?? "")} });
             return { findings: result.findings.map((f) => ({ check: f.check, id: f.id, rule: f.rule, element: f.element, message: f.message })), allowed: result.allowed.length, text: report(result) };
           })()`);
           Object.assign(run, result);

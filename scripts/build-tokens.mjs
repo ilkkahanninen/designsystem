@@ -6,6 +6,7 @@
 //         - each mode overrides only tokens that exist; themes, densities and accents define the same tokens
 //         - WCAG 2 contrast of the pairs in tokens/contrast.json, in every theme with every accent (P8.1, P8.2)
 //         - status solids differ in lightness (P8.3)
+//         - each accent's and complement's marks keep ΔE 0.06 in OKLab from danger's and warning's (P7.4)
 //         - rules the principles put into numbers (P1.7, P4.3, P4.8, P5.1, P5.2, P7.1, P7.12, P7.13, P8.4, P8.5, P8.6, P8.7, P13.4)
 //         - every @media width query (modes, docs, component CSS) uses a breakpoint, in em (P7.13)
 //         - every token cites a principle or a research id, and every cited id exists
@@ -18,6 +19,7 @@ import { readFile, writeFile, mkdir, readdir, rm } from "node:fs/promises";
 import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { oklchToRgb8, rgb8ToHex, contrast, over, rgb8ToOklabL } from "./lib/color.mjs";
+import { distanceProblems, STATUS_RAMPS, MIN_DISTANCE } from "./lib/palette-checks.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TOKENS = join(ROOT, "tokens");
@@ -359,6 +361,29 @@ for (const theme of ["light", "dark"]) {
   }
 }
 
+// ---------------------------------------------------------------- distance from danger and warning (P7.4)
+
+// The rules live in scripts/lib/palette-checks.mjs, which the palette editor shares. Here they run on the
+// shipped tokens: the ramps are read back from each accent's token set.
+function shippedPalette() {
+  const ramp = (set, name) => Object.fromEntries([...set.keys()].filter((n) => n.startsWith(`palette.${name}.`))
+    .map((n) => [n.slice(`palette.${name}.`.length), { components: resolve(set, n).value.components }]));
+  const accents = Object.fromEntries(accentNames.map((a) => {
+    const set = baseWith(a);
+    return [a, { accent: ramp(set, "accent"), complement: ramp(set, "complement") }];
+  }));
+  const set = baseWith(DEFAULT_ACCENT);
+  return { accents, status: Object.fromEntries(STATUS_RAMPS.map((s) => [s, ramp(set, s)])) };
+}
+let distanceChecks = { pairs: 0, nearest: null };
+try {
+  const themes = { light: await readJson("theme/light.tokens.json"), dark: await readJson("theme/dark.tokens.json") };
+  distanceChecks = distanceProblems(shippedPalette(), themes);
+  for (const p of distanceChecks.problems) fail(p.message);
+} catch (e) {
+  fail(`distance check: ${e.message}`);
+}
+
 // ---------------------------------------------------------------- rules in numbers
 
 function val(set, name) {
@@ -539,6 +564,11 @@ console.log(`Tokens: ${fullBase.size} in the base set, ${Object.keys(files).leng
 console.log(`Contrast: ${totalPairs} pairs checked (${contrastReport.length} per accent). Tightest pair per theme and minimum, over all accents:`);
 for (const [k, r] of [...byRule].sort()) {
   console.log(`  ${k.padEnd(18)} ${r.worst.toFixed(2).padStart(6)}:1  ${r.fg} on ${r.bg} (${r.accent})`);
+}
+{
+  const n = distanceChecks.nearest;
+  console.log(`Distances: ${distanceChecks.pairs} pairs of an accent or complement against danger or warning, each needing ΔE ${MIN_DISTANCE} in OKLab.` +
+    (n ? ` The nearest is ${n.d.toFixed(3)}: ${n.words}.` : ""));
 }
 console.log(`Rules in numbers: ${RULES.length} checked. Width queries: ${widthQueries} in docs and component CSS, all on breakpoints. Traceability: ${traced} tokens cite a principle or source.`);
 

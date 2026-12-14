@@ -3,7 +3,8 @@
    <body class="ds-shell">
      <a class="ds-skip-link" href="#main">Skip to content</a>
      <header class="ds-shell__header">
-       <a class="ds-shell__title" href="/">Tracker</a>
+       <a class="ds-shell__title" href="/">
+         <svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="/dist/icons.svg#waveform"/></svg>Tracker</a>
        <div class="ds-shell__actions">…</div>
      </header>
      <nav class="ds-nav" aria-label="Main">
@@ -87,6 +88,7 @@
   .ds-shell__title {
     display: inline-flex;
     align-items: center;
+    gap: var(--ds-gap-related);
     min-block-size: var(--ds-target-min); /* a link on its own, so a full target (P5.1) */
     margin-inline-end: auto;
     color: inherit;
@@ -96,6 +98,11 @@
     line-height: var(--ds-text-line-heading-2);
     font-weight: var(--ds-text-weight-heading);
     text-decoration: none;
+  }
+  /* The app's icon before its name: the one mark of colour in the ink band, in the complement, since it says
+     which app this is, not what can be done (owner decision 2026-12-14; P12.2, P13.5). */
+  .ds-shell__title > .ds-icon {
+    color: var(--ds-color-complement-fg);
   }
   .ds-shell__actions {
     display: flex;

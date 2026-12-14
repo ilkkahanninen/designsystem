@@ -157,20 +157,22 @@
     block-size: var(--ds-icon-size-lg);
   }
 
-  /* An icon that stands for a kind of record, beside the record's name: on a small tile in the app's accent,
-     one hue for every kind. The shape tells the kinds apart, not the colour (P13.5, P8.3). The tile is painted
-     round the icon's own box and takes no room, so a row keeps its height (P13.1): it is not a shadow (P13.11).
-     In a muted row it is muted too. */
-  .ds-icon--accent {
-    --_tile: var(--ds-color-accent-subtle);
+  /* An icon that stands for a kind of record, beside the record's name: on a small tile in the app's
+     complement, one hue for every kind. The complement marks what a thing is, and the accent what can be done
+     with it, so a kind icon is never taken for a control (owner decision 2026-12-14; P7.4). The shape tells the
+     kinds apart, not the colour (P13.5, P8.3). The tile is painted round the icon's own box and takes no room,
+     so a row keeps its height (P13.1): it is not a shadow (P13.11). In a muted row it is muted too.
+     ds-icon--accent is its old name, kept so the apps that use it keep working. */
+  :is(.ds-icon--kind, .ds-icon--accent) {
+    --_tile: var(--ds-color-complement-subtle);
     /* the tile starts at the text's edge, and the name after it stays clear of it */
     margin-inline: var(--ds-space-4) var(--ds-space-8);
     border-radius: var(--ds-radius-sm); /* with the tile's 4 px round it, an 8 px corner on 24 px */
     background-color: var(--_tile);
     box-shadow: 0 0 0 var(--ds-space-4) var(--_tile);
-    color: var(--ds-color-accent-fg);
+    color: var(--ds-color-complement-fg);
   }
-  .ds-table__row--muted .ds-icon--accent {
+  .ds-table__row--muted :is(.ds-icon--kind, .ds-icon--accent) {
     --_tile: var(--ds-color-bg-sunken);
     color: inherit;
   }
@@ -439,6 +441,9 @@
     color: var(--ds-color-danger-fg);
     font-weight: var(--ds-font-weight-medium);
   }
+  /* Fixed while the user is still in the field: gone from sight, but its room stays until they leave,
+     so the control doesn't move under their hands (P6.11). */
+  .ds-field__error[data-ds-cleared] { visibility: hidden; }
   /* centred on the first line, on a whole pixel */
   .ds-field__error > .ds-icon { margin-block-start: calc((var(--ds-text-line-ui) - var(--ds-icon-size)) / 2); }
 
@@ -1226,7 +1231,8 @@
    <body class="ds-shell">
      <a class="ds-skip-link" href="#main">Skip to content</a>
      <header class="ds-shell__header">
-       <a class="ds-shell__title" href="/">Tracker</a>
+       <a class="ds-shell__title" href="/">
+         <svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="/dist/icons.svg#waveform"/></svg>Tracker</a>
        <div class="ds-shell__actions">…</div>
      </header>
      <nav class="ds-nav" aria-label="Main">
@@ -1310,6 +1316,7 @@
   .ds-shell__title {
     display: inline-flex;
     align-items: center;
+    gap: var(--ds-gap-related);
     min-block-size: var(--ds-target-min); /* a link on its own, so a full target (P5.1) */
     margin-inline-end: auto;
     color: inherit;
@@ -1319,6 +1326,11 @@
     line-height: var(--ds-text-line-heading-2);
     font-weight: var(--ds-text-weight-heading);
     text-decoration: none;
+  }
+  /* The app's icon before its name: the one mark of colour in the ink band, in the complement, since it says
+     which app this is, not what can be done (owner decision 2026-12-14; P12.2, P13.5). */
+  .ds-shell__title > .ds-icon {
+    color: var(--ds-color-complement-fg);
   }
   .ds-shell__actions {
     display: flex;
@@ -2011,6 +2023,10 @@
     min-block-size: 12rem;
     color: var(--ds-color-fg-muted);
     text-align: center;
+  }
+  /* A stand-alone icon above the words takes the complement: it says what would be here (P13.5). */
+  .ds-empty > .ds-icon {
+    color: var(--ds-color-complement-fg);
   }
 
   /* One pane at a time below the expanded width. data-ds-view says which: "list" or "detail". */

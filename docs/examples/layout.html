@@ -27,7 +27,7 @@
 <script>document.body.classList.toggle("ds-shell--tool", window.demoSettings.shell === "tool");</script>
 <a class="ds-skip-link" href="#main">Skip to content</a>
 <header class="ds-shell__header">
-  <a class="ds-shell__title" href="layout.html">Tracker</a>
+  <a class="ds-shell__title" href="layout.html"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="../../dist/icons.svg#waveform"/></svg>Tracker</a>
   <div class="ds-shell__actions">
     <a class="ds-button" href="../index.html">Reference</a>
   </div>
@@ -100,7 +100,7 @@ function songs() {
             <textarea class="ds-input" id="song-notes" name="notes" rows="6"></textarea></div>
           <div class="ds-form__actions"><button type="submit" class="ds-button ds-button--primary">Save song</button></div>
         </form>
-      </div>` : `<div class="ds-pane__body"><div class="ds-empty"><p>No song selected</p></div></div>`;
+      </div>` : `<div class="ds-pane__body"><div class="ds-empty"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="../../dist/icons.svg#playlist"/></svg><p>No song selected</p></div></div>`;
   main.innerHTML = `
     <div class="ds-panes ds-list-detail${flush}" data-ds-view="${song ? "detail" : "list"}">
       <section class="ds-pane ds-list-detail__list" id="songs" aria-labelledby="songs-title" data-ds-key="demo-songs">

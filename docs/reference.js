@@ -145,6 +145,7 @@ const ROLES = [
   "bg-canvas", "bg-surface", "bg-raised", "bg-sunken", "bg-input",
   "fg-default", "fg-muted", "fg-disabled", "border-control", "border-button", "border-divider",
   "accent-fg", "accent-solid", "accent-on-solid", "accent-subtle", "focus-ring",
+  "complement-fg", "complement-solid", "complement-on-solid", "complement-subtle",
   "selected-bg", "selected-indicator", "highlight-bg",
   "danger-fg", "danger-bg", "danger-border", "danger-solid",
   "warning-fg", "warning-bg", "warning-border", "warning-solid",
@@ -193,7 +194,7 @@ function renderTokens() {
   const ramp = (name, steps) => `<div class="ref-ramp"><span class="ref-ramp__label">${name}</span>` +
     steps.map((step) => `<span title="${name} ${step}: ${tokenValue(`--ds-palette-${name}-${step}`)}" style="background:var(--ds-palette-${name}-${step})"></span>`).join("") + `</div>`;
   document.getElementById("palette").innerHTML = ramp("neutral", NEUTRAL_STEPS) +
-    ["accent", "danger", "warning", "success", "info", "highlight"].map((name) => ramp(name, COLOUR_STEPS)).join("");
+    ["accent", "complement", "danger", "warning", "success", "info", "highlight"].map((name) => ramp(name, COLOUR_STEPS)).join("");
   renderLayout();
 }
 function renderLayout() {

@@ -1,0 +1,181 @@
+/* The palette editor's own layout. Everything else is the design system's components, unchanged.
+   Colours here are the palette being edited: a swatch takes its colour from --swatch, and the ink on it
+   from --swatch-ink, both set by editor.js in a style attribute, as a slider takes --range-scale. The
+   editor's own frame keeps the shipped palette, so an edit can't make the editor itself hard to read. */
+
+/* A row of buttons in the preview gallery. */
+.pe-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-gap-related);
+}
+
+/* A ramp drawn as a strip of its steps, lightest first. It is a drawing, so it takes radius.box, and its
+   edge shows where a near-white step ends against the page (P13.4, P8.1). */
+.pe-strip {
+  display: grid;
+  inline-size: 100%;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+  border-radius: var(--ds-radius-box);
+}
+.pe-swatch {
+  display: grid;
+  align-content: end;
+  min-block-size: calc(2 * var(--ds-control-height));
+  padding: var(--ds-space-4);
+  background: var(--swatch);
+  color: var(--swatch-ink);
+  font-size: var(--ds-text-size-caption);
+  line-height: var(--ds-text-line-caption);
+  font-variant-numeric: tabular-nums;
+}
+/* The same ramp, small, beside an accent's name in the list. */
+.pe-strip--mini {
+  min-inline-size: 0;
+  border-radius: var(--ds-radius-sm);
+}
+.pe-strip--mini .pe-swatch {
+  min-block-size: var(--ds-space-8);
+  padding: 0;
+}
+
+/* A swatch in a table cell, as tall as the text. */
+.pe-chip {
+  display: block;
+  inline-size: calc(2 * var(--ds-space-16));
+  block-size: var(--ds-text-line-ui);
+  border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+  border-radius: var(--ds-radius-sm);
+  background: var(--swatch);
+}
+
+/* A failed check, with the colours it is about before its words: two chips side by side, or text on its
+   background. Every line keeps the same width for them, so the words start at one edge. */
+.pe-problem {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--ds-gap-related);
+  align-items: start;
+}
+.pe-clash {
+  display: flex;
+  gap: var(--ds-space-4);
+  inline-size: calc(4 * var(--ds-space-16) + var(--ds-space-4));
+}
+.pe-clash--text {
+  box-sizing: border-box;
+  justify-content: center;
+  align-items: center;
+  block-size: var(--ds-text-line-ui);
+  border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+  border-radius: var(--ds-radius-sm);
+  background: var(--swatch);
+  color: var(--swatch-ink);
+  font-size: var(--ds-text-size-caption);
+  line-height: var(--ds-text-line-caption);
+  font-weight: var(--ds-font-weight-medium);
+}
+
+/* The parts of a ramp's detail: fields, then the strip, then the steps. */
+.pe-stack {
+  display: grid;
+  gap: var(--ds-gap-group);
+}
+/* Fields take one column, then two from the medium width of the pane they're in, so the column count
+   changes at the system's breakpoints and not wherever the margins happen to leave room (P7.13). Two
+   columns pair the sliders: hue with peak, the light end's turn with the dark end's. */
+.pe-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-gap-group);
+  align-items: start;
+}
+@container (min-width: 37.5em) {
+  .pe-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* The preview's four settings go on one line from the expanded width. */
+@container (min-width: 52.5em) {
+  .pe-fields--settings {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The preview: its settings, then the frames, which take the rest of the pane. One frame, or light and
+   dark side by side when the pane has the room. Stacked, each keeps a useful height and the pane scrolls. */
+.pe-preview {
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: stretch;
+}
+.pe-frames {
+  display: grid;
+  gap: var(--ds-gap-related);
+  grid-auto-rows: minmax(32rem, 1fr);
+}
+@container (min-width: 52.5em) {
+  .pe-frames--pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pe-frame {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--ds-space-4);
+  min-block-size: 0;
+}
+.pe-frame > iframe {
+  inline-size: 100%;
+  block-size: 100%;
+  border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+  background: var(--ds-color-bg-canvas);
+}
+
+/* The list-detail in the preview gallery sits on a page, so it has a height of its own. */
+.pe-preview-panes {
+  min-block-size: 20rem;
+}
+
+/* The quick preview, a page of its own in a frame beside the ramp being edited: both themes, one above the
+   other, each on its own canvas. */
+.pe-quick__theme {
+  background: var(--ds-color-bg-canvas);
+  color: var(--ds-color-fg-default);
+  color-scheme: light;
+}
+.pe-quick__theme[data-theme="dark"] {
+  color-scheme: dark;
+}
+.pe-quick__body {
+  display: grid;
+  gap: var(--ds-gap-group);
+  justify-items: start;
+  padding: var(--ds-layout-margin);
+}
+.pe-quick__body > :is(.ds-table-scroll, .ds-progress) {
+  justify-self: stretch;
+}
+
+/* The quick preview is a third pane of the palette view, beside the ramp being edited, where three panes fit.
+   Narrower, it is left out with its splitter and its toggle, and the Preview view is the place to look. */
+.pe-quick-pane {
+  flex: 0 1 var(--_pane-size, 20rem);
+}
+@media not (min-width: 75em) {
+  .pe-quick-pane,
+  .pe-quick-splitter,
+  .pe-quick-toggle {
+    display: none;
+  }
+}
+
+/* The quick preview's frame is as tall as the page in it: the pane scrolls, not the frame. */
+.pe-quick-frame {
+  display: block;
+  inline-size: 100%;
+  border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+}

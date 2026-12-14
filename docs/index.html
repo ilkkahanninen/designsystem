@@ -19,7 +19,7 @@
     <span class="ref-switch"><span id="l-theme">Theme</span><span class="ref-switch__options" role="group" aria-labelledby="l-theme" data-switch="theme"><button type="button" class="ds-button" data-v="light">Light</button><button type="button" class="ds-button" data-v="dark">Dark</button></span></span>
     <span class="ref-switch"><span id="l-density">Density</span><span class="ref-switch__options" role="group" aria-labelledby="l-density" data-switch="density"><button type="button" class="ds-button" data-v="comfortable">Comfortable</button><button type="button" class="ds-button" data-v="compact">Compact</button></span></span>
     <span class="ref-switch"><label for="accent">Accent</label>
-      <span class="ds-select ds-select--auto"><select id="accent"><option value="azure">Azure</option><option value="blue">Blue</option><option value="indigo">Indigo</option><option value="violet">Violet</option><option value="pink">Pink</option><option value="orange">Orange</option><option value="teal">Teal</option><option value="green">Green</option></select><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#selector"/></svg></span></span>
+      <span class="ds-select ds-select--auto"><select id="accent"><option value="azure">Azure</option><option value="indigo">Indigo</option><option value="violet">Violet</option><option value="pink">Pink</option><option value="teal">Teal</option><option value="green">Green</option><option value="cream">Cream</option><option value="grey">Grey</option></select><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#selector"/></svg></span></span>
     <label class="ds-choice"><input type="checkbox" id="reduced"><span>Reduce motion</span></label>
   </div>
 </header>
@@ -103,7 +103,7 @@
 &lt;head&gt;
   &lt;link rel="stylesheet" href="fonts/fonts.css"&gt;            &lt;!-- Fira Sans and Barlow Condensed --&gt;
   &lt;link rel="stylesheet" href="dist/tokens.css"&gt;
-  &lt;link rel="stylesheet" href="dist/accents/orange.css"&gt;    &lt;!-- the app's accent --&gt;</code></pre>
+  &lt;link rel="stylesheet" href="dist/accents/green.css"&gt;     &lt;!-- the app's accent --&gt;</code></pre>
 <p>Copy <code>dist/</code> and <code>fonts/</code> into the app for now. A package can come later.</p>
 <p>Each app chooses its options with attributes on <code>&lt;html&gt;</code>:</p>
 <div class="ds-table-scroll" tabindex="0" role="group" aria-label="Attribute, Values, Default, Who sets it"><table class="ds-table ds-table--wrap ds-table--flush">
@@ -133,7 +133,7 @@
 <div class="ds-table-scroll" tabindex="0" role="group" aria-label="Layer, Groups, Use in components?"><table class="ds-table ds-table--wrap ds-table--flush">
 <thead><tr><th scope="col">Layer</th><th scope="col">Groups</th><th scope="col">Use in components?</th></tr></thead>
 <tbody>
-<tr><td>Raw palette</td><td><code>palette.accent</code>, <code>palette.neutral</code>, <code>palette.danger</code>, <code>.warning</code>, <code>.success</code>, <code>.info</code>, <code>.highlight</code></td><td><strong>No.</strong> These are fixed-lightness OKLCH steps. Themes map them to roles.</td></tr>
+<tr><td>Raw palette</td><td><code>palette.accent</code>, <code>palette.complement</code>, <code>palette.neutral</code>, <code>palette.danger</code>, <code>.warning</code>, <code>.success</code>, <code>.info</code>, <code>.highlight</code></td><td><strong>No.</strong> These are fixed-lightness OKLCH steps. Themes map them to roles.</td></tr>
 <tr><td>Scales</td><td><code>font.size</code>, <code>font.weight</code>, <code>space</code>, <code>duration</code>, <code>easing</code>, <code>radius</code>, <code>border.width</code></td><td>Rarely. Prefer the role tokens below.</td></tr>
 <tr><td>Breakpoints</td><td><code>breakpoint.medium</code>, <code>.expanded</code>, <code>.large</code>, <code>.extra-large</code> (600, 840, 1200, 1600 px)</td><td><strong>Only in <code>dist/tokens.json</code>.</strong> CSS can’t use custom properties in media queries, so these aren’t emitted as CSS. Write them in <code>em</code> (see the rules below).</td></tr>
 <tr><td>Roles</td><td><code>color.*</code>, <code>text.*</code>, <code>gap.*</code>, <code>pad.*</code>, <code>control.*</code>, <code>target.*</code>, <code>layout.*</code>, <code>pane.*</code>, <code>motion.*</code>, <code>shadow.*</code>, <code>focus.ring.*</code>, <code>radius.control</code>, <code>radius.panel</code></td><td><strong>Yes.</strong> These change with theme, density, pointer, window width and accent.</td></tr>
@@ -146,7 +146,8 @@
 <tr><td>Interaction</td><td><code>color.state.hover</code>, <code>.active</code></td><td>Translucent layers that work on any background. Text stays at 7:1 or above, or 4.5:1 or above for muted text, on top of them.</td></tr>
 <tr><td>Text</td><td><code>color.fg.default</code>, <code>.muted</code>, <code>.disabled</code></td><td>Default is 7:1 or more and muted 4.5:1 or more, on every background (<a href="../principles.md#p8-easy-to-read">P8.1</a>, P8.2). Disabled text has no contrast requirement.</td></tr>
 <tr><td>Boundaries</td><td><code>color.border.control</code>, <code>.button</code>, <code>.divider</code></td><td><code>border.control</code> outlines text boxes, selects, checkboxes and radios, where the outline identifies the control: 3:1 or more. <code>border.button</code> is the quiet edge of a labelled button, one step stronger than a divider, with no minimum (P8.1). Dividers are decorative.</td></tr>
-<tr><td>Accent</td><td><code>color.accent.fg</code>, <code>.solid</code>, <code>.solid-hover</code>, <code>.solid-active</code>, <code>.on-solid</code>, <code>.subtle</code></td><td><code>on-solid</code> is 4.5:1 or more in every state. <code>solid</code> is 3:1 or more against the page.</td></tr>
+<tr><td>Accent</td><td><code>color.accent.fg</code>, <code>.solid</code>, <code>.solid-hover</code>, <code>.solid-active</code>, <code>.on-solid</code>, <code>.subtle</code></td><td><code>on-solid</code> is 4.5:1 or more in every state. <code>solid</code> is 3:1 or more against the page. Its text, fill, focus ring and selection line keep a distance of 0.06 in OKLab from danger’s and warning’s text, fill and border.</td></tr>
+<tr><td>Complement</td><td><code>color.complement.fg</code>, <code>.solid</code>, <code>.on-solid</code>, <code>.subtle</code></td><td><code>fg</code> is 4.5:1 or more on every page background and on <code>subtle</code>. <code>solid</code> is 3:1 or more against the page, and <code>on-solid</code> 4.5:1 or more on it. Its text and fill keep a distance of 0.06 in OKLab from danger’s and warning’s text, fill and border. It has no hover or pressed step, because nothing in it can be pressed.</td></tr>
 <tr><td>Focus</td><td><code>color.focus.ring</code></td><td>3:1 or more against every background.</td></tr>
 <tr><td>Selection</td><td><code>color.selected.bg</code>, <code>.indicator</code></td><td>The indicator is 3:1 or more. Always use both (<a href="../principles.md#p7-structure-before-space">P7.4</a>, P8.3).</td></tr>
 <tr><td>Change</td><td><code>color.highlight.bg</code></td><td>Fades out over <code>--ds-motion-duration-highlight</code> (P4.5).</td></tr>
@@ -214,7 +215,8 @@
 <li><strong>Icons:</strong> size them with <code>--ds-icon-size</code> (or <code>--ds-icon-size-lg</code> when an icon stands alone) and leave the stroke to <code>--ds-icon-stroke</code>. See <a href="#icons"><code>icons/README.md</code></a>.</li>
 <li><strong>Corners:</strong> a control of one line uses <code>--ds-radius-control</code> and is a pill. A control or popup of several lines uses <code>--ds-radius-box</code>, half a control’s height. Dialogs and messages use <code>--ds-radius-panel</code>. Interactive controls are never square. Never use a raw step such as <code>--ds-radius-lg</code> (P13.4). A drawing of the app’s own, such as a track with a scale under it, is no control of one line however low it is: it takes <code>--ds-radius-box</code>, because a pill’s end cuts a label set at its start.</li>
 <li><strong>Surfaces:</strong> the page (<code>bg.canvas</code>) is a light grey tinted with the accent. What the user types into takes <code>bg.input</code> and what they press takes <code>bg.raised</code>, both near white, so controls stand out from the page. Bands such as the navigation take <code>bg.surface</code> (P13.5).</li>
-<li><strong>Colour as a spotlight:</strong> large surfaces use the neutral <code>bg.*</code> roles. Accent and status solids go only on small key elements: the primary action, the selection, focus and status (P13.5).</li>
+<li><strong>Colour as a spotlight:</strong> large surfaces use the neutral <code>bg.*</code> roles. Accent, complement and status colours go only on small key elements (P13.5).</li>
+<li><strong>Accent or complement:</strong> the accent marks what the user can act on: the primary action, links, focus, the selection and a control that is on. The complement marks what a thing is: the icon of a kind of record on its tile, the app’s icon in the header, an empty state’s icon, a person’s initials, a chart’s second series. Never put the complement on a control, a state or the selection, and never use it for a status (P7.4, owner decision 2026-12-14). The complement may share a region with the accent, as kind icons beside a primary button do, but never a job (P13.2).</li>
 <li><strong>Numbers:</strong> use <code>font-variant-numeric: tabular-nums</code> wherever numbers sit in columns or update in place: tables, totals, timers, counters. Fira Sans figures are proportional by default.</li>
 <li><strong>Line heights:</strong> every text size has a line height of its own, <code>--ds-text-line-&lt;role&gt;</code>, and the two are always set together: <code>font-size: var(--ds-text-size-ui); line-height: var(--ds-text-line-ui)</code>. Each is a whole number of pixels on the 4 px grid (20 px for 14 px UI text, 16 px for captions, 24 px for prose), so every box and rule lands on a whole pixel (P13.1). The build checks this. Don’t write a ratio such as <code>1.35</code>: it puts everything below it at a fraction of a pixel.</li>
 <li><strong>Prose:</strong> use <code>font-size: var(--ds-text-size-prose); line-height: var(--ds-text-line-prose); max-inline-size: var(--ds-text-measure-prose)</code>.</li>
@@ -244,7 +246,7 @@
 <thead><tr><th scope="col">Path</th><th scope="col">What it is</th></tr></thead>
 <tbody>
 <tr><td><code>palette.config.json</code></td><td>Hues, peak chroma and lightness steps for every ramp. Input to <code>scripts/gen-palette.mjs</code>.</td></tr>
-<tr><td><code>color/accent-*.tokens.json</code>, <code>color/status.tokens.json</code></td><td>Generated ramps: one file per accent, each with neutrals tinted by that accent (owner decision 2026-12-12). Azure is the default and is built into <code>dist/tokens.css</code>. Don’t edit by hand.</td></tr>
+<tr><td><code>color/accent-*.tokens.json</code>, <code>color/status.tokens.json</code></td><td>Generated ramps: one file per accent, each with its complement and with neutrals tinted by that accent (owner decisions 2026-12-12 and 2026-12-14). Azure is the default and is built into <code>dist/tokens.css</code>. Don’t edit by hand.</td></tr>
 <tr><td><code>base/*.tokens.json</code></td><td>Type, spacing, sizes, layout and motion: shared by every app and mode.</td></tr>
 <tr><td><code>theme/light.tokens.json</code>, <code>theme/dark.tokens.json</code></td><td>Colour roles, shadows and the smallest text size per theme. Both files must define the same tokens.</td></tr>
 <tr><td><code>density/comfortable.tokens.json</code>, <code>density/compact.tokens.json</code></td><td>Control height, gaps and padding. Text sizes are the same in both, and the build checks it (P7.12). Both files must define the same tokens.</td></tr>
@@ -252,14 +254,34 @@
 <tr><td><code>typefaces.md</code></td><td>The typeface criteria, how they are measured, and the results for every candidate.</td></tr>
 <tr><td><code>icons.md</code></td><td>The icon set criteria, how they are measured, the results for every candidate, and the icon tokens.</td></tr>
 <tr><td><code>contrast.json</code></td><td>The colour pairs and lightness groups the build checks.</td></tr>
+<tr><td><code>../scripts/lib/palette.mjs</code></td><td>The ramps computed from <code>palette.config.json</code>, and the checks of its shape. Used by <code>gen-palette.mjs</code> and the palette editor.</td></tr>
+<tr><td><code>../scripts/lib/palette-checks.mjs</code></td><td>The hue rules, used by <code>build-tokens.mjs</code>, and the contrast checks as the palette editor runs them while you edit.</td></tr>
+<tr><td><code>../scripts/palette-editor.mjs</code>, <code>../palette-editor/</code></td><td>The palette editor: its server, its page, its quick preview and the gallery of components it previews.</td></tr>
 </tbody></table></div>
 <h3 id="tokens-changing-tokens">Changing tokens</h3>
-<pre class="ref-code" data-language="sh" tabindex="0"><code>node scripts/gen-palette.mjs        # after editing palette.config.json
+<pre class="ref-code" data-language="sh" tabindex="0"><code>node scripts/palette-editor.mjs     # the palette editor, at http://127.0.0.1:4174/palette-editor/
+node scripts/gen-palette.mjs        # after editing palette.config.json by hand
 node scripts/build-tokens.mjs       # check everything, then write dist/
 node scripts/build-tokens.mjs --check</code></pre>
 <ul>
+<li><strong>The palette editor</strong> edits <code>palette.config.json</code>. It needs Node 22 or later and no packages.
+<ul>
+<li><strong>Ramps:</strong> each accent’s hue, peak chroma and drift, with its complement and its neutrals. A status ramp’s hue, peak and drift. Under “Every ramp”: the lightness steps, the chroma curve, the neutrals’ tint and the gamut headroom.</li>
+<li><strong>Steps:</strong> a step’s chroma or hue can be set by hand in its ramp’s table of steps. A step’s lightness can’t, so the same step keeps the same contrast in every hue.</li>
+<li><strong>Checks:</strong> the editor runs the build’s contrast, lightness and hue checks on every edit, in both themes and for every accent. What fails is listed under Checks, after the ramp’s controls, so the list never pushes a slider while you drag it (P6.11). The status line says when the count changes. They are the same rules as the build’s: <code>scripts/test-palette-checks.mjs</code> checks that both find the same failures.</li>
+<li><strong>Saving</strong> writes the file, then runs <code>gen-palette</code>, <code>build-tokens</code> and <code>build-docs</code>. The file is always saved. <code>dist/</code> is rebuilt only when every check passes. If something else changed the file after the editor read it, the editor asks before replacing it.</li>
+<li><strong>Quick preview:</strong> a pane beside the ramp being edited shows every colour role together, light above dark, and follows each edit. It needs a window of 1200 px or more, where three panes fit, and it can be put away.</li>
+<li><strong>Preview:</strong> for the final proofing, the components, the example screens and both themes, in the palette being edited, without a rebuild.</li>
+<li><strong>Unsaved changes</strong> are kept on the device and offered back on the next visit. Every change can be undone.</li>
+<li>Opened without its server, as by <code>scripts/test-components.mjs</code>, the editor only reads.</li>
+</ul></li>
+</ul>
+<ul>
 <li><strong>Commit <code>dist/</code> with its source.</strong> Apps use the built files.</li>
-<li><strong>Add an accent:</strong> add it to <code>accents</code> in <code>palette.config.json</code> and rerun both scripts. The build checks it in both themes. A warm accent can give its neutrals their own hue and a weaker tint with <code>neutral: { hue, strength }</code>, so the greys don’t turn brown (P13.5).</li>
+<li><strong>Add an accent:</strong> in the palette editor, or add it to <code>accents</code> in <code>palette.config.json</code> and rerun both scripts. The build checks it in both themes, including its distance from danger and warning, so an accent can’t be taken for a warning. The counts of pairs under “What the build checks” are written by hand: update them when the number of accents changes. A warm accent can give its neutrals their own hue and a weaker tint with <code>neutral: { hue, strength }</code>, so the greys don’t turn brown (P13.5).</li>
+<li><strong>Give it a complement:</strong> every accent needs <code>complement: { hue, peak, drift }</code>. Start from the opposite hue (the accent’s plus 180°) and move it until its text and fill are far enough from danger’s and warning’s: 0.06 or more in OKLab, which counts lightness, chroma and hue together. A muted colour needs more hue between it and a status than a vivid one, and a ramp’s drift can bring its lighter or darker steps nearer, so there is no fixed range of open hues. Use Suggest in the palette editor, or watch its checks as you move the hue. Info, success and highlight are not protected: they warn of nothing (owner decisions 2026-12-14). It may also sit near the accent’s own hue: nothing checks the distance between the two. Judge the pair by eye on the <a href="examples/layout.html">layout screen</a> in both themes.</li>
+<li><strong>Steps:</strong> <code>steps: { "700": { "chroma": 0.11, "hue": 250 } }</code> in a ramp sets that step’s chroma or hue by hand, where the formula isn’t quite right. The chroma is still capped to the gamut, and the lightness never changes.</li>
+<li><strong>Drift:</strong> <code>drift: [light, dark]</code> turns a ramp’s hue by that many degrees at its lightest and darkest step, from step 500. Warm ramps turn toward yellow as they lighten and toward red as they darken (orange <code>[24, -10]</code>, warning <code>[22, -24]</code>), so no dark step goes olive. Blue ramps turn a few degrees toward cyan as they lighten, so their tints don’t go lavender. Pink turns toward rose as it darkens.</li>
 <li><strong>Cite a source:</strong> every token needs a rule id (<code>P8.1</code>) or a research id (<code>[dobres-2016]</code>) in its own <code>$description</code> or a group’s. Each cited id must exist in <code>principles.md</code> or <code>research/references.json</code>.</li>
 <li><strong>New colour pairs:</strong> add them to <code>contrast.json</code> when a component puts a new foreground on a new background.</li>
 </ul>
@@ -268,10 +290,11 @@ node scripts/build-tokens.mjs --check</code></pre>
 <ul>
 <li><strong>Contrast:</strong>
 <ul>
-<li>1,888 WCAG 2 contrast pairs: 236 per accent, in both themes, for all 8 accents. The 8-bit sRGB values shipped in the CSS are what get checked.</li>
-<li>The tightest pairs are 3.13:1 for <code>border.control</code> on <code>bg.sunken</code> (light theme, teal accent, needs 3:1), and 4.54:1 for <code>fg.muted</code> on a pressed surface (dark theme, indigo accent, needs 4.5:1).</li>
+<li>2,096 WCAG 2 contrast pairs: 262 per accent, in both themes, for all 8 accents and their complements. The 8-bit sRGB values shipped in the CSS are what get checked.</li>
+<li>The tightest pairs are 3.14:1 for <code>border.control</code> on <code>bg.sunken</code> (light theme, teal accent, needs 3:1), and 4.53:1 for <code>accent.on-solid</code> on <code>accent.solid</code> (light theme, green accent, needs 4.5:1).</li>
 </ul></li>
 <li><strong>Lightness:</strong> the four status solids differ by at least 0.06 in OKLCH lightness in both themes, so status survives colour-vision deficiency and greyscale (P8.3). The selection’s tint differs from each page grey (<code>bg.canvas</code>, <code>bg.surface</code>, <code>bg.raised</code>, <code>bg.sunken</code>, <code>bg.input</code>) by at least 0.045, so a selection never rests on hue.</li>
+<li><strong>Distances:</strong> 576 pairs, 72 per accent. Each mark of an accent (text, fill, focus ring, selection line) and of its complement (text, fill) is 0.06 or more in OKLab from each of danger’s and warning’s text, fill and border, in both themes (P7.4). The steps compared are read from the theme files, so drift and per-step nudges count. Info, success and highlight are not checked, and since 2026-12-14 neither is any band of olive, brown or chartreuse, nor the complement’s distance from its accent. <code>scripts/test-palette-checks.mjs</code> plants a complement and an accent on a protected hue, and one complement step set by hand onto danger’s hue, and the build reports each.</li>
 <li><strong>Rules turned into numbers:</strong> 14 checks.
 <ul>
 <li>P5.1, P5.2 and P5.5: target sizes and gaps.</li>
@@ -293,7 +316,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li>Generated hex values still match their OKLCH components.</li>
 </ul></li>
 <li><strong>Width queries:</strong> every <code>@media</code> width condition in the modes, the component CSS, the reference page’s stylesheet and the example screens uses a breakpoint in <code>em</code> (P7.13).</li>
-<li><strong>Traceability:</strong> 496 token definitions cite a rule or source, and every cited id exists.</li>
+<li><strong>Traceability:</strong> 594 token definitions cite a rule or source, and every cited id exists.</li>
 </ul>
 <p>To confirm the checks can fail, I planted five faults in a copy: a dark muted colour at 3.5:1, a broken alias, a radius group without citations, a citation of a nonexistent <code>P99.1</code>, and a compact <code>gap.group</code> smaller than twice <code>gap.related</code>. The build reported all five and exited with status 1. A second copy tested the layout checks with five faults: compact density shrinking UI text, a moved breakpoint, and three media queries (one in <code>px</code>, one off the breakpoints, one using <code>var()</code>). All five were reported, plus the width mode that no longer matched the moved breakpoint, and the build exited with status 1.</p>
 <h3 id="tokens-provisional-values-and-open-items">Provisional values and open items</h3>
@@ -305,7 +328,8 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td>Change highlight duration</td><td>1 s fade</td><td>Test it: gap #20</td></tr>
 <tr><td>Filled controls in dark</td><td>Light step with dark text, the same pattern for accent and danger</td><td>Convention. It keeps <code>solid</code> at 3:1 or more against the dark page in every state.</td></tr>
 <tr><td>Radii and shadows</td><td>Pills for controls of one line, half a control’s height for those of several lines (16 px comfortable, 12 px compact), 20 px dialogs and messages, 4 px checkboxes, two soft shadows for floating surfaces, a small one for pressable controls and a small inner one for text boxes</td><td>Rounding is supported by evidence (P13.4). The exact values and the shadows are identity (P12.2). Apps may change them, but controls stay rounded.</td></tr>
-<tr><td>Palette character</td><td>Azure default (hue 243), slate neutrals with chroma up to 0.045, ramps fullest from step 400 to 600</td><td>Identity (P12.2), owner decision 2026-12-13, modelled on the Pico CSS palette. Contrast is checked the same as before.</td></tr>
+<tr><td>Palette character</td><td>Azure default (hue 243), slate neutrals with chroma up to 0.045, ramps fullest from step 400 to 600, hues that drift with lightness</td><td>Identity (P12.2), owner decision 2026-12-13, modelled on the Pico CSS palette. The drift (2026-12-14) follows how hand-tuned palettes such as Tailwind’s turn warm hues toward yellow in tints and toward red in shades. The sizes of the turns were judged by eye. Contrast is checked the same as before.</td></tr>
+<tr><td>Complement pairs</td><td>One per accent, in <code>palette.config.json</code></td><td>Owner decision 2026-12-14: a partner per accent for content marks, as near the opposite hue as the distance from danger and warning allows. The pairs were chosen by eye on a mock screen in both themes. On websites, colourfulness raised perceived variety without lowering unity, and variety raised appreciation two to three times as much as unity did [post-2017]. No source tests a second hue in work tools, so check it with users (P13.9).</td></tr>
 <tr><td>Selection tint</td><td>Accent step 200 in light and 900 in dark, at least 0.045 in OKLCH lightness from every page grey</td><td>Owner decision 2026-12-13: the tint is the mark, with no bar. The size of the step is a judgement made by eye, not evidence</td></tr>
 <tr><td>Colour-vision simulation (P8.12)</td><td>Not automated</td><td>The lightness check covers the status colours. Chart palettes (P8.11) need a simulator check when DataViz components arrive.</td></tr>
 <tr><td>APCA</td><td>Not computed</td><td>Advisory only (P8.13). WCAG 2 is the gate.</td></tr>
@@ -568,7 +592,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <h3 id="icon">Icon</h3>
 <div class="ref-example" data-example="icon">
 <div class="example">
-  <p class="caption">16 px beside text (20 px under a coarse pointer), 24 px alone, a filled variant for a state, and the accent for a kind of record.</p>
+  <p class="caption">16 px beside text (20 px under a coarse pointer), 24 px alone, a filled variant for a state, and the complement for a kind of record.</p>
   <div class="icons">
     <span><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#folder"/></svg> Songs</span>
     <span><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#file-music"/></svg> Night drive.rtk</span>
@@ -577,7 +601,7 @@ node scripts/build-tokens.mjs --check</code></pre>
     <svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="../dist/icons.svg#settings"/></svg>
     <svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="../dist/icons.svg#star"/></svg>
     <svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="../dist/icons.svg#star-filled"/></svg>
-    <span id="x-icon-accent"><svg class="ds-icon ds-icon--accent" aria-hidden="true"><use href="../dist/icons.svg#file-music"/></svg> <a href="#icon">Night drive</a></span>
+    <span id="x-icon-kind"><svg class="ds-icon ds-icon--kind" aria-hidden="true"><use href="../dist/icons.svg#file-music"/></svg> <a href="#icon">Night drive</a></span>
   </div>
 </div>
 </div>
@@ -586,7 +610,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li>Which icon stands for which concept: <a href="#icons"><code>icons/README.md</code></a>.</li>
 <li><code>ds-icon--lg</code> is for an icon that stands alone (24 px).</li>
 <li>A filled variant marks a state: use the sprite id <code>&lt;name&gt;-filled</code>.</li>
-<li><code>ds-icon--accent</code> is for the icon that stands for a kind of record, beside the record’s name: a song, a person, a place. It sits on a small tile in the accent’s tint, which is painted round the icon and takes no room, so a row keeps its height. Every kind takes the app’s one accent, and the shape tells the kinds apart (P13.5, P8.3). Icons in buttons, menus and navigation stay in the text colour and have no tile.</li>
+<li><code>ds-icon--kind</code> is for the icon that stands for a kind of record, beside the record’s name: a song, a person, a place. It sits on a small tile in the complement’s tint, which is painted round the icon and takes no room, so a row keeps its height. Every kind takes the app’s one complement, and the shape tells the kinds apart (P13.5, P8.3). The complement says what a thing is, and the accent what can be done with it, so a kind icon is never taken for a control (P7.4). <code>ds-icon--accent</code> is the old name, from before 2026-12-14, and draws the same tile. Icons in buttons, menus and navigation stay in the text colour and have no tile.</li>
 <li>An icon next to its label is <code>aria-hidden</code>. An icon without a label is an Icon button.</li>
 </ul>
 <h3 id="button">Button</h3>
@@ -953,7 +977,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong>An error is an icon, a colour and words,</strong> plus a thicker border on the control (P8.3).</li>
 <li><strong>A group’s error</strong> goes between the legend and the options, and the fieldset names it in <code>aria-describedby</code>.</li>
 </ul>
-<p><strong>Live validation is opt-in</strong> (P10.3). Add <code>data-ds-validate</code> to a control only when users can’t guess its rule. <code>forms.js</code> then checks it against its own attributes when the user leaves it with a value in it. It never checks on focus, while typing, or when the field is empty. The error goes on the keystroke that fixes it.</p>
+<p><strong>Live validation is opt-in</strong> (P10.3). Add <code>data-ds-validate</code> to a control only when users can’t guess its rule. <code>forms.js</code> then checks it against its own attributes when the user leaves it with a value in it. It never checks on focus, while typing, or when the field is empty. The error goes on the keystroke that fixes it, but keeps its room until the user leaves the field, so the box doesn’t move while they type (P6.11).</p>
 <pre class="ref-code" data-language="html" tabindex="0"><code>&lt;p class="ds-field__error" id="tempo-error" hidden&gt;
   &lt;svg class="ds-icon" aria-hidden="true"&gt;&lt;use href="/dist/icons.svg#alert-circle"/&gt;&lt;/svg&gt;&lt;span&gt;&lt;/span&gt;
 &lt;/p&gt;
@@ -1255,7 +1279,8 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 &lt;body class="ds-shell"&gt;
   &lt;a class="ds-skip-link" href="#main"&gt;Skip to content&lt;/a&gt;
   &lt;header class="ds-shell__header"&gt;
-    &lt;a class="ds-shell__title" href="/"&gt;Tracker&lt;/a&gt;
+    &lt;a class="ds-shell__title" href="/"&gt;
+      &lt;svg class="ds-icon ds-icon--lg" aria-hidden="true"&gt;&lt;use href="/dist/icons.svg#waveform"/&gt;&lt;/svg&gt;Tracker&lt;/a&gt;
     &lt;div class="ds-shell__actions"&gt;…&lt;/div&gt;
   &lt;/header&gt;
   &lt;nav class="ds-nav" aria-label="Main"&gt;
@@ -1268,6 +1293,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
   &lt;main class="ds-shell__main" id="main" tabindex="-1"&gt;…&lt;/main&gt;
   &lt;div class="ds-shell__status"&gt;&lt;div class="ds-status" data-ds-status&gt;…&lt;/div&gt;&lt;/div&gt;
 &lt;/body&gt;</code></pre>
+<p>The app’s icon before its name is optional. It takes the complement, the one mark of colour in the ink band (P12.2, P13.5). Use the app’s own drawing, in the sprite or inline, at <code>ds-icon--lg</code>.</p>
 <p>Two kinds:</p>
 <div class="ds-table-scroll" tabindex="0" role="group" aria-label="Class, For, Scrolling"><table class="ds-table ds-table--wrap ds-table--flush">
 <thead><tr><th scope="col">Class</th><th scope="col">For</th><th scope="col">Scrolling</th></tr></thead>
@@ -1476,7 +1502,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><code>ds-list__label</code> names a group of rows: a heading, at the level that fits the page, before that group’s own list.</li>
 </ul></li>
 <li><strong>The back button is a link to the list,</strong> labelled with the list’s name.</li>
-<li><strong>The empty state</strong> is <code>&lt;div class="ds-empty"&gt;&lt;p&gt;No song selected&lt;/p&gt;&lt;/div&gt;</code> in the detail pane’s body.</li>
+<li><strong>The empty state</strong> is <code>&lt;div class="ds-empty"&gt;&lt;p&gt;No song selected&lt;/p&gt;&lt;/div&gt;</code> in the detail pane’s body. An icon for the kind of thing that would be there may go before the words, at <code>ds-icon--lg</code>: it takes the complement.</li>
 <li><strong>Changing the window’s width loses nothing</strong> (P2.8): the selection is in the markup. In a tool the hidden pane keeps its box, so its scroll position is still there.</li>
 <li>With htmx, a row can swap the detail pane instead of loading a page. Set <code>data-ds-view="detail"</code> on the swap, and move focus to the detail’s heading.</li>
 </ul>
@@ -1910,7 +1936,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <p>Automated, in Chrome on macOS. <code>node scripts/test-components.mjs</code> runs every self-test below in headless Chrome, in real time: 39 runs, 2,025 checks.</p>
 <ul>
 <li><strong>The build</strong> (<code>node scripts/build-components.mjs --check</code>): every token exists, there are no colour values, properties are logical, classes are <code>ds-*</code> and all rules are layered. Ten planted faults were all reported.</li>
-<li><strong>Contrast:</strong> every colour pair the components use is in <a href="../tokens/contrast.json"><code>tokens/contrast.json</code></a>, and passes in both themes with all eight accents.</li>
+<li><strong>Contrast:</strong> every colour pair the components use is in <a href="../tokens/contrast.json"><code>tokens/contrast.json</code></a>, and passes in both themes with every accent.</li>
 <li><strong>Behaviour</strong> (<a href="#top"><code>docs/index.html?test=1</code></a>, 158 checks, in both themes and densities):
 <ul>
 <li>names, minimum sizes in both densities, icon size and stroke</li>
@@ -1921,7 +1947,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li>fields: labels, legends, order, widths, heights in both densities, error marking</li>
 <li>radios and checkboxes: size, marks, the row as hit area</li>
 <li>combobox: filtering, accents, arrow keys, Enter, Escape, leaving, clicking, no match, placement, and following a select that a script changes</li>
-<li>live validation: nothing on focus or while typing, the error on leaving, clearing on the fixing keystroke</li>
+<li>live validation: nothing on focus or while typing, the error on leaving, clearing on the fixing keystroke without moving the field, and its room given back on leaving</li>
 <li>validate on submit: the summary takes focus, repeats each message, links to each field, and answers are kept</li>
 <li>one submit at a time</li>
 </ul></li>

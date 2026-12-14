@@ -1,5 +1,5 @@
 {
-  "$description": "Input for scripts/gen-palette.mjs, which writes tokens/color/*.tokens.json. Ramps are built in OKLCH (P8.13): each step has a fixed lightness, so the same step has about the same contrast in every hue. Chroma follows a curve scaled by the ramp's peak (a ramp may override steps of the curve) and is capped at 92% of what still fits in sRGB, so no colour depends on browser gamut mapping. The curve is fullest from step 400 to 600, so light steps are clear tints and not greyed ones. Neutrals are tinted with the app's accent hue, strongly enough to read as a slate and not a grey (owner decisions, 2026-12-12). An accent may set its own neutral hue and tint strength. Neutral steps 50 to 150 are the page's own greys in the light theme, so they sit clearly below white, and steps 200 and 300 are the lines drawn on them (owner decision, 2026-12-13).",
+  "$description": "Input for scripts/gen-palette.mjs, which writes tokens/color/*.tokens.json. Edit it in the palette editor (node scripts/palette-editor.mjs) or by hand. Ramps are built in OKLCH (P8.13): each step has a fixed lightness, so the same step has about the same contrast in every hue. Chroma follows a curve scaled by the ramp's peak (a ramp may override steps of the curve, and its steps may set one step's chroma or hue by hand, never its lightness) and is capped at gamutHeadroom (97%) of what still fits in sRGB, so no colour depends on browser gamut mapping. The curve is fullest from step 400 to 600, so light steps are clear tints and not greyed ones. A ramp's hue may drift with lightness: drift is [turn at the lightest step, turn at the darkest step] in degrees, from step 500, which keeps the ramp's hue. Warm ramps turn yellow as they lighten and red as they darken, so no dark step goes olive, and blue ramps turn toward cyan as they lighten, so their tints don't go lavender (P13.5, owner decision 2026-12-14). Every accent has a complement: a partner hue chosen by hand, as near the opposite hue as the status hues allow, for content and identity marks (owner decision 2026-12-14). The build checks that every mark of the accent and of the complement keeps a distance of 0.06 in OKLab from danger's and warning's marks, in both themes. The complement may sit near its accent. Neutrals are tinted with the app's accent hue, strongly enough to read as a slate and not a grey (owner decisions, 2026-12-12). An accent may set its own neutral hue and tint strength. Neutral steps 50 to 150 are the page's own greys in the light theme, so they sit clearly below white, and steps 200 and 300 are the lines drawn on them (owner decision, 2026-12-13).",
   "lightness": {
     "neutral": {
       "0": 0.995,
@@ -55,63 +55,191 @@
     "azure": {
       "hue": 243,
       "peak": 0.17,
+      "drift": [
+        -4,
+        4
+      ],
       "neutral": {
         "hue": 260
+      },
+      "complement": {
+        "hue": 233,
+        "peak": 0.2,
+        "drift": [
+          -6,
+          2
+        ]
       }
-    },
-    "blue": {
-      "hue": 262,
-      "peak": 0.23
     },
     "indigo": {
       "hue": 283,
-      "peak": 0.23
+      "peak": 0.23,
+      "drift": [
+        -6,
+        2
+      ],
+      "complement": {
+        "hue": 113,
+        "peak": 0.2,
+        "drift": [
+          -6,
+          2
+        ]
+      }
     },
     "violet": {
       "hue": 303,
-      "peak": 0.23
+      "peak": 0.23,
+      "drift": [
+        0,
+        0
+      ],
+      "complement": {
+        "hue": 117,
+        "peak": 0.2,
+        "drift": [
+          -8,
+          6
+        ]
+      },
+      "neutral": {
+        "strength": 1.23,
+        "hue": 258
+      }
     },
     "pink": {
-      "hue": 352,
-      "peak": 0.23
-    },
-    "orange": {
-      "hue": 50,
-      "peak": 0.19,
+      "hue": 357,
+      "peak": 0.275,
+      "drift": [
+        -10,
+        8
+      ],
+      "complement": {
+        "hue": 202,
+        "peak": 0.194,
+        "drift": [
+          24,
+          27
+        ]
+      },
       "neutral": {
-        "hue": 70,
-        "strength": 0.6
+        "strength": 0.95
       }
     },
     "teal": {
       "hue": 195,
-      "peak": 0.14
+      "peak": 0.14,
+      "drift": [
+        -8,
+        6
+      ],
+      "complement": {
+        "hue": 354,
+        "peak": 0.2,
+        "drift": [
+          -10,
+          8
+        ]
+      }
     },
     "green": {
       "hue": 160,
-      "peak": 0.17
+      "peak": 0.17,
+      "drift": [
+        3,
+        6
+      ],
+      "complement": {
+        "hue": 135,
+        "peak": 0.2,
+        "drift": [
+          -10,
+          8
+        ]
+      },
+      "neutral": {
+        "strength": 0.18
+      }
+    },
+    "cream": {
+      "hue": 68,
+      "peak": 0,
+      "drift": [
+        -8,
+        6
+      ],
+      "complement": {
+        "hue": 68,
+        "peak": 0.046,
+        "drift": [
+          -6,
+          2
+        ]
+      },
+      "neutral": {
+        "strength": 0.19
+      }
+    },
+    "grey": {
+      "hue": 253,
+      "peak": 0.022,
+      "drift": [
+        -8,
+        6
+      ],
+      "complement": {
+        "hue": 252,
+        "peak": 0.061,
+        "drift": [
+          -10,
+          8
+        ]
+      },
+      "neutral": {
+        "strength": 1.11
+      }
     }
   },
   "status": {
     "danger": {
       "hue": 29,
-      "peak": 0.2
+      "peak": 0.2,
+      "drift": [
+        -8,
+        -2
+      ]
     },
     "warning": {
-      "hue": 80,
-      "peak": 0.17
+      "hue": 70,
+      "peak": 0.17,
+      "drift": [
+        22,
+        -24
+      ]
     },
     "success": {
       "hue": 160,
-      "peak": 0.17
+      "peak": 0.17,
+      "drift": [
+        3,
+        6
+      ]
     },
     "info": {
       "hue": 240,
-      "peak": 0.17
+      "peak": 0.17,
+      "drift": [
+        -4,
+        4
+      ]
     },
     "highlight": {
-      "hue": 100,
+      "hue": 78,
       "peak": 0.14,
+      "drift": [
+        24,
+        -22
+      ],
       "chromaCurve": {
         "50": 0.4,
         "100": 0.6,

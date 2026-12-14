@@ -165,7 +165,7 @@ export async function runTests({ state, $ }) {
   const type = (el, v) => { el.focus(); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };
   const key = (el, k) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
   const errorOf = (control) => control.closest(".ds-field, .ds-fieldset").querySelector(".ds-field__error");
-  const shownError = (control) => { const e = errorOf(control); return e && !e.hidden ? e.textContent.replace("Error: ", "").trim() : ""; };
+  const shownError = (control) => { const e = errorOf(control); return e && !e.hidden && getComputedStyle(e).visibility !== "hidden" ? e.textContent.replace("Error: ", "").trim() : ""; };
 
   // Field (P10.1, P1.2)
   const controls = [...document.querySelectorAll(":is(.ds-field, .ds-fieldset) :is(input, select, textarea)")].filter((c) => !c.hidden);
@@ -325,8 +325,12 @@ export async function runTests({ state, $ }) {
   await settle();
   check("leaving the field with a wrong value shows the error at the field", dur.getAttribute("aria-invalid") === "true" && shownError(dur) === "Running time must be between 10 and 480 seconds" && dur.getAttribute("aria-describedby").includes(errorOf(dur).id), shownError(dur));
   check("the error is also sent to the status region", status.textContent === "Running time must be between 10 and 480 seconds", status.textContent);
+  const top = dur.getBoundingClientRect().top;
   type(dur, "90");
-  check("the error clears on the keystroke that fixes it", !dur.hasAttribute("aria-invalid") && !shownError(dur));
+  check("the error clears on the keystroke that fixes it", !dur.hasAttribute("aria-invalid") && !shownError(dur) && !dur.getAttribute("aria-describedby").includes(errorOf(dur).id));
+  check("but keeps its room while the user is in the field, so the box doesn't move (P6.11)", dur.getBoundingClientRect().top === top, `${top} then ${dur.getBoundingClientRect().top}`);
+  dur.blur();
+  check("and gives the room back when they leave", errorOf(dur).hidden && dur.getBoundingClientRect().top < top, `${top} then ${dur.getBoundingClientRect().top}`);
   type(dur, "abc"); dur.blur();
   check("each kind of mistake has its own message", shownError(dur) === "Enter the running time in seconds, like 180", shownError(dur));
   type(dur, ""); dur.blur();
@@ -608,10 +612,15 @@ export async function runTests({ state, $ }) {
     check("each row of a sheet starts with one rule and is no box", rows.every((r) => px(r, "borderTopWidth") === 1 && px(r, "borderLeftWidth") === 0 && px(r, "borderTopLeftRadius") === 0 && getComputedStyle(r).backgroundColor === "rgba(0, 0, 0, 0)"));
     const terms = [...sheet.querySelectorAll(".ds-terms > dt")];
     check("a term sits beside its description and is quieter", terms.every((dt) => left(dt.nextElementSibling) > left(dt) && Math.abs(top(dt) - top(dt.nextElementSibling)) <= 1 && getComputedStyle(dt).color !== getComputedStyle(dt.nextElementSibling).color));
-    const accent = document.querySelector("#x-icon-accent .ds-icon");
-    const probe = document.createElement("span"); probe.style.color = "var(--ds-color-accent-fg)"; document.body.append(probe);
-    check("an icon for a kind of record takes the accent", getComputedStyle(accent).color === getComputedStyle(probe).color && getComputedStyle(accent).color !== getComputedStyle(accent.parentElement).color, getComputedStyle(accent).color);
+    const accent = document.querySelector("#x-icon-kind .ds-icon");
+    const probe = document.createElement("span"); probe.style.color = "var(--ds-color-complement-fg)"; document.body.append(probe);
+    check("an icon for a kind of record takes the complement, not the accent (P7.4)", getComputedStyle(accent).color === getComputedStyle(probe).color && getComputedStyle(accent).color !== getComputedStyle(accent.parentElement).color, getComputedStyle(accent).color);
+    probe.style.color = "var(--ds-color-accent-fg)";
+    check("and the complement differs from the accent", getComputedStyle(accent).color !== getComputedStyle(probe).color);
     probe.remove();
+    const old = document.createElement("svg"); old.setAttribute("class", "ds-icon ds-icon--accent"); accent.parentElement.append(old);
+    check("the old name ds-icon--accent still draws the same tile", ["color", "backgroundColor", "boxShadow"].every((p) => getComputedStyle(old)[p] === getComputedStyle(accent)[p]));
+    old.remove();
     const plain = document.querySelector("main .ds-button > .ds-icon");
     check("it sits on a tile painted round it, which takes no room: the icon keeps its size (P13.1)", /\b4px\b/.test(getComputedStyle(accent).boxShadow) && getComputedStyle(accent).backgroundColor !== "rgba(0, 0, 0, 0)" &&
       accent.getBoundingClientRect().height === plain.getBoundingClientRect().height && accent.parentElement.getBoundingClientRect().height <= 24, getComputedStyle(accent).boxShadow);

@@ -135,8 +135,8 @@ P8.1 to P8.4, P13.5, P13.8, P7.4.
 - [ ] **F1 Script.** Every colour is a token, and every pair of text and background in use is in [`tokens/contrast.json`](../tokens/contrast.json). A1 and A2 cover this for components. For app CSS, search for colour values.
 - [ ] **F2 Measure.** Text reaches 4.5:1 and large text 3:1. The outline of a text box, select, checkbox or radio reaches 3:1, as do states and meaningful graphics. Small or thin text in dense tools aims for 7:1 (P8.1, P8.2).
 - [ ] **F3 Look.** Large areas are neutral and low in chroma. The capture reads as grey and white, or grey and near-black, with small points of colour.
-- [ ] **F4 Measure.** Saturated colour sits only on small key elements: the primary action, the selection, focus and status. Count the areas of accent colour. More than a handful on one screen is a fault.
-- [ ] **F5 Measure.** One accent hue in a region (P13.2). Status colours are the only other hues.
+- [ ] **F4 Measure.** Saturated colour sits only on small key elements: the primary action, the selection, focus, status, and the complement's marks of content. Count the areas of accent colour. More than a handful on one screen is a fault.
+- [ ] **F5 Measure.** One colour for actions in a region (P13.2). The other hues are the status colours and the accent's complement. The complement is on what things are (kind icons, the app's icon, initials, an empty state's icon), never on a control, a state, the selection or a status (P7.4, P13.5).
 - [ ] **F6 Measure.** Red appears only for danger and errors (P13.8).
 - [ ] **F7 Measure.** No meaning rests on hue alone. Each status has an icon, a word or a shape with its colour (P8.3).
 - [ ] **F8 Look.** The selection, the focus ring and an error are each recognisable at a glance and can't be mistaken for one another (P7.4). A focused control does not look like a toggle that is on.
@@ -174,7 +174,7 @@ P13.2 and P13.11 to P13.15, from the [LLM UI smells](../research/topics/visual-a
 - [ ] **H7 Look.** The screen is not a grid of identical bordered cards, and no card holds another (P13.14). A4 finds these.
 - [ ] **H8 Look.** No fake depth of data: charts, counters or status readouts that the user did not ask for and that report nothing they act on.
 - [ ] **H9 Look.** The look fits the domain. It is neither the template look (violet gradient, three rounded cards in a row) nor its fashionable opposite (cream paper, an editorial serif, terracotta) (P13.15).
-- [ ] **H10 Look.** The app's identity comes from its accent, header and icon, on the shared base (P12.2). Nothing else is restyled for one app.
+- [ ] **H10 Look.** The app's identity comes from its accent and complement, header and icon, on the shared base (P12.2). Nothing else is restyled for one app.
 
 ## I. Icons
 
@@ -186,7 +186,7 @@ P13.3, P9.1, P9.4, and [`icons/README.md`](../icons/README.md).
 - [ ] **I4 Measure.** An icon in a line of text sits a whole number of pixels below the baseline and does not make its line taller.
 - [ ] **I5 Measure.** One concept has one icon across the app, and one icon has one meaning.
 - [ ] **I7 Script.** Every select shows the set's arrow, so it never reads as a text box. `audit/audit.js` reports one without.
-- [ ] **I6 Measure.** An icon takes the text colour of its label. A coloured icon carries a status, with one exception: the icon for a kind of record beside the record's name may take the accent, on a tile in its tint (`ds-icon--accent`). Every kind takes the same accent (P13.5).
+- [ ] **I6 Measure.** An icon takes the text colour of its label. A coloured icon carries a status, with one exception: the icon for a kind of record beside the record's name takes the complement, on a tile in its tint (`ds-icon--kind`). Every kind takes the same complement (P13.5).
 
 ## J. States
 

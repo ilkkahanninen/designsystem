@@ -18,7 +18,7 @@ In priority order, it must work for:
 
 1. **Evidence base: done.** [`research/`](research/) maps 312 UX papers, studies, standards and practitioner sources. Each has an evidence level and a note on what it means for the system.
 2. **Design principles: drafted.** [`principles.md`](principles.md) sets out 13 principles and 142 rules, plus the owner's decisions, (Must / Should / Default by evidence strength). Each rule cites research ids, and each has its own id (`P2.3`) for later phases to cite.
-3. **Tokens: built.** [`tokens/`](tokens/) holds DTCG token files: OKLCH palettes with 8 accents, light and dark themes, compact and comfortable densities, window-width classes with layout tokens, and touch and reduced-motion modes. Fira Sans sets body text and Barlow Condensed sets large headings ([`tokens/typefaces.md`](tokens/typefaces.md) records how they were chosen). The build writes CSS custom properties to [`dist/`](dist/). It checks 1,888 contrast pairs, 15 rules from the principles and every media query's width, and that every token cites its source. See [`tokens/README.md`](tokens/README.md).
+3. **Tokens: built.** [`tokens/`](tokens/) holds DTCG token files: OKLCH palettes with 8 accents, each with a complement for content marks, light and dark themes, compact and comfortable densities, window-width classes with layout tokens, and touch and reduced-motion modes. Fira Sans sets body text and Barlow Condensed sets large headings ([`tokens/typefaces.md`](tokens/typefaces.md) records how they were chosen). The build writes CSS custom properties to [`dist/`](dist/). It checks 2,096 contrast pairs, how far each complement keeps from the status hues, 15 rules from the principles and every media query's width, and that every token cites its source. The [palette editor](palette-editor/) (`node scripts/palette-editor.mjs`) edits the palette with the same checks as you go, previews it on the components, and saves and rebuilds. See [`tokens/README.md`](tokens/README.md).
 4. **Components: built, as drafts.** [`components/`](components/) holds the foundations (a base stylesheet, Icon, Button, Icon button, Tooltip, a Status region), the forms (Form and Field, Error summary, Radio group, Checkbox, Combobox), the layout (an App shell, Panes, Splitter, List-detail, Supporting pane) and the tools (shortcuts with a shortcut overlay, Menu and Context menu, Toolbar, Dialog and Confirm dialog, Command palette, Data table, Panel, Progress bar), as server-renderable HTML and CSS with thirteen small scripts. The icons are Tabler, chosen against measured criteria ([`tokens/icons.md`](tokens/icons.md)). They stay drafts until a person has run the manual checklist at the end of [`components/README.md`](components/README.md).
 5. **Reference: built.** [`docs/index.html`](docs/index.html) is one page with every token, icon and component: live examples, markup and rules together. `node scripts/build-docs.mjs` generates it from the READMEs, which stay the source. Open it through a local web server, for example `python3 -m http.server`.
 6. **First app: moved.** Tablekeeper, a server-rendered app of forms and tables, is built from the design system alone, with the audit run on its 70 screens at up to four widths. The work found 105 things to settle, and the system gained from most of them. The owner's first look at the moved app led to rule P7.16, a page of several sections on one grid. [`integrations/tablekeeper.md`](integrations/tablekeeper.md) is the log, and [`integrations/README.md`](integrations/README.md) the playbook for the next app.
@@ -48,12 +48,13 @@ In priority order, it must work for:
 | [`audit/audit.js`](audit/audit.js) | The page audit: one script that measures a rendered page of any app against the rules a script can judge (whole pixels, boxes in boxes, copy, contrast, token use, component use, targets, overflow, names, type, shared edges, balance). [`audit/faults.html`](audit/faults.html) plants one fault for each check. |
 | [`scripts/verify-references.mjs`](scripts/verify-references.mjs) | Checks every DOI and URL, and every `[id]` citation |
 | [`scripts/build-tokens.mjs`](scripts/build-tokens.mjs), [`scripts/gen-palette.mjs`](scripts/gen-palette.mjs) | Build and check the tokens; generate the palettes |
+| [`palette-editor/`](palette-editor/), [`scripts/palette-editor.mjs`](scripts/palette-editor.mjs) | The palette editor and its server |
 | [`scripts/build-icons.mjs`](scripts/build-icons.mjs) | Builds and checks the icon sprite |
 | [`scripts/build-components.mjs`](scripts/build-components.mjs) | Builds and checks the component stylesheet |
 | [`scripts/build-docs.mjs`](scripts/build-docs.mjs) | Builds the reference page from `tokens/README.md`, `icons/README.md`, `components/README.md` and their example fragments, and checks every link |
-| [`scripts/test-components.mjs`](scripts/test-components.mjs) | Runs the self-tests of the reference page and the example screens in headless Chrome, at several window sizes |
+| [`scripts/test-components.mjs`](scripts/test-components.mjs) | Runs the self-tests of the reference page, the example screens and the palette editor in headless Chrome, at several window sizes |
 | [`scripts/check-apps.mjs`](scripts/check-apps.mjs) | Runs the checks of every app that uses the design system against this working copy, before a change is published. The apps are named in `apps.local.json`, which is not committed. [`integrations/apps.example.json`](integrations/apps.example.json) shows its form |
-| [`scripts/check-copy.mjs`](scripts/check-copy.mjs) | Checks the visible copy of the reference page and the example screens for em dashes, semicolons, centre dots, straight quotes, emoji and marketing voice |
+| [`scripts/check-copy.mjs`](scripts/check-copy.mjs) | Checks the visible copy of the reference page, the example screens and the palette editor for em dashes, semicolons, centre dots, straight quotes, emoji and marketing voice |
 
 ## Integrating into an app
 
@@ -85,7 +86,7 @@ Native apps, such as Tauri builds, bundle the same folders so that nothing is do
 
 ```js
 import "@ds/dist/tokens.css";
-import "@ds/dist/accents/orange.css";
+import "@ds/dist/accents/green.css";
 import "@ds/fonts/fonts.css";
 import "@ds/dist/components.css";
 import "./app.css";
@@ -122,7 +123,8 @@ An app whose tests run on Node needs no browser library for this. [`audit/runner
 ## Building the tokens
 
 ```sh
-node scripts/gen-palette.mjs           # after editing tokens/palette.config.json
+node scripts/palette-editor.mjs        # edit the palette in the browser: it saves and rebuilds
+node scripts/gen-palette.mjs           # after editing tokens/palette.config.json by hand
 node scripts/build-tokens.mjs          # check contrast, rules and citations, then write dist/
 node scripts/build-tokens.mjs --check  # checks only
 ```

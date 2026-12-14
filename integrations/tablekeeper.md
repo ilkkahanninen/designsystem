@@ -199,7 +199,7 @@ The app took the system's first identity on 2026-12-13, and its accent changed f
 |---|---|---|
 | A change of accent was one line | Tried and kept | The greys, the header's ink, links, the selection, the kind icons' tiles and the places on the map all followed, because each comes from the accent's stylesheet. All 70 screens stayed clean |
 | The new look needed no change in the app | Tried and kept | Rows of tick boxes became chips, row names lost their underline and the title lost its box with the markup the app already had |
-| A green accent beside the green of a success | Left open | The green accent and the success colour are one hue in the palette, so the primary button and a success note differ only by the note's icon and words. No screen of the app shows both, and no rule says which accents sit too near a status colour |
+| A green accent beside the green of a success | Settled by the system | The green accent and the success colour are one hue in the palette, so the primary button and a success note differ only by the note's icon and words. No screen of the app shows both, and no rule says which accents sit too near a status colour. Settled on 2026-12-14: success is not a protected colour, because it warns of nothing, so the shared hue is allowed. The build keeps accents clear of danger and warning only |
 
 ## What the design system gained
 

@@ -99,7 +99,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 - Which icon stands for which concept: [`icons/README.md`](../icons/README.md).
 - `ds-icon--lg` is for an icon that stands alone (24 px).
 - A filled variant marks a state: use the sprite id `<name>-filled`.
-- `ds-icon--accent` is for the icon that stands for a kind of record, beside the record's name: a song, a person, a place. It sits on a small tile in the accent's tint, which is painted round the icon and takes no room, so a row keeps its height. Every kind takes the app's one accent, and the shape tells the kinds apart (P13.5, P8.3). Icons in buttons, menus and navigation stay in the text colour and have no tile.
+- `ds-icon--kind` is for the icon that stands for a kind of record, beside the record's name: a song, a person, a place. It sits on a small tile in the complement's tint, which is painted round the icon and takes no room, so a row keeps its height. Every kind takes the app's one complement, and the shape tells the kinds apart (P13.5, P8.3). The complement says what a thing is, and the accent what can be done with it, so a kind icon is never taken for a control (P7.4). `ds-icon--accent` is the old name, from before 2026-12-14, and draws the same tile. Icons in buttons, menus and navigation stay in the text colour and have no tile.
 - An icon next to its label is `aria-hidden`. An icon without a label is an Icon button.
 
 ## Button
@@ -291,7 +291,7 @@ The server validates every submit and renders the errors. This is the whole flow
 - **An error is an icon, a colour and words,** plus a thicker border on the control (P8.3).
 - **A group's error** goes between the legend and the options, and the fieldset names it in `aria-describedby`.
 
-**Live validation is opt-in** (P10.3). Add `data-ds-validate` to a control only when users can't guess its rule. `forms.js` then checks it against its own attributes when the user leaves it with a value in it. It never checks on focus, while typing, or when the field is empty. The error goes on the keystroke that fixes it.
+**Live validation is opt-in** (P10.3). Add `data-ds-validate` to a control only when users can't guess its rule. `forms.js` then checks it against its own attributes when the user leaves it with a value in it. It never checks on focus, while typing, or when the field is empty. The error goes on the keystroke that fixes it, but keeps its room until the user leaves the field, so the box doesn't move while they type (P6.11).
 
 ```html
 <p class="ds-field__error" id="tempo-error" hidden>
@@ -489,7 +489,8 @@ See it running in the [layout screen](../docs/examples/layout.html): the shell a
 <body class="ds-shell">
   <a class="ds-skip-link" href="#main">Skip to content</a>
   <header class="ds-shell__header">
-    <a class="ds-shell__title" href="/">Tracker</a>
+    <a class="ds-shell__title" href="/">
+      <svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="/dist/icons.svg#waveform"/></svg>Tracker</a>
     <div class="ds-shell__actions">…</div>
   </header>
   <nav class="ds-nav" aria-label="Main">
@@ -503,6 +504,8 @@ See it running in the [layout screen](../docs/examples/layout.html): the shell a
   <div class="ds-shell__status"><div class="ds-status" data-ds-status>…</div></div>
 </body>
 ```
+
+The app's icon before its name is optional. It takes the complement, the one mark of colour in the ink band (P12.2, P13.5). Use the app's own drawing, in the sprite or inline, at `ds-icon--lg`.
 
 Two kinds:
 
@@ -699,7 +702,7 @@ The behaviour is the same in every app (P7.15), and it is all CSS:
   - On a page, outside any pane, a list is at most as wide as a fixed pane, so a row's action stays near its name (P7.1). Use it for a few records with one action each, where a table's action column would not fit a phone.
   - `ds-list__label` names a group of rows: a heading, at the level that fits the page, before that group's own list.
 - **The back button is a link to the list,** labelled with the list's name.
-- **The empty state** is `<div class="ds-empty"><p>No song selected</p></div>` in the detail pane's body.
+- **The empty state** is `<div class="ds-empty"><p>No song selected</p></div>` in the detail pane's body. An icon for the kind of thing that would be there may go before the words, at `ds-icon--lg`: it takes the complement.
 - **Changing the window's width loses nothing** (P2.8): the selection is in the markup. In a tool the hidden pane keeps its box, so its scroll position is still there.
 - With htmx, a row can swap the detail pane instead of loading a page. Set `data-ds-view="detail"` on the swap, and move focus to the detail's heading.
 
@@ -1030,7 +1033,7 @@ A native `progress` element, for an operation over about 10 seconds or of a leng
 Automated, in Chrome on macOS. `node scripts/test-components.mjs` runs every self-test below in headless Chrome, in real time: 39 runs, 2,025 checks.
 
 - **The build** (`node scripts/build-components.mjs --check`): every token exists, there are no colour values, properties are logical, classes are `ds-*` and all rules are layered. Ten planted faults were all reported.
-- **Contrast:** every colour pair the components use is in [`tokens/contrast.json`](../tokens/contrast.json), and passes in both themes with all eight accents.
+- **Contrast:** every colour pair the components use is in [`tokens/contrast.json`](../tokens/contrast.json), and passes in both themes with every accent.
 - **Behaviour** ([`docs/index.html?test=1`](../docs/index.html), 158 checks, in both themes and densities):
   - names, minimum sizes in both densities, icon size and stroke
   - tooltip timing, placement, flipping, hovering, Escape, press, touch, keyboard focus and scrolling
@@ -1040,7 +1043,7 @@ Automated, in Chrome on macOS. `node scripts/test-components.mjs` runs every sel
   - fields: labels, legends, order, widths, heights in both densities, error marking
   - radios and checkboxes: size, marks, the row as hit area
   - combobox: filtering, accents, arrow keys, Enter, Escape, leaving, clicking, no match, placement, and following a select that a script changes
-  - live validation: nothing on focus or while typing, the error on leaving, clearing on the fixing keystroke
+  - live validation: nothing on focus or while typing, the error on leaving, clearing on the fixing keystroke without moving the field, and its room given back on leaving
   - validate on submit: the summary takes focus, repeats each message, links to each field, and answers are kept
   - one submit at a time
 - **Layout** ([`docs/examples/layout.html?test=1`](../docs/examples/layout.html), 18 to 36 checks a run, in 30 runs: windows 500, 700, 900, 1300 and 1700 px wide, as a page and as a tool, on three screens):

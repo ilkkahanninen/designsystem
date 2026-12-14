@@ -11,7 +11,7 @@ To see them all, open the [reference page](../docs/index.html) through any local
 <head>
   <link rel="stylesheet" href="fonts/fonts.css">            <!-- Fira Sans and Barlow Condensed -->
   <link rel="stylesheet" href="dist/tokens.css">
-  <link rel="stylesheet" href="dist/accents/orange.css">    <!-- the app's accent -->
+  <link rel="stylesheet" href="dist/accents/green.css">     <!-- the app's accent -->
 ```
 
 Copy `dist/` and `fonts/` into the app for now. A package can come later.
@@ -51,7 +51,7 @@ A CSS name is `--ds-` followed by the token path, with dashes for dots. For exam
 
 | Layer | Groups | Use in components? |
 |---|---|---|
-| Raw palette | `palette.accent`, `palette.neutral`, `palette.danger`, `.warning`, `.success`, `.info`, `.highlight` | **No.** These are fixed-lightness OKLCH steps. Themes map them to roles. |
+| Raw palette | `palette.accent`, `palette.complement`, `palette.neutral`, `palette.danger`, `.warning`, `.success`, `.info`, `.highlight` | **No.** These are fixed-lightness OKLCH steps. Themes map them to roles. |
 | Scales | `font.size`, `font.weight`, `space`, `duration`, `easing`, `radius`, `border.width` | Rarely. Prefer the role tokens below. |
 | Breakpoints | `breakpoint.medium`, `.expanded`, `.large`, `.extra-large` (600, 840, 1200, 1600 px) | **Only in `dist/tokens.json`.** CSS can't use custom properties in media queries, so these aren't emitted as CSS. Write them in `em` (see the rules below). |
 | Roles | `color.*`, `text.*`, `gap.*`, `pad.*`, `control.*`, `target.*`, `layout.*`, `pane.*`, `motion.*`, `shadow.*`, `focus.ring.*`, `radius.control`, `radius.panel` | **Yes.** These change with theme, density, pointer, window width and accent. |
@@ -64,7 +64,8 @@ The colour roles:
 | Interaction | `color.state.hover`, `.active` | Translucent layers that work on any background. Text stays at 7:1 or above, or 4.5:1 or above for muted text, on top of them. |
 | Text | `color.fg.default`, `.muted`, `.disabled` | Default is 7:1 or more and muted 4.5:1 or more, on every background ([P8.1](../principles.md#p8-easy-to-read), P8.2). Disabled text has no contrast requirement. |
 | Boundaries | `color.border.control`, `.button`, `.divider` | `border.control` outlines text boxes, selects, checkboxes and radios, where the outline identifies the control: 3:1 or more. `border.button` is the quiet edge of a labelled button, one step stronger than a divider, with no minimum (P8.1). Dividers are decorative. |
-| Accent | `color.accent.fg`, `.solid`, `.solid-hover`, `.solid-active`, `.on-solid`, `.subtle` | `on-solid` is 4.5:1 or more in every state. `solid` is 3:1 or more against the page. |
+| Accent | `color.accent.fg`, `.solid`, `.solid-hover`, `.solid-active`, `.on-solid`, `.subtle` | `on-solid` is 4.5:1 or more in every state. `solid` is 3:1 or more against the page. Its text, fill, focus ring and selection line keep a distance of 0.06 in OKLab from danger's and warning's text, fill and border. |
+| Complement | `color.complement.fg`, `.solid`, `.on-solid`, `.subtle` | `fg` is 4.5:1 or more on every page background and on `subtle`. `solid` is 3:1 or more against the page, and `on-solid` 4.5:1 or more on it. Its text and fill keep a distance of 0.06 in OKLab from danger's and warning's text, fill and border. It has no hover or pressed step, because nothing in it can be pressed. |
 | Focus | `color.focus.ring` | 3:1 or more against every background. |
 | Selection | `color.selected.bg`, `.indicator` | The indicator is 3:1 or more. Always use both ([P7.4](../principles.md#p7-structure-before-space), P8.3). |
 | Change | `color.highlight.bg` | Fades out over `--ds-motion-duration-highlight` (P4.5). |
@@ -124,7 +125,8 @@ Window-width classes and layout tokens (P7.13, P7.14). The class and the values 
 - **Icons:** size them with `--ds-icon-size` (or `--ds-icon-size-lg` when an icon stands alone) and leave the stroke to `--ds-icon-stroke`. See [`icons/README.md`](../icons/README.md).
 - **Corners:** a control of one line uses `--ds-radius-control` and is a pill. A control or popup of several lines uses `--ds-radius-box`, half a control's height. Dialogs and messages use `--ds-radius-panel`. Interactive controls are never square. Never use a raw step such as `--ds-radius-lg` (P13.4). A drawing of the app's own, such as a track with a scale under it, is no control of one line however low it is: it takes `--ds-radius-box`, because a pill's end cuts a label set at its start.
 - **Surfaces:** the page (`bg.canvas`) is a light grey tinted with the accent. What the user types into takes `bg.input` and what they press takes `bg.raised`, both near white, so controls stand out from the page. Bands such as the navigation take `bg.surface` (P13.5).
-- **Colour as a spotlight:** large surfaces use the neutral `bg.*` roles. Accent and status solids go only on small key elements: the primary action, the selection, focus and status (P13.5).
+- **Colour as a spotlight:** large surfaces use the neutral `bg.*` roles. Accent, complement and status colours go only on small key elements (P13.5).
+- **Accent or complement:** the accent marks what the user can act on: the primary action, links, focus, the selection and a control that is on. The complement marks what a thing is: the icon of a kind of record on its tile, the app's icon in the header, an empty state's icon, a person's initials, a chart's second series. Never put the complement on a control, a state or the selection, and never use it for a status (P7.4, owner decision 2026-12-14). The complement may share a region with the accent, as kind icons beside a primary button do, but never a job (P13.2).
 - **Numbers:** use `font-variant-numeric: tabular-nums` wherever numbers sit in columns or update in place: tables, totals, timers, counters. Fira Sans figures are proportional by default.
 - **Line heights:** every text size has a line height of its own, `--ds-text-line-<role>`, and the two are always set together: `font-size: var(--ds-text-size-ui); line-height: var(--ds-text-line-ui)`. Each is a whole number of pixels on the 4 px grid (20 px for 14 px UI text, 16 px for captions, 24 px for prose), so every box and rule lands on a whole pixel (P13.1). The build checks this. Don't write a ratio such as `1.35`: it puts everything below it at a fraction of a pixel.
 - **Prose:** use `font-size: var(--ds-text-size-prose); line-height: var(--ds-text-line-prose); max-inline-size: var(--ds-text-measure-prose)`.
@@ -148,7 +150,7 @@ Window-width classes and layout tokens (P7.13, P7.14). The class and the values 
 | Path | What it is |
 |---|---|
 | `palette.config.json` | Hues, peak chroma and lightness steps for every ramp. Input to `scripts/gen-palette.mjs`. |
-| `color/accent-*.tokens.json`, `color/status.tokens.json` | Generated ramps: one file per accent, each with neutrals tinted by that accent (owner decision 2026-12-12). Azure is the default and is built into `dist/tokens.css`. Don't edit by hand. |
+| `color/accent-*.tokens.json`, `color/status.tokens.json` | Generated ramps: one file per accent, each with its complement and with neutrals tinted by that accent (owner decisions 2026-12-12 and 2026-12-14). Azure is the default and is built into `dist/tokens.css`. Don't edit by hand. |
 | `base/*.tokens.json` | Type, spacing, sizes, layout and motion: shared by every app and mode. |
 | `theme/light.tokens.json`, `theme/dark.tokens.json` | Colour roles, shadows and the smallest text size per theme. Both files must define the same tokens. |
 | `density/comfortable.tokens.json`, `density/compact.tokens.json` | Control height, gaps and padding. Text sizes are the same in both, and the build checks it (P7.12). Both files must define the same tokens. |
@@ -156,17 +158,34 @@ Window-width classes and layout tokens (P7.13, P7.14). The class and the values 
 | `typefaces.md` | The typeface criteria, how they are measured, and the results for every candidate. |
 | `icons.md` | The icon set criteria, how they are measured, the results for every candidate, and the icon tokens. |
 | `contrast.json` | The colour pairs and lightness groups the build checks. |
+| `../scripts/lib/palette.mjs` | The ramps computed from `palette.config.json`, and the checks of its shape. Used by `gen-palette.mjs` and the palette editor. |
+| `../scripts/lib/palette-checks.mjs` | The hue rules, used by `build-tokens.mjs`, and the contrast checks as the palette editor runs them while you edit. |
+| `../scripts/palette-editor.mjs`, `../palette-editor/` | The palette editor: its server, its page, its quick preview and the gallery of components it previews. |
 
 ## Changing tokens
 
 ```sh
-node scripts/gen-palette.mjs        # after editing palette.config.json
+node scripts/palette-editor.mjs     # the palette editor, at http://127.0.0.1:4174/palette-editor/
+node scripts/gen-palette.mjs        # after editing palette.config.json by hand
 node scripts/build-tokens.mjs       # check everything, then write dist/
 node scripts/build-tokens.mjs --check
 ```
 
+- **The palette editor** edits `palette.config.json`. It needs Node 22 or later and no packages.
+  - **Ramps:** each accent's hue, peak chroma and drift, with its complement and its neutrals. A status ramp's hue, peak and drift. Under "Every ramp": the lightness steps, the chroma curve, the neutrals' tint and the gamut headroom.
+  - **Steps:** a step's chroma or hue can be set by hand in its ramp's table of steps. A step's lightness can't, so the same step keeps the same contrast in every hue.
+  - **Checks:** the editor runs the build's contrast, lightness and hue checks on every edit, in both themes and for every accent. What fails is listed under Checks, after the ramp’s controls, so the list never pushes a slider while you drag it (P6.11). The status line says when the count changes. They are the same rules as the build's: `scripts/test-palette-checks.mjs` checks that both find the same failures.
+  - **Saving** writes the file, then runs `gen-palette`, `build-tokens` and `build-docs`. The file is always saved. `dist/` is rebuilt only when every check passes. If something else changed the file after the editor read it, the editor asks before replacing it.
+  - **Quick preview:** a pane beside the ramp being edited shows every colour role together, light above dark, and follows each edit. It needs a window of 1200 px or more, where three panes fit, and it can be put away.
+  - **Preview:** for the final proofing, the components, the example screens and both themes, in the palette being edited, without a rebuild.
+  - **Unsaved changes** are kept on the device and offered back on the next visit. Every change can be undone.
+  - Opened without its server, as by `scripts/test-components.mjs`, the editor only reads.
+
 - **Commit `dist/` with its source.** Apps use the built files.
-- **Add an accent:** add it to `accents` in `palette.config.json` and rerun both scripts. The build checks it in both themes. A warm accent can give its neutrals their own hue and a weaker tint with `neutral: { hue, strength }`, so the greys don't turn brown (P13.5).
+- **Add an accent:** in the palette editor, or add it to `accents` in `palette.config.json` and rerun both scripts. The build checks it in both themes, including its distance from danger and warning, so an accent can't be taken for a warning. The counts of pairs under "What the build checks" are written by hand: update them when the number of accents changes. A warm accent can give its neutrals their own hue and a weaker tint with `neutral: { hue, strength }`, so the greys don't turn brown (P13.5).
+- **Give it a complement:** every accent needs `complement: { hue, peak, drift }`. Start from the opposite hue (the accent's plus 180°) and move it until its text and fill are far enough from danger's and warning's: 0.06 or more in OKLab, which counts lightness, chroma and hue together. A muted colour needs more hue between it and a status than a vivid one, and a ramp's drift can bring its lighter or darker steps nearer, so there is no fixed range of open hues. Use Suggest in the palette editor, or watch its checks as you move the hue. Info, success and highlight are not protected: they warn of nothing (owner decisions 2026-12-14). It may also sit near the accent's own hue: nothing checks the distance between the two. Judge the pair by eye on the [layout screen](../docs/examples/layout.html) in both themes.
+- **Steps:** `steps: { "700": { "chroma": 0.11, "hue": 250 } }` in a ramp sets that step's chroma or hue by hand, where the formula isn't quite right. The chroma is still capped to the gamut, and the lightness never changes.
+- **Drift:** `drift: [light, dark]` turns a ramp's hue by that many degrees at its lightest and darkest step, from step 500. Warm ramps turn toward yellow as they lighten and toward red as they darken (orange `[24, -10]`, warning `[22, -24]`), so no dark step goes olive. Blue ramps turn a few degrees toward cyan as they lighten, so their tints don't go lavender. Pink turns toward rose as it darkens.
 - **Cite a source:** every token needs a rule id (`P8.1`) or a research id (`[dobres-2016]`) in its own `$description` or a group's. Each cited id must exist in `principles.md` or `research/references.json`.
 - **New colour pairs:** add them to `contrast.json` when a component puts a new foreground on a new background.
 
@@ -175,9 +194,10 @@ node scripts/build-tokens.mjs --check
 On the current tokens:
 
 - **Contrast:**
-  - 1,888 WCAG 2 contrast pairs: 236 per accent, in both themes, for all 8 accents. The 8-bit sRGB values shipped in the CSS are what get checked.
-  - The tightest pairs are 3.13:1 for `border.control` on `bg.sunken` (light theme, teal accent, needs 3:1), and 4.54:1 for `fg.muted` on a pressed surface (dark theme, indigo accent, needs 4.5:1).
+  - 2,096 WCAG 2 contrast pairs: 262 per accent, in both themes, for all 8 accents and their complements. The 8-bit sRGB values shipped in the CSS are what get checked.
+  - The tightest pairs are 3.14:1 for `border.control` on `bg.sunken` (light theme, teal accent, needs 3:1), and 4.53:1 for `accent.on-solid` on `accent.solid` (light theme, green accent, needs 4.5:1).
 - **Lightness:** the four status solids differ by at least 0.06 in OKLCH lightness in both themes, so status survives colour-vision deficiency and greyscale (P8.3). The selection's tint differs from each page grey (`bg.canvas`, `bg.surface`, `bg.raised`, `bg.sunken`, `bg.input`) by at least 0.045, so a selection never rests on hue.
+- **Distances:** 576 pairs, 72 per accent. Each mark of an accent (text, fill, focus ring, selection line) and of its complement (text, fill) is 0.06 or more in OKLab from each of danger's and warning's text, fill and border, in both themes (P7.4). The steps compared are read from the theme files, so drift and per-step nudges count. Info, success and highlight are not checked, and since 2026-12-14 neither is any band of olive, brown or chartreuse, nor the complement's distance from its accent. `scripts/test-palette-checks.mjs` plants a complement and an accent on a protected hue, and one complement step set by hand onto danger's hue, and the build reports each.
 - **Rules turned into numbers:** 14 checks.
   - P5.1, P5.2 and P5.5: target sizes and gaps.
   - P7.1: `gap.group` is at least twice `gap.related`.
@@ -195,7 +215,7 @@ On the current tokens:
   - Each mode overrides only tokens that exist.
   - Generated hex values still match their OKLCH components.
 - **Width queries:** every `@media` width condition in the modes, the component CSS, the reference page's stylesheet and the example screens uses a breakpoint in `em` (P7.13).
-- **Traceability:** 496 token definitions cite a rule or source, and every cited id exists.
+- **Traceability:** 594 token definitions cite a rule or source, and every cited id exists.
 
 To confirm the checks can fail, I planted five faults in a copy: a dark muted colour at 3.5:1, a broken alias, a radius group without citations, a citation of a nonexistent `P99.1`, and a compact `gap.group` smaller than twice `gap.related`. The build reported all five and exited with status 1. A second copy tested the layout checks with five faults: compact density shrinking UI text, a moved breakpoint, and three media queries (one in `px`, one off the breakpoints, one using `var()`). All five were reported, plus the width mode that no longer matched the moved breakpoint, and the build exited with status 1.
 
@@ -208,7 +228,8 @@ To confirm the checks can fail, I planted five faults in a copy: a dark muted co
 | Change highlight duration | 1 s fade | Test it: gap #20 |
 | Filled controls in dark | Light step with dark text, the same pattern for accent and danger | Convention. It keeps `solid` at 3:1 or more against the dark page in every state. |
 | Radii and shadows | Pills for controls of one line, half a control's height for those of several lines (16 px comfortable, 12 px compact), 20 px dialogs and messages, 4 px checkboxes, two soft shadows for floating surfaces, a small one for pressable controls and a small inner one for text boxes | Rounding is supported by evidence (P13.4). The exact values and the shadows are identity (P12.2). Apps may change them, but controls stay rounded. |
-| Palette character | Azure default (hue 243), slate neutrals with chroma up to 0.045, ramps fullest from step 400 to 600 | Identity (P12.2), owner decision 2026-12-13, modelled on the Pico CSS palette. Contrast is checked the same as before. |
+| Palette character | Azure default (hue 243), slate neutrals with chroma up to 0.045, ramps fullest from step 400 to 600, hues that drift with lightness | Identity (P12.2), owner decision 2026-12-13, modelled on the Pico CSS palette. The drift (2026-12-14) follows how hand-tuned palettes such as Tailwind's turn warm hues toward yellow in tints and toward red in shades. The sizes of the turns were judged by eye. Contrast is checked the same as before. |
+| Complement pairs | One per accent, in `palette.config.json` | Owner decision 2026-12-14: a partner per accent for content marks, as near the opposite hue as the distance from danger and warning allows. The pairs were chosen by eye on a mock screen in both themes. On websites, colourfulness raised perceived variety without lowering unity, and variety raised appreciation two to three times as much as unity did [post-2017]. No source tests a second hue in work tools, so check it with users (P13.9). |
 | Selection tint | Accent step 200 in light and 900 in dark, at least 0.045 in OKLCH lightness from every page grey | Owner decision 2026-12-13: the tint is the mark, with no bar. The size of the step is a judgement made by eye, not evidence |
 | Colour-vision simulation (P8.12) | Not automated | The lightness check covers the status colours. Chart palettes (P8.11) need a simulator check when DataViz components arrive. |
 | APCA | Not computed | Advisory only (P8.13). WCAG 2 is the gate. |
