@@ -9,7 +9,7 @@ This log holds what the work found about the design system. It says nothing abou
 | Decision | Choice | By |
 |---|---|---|
 | Density | Comfortable | Owner |
-| Accent | Orange | Owner |
+| Accent | Cream since 2026-12-14. Orange before, until the system dropped it | Owner |
 | Theme | Follows the device, with light and dark to choose in its settings | Owner |
 | Delivery | A git submodule pinned to one commit of the public repository, imported through the bundler | Claude, as in Tablekeeper |
 | Visual checks | The audit on every screen at 500, 900, 1300 and 1700 px, the narrow ones as touch screens, some on a dark device. Screenshots are saved, not compared. | Claude, as in Tablekeeper |
@@ -103,6 +103,15 @@ The app took the system's first identity on 2026-12-13: a page of warm grey, hea
 | The bar beside a selection | Owner decision | The owner asked for the line beside the selected item to go, on every selection. A destination, a list row and a table row are now marked with the tint alone, and the navigation's label is heavier too. The audit reports a bar beside anything marked as current or selected, with a planted fault |
 | No check compared a state's tint with the surface under it | Audit should have caught it | The contrast pairs covered text on the tint, not the tint against its surroundings. The build's lightness check now does |
 | The toggle buttons for the kind of day read as chips | Left open | They are buttons in a toolbar, and with pills they look like the system's new chips without a radio button. Moving them to `ds-choices--row` is the app's next step |
+
+### 6. A new palette
+
+On 2026-12-14 the system's palette was remade with a palette editor. Orange was dropped and each accent gained a complement.
+
+| Finding | Kind | What happened |
+|---|---|---|
+| The app's accent no longer existed | Owner decision | The app's Programs page was set in cream, pink, teal and azure, in light and dark, and the owner chose cream. Its accent is ink on warm greys, so the warm light colours in the day tracks are the only strong colour on the page. The change was one line, and all 92 visual runs stayed clean |
+| The kind icon class was renamed | Tried and kept | `ds-icon--accent` became `ds-icon--kind`, in the complement. The app's icon component offered the old class and no page used it. The option is renamed too |
 
 ### Tried and kept
 

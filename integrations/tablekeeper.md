@@ -201,6 +201,8 @@ The app took the system's first identity on 2026-12-13, and its accent changed f
 | The new look needed no change in the app | Tried and kept | Rows of tick boxes became chips, row names lost their underline and the title lost its box with the markup the app already had |
 | A green accent beside the green of a success | Settled by the system | The green accent and the success colour are one hue in the palette, so the primary button and a success note differ only by the note's icon and words. No screen of the app shows both, and no rule says which accents sit too near a status colour. Settled on 2026-12-14: success is not a protected colour, because it warns of nothing, so the shared hue is allowed. The build keeps accents clear of danger and warning only |
 
+On 2026-12-14 the system's palette was remade and each accent gained a complement. Green stayed. The app's kind icons moved from `ds-icon--accent` to `ds-icon--kind`, which takes the complement, a yellower green. The old class still works, and the change was one line.
+
 ## What the design system gained
 
 From the seven slices, by kind. The findings above say where each came from.
