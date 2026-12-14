@@ -88,7 +88,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 - **Links** in text are underlined, so they don't rest on colour (P8.3). The name of a row, in a list or in a table's row header, is a link by its place: it is in ink, and the underline comes under the pointer and with the focus.
 - **Focus:** one ring for every focusable thing, the same in every component (P1.1).
 - **Keys:** `<kbd>` shows a shortcut. `data-ds-keys="Mod+K"` writes it for the user's platform.
-- **Reduced motion:** a safety net stops every animation and transition when the user asks for less motion (P1.7).
+- **Reduced motion:** a safety net stops every animation and transition when the user asks for less motion (P1.7). It shortens them to 0.01 ms rather than removing them, so a script that waits for `transitionend` or `animationend` still gets it. The cost: every element then has a 0.01 ms transition of every property, so a script that sets a style and measures the element in the same task reads the old value. A script that measures sets `transition-property: none !important` on what it measures, or measures after the next frame.
 - **Small print** is `small`: a hint, a caption, the second line of a row.
 - `class="visually-hidden"` keeps text for screen readers and takes it off the screen.
 
@@ -506,7 +506,7 @@ See it running in the [layout screen](../docs/examples/layout.html): the shell a
 </body>
 ```
 
-The app's icon before its name is optional. It takes the complement, the one mark of colour in the ink band (P12.2, P13.5). Use the app's own drawing, in the sprite or inline, at `class="icon large"`.
+The app's icon before its name is optional. It takes the complement, the one mark of colour in the ink band (P12.2, P13.5). Use the app's own drawing, in the sprite or inline, at `class="icon large"`. An app whose mark is a picture file, such as a logo its users upload, uses `<img src="…" alt="" class="icon large">`: the same size, with the picture's own colours, and no text alternative, since the name follows it. A logo meant for a light page may need a version with contrast on the ink.
 
 The shell's parts are its children, found by element: the skip link, the `header` (its first link is the app's name, its `div` holds the app's actions), the `nav`, the `main` and the `div` that holds the status region.
 

@@ -63,6 +63,7 @@
   .planted-scroller { inline-size: var(--ds-space-64); overflow: auto; white-space: nowrap; }
   .planted-tiny { font-size: calc(var(--ds-text-size-caption) * 0.8); line-height: var(--ds-text-line-caption); }
   .planted-unmeasured { max-inline-size: none; }
+  .planted-unmeasured-hint, .planted-unmeasured-hint div, .planted-unmeasured-hint small { max-inline-size: none; }
   .planted-empty { display: grid; align-content: space-between; inline-size: 56rem; max-inline-size: none; min-block-size: 150vh; }
   /* effects: motion at rest and a gradient */
   @keyframes planted-pulse { 50% { outline-offset: var(--ds-space-2); } }
@@ -314,6 +315,24 @@
 <section class="planted-unmeasured" data-expect="type E3">
   <h2>Prose with no measure</h2>
   <p>This paragraph runs the whole width of a wide window, which makes each line far longer than the eye can follow back to the start of the next one, so it is reported as soon as the window is wide enough for the line to pass eighty characters.</p>
+</section>
+
+<section class="planted-unmeasured-hint" data-expect="type E3">
+  <h2>A field’s hint with no measure</h2>
+  <div>
+    <label for="planted-email">Email</label>
+    <small id="planted-email-hint">Optional. With an email address you can reset a forgotten password, and the organisers can reach you about your entries. It is used for nothing else, and you can remove it from your profile at any time.</small>
+    <input id="planted-email" type="email" aria-describedby="planted-email-hint">
+  </div>
+</section>
+
+<section data-expect="copy K1">
+  <h2>An error message that blames</h2>
+  <div>
+    <label for="planted-contact">Contact address</label>
+    <strong id="planted-contact-error"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg><span>Invalid email address</span></strong>
+    <input id="planted-contact" type="email" value="seagull at the harbour" aria-invalid="true" aria-describedby="planted-contact-error">
+  </div>
 </section>
 
 <section data-expect="edges B16">

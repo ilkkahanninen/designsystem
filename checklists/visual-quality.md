@@ -117,7 +117,7 @@ P8.5 to P8.8, P13.3, P13.6.
 
 - [ ] **E1 Measure.** One text face and one heading face. The heading face sets only headings of 20 px and up.
 - [ ] **E2 Measure.** Every text size is a size token, and each is paired with its own line height token: 14 px on 20 px for UI text, 12 on 16 for captions, 16 on 24 for prose.
-- [ ] **E3 Measure.** Prose is at least 16 px and at most 66 characters a line, 80 at the very most. A paragraph that runs the full width of a wide pane is a fault.
+- [ ] **E3 Measure.** Prose is at least 16 px and at most 66 characters a line, 80 at the very most. A paragraph, a field's hint or an error that runs the full width of a wide pane is a fault.
 - [ ] **E4 Measure.** Nothing is smaller than the caption size.
 - [ ] **E5 Measure.** Monospace sets only code, identifiers, keys and terminal output (P13.13).
 - [ ] **E6 Measure.** No sentence or multi-word label is in capitals (P8.8). No letter-spaced small capitals above a heading (P13.13).
@@ -206,7 +206,7 @@ Each state of a control should look deliberate, and none should move the layout 
 
 How the words look on the screen. Whether they are the right words is P9.
 
-- [ ] **K1 Script.** No em dash, spaced en dash, semicolon, centre dot, emoji, marketing word or straight quote in visible copy (A5).
+- [ ] **K1 Script.** No em dash, spaced en dash, semicolon, centre dot, emoji, marketing word or straight quote in visible copy (A5), and no "invalid" or "please" in an error message (P9.7).
 - [ ] **K2 Measure.** Real characters: ’ for an apostrophe, “ ” for quotes, … for an ellipsis, × for multiplication, an en dash in a range such as 8–64 (P13.6).
 - [ ] **K3 Measure.** A number and its unit are separated by a space that doesn't break, and thousands are grouped the same way everywhere.
 - [ ] **K4 Look.** No sentence explains what the screen already shows, and no label repeats its heading (P9.14).

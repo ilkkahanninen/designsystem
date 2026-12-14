@@ -95,6 +95,8 @@
     font-size: var(--ds-text-size-prose);
     line-height: var(--ds-text-line-prose);
     max-inline-size: var(--ds-text-measure-prose);
+    /* A list item's last line keeps more than one word too, as a paragraph's does. It is inherited. */
+    text-wrap: pretty;
   }
   .prose > * + *:where(:not([data-ds-off], [data-ds-off] *)) { margin-block-start: var(--ds-gap-group); }
   .prose > :is(h1, h2, h3) + *:where(:not([data-ds-off], [data-ds-off] *)) { margin-block-start: var(--ds-gap-related); }
@@ -465,13 +467,14 @@
     color: var(--ds-color-fg-muted);
   }
 
-  /* The hint: the rule or format, stated before the user needs it (P9.5). In the field's own size. */
+  /* The hint: the rule or format, stated before the user needs it (P9.5). In the field's own size, and
+     no wider than a readable line in it (P8.6), however wide the form is. */
   :is(div:has(> label[for]):where(:not(:has(> progress))), fieldset) > small:where(:not([data-ds-off], [data-ds-off] *)) {
     color: var(--ds-color-fg-muted);
     font-size: inherit;
     line-height: inherit;
     font-weight: inherit;
-    max-inline-size: none;
+    max-inline-size: var(--ds-text-measure-max);
   }
 
   /* The error: what went wrong and how to fix it, at the field (P9.7): an icon, a colour and text (P8.3).
@@ -480,6 +483,7 @@
     display: flex;
     align-items: flex-start;
     gap: var(--ds-gap-inline);
+    max-inline-size: var(--ds-text-measure-max);
     color: var(--ds-color-danger-fg);
     font-weight: var(--ds-font-weight-medium);
     text-wrap: pretty;
@@ -943,6 +947,8 @@
     border: var(--ds-border-width-thick) solid var(--ds-color-danger-border);
     border-radius: var(--ds-radius-panel);
     background: var(--ds-color-danger-bg);
+    /* A message's last line keeps more than one word, as a paragraph's does. It is inherited. */
+    text-wrap: pretty;
   }
 
   [data-ds-error-summary] > :is(h2, h3, h4):where(:not([data-ds-off], [data-ds-off] *)) {

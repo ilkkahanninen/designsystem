@@ -92,6 +92,8 @@
     font-size: var(--ds-text-size-prose);
     line-height: var(--ds-text-line-prose);
     max-inline-size: var(--ds-text-measure-prose);
+    /* A list item's last line keeps more than one word too, as a paragraph's does. It is inherited. */
+    text-wrap: pretty;
   }
   .prose > * + * { margin-block-start: var(--ds-gap-group); }
   .prose > :is(h1, h2, h3) + * { margin-block-start: var(--ds-gap-related); }

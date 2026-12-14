@@ -36,6 +36,12 @@
 //   page.press(key, mods)    one key, such as "Enter", "Escape", "ArrowDown" or "a"
 //   page.settle()            two animation frames and fonts loaded
 //
+// A click that submits a form or follows a link leaves the page. The setup then waits for something
+// that only the next page has, such as page.wait("document.querySelector('[data-ds-error-summary]')"):
+// a POST keeps the old page on screen until the answer comes, so a plain settle() would still see it.
+// wait() and settle() carry on across the change of page. eval() runs its expression once, and fails
+// if the page is replaced while the expression runs.
+//
 // Screens up to 600 px wide run as a touch screen (a coarse pointer, no hover) unless they say
 // touch: false, so the 44 px target rule is measured where it applies.
 
@@ -125,34 +131,54 @@ const KEYS = {
 };
 const MODIFIERS = { Alt: 1, Control: 2, Meta: 4, Shift: 8 };
 
+/** What Chrome answers while the page an expression was sent to is being replaced by the next. */
+const LEAVING = /navigated or closed|context was destroyed|Cannot find (default )?(execution )?context/i;
+
 /** The helpers a screen's setup gets. */
 export function pageFor(send) {
-  const page = {
-    touch: false,
-    async eval(expression) {
-      const result = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+  // An expression's value. A click that submits a form or follows a link replaces the page, and an
+  // expression in flight when that happens has no page left to answer it. With again, it is sent again
+  // until the next page answers: only for expressions that read, never for ones with an effect, which
+  // would then run twice.
+  const evaluate = async (expression, again) => {
+    const until = Date.now() + 15000;
+    for (;;) {
+      let result;
+      try {
+        result = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+      } catch (error) {
+        if (!again || !LEAVING.test(error.message) || Date.now() > until) throw error;
+        await sleep(100);
+        continue;
+      }
       if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
       return result.result.value;
+    }
+  };
+  const page = {
+    touch: false,
+    eval(expression) {
+      return evaluate(expression, false);
     },
     async wait(expression, ms = 5000) {
       const until = Date.now() + ms;
       for (;;) {
-        if (await page.eval(`!!(${expression})`)) return;
+        if (await evaluate(`!!(${expression})`, true)) return;
         if (Date.now() > until) throw new Error(`Waited ${ms} ms for: ${expression}`);
         await sleep(50);
       }
     },
     settle() {
-      return page.eval("Promise.all([document.fonts.ready, new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))]).then(() => true)");
+      return evaluate("Promise.all([document.fonts.ready, new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))]).then(() => true)", true);
     },
     async click(selector) {
       await page.wait(`document.querySelector(${JSON.stringify(selector)})`);
-      const at = await page.eval(`(() => {
+      const at = await evaluate(`(() => {
         const el = document.querySelector(${JSON.stringify(selector)});
         el.scrollIntoView({ block: "center", inline: "center" });
         const r = el.getBoundingClientRect();
         return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      })()`);
+      })()`, true);
       if (page.touch) {
         await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] });
         await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });

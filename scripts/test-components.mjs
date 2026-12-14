@@ -75,6 +75,18 @@ const TOUCH = [
       await page.click("h1"); // the browser asks only after the user has done something on the page
     },
   },
+  // A setup that leaves the page, as a submitted form does: the runner waits out the change and audits the next page.
+  {
+    name: "leaves-the-page",
+    path: "/docs/examples/plain.html",
+    enforced: true,
+    setup: async (page) => {
+      // The next page arrives while the runner waits for this one to settle, as a form's answer can.
+      await page.eval("setTimeout(() => { location.href = 'page.html?view=mix'; }, 0), true");
+      await page.settle();
+      await page.wait("location.search === '?view=mix' && document.readyState === 'complete'", 15000);
+    },
+  },
   { name: "page-overview", path: "/docs/examples/page.html?view=overview", enforced: true },
   { name: "page-sheet", path: "/docs/examples/page.html?view=sheet", enforced: true },
   { name: "page-mix", path: "/docs/examples/page.html?view=mix", enforced: true },

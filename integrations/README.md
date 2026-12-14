@@ -11,6 +11,8 @@ A coding agent follows it through the skill in [`skills/integrate-design-system/
 | App | Kind | Log |
 |---|---|---|
 | Tablekeeper | Server-rendered forms and tables (Kotlin, Pebble, htmx) | [tablekeeper.md](tablekeeper.md) |
+| A private app that schedules lights | A single-page app with a bundler (Svelte, Vite) | [light-schedule.md](light-schedule.md) |
+| Partyboi, under way | A demoparty's public site and its organisers' admin, server-rendered (Kotlin, Ktor, kotlinx.html) | [partyboi.md](partyboi.md) |
 
 ## What to expect
 
@@ -67,11 +69,16 @@ A browser test opens every screen and runs [`audit/audit.js`](../audit/audit.js)
 - **A way to run one screen.** A full run takes minutes, and most fixes concern one screen.
 - **Exceptions carry their reasons.** The user's own text and quoted content are not the interface's copy. Pass them to the audit by selector, each with why.
 
-Taking the screenshots has three traps:
+Taking the screenshots has these traps:
 
 - Make the window as tall as the page. In a shorter window a bar fixed to the bottom lies across the middle of a full-page picture and hides what is under it.
 - With a menu or dialog open, take the window as it is. Resizing it closes a menu.
 - Run one build at a time in the app's folder. A second copy of the app started there can replace the design system files under the running tests.
+- Fix everything that differs between runs or machines, not only the clock. Partyboi formatted file sizes in the machine's locale ("52,0 kB" on a Finnish machine) and printed ids, a random token and its own port. Run the server in one locale and time zone, and swap such values for fixed text in the picture after the audit has read the page.
+- The app's own limits count the suite's tries. Partyboi allows 10 sign-ins in 5 minutes from one address, and a run with many refused logins gets the limit's page instead.
+- A page that long-polls never lets the network go idle. Wait for the page's load, its fonts and two frames, as the runner does.
+- A setup that submits a form leaves the page. Wait for something only the next page has: a POST keeps the old page on screen until the answer comes.
+- Run the suite with reduced motion on, as the runner does, and measure only after a frame. The safety net turns every style change into a 0.01 ms transition, so a value set and read in the same task is the old one. The audit's own measuring probe read the caption size this way in Partyboi's suite, until it turned transitions off for itself.
 
 ### 4. Choose the order of the slices
 

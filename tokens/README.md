@@ -38,6 +38,8 @@ Set the theme before the first paint, so the page doesn't flash light first:
 
 Server-rendered apps (partyboi, tablekeeper) can write the attribute straight from the user's saved setting.
 
+**An accent the app's users choose.** `dist/accents.json` lists every accent in the palette's order, with `default` naming the default. Each has its `name`, a `label` to show, its `stylesheet` under `dist/`, and its `solid` and `text` colours in `light` and `dark`, for what is drawn outside the page, such as a logo or a favicon. An app that offers a choice of accent reads its options from this file, so a hue added to `palette.config.json` reaches the app's setting when the app's pin moves.
+
 An app whose owner chose to follow the device writes `data-theme="device"` in its markup, and the same script with `?? "device"` applies a choice the user has saved. A page that follows the device never flashes: the stylesheet itself picks the theme.
 
 Where to put the attributes:

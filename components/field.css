@@ -74,13 +74,14 @@
     color: var(--ds-color-fg-muted);
   }
 
-  /* The hint: the rule or format, stated before the user needs it (P9.5). In the field's own size. */
+  /* The hint: the rule or format, stated before the user needs it (P9.5). In the field's own size, and
+     no wider than a readable line in it (P8.6), however wide the form is. */
   :is(div:has(> label[for]):where(:not(:has(> progress))), fieldset) > small {
     color: var(--ds-color-fg-muted);
     font-size: inherit;
     line-height: inherit;
     font-weight: inherit;
-    max-inline-size: none;
+    max-inline-size: var(--ds-text-measure-max);
   }
 
   /* The error: what went wrong and how to fix it, at the field (P9.7): an icon, a colour and text (P8.3).
@@ -89,6 +90,7 @@
     display: flex;
     align-items: flex-start;
     gap: var(--ds-gap-inline);
+    max-inline-size: var(--ds-text-measure-max);
     color: var(--ds-color-danger-fg);
     font-weight: var(--ds-font-weight-medium);
     text-wrap: pretty;

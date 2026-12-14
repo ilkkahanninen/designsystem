@@ -23,7 +23,7 @@ export const CHECKS = {
   loaded: "the design system's tokens and stylesheet are on the page",
   grid: "every box sits on whole pixels down the page",
   boxes: "no box inside a box, no row of identical boxes, no line on one edge of a rounded shape, no bar beside a selection",
-  copy: "no em dash, spaced en dash, semicolon, centre dot, emoji, marketing word or straight quote",
+  copy: "no em dash, spaced en dash, semicolon, centre dot, emoji, marketing word or straight quote, and no \"invalid\" or \"please\" in an error message",
   contrast: "text reaches 4.5:1 against its background, and large text 3:1",
   tokens: "the page's own CSS takes colours, type, radii and spacing from tokens, and restyles no component",
   components: "every control and table is a design system component",
@@ -287,7 +287,17 @@ function checkBoxes(root, add) {
   for (const el of all) if (el.matches(SELECTED) && !isFingernail(el) && hasSelectionBar(el)) add("boxes", "A4", "P13.13", el, "a bar beside a selection: a selected row or the current destination is marked with a tint, with no line on one edge");
 }
 
+// An error message: a field's error, a line of an error summary, an alert.
+const ERROR_TEXT = ':is(div:has(> label[for]), fieldset) > strong, [data-ds-error-summary] li, [role="alert"]';
+// Words an error message doesn't use: it says what to do, in the question's own words (P9.7). Found on the third
+// app, whose validator wrote "Invalid email address".
+const ERROR_WORDS = /\b(invalid|please)\b/gi;
+
 function checkCopy(root, add) {
+  for (const el of root.querySelectorAll(ERROR_TEXT)) {
+    if (skipped(el) || el.closest(LITERAL_TEXT) || !shown(el)) continue;
+    for (const m of el.textContent.matchAll(ERROR_WORDS)) add("copy", "K1", "P9.7", el, `"${m[0]}" in an error message: say what to do, in the question’s own words`);
+  }
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const parent = node.parentElement;
@@ -669,9 +679,14 @@ function checkType(root, add) {
   const rootStyle = getComputedStyle(document.documentElement);
   const probe = document.createElement("span");
   probe.style.cssText = "position:absolute;visibility:hidden;font-size:var(--ds-text-size-caption)";
+  // The probe is restyled for each element and measured at once. Under reduced motion the safety net gives every
+  // element a 0.01 ms transition of every property, so the first reading after a change would be the old size.
+  // Found on the third app, whose visual tests asked for reduced motion: every paragraph was counted in caption
+  // characters.
+  probe.style.setProperty("transition-property", "none", "important");
   document.body.append(probe);
   const caption = parseFloat(getComputedStyle(probe).fontSize) || 12;
-  const measure = parseFloat(rootStyle.getPropertyValue("--ds-measure-max")) || 80;
+  const measure = parseFloat(rootStyle.getPropertyValue("--ds-text-measure-max")) || 80;
   for (const el of root.querySelectorAll("*")) {
     if (!ownText(el) || el.closest("svg") || skipped(el) || !shown(el) || !hasBox(el)) continue;
     const s = getComputedStyle(el);
@@ -679,9 +694,13 @@ function checkType(root, add) {
     if (s.textTransform === "uppercase" && /\S\s+\S/.test(text)) add("type", "E6", "P8.8", el, "several words set in capitals");
     const size = parseFloat(s.fontSize);
     if (size > 0 && size < caption - 0.01 && !el.closest("sub, sup")) add("type", "E4", "P8.5", el, `text at ${size} px, smaller than the caption size of ${caption} px`);
-    // Prose: a paragraph or list item long enough to wrap, wider than the measure.
-    if (el.matches("p, li, dd, blockquote") && text.length > 160 && !el.closest(LITERAL_TEXT)) {
-      probe.style.font = s.font;
+    // Running text long enough to wrap, wider than the measure: a paragraph or list item, and a block of small
+    // print, a caption or a field's error, which run as wide as their form when nothing holds them in. Found on
+    // the third app, whose registration hint ran 140 characters wide.
+    if (el.matches("p, li, dd, blockquote, small, figcaption, strong") && s.display !== "inline" && text.length > 160 && !el.closest(LITERAL_TEXT)) {
+      // One property at a time: the font shorthand reads as empty when kerning or ligatures are set, as they
+      // always are here, and the probe would keep the caption size and count small characters.
+      for (const property of ["fontFamily", "fontSize", "fontWeight", "fontStyle", "fontStretch", "letterSpacing", "fontFeatureSettings", "fontVariantNumeric"]) probe.style[property] = s[property];
       probe.textContent = "0".repeat(20);
       const ch = probe.getBoundingClientRect().width / 20;
       const width = el.getBoundingClientRect().width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);

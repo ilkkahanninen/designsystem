@@ -38,7 +38,7 @@ In priority order, it must work for:
 | [`research/existing-conventions.md`](research/existing-conventions.md) | UX rules already in my apps, checked against the evidence |
 | [`research/gaps.md`](research/gaps.md) | Open and contested questions |
 | [`tokens/`](tokens/) | Design token sources (DTCG JSON) and how to use them |
-| [`dist/`](dist/) | Built tokens: `tokens.css`, one CSS file per accent in `accents/`, and resolved values in `tokens.json`; the icon sprite `icons.svg`; the component stylesheet `components.css`. Generated: don't edit. |
+| [`dist/`](dist/) | Built tokens: `tokens.css`, one CSS file per accent in `accents/`, the list of accents in `accents.json`, and resolved values in `tokens.json`; the icon sprite `icons.svg`; the component stylesheet `components.css`. Generated: don't edit. |
 | [`fonts/`](fonts/) | Self-hosted Fira Sans and Barlow Condensed (OFL), declared in `fonts/fonts.css` |
 | [`components/`](components/) | The components: CSS, fifteen behaviour scripts, and their markup and rules |
 | [`icons/`](icons/) | Self-hosted Tabler icons (MIT), one per concept, built into the sprite `dist/icons.svg` |
@@ -65,7 +65,7 @@ The step-by-step playbook is [`integrations/README.md`](integrations/README.md).
 **Decide with the app's owner first:**
 
 1. **Density: compact or comfortable.** This is fixed per app and users don't switch it ([P7.12](principles.md#p7-structure-before-space)). Compact suits expert tools used daily. Comfortable suits occasional-use, admin and public flows.
-2. **Identity on the shared tokens:** accent, header, icon ([P12.2](principles.md#p12-shared-behaviour-own-identity)). Load one of `dist/accents/*.css`, or add a hue to `tokens/palette.config.json`.
+2. **Identity on the shared tokens:** accent, header, icon ([P12.2](principles.md#p12-shared-behaviour-own-identity)). Load one of `dist/accents/*.css`, or add a hue to `tokens/palette.config.json`. An app that lets its users pick the accent reads the list from `dist/accents.json` (each accent's name, label, stylesheet and its solid and text colours in both themes), so an accent added here reaches the app without a change in it.
 3. **Theme.** Light is the default. If the app offers dark, put it in the app's settings, remember the choice, and set `data-theme` before first paint. An app used in the dark as much as in daylight may start from the device's setting with `data-theme="device"`, when its owner decides so. See [`tokens/README.md`](tokens/README.md#using-them-in-an-app).
 
 **What an app serves.** Three folders, with their relative layout kept: `dist/`, `fonts/` and `components/` (only its `.js` files are needed). The build fails if anything in them refers outside them. An app pins one commit of this repo, as a git submodule or a copy, and never edits the files.

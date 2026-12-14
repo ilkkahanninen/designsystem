@@ -123,6 +123,7 @@
 <p>Set the theme before the first paint, so the page doesn’t flash light first:</p>
 <pre class="ref-code" data-language="html" tabindex="0"><code>&lt;script&gt;try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? "light"; } catch {}&lt;/script&gt;</code></pre>
 <p>Server-rendered apps (partyboi, tablekeeper) can write the attribute straight from the user’s saved setting.</p>
+<p><strong>An accent the app’s users choose.</strong> <code>dist/accents.json</code> lists every accent in the palette’s order, with <code>default</code> naming the default. Each has its <code>name</code>, a <code>label</code> to show, its <code>stylesheet</code> under <code>dist/</code>, and its <code>solid</code> and <code>text</code> colours in <code>light</code> and <code>dark</code>, for what is drawn outside the page, such as a logo or a favicon. An app that offers a choice of accent reads its options from this file, so a hue added to <code>palette.config.json</code> reaches the app’s setting when the app’s pin moves.</p>
 <p>An app whose owner chose to follow the device writes <code>data-theme="device"</code> in its markup, and the same script with <code>?? "device"</code> applies a choice the user has saved. A page that follows the device never flashes: the stylesheet itself picks the theme.</p>
 <p>Where to put the attributes:</p>
 <ul>
@@ -590,7 +591,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong>Links</strong> in text are underlined, so they don’t rest on colour (P8.3). The name of a row, in a list or in a table’s row header, is a link by its place: it is in ink, and the underline comes under the pointer and with the focus.</li>
 <li><strong>Focus:</strong> one ring for every focusable thing, the same in every component (P1.1).</li>
 <li><strong>Keys:</strong> <code>&lt;kbd&gt;</code> shows a shortcut. <code>data-ds-keys="Mod+K"</code> writes it for the user’s platform.</li>
-<li><strong>Reduced motion:</strong> a safety net stops every animation and transition when the user asks for less motion (P1.7).</li>
+<li><strong>Reduced motion:</strong> a safety net stops every animation and transition when the user asks for less motion (P1.7). It shortens them to 0.01 ms rather than removing them, so a script that waits for <code>transitionend</code> or <code>animationend</code> still gets it. The cost: every element then has a 0.01 ms transition of every property, so a script that sets a style and measures the element in the same task reads the old value. A script that measures sets <code>transition-property: none !important</code> on what it measures, or measures after the next frame.</li>
 <li><strong>Small print</strong> is <code>small</code>: a hint, a caption, the second line of a row.</li>
 <li><code>class="visually-hidden"</code> keeps text for screen readers and takes it off the screen.</li>
 </ul>
@@ -1282,7 +1283,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
   &lt;main id="main" tabindex="-1"&gt;…&lt;/main&gt;
   &lt;div&gt;&lt;div data-ds-status&gt;…&lt;/div&gt;&lt;/div&gt;
 &lt;/body&gt;</code></pre>
-<p>The app’s icon before its name is optional. It takes the complement, the one mark of colour in the ink band (P12.2, P13.5). Use the app’s own drawing, in the sprite or inline, at <code>class="icon large"</code>.</p>
+<p>The app’s icon before its name is optional. It takes the complement, the one mark of colour in the ink band (P12.2, P13.5). Use the app’s own drawing, in the sprite or inline, at <code>class="icon large"</code>. An app whose mark is a picture file, such as a logo its users upload, uses <code>&lt;img src="…" alt="" class="icon large"&gt;</code>: the same size, with the picture’s own colours, and no text alternative, since the name follows it. A logo meant for a light page may need a version with contrast on the ink.</p>
 <p>The shell’s parts are its children, found by element: the skip link, the <code>header</code> (its first link is the app’s name, its <code>div</code> holds the app’s actions), the <code>nav</code>, the <code>main</code> and the <code>div</code> that holds the status region.</p>
 <p>Two kinds:</p>
 <div role="region" tabindex="0" aria-label="Class, For, Scrolling"><table class="wrap flush">

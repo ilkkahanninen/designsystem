@@ -24,6 +24,8 @@
     border: var(--ds-border-width-thick) solid var(--ds-color-danger-border);
     border-radius: var(--ds-radius-panel);
     background: var(--ds-color-danger-bg);
+    /* A message's last line keeps more than one word, as a paragraph's does. It is inherited. */
+    text-wrap: pretty;
   }
 
   [data-ds-error-summary] > :is(h2, h3, h4) {
