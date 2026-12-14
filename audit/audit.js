@@ -179,23 +179,28 @@ function isBox(el) {
   return ["Top", "Right", "Bottom", "Left"].every((side) => drawn(s, side));
 }
 
-function isFingernail(el) {
-  const s = getComputedStyle(el);
-  if (s.display === "none" || s.visibility === "hidden") return false;
-  const rounded = CORNERS.filter(([corner]) => parseFloat(s[`border${corner}Radius`]) > 0);
-  if (!rounded.length) return false;
-  // A border that is on one side of a rounded corner and not the other, or thicker on one.
-  for (const [, a, b] of rounded) {
-    const wa = drawn(s, a) ? parseFloat(s[`border${a}Width`]) : 0, wb = drawn(s, b) ? parseFloat(s[`border${b}Width`]) : 0;
-    if (wa !== wb) return true;
-  }
+// Both detectors below answer with what they saw, as words for the finding, or with "" when nothing is wrong.
+const edgeName = (side) => side.toLowerCase();
+function insetLine(s) {
   // An inset shadow with an offset and no blur: a line along one edge.
   for (const shadow of s.boxShadow.split(/,(?![^(]*\))/)) {
     if (!shadow.includes("inset")) continue;
     const [x, y, blur] = (shadow.replace(/rgba?\([^)]*\)|color\([^)]*\)|oklch\([^)]*\)/g, "").match(/-?[\d.]+px/g) ?? []).map(parseFloat);
-    if ((x !== 0 || y !== 0) && blur === 0) return true;
+    if ((x !== 0 || y !== 0) && blur === 0) return `an inset shadow ${x} px across and ${y} px down with no blur, which draws a line along one edge`;
   }
-  return false;
+  return "";
+}
+function isFingernail(el) {
+  const s = getComputedStyle(el);
+  if (s.display === "none" || s.visibility === "hidden") return "";
+  const rounded = CORNERS.filter(([corner]) => parseFloat(s[`border${corner}Radius`]) > 0);
+  if (!rounded.length) return "";
+  // A border that is on one side of a rounded corner and not the other, or thicker on one.
+  for (const [corner, a, b] of rounded) {
+    const wa = drawn(s, a) ? parseFloat(s[`border${a}Width`]) : 0, wb = drawn(s, b) ? parseFloat(s[`border${b}Width`]) : 0;
+    if (wa !== wb) return `a ${Math.max(wa, wb)} px border on the ${edgeName(wa > wb ? a : b)} edge and ${Math.min(wa, wb)} px on the ${edgeName(wa > wb ? b : a)}, meeting at ${parseFloat(s[`border${corner}Radius`]) >= 999 ? "a fully rounded corner" : `a ${parseFloat(s[`border${corner}Radius`])} px corner`}`;
+  }
+  return insetLine(s);
 }
 
 // A selection takes no bar. A selected row, a list item or the current destination is marked with a
@@ -213,14 +218,11 @@ function hasSelectionBar(el) {
     const other = twinPart ? getComputedStyle(twinPart) : null;
     const marks = ["Top", "Right", "Bottom", "Left"].filter((side) => drawn(s, side) &&
       (other ? !drawn(other, side) || other[`border${side}Color`] !== s[`border${side}Color`] || other[`border${side}Width`] !== s[`border${side}Width`] : parseFloat(s[`border${side}Width`]) >= 1.5));
-    if (marks.length > 0 && marks.length < 4) return true;
-    for (const shadow of s.boxShadow.split(/,(?![^(]*\))/)) {
-      if (!shadow.includes("inset")) continue;
-      const [x, y, blur] = (shadow.replace(/rgba?\([^)]*\)|color\([^)]*\)|oklch\([^)]*\)/g, "").match(/-?[\d.]+px/g) ?? []).map(parseFloat);
-      if ((x !== 0 || y !== 0) && blur === 0) return true;
-    }
+    if (marks.length > 0 && marks.length < 4) return `a ${parseFloat(s[`border${marks[0]}Width`])} px ${s[`border${marks[0]}Color`]} line on the ${marks.map(edgeName).join(" and ")} edge${marks.length > 1 ? "s" : ""}${twinPart ? ", which an unselected one doesn't have" : ""}`;
+    const line = insetLine(s);
+    if (line) return line;
   }
-  return false;
+  return "";
 }
 
 /** @returns {{ boxes: number, nested: string[], rows: string[], fingernails: string[] }} what breaks P13.13 and P13.14 */
@@ -273,7 +275,7 @@ function checkBoxes(root, add) {
   const set = new Set(boxes);
   for (const box of boxes) {
     for (let up = box.parentElement; up && up !== root.parentElement; up = up.parentElement)
-      if (set.has(up)) { add("boxes", "A4", "P13.14", box, `a bordered box inside the bordered box ${tagName(up)}`); break; }
+      if (set.has(up)) { const b = getComputedStyle(box), u = getComputedStyle(up); add("boxes", "A4", "P13.14", box, `a bordered box inside the bordered box ${tagName(up)} (${b.borderTopWidth} ${b.borderTopColor} inside ${u.borderTopWidth} ${u.borderTopColor})`); break; }
   }
   const seen = new Set();
   for (const box of boxes) {
@@ -283,8 +285,8 @@ function checkBoxes(root, add) {
     const same = [...parent.children].filter((c) => set.has(c) && ([...c.classList].sort().join(".") || c.tagName) === key);
     if (same.length >= 3) { seen.add(parent); add("boxes", "A4", "P13.14", box, `one of ${same.length} identical bordered boxes side by side`); }
   }
-  for (const el of all) if (isFingernail(el)) add("boxes", "A4", "P13.13", el, "a line on one edge of a rounded shape");
-  for (const el of all) if (el.matches(SELECTED) && !isFingernail(el) && hasSelectionBar(el)) add("boxes", "A4", "P13.13", el, "a bar beside a selection: a selected row or the current destination is marked with a tint, with no line on one edge");
+  for (const el of all) { const why = isFingernail(el); if (why) add("boxes", "A4", "P13.13", el, `a line on one edge of a rounded shape: ${why}`); }
+  for (const el of all) { const why = el.matches(SELECTED) && !isFingernail(el) && hasSelectionBar(el); if (why) add("boxes", "A4", "P13.13", el, `a bar beside a selection: ${why}. A selected row or the current destination is marked with a tint, with no line on one edge`); }
 }
 
 // An error message: a field's error, a line of an error summary, an alert.
@@ -348,7 +350,8 @@ function checkContrast(root, add) {
     const large = size >= 24 || (size >= 18.66 && weight >= 700);
     const need = large ? 3 : 4.5;
     const got = ratio(front, back);
-    if (got + 0.005 < need) add("contrast", "F2", "P8.1", el, `text at ${got.toFixed(2)}:1 against its background, needs ${need}:1`);
+    const hex = (c) => "#" + c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+    if (got + 0.005 < need) add("contrast", "F2", "P8.1", el, `text at ${got.toFixed(2)}:1 against its background, needs ${need}:1 (${hex(front)} on ${hex(back)}, ${size} px at weight ${weight}${opacity < 1 ? `, opacity ${+opacity.toFixed(2)}` : ""})`);
   }
 }
 
@@ -520,7 +523,8 @@ function checkComponents(root, add) {
   // the box read as a text box: the arrow was a separate element then.
   for (const select of root.querySelectorAll("select:not([multiple], [size])")) {
     if (skipped(select) || !shown(select) || select.closest("[data-ds-off]") || !fromSystem(select)) continue;
-    if (!getComputedStyle(select).backgroundImage.includes("url(")) add("components", "I7", "P12.1", select, "a select with no arrow: something took away its background, or it reads as a text box");
+    const image = getComputedStyle(select).backgroundImage;
+    if (!image.includes("url(")) add("components", "I7", "P12.1", select, `a select with no arrow: something took away its background, or it reads as a text box (background-image: ${image.slice(0, 60)})`);
   }
   // A form that saves by itself, with no way to send it when scripts are off. Found on the first app, whose
   // autosave forms had no button at all.
@@ -574,7 +578,7 @@ function checkTargets(root, add) {
     const box = { left: r.left - growX, right: r.right + growX, top: r.top - growY, bottom: r.bottom + growY };
     const crowded = targets.find((other) => other.el !== el && other.layer === layer && !area.contains(other.el) && !other.area.contains(el) &&
       other.r.left < box.right - 0.01 && other.r.right > box.left + 0.01 && other.r.top < box.bottom - 0.01 && other.r.bottom > box.top + 0.01);
-    if (crowded) add("targets", "L3", "P5.1", el, `target is ${Math.round(r.width)} by ${Math.round(r.height)} px and ${nameOf(crowded.el)} is within its 24 px`);
+    if (crowded) add("targets", "L3", "P5.1", el, `target is ${Math.round(r.width)} by ${Math.round(r.height)} px and ${nameOf(crowded.el)} is within its 24 px: it needs 24 by 24 px, or 24 px clear around its centre`);
   }
 }
 
@@ -704,7 +708,7 @@ function checkType(root, add) {
       probe.textContent = "0".repeat(20);
       const ch = probe.getBoundingClientRect().width / 20;
       const width = el.getBoundingClientRect().width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
-      if (ch > 0 && width / ch > measure + 2) add("type", "E3", "P8.6", el, `a line of prose is about ${Math.round(width / ch)} characters wide, the most is ${measure}`);
+      if (ch > 0 && width / ch > measure + 2) add("type", "E3", "P8.6", el, `a line of prose is about ${Math.round(width / ch)} characters wide, the most is ${measure} (${Math.round(width)} px of text at ${ch.toFixed(2)} px a character, ${s.fontSize} type)`);
     }
   }
   // Labels in a drawing: a drawing fitted to a narrow window takes its text down with it. The size that counts is the
@@ -868,7 +872,7 @@ function checkEffects(root, add) {
       if (new Set(stops).size <= 1) return false; // one colour: a flat layer, as a button's hover tint is
       return !(pressable && new Set(stops.map(withoutAlpha)).size === 1);
     });
-    if (decorates) add("effects", "F11", "P13.11", el, "a gradient fills this area");
+    if (decorates) add("effects", "F11", "P13.11", el, `a gradient fills this area, ${Math.round(r.width)} by ${Math.round(r.height)} px (${image.replace(/\s+/g, " ").slice(0, 90)})`);
   }
 }
 
@@ -944,7 +948,7 @@ function checkLayers(root, add) {
       if (!top || el.contains(top) || top.contains(el) || top.closest(":popover-open, dialog") || inWindowBar(top)) continue;
       covering = top;
     }
-    if (covering) add("layers", "G10", "P13.1", el, `${nameOf(covering)} is drawn over this bar: the bar needs a higher z-index than what scrolls under it`);
+    if (covering) add("layers", "G10", "P13.1", el, `${nameOf(covering)} is drawn over this bar: the bar needs a higher z-index than what scrolls under it (the bar's z-index is ${getComputedStyle(el).zIndex}, the other's ${getComputedStyle(covering).zIndex}, position ${getComputedStyle(covering).position})`);
   }
 }
 

@@ -138,6 +138,16 @@ Found while building the fixture. They are the app's, not the design system's, a
 - A new slide has no required field, so an empty one is added without a word.
 - A post the form reader can't read (found by sending the sign-in form url-encoded, not as the multipart form it is) answers 400 with the old error page, headed "FormError": a name from the code (P9.12). The error pages move with the shell.
 
+### The pace of the work
+
+The first slice took a few hours for four pages. Most of it was waiting and tooling, not the pages:
+
+| Where the time went | What changed |
+|---|---|
+| The full round of checks, run four times, once after each fix: about an hour and a half of waiting. Each round ran all 130 of Partyboi's screens, most of them report only, and the three apps one after another. | `check-apps.mjs` runs the apps side by side and only their enforced screens (`DS_SCREENS=enforced`, honoured by the shared runner and each app's suite). It records what passed, and `--checked <app>` says when the app's commit and its pin are exactly that, so the second run against the pin is skipped. The playbook and the skill now say: run what a change touches while working, the full round once before a commit |
+| Writing Partyboi's own browser suite in Kotlin before a screen had moved: over an hour. The other two apps had each written theirs too. | `audit/visual.mjs`: a config file in the app says how to start it with its fixture, the sign-ins and the screens, and the command does the rest in any language. `integrations/visual.example.mjs` is one to copy. Partyboi keeps its Kotlin suite, as it works |
+| Chasing one wrong line-length finding: about 45 minutes, because the finding gave a count and no measurements. | Findings now carry their numbers: colours and sizes for contrast, the width and the width of a character for line length, the edge and thickness for a one-edge line, the z-index for a covered bar |
+
 ## What the design system gained
 
 ## Left open

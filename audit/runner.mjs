@@ -22,10 +22,17 @@
 //   process.exit(result.failed ? 1 : 0);
 //
 // A screen that is not enforced is reported only: its findings never fail the run. A screen is
-// enforced once its page has moved to the design system. See integrations/README.md.
+// enforced once its page has moved to the design system. See integrations/README.md. With
+// DS_SCREENS=enforced in the environment only the enforced screens run: the others can't fail it,
+// and scripts/check-apps.mjs sets it.
 //
-// A screen's before() runs before its page opens, at every width: it puts the server in the state
-// the screen shows, so the screen is the same whichever screens ran ahead of it.
+// A screen's before({ base }) runs before its page opens, at every width: it puts the server in the
+// state the screen shows, so the screen is the same whichever screens ran ahead of it.
+//
+// A screen that needs someone signed in names a session: { name: "account", path: "/account",
+// session: "admin" }. sessions: { admin: async (page) => { … } } signs in once, with page.open(path)
+// and the helpers below, and the runner keeps the cookies it got. Each screen starts with its own
+// session's cookies, or with none.
 //
 // A screen's setup gets a page with these helpers, all of them real input, not scripted events:
 //   page.eval(js)            the value of an expression in the page (promises are awaited)
@@ -35,6 +42,7 @@
 //   page.fill(selector, text) a click on a text box, then the text in place of what it held
 //   page.press(key, mods)    one key, such as "Enter", "Escape", "ArrowDown" or "a"
 //   page.settle()            two animation frames and fonts loaded
+//   page.open(path)          the app's page at that path, loaded and settled
 //
 // A click that submits a form or follows a link leaves the page. The setup then waits for something
 // that only the next page has, such as page.wait("document.querySelector('[data-ds-error-summary]')"):
@@ -46,7 +54,7 @@
 // touch: false, so the 44 px target rule is measured where it applies.
 
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -245,13 +253,16 @@ ${rows.join("\n")}</html>`);
  * Opens every screen at every width, runs the audit and writes the report.
  * Returns { runs, failed }: failed counts the enforced runs with a finding or an error.
  */
-export async function runScreens({ base, out, screens, widths = [500, 900, 1300, 1700], height = 900, allow = [], only = "", init = "", timezone = "", log = console.log }) {
+export async function runScreens({ base, out, screens, widths = [500, 900, 1300, 1700], height = 900, allow = [], only = "", init = "", timezone = "", sessions = {}, keep = [], log = console.log }) {
   const dir = resolve(out);
-  rmSync(dir, { recursive: true, force: true });
+  // The last run's report goes, except the files named in keep, such as a server's log being written.
   mkdirSync(dir, { recursive: true });
+  for (const name of readdirSync(dir)) if (!keep.includes(name)) rmSync(join(dir, name), { recursive: true, force: true });
   const source = readFileSync(AUDIT, "utf8");
-  const chosen = screens.filter((screen) => screen.name.includes(only ?? ""));
-  if (!chosen.length) throw new Error(`No screen matches "${only}".`);
+  const enforcedOnly = process.env.DS_SCREENS === "enforced";
+  const chosen = screens.filter((screen) => screen.name.includes(only ?? "") && (!enforcedOnly || screen.enforced));
+  if (!chosen.length) throw new Error(`No ${enforcedOnly ? "enforced " : ""}screen matches "${only}".`);
+  if (enforcedOnly) log(`Only the ${chosen.length} enforced screens (DS_SCREENS=enforced).`);
   const browser = await launch();
   const { send } = browser;
   const runs = [];
@@ -259,6 +270,26 @@ export async function runScreens({ base, out, screens, widths = [500, 900, 1300,
     if (timezone) await send("Emulation.setTimezoneOverride", { timezoneId: timezone });
     if (init) await send("Page.addScriptToEvaluateOnNewDocument", { source: init });
     const page = pageFor(send);
+    page.open = async (path) => {
+      await send("Page.navigate", { url: base + path });
+      await page.wait("document.readyState === 'complete'", 15000);
+      await page.settle();
+    };
+    // Each session signs in once, at a desktop width, and its cookies are kept for its screens.
+    const jars = {};
+    const jarFor = async (name) => {
+      if (jars[name]) return jars[name];
+      if (!sessions[name]) throw new Error(`No session is named "${name}"`);
+      await send("Network.clearBrowserCookies");
+      await send("Emulation.setDeviceMetricsOverride", { width: 1300, height, deviceScaleFactor: 1, mobile: false });
+      await send("Emulation.setTouchEmulationEnabled", { enabled: false });
+      page.touch = false;
+      await sessions[name](page);
+      const { cookies } = await send("Network.getCookies", { urls: [base] });
+      jars[name] = cookies.map(({ name: n, value, domain, path, expires, httpOnly, secure, sameSite, session }) =>
+        ({ name: n, value, domain, path, httpOnly, secure, ...(sameSite ? { sameSite } : {}), ...(session ? {} : { expires }) }));
+      return jars[name];
+    };
     for (const screen of chosen) {
       for (const width of screen.widths ?? widths) {
         const label = `${screen.name} at ${width}${screen.scheme ? `, ${screen.scheme}` : ""}`;
@@ -266,6 +297,8 @@ export async function runScreens({ base, out, screens, widths = [500, 900, 1300,
         const run = { label, file, enforced: !!screen.enforced, findings: [], allowed: 0, text: "", error: null };
         runs.push(run);
         try {
+          // A session signs in first, so the screen's own window and pointer are set after it.
+          const jar = screen.session ? await jarFor(screen.session) : [];
           const touch = screen.touch ?? width <= 600;
           page.touch = touch;
           await send("Emulation.setDeviceMetricsOverride", { width, height: screen.height ?? height, deviceScaleFactor: 1, mobile: touch });
@@ -275,7 +308,9 @@ export async function runScreens({ base, out, screens, widths = [500, 900, 1300,
           // The page before may have asked whether to leave. Go on only when it has been left, or the
           // next address is lost to that question.
           await page.wait("location.href === 'about:blank'", 15000);
-          if (screen.before) await screen.before();
+          await send("Network.clearBrowserCookies");
+          if (jar.length) await send("Network.setCookies", { cookies: jar });
+          if (screen.before) await screen.before({ base });
           await send("Page.navigate", { url: base + screen.path });
           await page.wait("document.readyState === 'complete'", 15000);
           await page.wait(screen.ready ?? "true", 15000);
@@ -307,6 +342,9 @@ export async function runScreens({ base, out, screens, widths = [500, 900, 1300,
         }
         const bad = run.error || run.findings.length;
         log(`${bad ? (run.enforced ? "FAIL" : "seen") : "ok  "} ${label}: ${run.error ?? `${run.findings.length} findings`}`);
+        // What failed, in the log itself, so a CI run shows it without the report.
+        if (run.enforced) for (const f of run.findings.slice(0, 20)) log(`       ${f.check} ${f.id} ${f.element}: ${f.message}`);
+        if (run.enforced && run.findings.length > 20) log(`       and ${run.findings.length - 20} more in findings.txt`);
       }
     }
   } finally {

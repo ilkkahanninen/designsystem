@@ -32,7 +32,7 @@ Read, run nothing that changes the app, and write down what you find. Each quest
 ### Build, test, ship
 
 - **How it is built and run for development,** and on which port.
-- **Its tests,** and whether a browser test exists to build the visual tests on. An app on Node can use `audit/runner.mjs` as its browser.
+- **Its tests,** and how its fixture can be started from one command. The visual tests are a config for the design system's `audit/visual.mjs`, in any app: the command starts the app with its fixed content on the port it is given, and the config lists the sign-ins and screens. Don't write a browser suite of the app's own.
 - **Fixed content for tests:** a fixture, an importer, a stand-in for an outside service, a way to fix the clock. The visual tests need the same content on every run, and as much of it as real use has.
 - **CI:** what runs on a branch and what runs on the main branch.
 - **Does the main branch deploy by itself?** If so, the work lands on a branch and nothing reaches the main branch without the owner's word.

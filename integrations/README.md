@@ -61,12 +61,15 @@ The wiring changes how the app is built and shipped, so prove all of that now, i
 
 A browser test opens every screen and runs [`audit/audit.js`](../audit/audit.js) on it.
 
+**Use the shared command, whatever the app is written in.** [`audit/visual.mjs`](../audit/visual.mjs) takes a config file in the app: the command that starts the app with its fixed content, the sign-ins, the widths and the screens. It starts the app on a free port, signs in once for each session, runs every screen, writes the report and stops the app. It exits with 1 when an enforced screen has a finding, and prints those findings in the log. [`visual.example.mjs`](visual.example.mjs) is a config to copy. The app writes its fixture and the config, and nothing else. The first three apps each built a suite of their own: Tablekeeper and Partyboi in Kotlin with Playwright, the third on the runner in Node. Partyboi's took over an hour to write before a single screen had moved, most of it on what the command now does.
+
 - **A real server and fixed content.** The same campaigns, records and users on every run, so a finding means the page changed.
 - **As much content as real use has.** Tablekeeper's first fixture had one row in each table. Every page passed, and the owner then found the campaign page lopsided with a real campaign in it. Add a full fixture from the start: ten or more rows in each list, real-length names.
 - **Every state that matters is a screen:** a refused form, an open menu, a dialog, an empty list, a saved field, a search with results.
 - **One width in each width class the app supports.** Tablekeeper used 500, 900 and 1300 px, and added 1700 px for its fullest pages later. Include the extra-large class from the start: it is where a page shows whether it uses its width.
 - **Report only, then enforced.** Every screen starts as report only, so the first run shows the whole distance. A screen is enforced when its page has moved. The work is done when none is left.
-- **A way to run one screen.** A full run takes minutes, and most fixes concern one screen.
+- **A way to run one screen.** A full run takes minutes, and most fixes concern one screen. The command takes a part of a name: `node <ds>/audit/visual.mjs visual.config.mjs login`.
+- **Only enforced screens when the design system checks every app.** `DS_SCREENS=enforced` in the environment runs only the screens that can fail. `check-apps.mjs` sets it. An app with a suite of its own honours it too.
 - **Exceptions carry their reasons.** The user's own text and quoted content are not the interface's copy. Pass them to the audit by selector, each with why.
 
 Taking the screenshots has these traps:
@@ -102,11 +105,14 @@ Taking the screenshots has these traps:
 
 ### 6. Commit in this order
 
-1. **Run every other app against the working copy:** `node scripts/check-apps.mjs`. The slice's own runs covered one app. A new audit check, a changed width or a renamed class reaches all of them. What fails is fixed here if the change was wrong, or noted for that app if the change found a real fault in it.
-2. Commit the design system and publish it.
-3. Move the app's pin to that commit.
-4. Run the app's whole check against the pinned copy. The runs before this used the working copy.
-5. Commit the app.
+While the slice is under way, run only what the change touches: `node scripts/test-components.mjs <page>` for the example page of a changed component, `faults` for a changed audit check, and the app's suite for the slice's own screens (`-Dscreen=…`, or the runner's `only`). Gather the fixes, then run the full round once, before the commit. In Partyboi's first slice the full round ran four times, once after each fix, and the waiting took longer than the work.
+
+1. **Run the design system's own checks:** the four builds with `--check`, the citation check, the copy check and `node scripts/test-components.mjs`.
+2. **Run every app against the working copy:** `node scripts/check-apps.mjs`. The slice's own runs covered one app. A new audit check, a changed width or a renamed class reaches all of them. What fails is fixed here if the change was wrong, or noted for that app if the change found a real fault in it. The apps run side by side and only their enforced screens run: a report-only screen can't fail. The script records what it checked.
+3. Commit the design system and publish it.
+4. Move the app's pin to that commit.
+5. **Ask whether the pinned app is already proven:** `node scripts/check-apps.mjs --checked <app>`. When the committed design system and the app's files are exactly what step 2 ran, it says so, and a second run would only repeat it. Otherwise run the app's whole check against the pinned copy.
+6. Commit the app.
 
 The first run of this script, after the second app was finished, found 171 findings on 26 screens of the first app. All came from one check the second app had added: a select with no arrow.
 

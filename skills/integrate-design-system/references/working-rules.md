@@ -45,7 +45,7 @@ The design system's repository is public. If the owner said the app may not be n
 
 In the design system: the four builds with `--check`, `node scripts/verify-references.mjs --offline`, `node scripts/check-copy.mjs`, `node scripts/test-components.mjs`, and `node scripts/check-apps.mjs`.
 
-In the app: its whole check against the pinned copy, with every screen that has moved enforced and clean.
+In the app: its whole check against the pinned copy, with every screen that has moved enforced and clean. When `node scripts/check-apps.mjs --checked <app>` says the pinned app is exactly what the cross-app run checked, that run counts, and the report says so.
 
 Say what failed with its output. A check that was skipped is reported as skipped.
 

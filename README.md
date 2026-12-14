@@ -46,6 +46,7 @@ In priority order, it must work for:
 | [`docs/examples/`](docs/examples/) | Two example screens built from the components, each with its self-test: the layout components as a small app, and the tool components as one screen of a tool |
 | [`checklists/visual-quality.md`](checklists/visual-quality.md) | A checklist for reviewing how a screen looks: alignment, spacing, balance, type, colour, restraint, states and surfaces. Written to be turned into skills. |
 | [`audit/audit.js`](audit/audit.js) | The page audit: one script that measures a rendered page of any app against the rules a script can judge (whole pixels, boxes in boxes, copy, contrast, token use, component use, targets, overflow, names, type, shared edges, balance). [`audit/faults.html`](audit/faults.html) plants one fault for each check. |
+| [`audit/visual.mjs`](audit/visual.mjs), [`audit/runner.mjs`](audit/runner.mjs) | An app's visual tests from a config file: start the app with its fixture, sign in, open each screen at each width, run the audit, write the report. [`integrations/visual.example.mjs`](integrations/visual.example.mjs) is one to copy |
 | [`scripts/verify-references.mjs`](scripts/verify-references.mjs) | Checks every DOI and URL, and every `[id]` citation |
 | [`scripts/build-tokens.mjs`](scripts/build-tokens.mjs), [`scripts/gen-palette.mjs`](scripts/gen-palette.mjs) | Build and check the tokens; generate the palettes |
 | [`palette-editor/`](palette-editor/), [`scripts/palette-editor.mjs`](scripts/palette-editor.mjs) | The palette editor and its server |
@@ -53,7 +54,7 @@ In priority order, it must work for:
 | [`scripts/build-components.mjs`](scripts/build-components.mjs) | Builds and checks the component stylesheet |
 | [`scripts/build-docs.mjs`](scripts/build-docs.mjs) | Builds the reference page from `tokens/README.md`, `icons/README.md`, `components/README.md` and their example fragments, and checks every link |
 | [`scripts/test-components.mjs`](scripts/test-components.mjs) | Runs the self-tests of the reference page, the example screens and the palette editor in headless Chrome, at several window sizes |
-| [`scripts/check-apps.mjs`](scripts/check-apps.mjs) | Runs the checks of every app that uses the design system against this working copy, before a change is published. The apps are named in `apps.local.json`, which is not committed. [`integrations/apps.example.json`](integrations/apps.example.json) shows its form |
+| [`scripts/check-apps.mjs`](scripts/check-apps.mjs) | Runs the checks of every app that uses the design system against this working copy, before a change is published. The apps run side by side, with only their enforced screens. `--checked` says whether an app's commit and the design system it pins are exactly what a passing run checked. The apps are named in `apps.local.json`, which is not committed. [`integrations/apps.example.json`](integrations/apps.example.json) shows its form |
 | [`scripts/check-copy.mjs`](scripts/check-copy.mjs) | Checks the visible copy of the reference page, the example screens and the palette editor for em dashes, semicolons, centre dots, straight quotes, emoji and marketing voice |
 
 ## Integrating into an app
@@ -112,7 +113,7 @@ if (!result.ok) throw new Error(report(result));
 
 An exception is `data-ds-audit-skip="reason"` on an element, or an entry in `allow`. Each needs a reason, and each is listed in the result.
 
-An app whose tests run on Node needs no browser library for this. [`audit/runner.mjs`](audit/runner.mjs) starts Chrome, opens each screen at each width, runs the audit and writes the screenshots and a report. Windows up to 600 px wide run as touch screens, and a screen can ask for a dark device.
+An app needs no browser library for this, whatever it is written in. [`audit/visual.mjs`](audit/visual.mjs) reads a config file in the app, starts the app with its fixed content, signs in, opens each screen at each width, runs the audit and writes the screenshots and a report. [`integrations/visual.example.mjs`](integrations/visual.example.mjs) is one to copy. An app whose tests run on Node can call [`audit/runner.mjs`](audit/runner.mjs) itself instead. Windows up to 600 px wide run as touch screens, and a screen can ask for a dark device.
 
 **The loop.** The design system should be better after every app:
 
