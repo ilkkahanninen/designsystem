@@ -23,7 +23,7 @@ When a decision is the owner's, ask with options and put your recommendation fir
 
 ## Never work around the design system
 
-The app's own stylesheet places components and lays out pages, with tokens only. It holds no colour, font, text size or radius, and it never restyles a design system class. When a component can't do what the app needs, that is a finding: fix the component, or add the variant, in the design system.
+The app's own stylesheet places components and lays out pages, with tokens only. It holds no colour, font, text size or radius, it restyles none of the system's elements, and it names none of its own elements with a class the system reserves (`dist/classes.json`). When a component can't do what the app needs, that is a finding: fix the component, or add the variant, in the design system.
 
 The reason is the next app. A workaround in one app's stylesheet teaches the system nothing, and the same gap waits for everyone after.
 

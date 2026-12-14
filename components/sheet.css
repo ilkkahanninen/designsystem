@@ -1,10 +1,10 @@
 /* Sheet and Terms. Text to read and look things up in, given a structure without boxes (P13.14).
 
-   <div class="ds-sheet">
-     <section class="ds-sheet__row" aria-labelledby="row-1">
-       <div class="ds-sheet__label"><h3 id="row-1">Adventure</h3></div>
-       <div class="ds-sheet__body">
-         <dl class="ds-terms">
+   <div class="sheet">
+     <section aria-labelledby="row-1">
+       <h3 id="row-1">Adventure</h3>
+       <div>
+         <dl>
            <dt>Minor beat</dt><dd>Find the Hound</dd>
          </dl>
        </div>
@@ -12,48 +12,49 @@
    </div>
 
    A sheet is rows under rules: each row's name in a narrow column, its content beside it, so the names
-   make one edge to scan down and every content starts at another (P7.2, P13.1). Terms is a description
-   list with each term beside what it describes. On a narrow page the name goes above its content. */
+   make one edge to scan down and every content starts at another (P7.2, P13.1). The row's first child is
+   its name, its last child the content. Terms is every description list: each term beside what it
+   describes. On a narrow page the name goes above its content. */
 
 @layer ds.components {
-  .ds-sheet {
+  .sheet {
     container-type: inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }
-  .ds-sheet__row {
+  .sheet > section {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--ds-gap-related) var(--ds-layout-spacer);
     padding-block: var(--ds-space-16);
     border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
   }
-  .ds-sheet__label,
-  .ds-sheet__body {
+  .sheet > section > :first-child,
+  .sheet > section > :last-child {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--ds-space-4);
     min-inline-size: 0;
   }
-  .ds-sheet__body {
+  .sheet > section > :last-child {
     gap: var(--ds-gap-related);
     max-inline-size: var(--ds-text-measure-max);
   }
   /* Beside each other when the sheet itself has the room, wherever it sits: a page, a pane, half a page. */
   @container (min-width: 37.5em) {
-    .ds-sheet__row { grid-template-columns: 12rem minmax(0, 1fr); }
+    .sheet > section { grid-template-columns: 12rem minmax(0, 1fr); }
   }
 
-  .ds-terms {
+  dl {
     display: grid;
     grid-template-columns: 6.5rem minmax(0, 1fr);
     gap: var(--ds-space-4) var(--ds-space-16);
   }
-  .ds-terms > dt { color: var(--ds-color-fg-muted); }
-  .ds-terms > dd { min-inline-size: 0; }
+  dl > dt { color: var(--ds-color-fg-muted); }
+  dl > dd { min-inline-size: 0; }
   /* A list inside a description: plain lines, since the term already says what they are. */
-  .ds-terms > dd > :is(ul, ol) {
+  dl > dd > :is(ul, ol) {
     display: grid;
     gap: var(--ds-space-4);
     padding: 0;

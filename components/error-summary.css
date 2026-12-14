@@ -1,11 +1,11 @@
 /* Error summary: every error of a failed submit, at the top of the form, each a link to its field (P10.2).
 
-   <div class="ds-error-summary" data-ds-error-summary tabindex="-1" aria-labelledby="errors-title">
-     <h2 class="ds-error-summary__title" id="errors-title">
-       <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
+   <div data-ds-error-summary tabindex="-1" aria-labelledby="errors-title">
+     <h2 id="errors-title">
+       <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
        The song wasn't saved
      </h2>
-     <ul class="ds-error-summary__list">
+     <ul>
        <li><a href="#name">Enter a song name</a></li>
        <li><a href="#tempo">Tempo must be between 40 and 300</a></li>
      </ul>
@@ -15,7 +15,7 @@
    swap. Each link says the same words as the message at its field. */
 
 @layer ds.components {
-  .ds-error-summary {
+  [data-ds-error-summary] {
     display: grid;
     gap: var(--ds-gap-related);
     inline-size: 100%;
@@ -26,7 +26,7 @@
     background: var(--ds-color-danger-bg);
   }
 
-  .ds-error-summary__title {
+  [data-ds-error-summary] > :is(h2, h3, h4) {
     display: flex;
     align-items: center;
     gap: var(--ds-gap-inline);
@@ -34,10 +34,10 @@
     font-size: var(--ds-text-size-heading-3);
     line-height: var(--ds-text-line-heading-3);
   }
-  .ds-error-summary__title > .ds-icon { color: var(--ds-color-danger-fg); }
+  [data-ds-error-summary] > :is(h2, h3, h4) > .icon { color: var(--ds-color-danger-fg); }
 
   /* The messages start under the title's words: the icon hangs in the margin, and the text keeps one edge. */
-  .ds-error-summary__list {
+  [data-ds-error-summary] > ul {
     display: grid;
     gap: var(--ds-space-4);
     padding: 0;
@@ -45,9 +45,9 @@
     list-style: none;
   }
   /* An error that belongs to no one field is plain text, in the same colour and weight as the links. */
-  .ds-error-summary__list > li {
+  [data-ds-error-summary] > ul > li {
     color: var(--ds-color-danger-fg);
     font-weight: var(--ds-font-weight-medium);
   }
-  .ds-error-summary__list a { color: inherit; }
+  [data-ds-error-summary] > ul a { color: inherit; }
 }

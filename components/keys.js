@@ -3,7 +3,7 @@
 //
 //   <script type="module" src="/components/keys.js"></script>
 //
-//   <button type="button" class="ds-icon-button" aria-label="Save" data-ds-tooltip data-ds-shortcut="Mod+S">…</button>
+//   <button type="button" aria-label="Save" data-ds-tooltip data-ds-shortcut="Mod+S">…</button>
 //
 // Notation: keys joined with "+". Modifiers are Mod (Command on Apple devices, Ctrl elsewhere),
 // Ctrl, Alt and Shift. The key is a letter, a digit, F1 to F12, Enter, Escape, Backspace, Delete,
@@ -84,7 +84,7 @@ function nameOf(el) {
   const own = el.getAttribute("data-ds-command") || el.getAttribute("aria-label");
   if (own) return own.trim();
   const copy = el.cloneNode(true);
-  copy.querySelectorAll("kbd, .ds-visually-hidden").forEach((node) => node.remove());
+  copy.querySelectorAll("kbd, .visually-hidden").forEach((node) => node.remove());
   return copy.textContent.replace(/\s+/g, " ").trim() || (el.getAttribute("data-ds-tooltip") ?? "").trim();
 }
 
@@ -149,26 +149,24 @@ let overlay = null;
 export function openShortcuts() {
   if (!overlay) {
     overlay = document.createElement("dialog");
-    overlay.className = "ds-dialog ds-dialog--wide";
+    overlay.className = "wide";
     overlay.setAttribute("aria-labelledby", "ds-shortcuts-title");
     overlay.innerHTML =
-      '<div class="ds-dialog__header"><h2 class="ds-dialog__title" id="ds-shortcuts-title">Keyboard shortcuts</h2>' +
-      '<button type="button" class="ds-button" autofocus>Close</button></div><div class="ds-shortcuts"></div>';
+      '<header><h2 id="ds-shortcuts-title">Keyboard shortcuts</h2>' +
+      '<button type="button" autofocus>Close</button></header><div data-ds-shortcut-list></div>';
     overlay.querySelector("button").addEventListener("click", () => overlay.close());
     document.body.append(overlay);
   }
   if (overlay.open) return;
   const groups = new Map();
   for (const row of listShortcuts()) groups.set(row.group, [...(groups.get(row.group) ?? []), row]);
-  const body = overlay.querySelector(".ds-shortcuts");
+  const body = overlay.querySelector("[data-ds-shortcut-list]");
   body.textContent = "";
   for (const [group, rows] of groups) {
     const section = document.createElement("section");
-    section.className = "ds-shortcuts__group";
     const heading = document.createElement("h3");
     heading.textContent = group;
     const list = document.createElement("ul");
-    list.className = "ds-shortcuts__list";
     for (const row of rows) {
       const li = document.createElement("li");
       const name = document.createElement("span");

@@ -1,16 +1,16 @@
 /* Tooltip. Behaviour is in tooltip.js; see components/README.md for the two kinds.
 
    A label tooltip shows a control's own name (and shortcut). tooltip.js creates it from the attributes:
-     <button class="ds-icon-button" aria-label="Undo" data-ds-tooltip data-ds-shortcut="Mod+Z">…</button>
+     <button aria-label="Undo" data-ds-tooltip data-ds-shortcut="Mod+Z">…</button>
 
    A description tooltip adds information. It is in the markup, and the control points at it:
-     <button class="ds-icon-button" aria-label="Quantise" aria-describedby="tip-q">…</button>
-     <div class="ds-tooltip" id="tip-q" role="tooltip" popover="manual">Snaps the notes to the nearest step.</div>
+     <button aria-label="Quantise" aria-describedby="tip-q">…</button>
+     <div id="tip-q" role="tooltip" popover="manual">Snaps the notes to the nearest step.</div>
 
    Tooltips open in the top layer (the Popover API), so no container can clip them. */
 
 @layer ds.components {
-  .ds-tooltip {
+  [role="tooltip"] {
     position: fixed;
     inset: auto;
     margin: 0;
@@ -33,5 +33,5 @@
   }
 
   /* The shortcut of a label tooltip (P6.1). */
-  .ds-tooltip > kbd { margin-inline-start: var(--ds-space-8); }
+  [role="tooltip"] > kbd { margin-inline-start: var(--ds-space-8); }
 }

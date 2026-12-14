@@ -1,14 +1,14 @@
 // Completion: typing a marker in a text box offers matching things from the server, and choosing one
 // writes it in. For mentions, tags and links to other pages.
 //
-//   <textarea class="ds-input" data-ds-complete="[[" data-ds-complete-source="/pages?q={q}"
+//   <textarea data-ds-complete="[[" data-ds-complete-source="/pages?q={q}"
 //             data-ds-complete-label="Pages"></textarea>
 //
 // The server answers with a fragment. Every element with data-ds-insert in it is one choice: its
 // content is what the list shows, and the attribute is the text written in place of the marker and
 // what was typed after it.
 //
-//   <span data-ds-insert="[[Derelict]]"><svg class="ds-icon" …></svg>Derelict</span>
+//   <span data-ds-insert="[[Derelict]]"><svg class="icon" …></svg>Derelict</span>
 //
 // Keys, as in a combobox (APG): Down and Up move, Enter or Tab chooses, Escape closes and leaves the
 // text as typed. Focus never leaves the text box.
@@ -83,10 +83,8 @@ function render(field, start, html) {
   if (!open || open.field !== field) {
     close();
     const popup = document.createElement("div");
-    popup.className = "ds-combobox__popup";
     popup.popover = "manual";
     const list = document.createElement("ul");
-    list.className = "ds-combobox__list";
     list.id = `ds-complete-${++seq}`;
     list.setAttribute("role", "listbox");
     list.setAttribute("aria-label", field.getAttribute("data-ds-complete-label") ?? "Suggestions");
@@ -100,7 +98,6 @@ function render(field, start, html) {
   open.start = start;
   open.list.replaceChildren(...choices.map((choice, i) => {
     const option = document.createElement("li");
-    option.className = "ds-combobox__option";
     option.id = `${open.list.id}-${i}`;
     option.setAttribute("role", "option");
     option.setAttribute("aria-selected", "false");

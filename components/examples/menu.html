@@ -1,23 +1,23 @@
 <div class="example">
   <p class="caption">A button opens the menu. The arrow keys move through it, Enter chooses and Escape closes. A shortcut shows at the end of its row.</p>
-  <div class="row">
-    <button type="button" class="ds-button" aria-haspopup="menu" aria-controls="x-song-menu" popovertarget="x-song-menu" id="x-song-button">
-      Song <svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#chevron-down"/></svg>
+  <div class="ref-row">
+    <button type="button" aria-haspopup="menu" aria-controls="x-song-menu" popovertarget="x-song-menu" id="x-song-button">
+      Song <svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#chevron-down"/></svg>
     </button>
   </div>
-  <div class="ds-menu" id="x-song-menu" role="menu" aria-label="Song" popover="manual">
-    <button type="button" class="ds-menu__item" role="menuitem" data-ds-command="Rename the song" data-ds-keywords="name title" data-announce="Rename: chosen.">Rename</button>
-    <button type="button" class="ds-menu__item" role="menuitem" data-ds-command="Duplicate the song" data-ds-keywords="copy clone" data-announce="Duplicate: chosen.">Duplicate</button>
-    <button type="button" class="ds-menu__item" role="menuitem" data-ds-command="Export the song as a file" data-ds-keywords="download save" data-announce="Export: chosen.">Export as a file</button>
-    <button type="button" class="ds-menu__item" role="menuitem" aria-disabled="true" aria-describedby="x-replace-why">Replace the file</button>
-    <hr class="ds-menu__separator">
-    <button type="button" class="ds-menu__item" role="menuitemcheckbox" aria-checked="true" data-demo="check"><svg class="ds-icon ds-menu__check" aria-hidden="true"><use href="../dist/icons.svg#check"/></svg>Show sizes</button>
+  <div id="x-song-menu" role="menu" aria-label="Song" popover="manual">
+    <button type="button" role="menuitem" data-ds-command="Rename the song" data-ds-keywords="name title" data-announce="Rename: chosen.">Rename</button>
+    <button type="button" role="menuitem" data-ds-command="Duplicate the song" data-ds-keywords="copy clone" data-announce="Duplicate: chosen.">Duplicate</button>
+    <button type="button" role="menuitem" data-ds-command="Export the song as a file" data-ds-keywords="download save" data-announce="Export: chosen.">Export as a file</button>
+    <button type="button" role="menuitem" aria-disabled="true" aria-describedby="x-replace-why">Replace the file</button>
+    <hr>
+    <button type="button" role="menuitemcheckbox" aria-checked="true" data-demo="check"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#check"/></svg>Show sizes</button>
   </div>
   <p id="x-replace-why" hidden>Replacing a file needs the song to be closed first.</p>
 </div>
 <div class="example">
   <p class="caption">The same menu as a context menu: right-click the row, or focus it and press the context menu key. That is Ctrl+Enter on a Mac, and Shift+F10 on Windows and Linux.</p>
-  <div class="row">
-    <span tabindex="0" data-ds-context-menu="x-song-menu" id="x-context-row"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#file-music"/></svg> Night drive.rtk</span>
+  <div class="ref-row">
+    <span tabindex="0" data-ds-context-menu="x-song-menu" id="x-context-row"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#file-music"/></svg> Night drive.rtk</span>
   </div>
 </div>

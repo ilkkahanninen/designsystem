@@ -1,21 +1,23 @@
 /* Menu and Context menu. Behaviour is in menu.js.
 
-   <button type="button" class="ds-button" aria-haspopup="menu" aria-controls="song-menu" popovertarget="song-menu">
-     Song <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#chevron-down"/></svg>
+   <button type="button" aria-haspopup="menu" aria-controls="song-menu" popovertarget="song-menu">
+     Song <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#chevron-down"/></svg>
    </button>
-   <div class="ds-menu" id="song-menu" role="menu" aria-label="Song" popover="manual">
-     <button type="button" class="ds-menu__item" role="menuitem" data-ds-shortcut="Mod+D">
-       <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#copy-plus"/></svg>
+   <div id="song-menu" role="menu" aria-label="Song" popover="manual">
+     <button type="button" role="menuitem" data-ds-shortcut="Mod+D">
+       <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#copy-plus"/></svg>
        Duplicate <kbd>Ctrl+D</kbd>
      </button>
-     <a class="ds-menu__item" role="menuitem" href="/songs/3/export">Export as a file</a>
-     <hr class="ds-menu__separator">
-     <button type="button" class="ds-menu__item" role="menuitemcheckbox" aria-checked="true">
-       <svg class="ds-icon ds-menu__check" aria-hidden="true"><use href="/dist/icons.svg#check"/></svg>
+     <a role="menuitem" href="/songs/3/export">Export as a file</a>
+     <hr>
+     <button type="button" role="menuitemcheckbox" aria-checked="true">
+       <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#check"/></svg>
        Show sizes
      </button>
    </div>
 
+   The look follows the role: anything with role="menu" is a menu, and its menuitem, menuitemcheckbox and
+   menuitemradio children are its items. A checkable item's tick is its first icon.
    A context menu is the same menu, opened from a region:
      <tr data-ds-context-menu="song-menu">…</tr>
 
@@ -27,7 +29,7 @@
    The menu opens in the top layer (the Popover API), so no pane or dialog can clip it. */
 
 @layer ds.components {
-  .ds-menu {
+  [role="menu"] {
     position: fixed;
     /* Without the script the browser opens the menu in the middle of the window. menu.js places it. */
     margin: auto;
@@ -50,12 +52,12 @@
     text-align: start;
     /* No entry animation: a frequent action shows its result at once (P4.7). */
   }
-  .ds-menu[data-ds-placed] {
+  [role="menu"][data-ds-placed] {
     inset: auto;
     margin: 0;
   }
 
-  .ds-menu__item {
+  [role^="menuitem"] {
     appearance: none;
     display: flex;
     align-items: center;
@@ -75,28 +77,28 @@
     cursor: pointer;
     outline-offset: calc(-1 * var(--ds-focus-ring-width)); /* the ring stays inside: the menu clips what leaves it */
   }
-  .ds-menu__item > .ds-icon { flex: none; }
+  [role^="menuitem"] > .icon { flex: none; }
   /* The shortcut sits at the end of the row (P6.1). */
-  .ds-menu__item > kbd {
+  [role^="menuitem"] > kbd {
     margin-inline-start: auto;
     padding-inline-start: var(--ds-space-16);
   }
   /* The item the keys are on has the focus, and so the focus ring. The tint follows the pointer too. */
-  .ds-menu__item:focus { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+  [role^="menuitem"]:focus { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
   @media (hover: hover) {
-    .ds-menu__item:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+    [role^="menuitem"]:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
   }
   /* Unavailable: it stays in its place and can be focused, so its position holds and its name can be read (P6.4). */
-  .ds-menu__item[aria-disabled="true"] {
+  [role^="menuitem"][aria-disabled="true"] {
     color: var(--ds-color-fg-disabled);
     background-image: none;
     cursor: default;
   }
 
   /* A checkable item: the tick shows only when it is on. Its slot stays, so labels line up. */
-  .ds-menu__item[aria-checked="false"] > .ds-menu__check { visibility: hidden; }
+  [role^="menuitem"][aria-checked="false"] > .icon:first-child { visibility: hidden; }
 
-  .ds-menu__separator {
+  [role="menu"] > hr {
     block-size: var(--ds-border-width-thin);
     margin: var(--ds-space-4) calc(var(--ds-control-pad-inline) - var(--ds-space-4));
     border: 0;

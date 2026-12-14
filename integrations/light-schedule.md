@@ -113,6 +113,20 @@ On 2026-12-14 the system's palette was remade with a palette editor. Orange was 
 | The app's accent no longer existed | Owner decision | The app's Programs page was set in cream, pink, teal and azure, in light and dark, and the owner chose cream. Its accent is ink on warm greys, so the warm light colours in the day tracks are the only strong colour on the page. The change was one line, and all 92 visual runs stayed clean |
 | The kind icon class was renamed | Tried and kept | `ds-icon--accent` became `ds-icon--kind`, in the complement. The app's icon component offered the old class and no page used it. The option is renamed too |
 
+### 7. Plain markup
+
+On 2026-12-14 the system moved to plain HTML (P12.8): an element or role is the component, and the old `ds-` classes were retired. This app moved in the same work, with no change to how it looks.
+
+| Finding | Kind | What happened |
+|---|---|---|
+| A heading right before any list became a list's group label | Fixed in the design system | The Free days page opens a section with its heading and a list straight after it. The heading turned into small muted print. A section's own heading, its first child, is now left out |
+| Any ticked checkbox in a table's first cell tinted its row | Fixed in the design system | The holidays table names each holiday beside its checkbox. Every ticked holiday showed as a selected row. A selection checkbox is now one named by `aria-label`, with no words beside it |
+| A progress bar's holder counted as a field | Fixed in the design system | The pairing bar's `div` holds a `label`, so it took a field's full width. The field rules now leave out a `div` that holds a `progress` |
+| The app's own classes used names the system now reserves | Changed in the app | `row`, `lead`, `empty` and `wrap` became names of the app's own. The styles test now reads the reserved names from the system and refuses them |
+| Four kinds of buttons had visible words and an `aria-label` | Changed in the app | Two Remove buttons, Change and the step flags. The extra words are visually hidden text inside each button, so a screen reader hears what is shown and more (WCAG 2.5.3) |
+| App rules that restyled an element the system styles | Changed in the app | A list placed straight in a section, a step flag and the box that takes typed minutes. Each now has an element of the app's own around the system's, which the app places |
+| The same pixels | Checked | Every screen was compared with a picture taken before the move. The differences are the select's arrow, drawn by the stylesheet now, a combobox under touch that is as wide as a text box of the same characters, and the caption weight on a list's second line in dark |
+
 ### Tried and kept
 
 - **The scripts on markup that arrives late.** The shell, the forms, the combobox, the dialog and the status line all worked on pages a framework drew after load, with no call from the app.
@@ -123,7 +137,7 @@ On 2026-12-14 the system's palette was remade with a palette editor. Orange was 
 
 ## Left open
 
-- **One of several, as buttons.** The app chooses the kind of day and the date with toggle buttons in a toolbar. The system has chips for this since 2026-12-13 (`ds-choices--row`), and the app has not moved to them.
+- **One of several, as buttons.** The app chooses the kind of day and the date with toggle buttons in a toolbar. The system has chips for this since 2026-12-13 (labels holding inputs in a `fieldset class="row"`), and the app has not moved to them.
 - **A handle on a drawing.** The lane's start handles and the tracks' brightness handles are the app's own, built from tokens. The system has no handle to offer.
 - **A number field.** Minutes and percentages are text boxes with the number keys. The system has no rule for steppers.
 - **States no screen shows:** a program with an error of its own, and a test that failed.

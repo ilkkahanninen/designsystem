@@ -1,19 +1,19 @@
 /* Panel: a named group of controls inside a pane, such as one part of a property inspector (P7.2).
-   A pane is a column of the layout. A panel is a part of a pane.
+   A pane is a column of the layout. A panel is a part of a pane: a section in the pane's body.
 
-   <section class="ds-panel" aria-labelledby="p-file">
-     <h3 class="ds-panel__title" id="p-file">File</h3>
-     <div class="ds-panel__body">…</div>
+   <section aria-labelledby="p-file">
+     <h3 id="p-file">File</h3>
+     <div>…</div>
    </section>
 
-   One that folds away is a native details element, which works without a script. panel.js
+   One that folds away is a details element anywhere, which works without a script. panel.js
    remembers whether it was open (P2.8):
-   <details class="ds-panel" open data-ds-key="envelope">
-     <summary class="ds-panel__summary">
-       <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#chevron-right"/></svg>
-       <h3 class="ds-panel__title">Envelope</h3>
+   <details open data-ds-key="envelope">
+     <summary>
+       <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#chevron-right"/></svg>
+       <h3>Envelope</h3>
      </summary>
-     <div class="ds-panel__body">…</div>
+     <div>…</div>
    </details>
 
    Rules: every panel has a visible heading (P7.2); panels keep their order and place (P6.4).
@@ -21,34 +21,35 @@
    panel above (P13.14). */
 
 @layer ds.components {
-  .ds-panel {
+  :is(details, :where(.panes > * > div) > section) {
     display: grid;
     gap: var(--ds-gap-related);
   }
   /* More space above the rule than under it: the rule and the heading start the next group together. */
-  .ds-panel + .ds-panel {
+  :is(details, :where(.panes > * > div) > section) + :is(details, :where(.panes > * > div) > section) {
     padding-block-start: var(--ds-space-8);
     border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
   }
-  .ds-panel__title {
+  :is(details, :where(.panes > * > div) > section) > :is(h2, h3, h4, h5, h6),
+  details > summary > :is(h2, h3, h4, h5, h6) {
     font-family: var(--ds-font-family-ui);
     font-size: var(--ds-text-size-ui);
     line-height: var(--ds-text-line-ui);
     font-weight: var(--ds-font-weight-semibold);
   }
-  .ds-panel__body {
+  :is(details, :where(.panes > * > div) > section) > div {
     display: grid;
     gap: var(--ds-gap-group);
     justify-items: start;
   }
-  .ds-panel__body > * { min-inline-size: 0; max-inline-size: 100%; }
+  :is(details, :where(.panes > * > div) > section) > div > * { min-inline-size: 0; max-inline-size: 100%; }
   /* A list fills the panel, so its rows' actions share one edge. */
-  .ds-panel__body > .ds-list { justify-self: stretch; }
+  :is(details, :where(.panes > * > div) > section) > div > .list { justify-self: stretch; }
 
   /* The heading of a panel that folds: the whole row is the target (P5.3). The arrow turns when it is open. */
   /* The arrow follows the heading, so a folding panel's heading starts at the same edge as every
      other heading and label in the pane. It points down when there is more to show, up when open. */
-  .ds-panel__summary {
+  details > summary {
     display: flex;
     flex-direction: row-reverse;
     justify-content: flex-end;
@@ -60,10 +61,10 @@
     user-select: none;
     -webkit-user-select: none;
   }
-  .ds-panel__summary::-webkit-details-marker { display: none; }
+  details > summary::-webkit-details-marker { display: none; }
   /* The arrow turns over as the panel opens and closes (P4.6). */
-  .ds-panel__summary > .ds-icon { flex: none; color: var(--ds-color-fg-muted); rotate: 90deg; transition: rotate var(--ds-motion-duration-move) var(--ds-motion-easing-standard); }
-  .ds-panel[open] > .ds-panel__summary > .ds-icon { rotate: -90deg; }
+  details > summary > .icon { flex: none; color: var(--ds-color-fg-muted); rotate: 90deg; transition: rotate var(--ds-motion-duration-move) var(--ds-motion-easing-standard); }
+  details[open] > summary > .icon { rotate: -90deg; }
   /* Closed: the row of space that the body's gap would take is not needed. */
-  details.ds-panel:not([open]) { gap: 0; }
+  details:not([open]) { gap: 0; }
 }

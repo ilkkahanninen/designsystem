@@ -14,10 +14,10 @@ The design system's icons: [Tabler Icons](https://tabler.io/icons), outline styl
 From the sprite, in any stack:
 
 ```html
-<svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#trash"/></svg>
+<svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#trash"/></svg>
 ```
 
-Or paste the file's content inline and give the `<svg>` the class `ds-icon`. In React, Svelte or Solid, Tabler's own packages give the same drawings.
+Or paste the file's content inline and give the `<svg>` the class `icon`. In React, Svelte or Solid, Tabler's own packages give the same drawings.
 
 Rules for authors:
 

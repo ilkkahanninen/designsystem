@@ -16,154 +16,154 @@
   })();
 </script>
 </head>
-<body class="ds-shell ds-shell--tool">
-<a class="ds-skip-link" href="#main">Skip to content</a>
-<header class="ds-shell__header">
-  <a class="ds-shell__title" href="tools.html"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="../../dist/icons.svg#waveform"/></svg>Tracker</a>
-  <div class="ds-shell__actions">
-    <button type="button" class="ds-button" aria-haspopup="menu" aria-controls="project-menu" popovertarget="project-menu" id="project-button">
-      Project <svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#chevron-down"/></svg>
+<body class="shell tool">
+<a href="#main">Skip to content</a>
+<header>
+  <a href="tools.html"><svg class="icon large" aria-hidden="true"><use href="../../dist/icons.svg#waveform"/></svg>Tracker</a>
+  <div>
+    <button type="button" aria-haspopup="menu" aria-controls="project-menu" popovertarget="project-menu" id="project-button">
+      Project <svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#chevron-down"/></svg>
     </button>
-    <button type="button" class="ds-button" data-ds-palette-open data-ds-shortcut="Mod+K" id="palette-button">
-      <svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#search"/></svg> Commands <kbd>Ctrl+K</kbd>
+    <button type="button" data-ds-palette-open data-ds-shortcut="Mod+K" id="palette-button">
+      <svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#search"/></svg> Commands <kbd>Ctrl+K</kbd>
     </button>
-    <button type="button" class="ds-icon-button" aria-label="Keyboard shortcuts" data-ds-tooltip data-ds-shortcuts-open data-ds-shortcut="Mod+/" id="shortcuts-button">
-      <svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#keyboard"/></svg>
+    <button type="button" aria-label="Keyboard shortcuts" data-ds-tooltip data-ds-shortcuts-open data-ds-shortcut="Mod+/" id="shortcuts-button">
+      <svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#keyboard"/></svg>
     </button>
   </div>
 </header>
-<nav class="ds-nav" aria-label="Main">
-  <ul class="ds-nav__list">
-    <li><a class="ds-nav__item" href="layout.html?section=songs&amp;shell=tool"><svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#playlist"/></svg><span>Songs</span></a></li>
-    <li><a class="ds-nav__item" href="tools.html" aria-current="page"><svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#waveform"/></svg><span>Samples</span></a></li>
-    <li><a class="ds-nav__item" href="layout.html?section=settings&amp;shell=tool"><svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#settings"/></svg><span>Settings</span></a></li>
+<nav aria-label="Main">
+  <ul>
+    <li><a href="layout.html?section=songs&amp;shell=tool"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#playlist"/></svg><span>Songs</span></a></li>
+    <li><a href="tools.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#waveform"/></svg><span>Samples</span></a></li>
+    <li><a href="layout.html?section=settings&amp;shell=tool"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#settings"/></svg><span>Settings</span></a></li>
   </ul>
 </nav>
 
-<main class="ds-shell__main" id="main" tabindex="-1">
-  <div class="ds-panes ds-panes--flush">
-    <section class="ds-pane" id="samples" aria-labelledby="samples-title">
-      <header class="ds-pane__header">
-        <h1 class="ds-pane__title" id="samples-title">Samples</h1>
-        <div class="ds-toolbar" role="toolbar" aria-label="Samples" aria-controls="samples-table" id="toolbar">
-          <button type="button" class="ds-button" id="upload" data-ds-command data-ds-keywords="add import new file" data-ds-shortcut="Mod+U" data-ds-tooltip="Upload a sample">
-            <svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#upload"/></svg> Upload
+<main id="main" tabindex="-1">
+  <div class="panes flush">
+    <section id="samples" aria-labelledby="samples-title">
+      <header>
+        <h1 id="samples-title">Samples</h1>
+        <div role="toolbar" aria-label="Samples" aria-controls="samples-table" id="toolbar">
+          <button type="button" id="upload" data-ds-command data-ds-keywords="add import new file" data-ds-shortcut="Mod+U" data-ds-tooltip="Upload a sample">
+            <svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#upload"/></svg> Upload
           </button>
-          <span class="ds-toolbar__separator" role="separator" aria-orientation="vertical"></span>
-          <button type="button" class="ds-icon-button" aria-label="Undo" id="undo" data-ds-tooltip data-ds-command data-ds-keywords="revert back" data-ds-shortcut="Mod+Z" disabled>
-            <svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#arrow-back-up"/></svg>
+          <span role="separator" aria-orientation="vertical"></span>
+          <button type="button" aria-label="Undo" id="undo" data-ds-tooltip data-ds-command data-ds-keywords="revert back" data-ds-shortcut="Mod+Z" disabled>
+            <svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#arrow-back-up"/></svg>
           </button>
-          <button type="button" class="ds-icon-button" aria-label="Redo" id="redo" data-ds-tooltip data-ds-command data-ds-keywords="again forward" data-ds-shortcut="Mod+Shift+Z" disabled>
-            <svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#arrow-forward-up"/></svg>
+          <button type="button" aria-label="Redo" id="redo" data-ds-tooltip data-ds-command data-ds-keywords="again forward" data-ds-shortcut="Mod+Shift+Z" disabled>
+            <svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#arrow-forward-up"/></svg>
           </button>
-          <span class="ds-toolbar__separator" role="separator" aria-orientation="vertical"></span>
-          <button type="button" class="ds-button" aria-haspopup="menu" aria-controls="type-menu" popovertarget="type-menu" id="type-button">
-            <svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#filter"/></svg> Type
+          <span role="separator" aria-orientation="vertical"></span>
+          <button type="button" aria-haspopup="menu" aria-controls="type-menu" popovertarget="type-menu" id="type-button">
+            <svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#filter"/></svg> Type
           </button>
-          <button type="button" class="ds-button" aria-haspopup="menu" aria-controls="columns-menu" popovertarget="columns-menu" id="columns-button">
-            <svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#columns-3"/></svg> Columns
+          <button type="button" aria-haspopup="menu" aria-controls="columns-menu" popovertarget="columns-menu" id="columns-button">
+            <svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#columns-3"/></svg> Columns
           </button>
-          <span class="ds-toolbar__spacer"></span>
-          <button type="button" class="ds-button" aria-expanded="true" aria-controls="properties" data-ds-pane-toggle id="properties-toggle">Properties</button>
+          <span class="spacer"></span>
+          <button type="button" aria-expanded="true" aria-controls="properties" data-ds-pane-toggle id="properties-toggle">Properties</button>
         </div>
       </header>
-      <div class="ds-pane__body">
-        <div class="ds-table-bar">
-          <p class="ds-table-bar__filters" id="filter-state"></p>
-          <p class="ds-table-bar__selection" data-ds-selection-summary="samples" data-ds-one="{n} sample selected" data-ds-many="{n} samples selected"></p>
+      <div>
+        <div>
+          <p id="filter-state"></p>
+          <p data-ds-selection-summary="samples" data-ds-one="{n} sample selected" data-ds-many="{n} samples selected"></p>
         </div>
-        <div class="ds-table-scroll" role="region" aria-labelledby="samples-title" tabindex="0" data-ds-shortcut-scope>
-          <table class="ds-table" id="samples-table" data-ds-table data-ds-key="samples" data-ds-row-click="select">
+        <div role="region" aria-labelledby="samples-title" tabindex="0" data-ds-shortcut-scope>
+          <table id="samples-table" data-ds-table data-ds-key="samples" data-ds-row-click="select">
             <thead>
               <tr>
-                <th class="ds-table__select"><label class="ds-choice"><input type="checkbox" aria-label="Select all samples" data-ds-select-all></label></th>
-                <th scope="col" data-ds-col="name" data-sort="name"><button type="button" class="ds-table__sort">Name</button></th>
-                <th scope="col" data-ds-col="type" data-sort="type"><button type="button" class="ds-table__sort">Type</button></th>
-                <th scope="col" class="ds-table__num" data-ds-col="size" data-sort="size"><button type="button" class="ds-table__sort">Size</button></th>
-                <th scope="col" class="ds-table__num" data-ds-col="length" data-sort="length"><button type="button" class="ds-table__sort">Length</button></th>
-                <th scope="col" class="ds-table__num" data-ds-col="songs" data-sort="songs"><button type="button" class="ds-table__sort">Songs</button></th>
-                <th scope="col" class="ds-table__num" data-ds-col="gain">Gain, dB</th>
-                <th scope="col" class="ds-table__actions"><span class="ds-visually-hidden">Actions</span></th>
+                <th><label><input type="checkbox" aria-label="Select all samples" data-ds-select-all></label></th>
+                <th scope="col" data-ds-col="name" data-sort="name"><button type="button">Name</button></th>
+                <th scope="col" data-ds-col="type" data-sort="type"><button type="button">Type</button></th>
+                <th scope="col" class="num" data-ds-col="size" data-sort="size"><button type="button">Size</button></th>
+                <th scope="col" class="num" data-ds-col="length" data-sort="length"><button type="button">Length</button></th>
+                <th scope="col" class="num" data-ds-col="songs" data-sort="songs"><button type="button">Songs</button></th>
+                <th scope="col" class="num" data-ds-col="gain">Gain, dB</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
               </tr>
             </thead>
             <tbody id="rows"></tbody>
           </table>
-          <p class="ds-empty" id="no-rows" hidden>No sample is of this type. <button type="button" class="ds-button" data-show-all>Show all samples</button></p>
+          <p class="empty" id="no-rows" hidden>No sample is of this type. <button type="button" data-show-all>Show all samples</button></p>
         </div>
       </div>
     </section>
-    <div class="ds-splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize properties" aria-controls="properties" data-ds-splitter></div>
-    <aside class="ds-pane ds-pane--supporting" id="properties" aria-labelledby="properties-title" data-ds-key="tools-properties">
-      <header class="ds-pane__header"><h2 class="ds-pane__title" id="properties-title">Properties</h2></header>
-      <div class="ds-pane__body" id="properties-body"></div>
+    <div role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize properties" aria-controls="properties" data-ds-splitter></div>
+    <aside id="properties" aria-labelledby="properties-title" data-ds-key="tools-properties">
+      <header><h2 id="properties-title">Properties</h2></header>
+      <div id="properties-body"></div>
     </aside>
   </div>
 </main>
 
-<div class="ds-shell__status">
-  <div class="ds-status" data-ds-status>
-    <svg class="ds-icon" data-tone="info" aria-hidden="true"><use href="../../dist/icons.svg#info-circle"/></svg>
-    <svg class="ds-icon" data-tone="success" aria-hidden="true"><use href="../../dist/icons.svg#circle-check"/></svg>
-    <svg class="ds-icon" data-tone="warning" aria-hidden="true"><use href="../../dist/icons.svg#alert-triangle"/></svg>
-    <svg class="ds-icon" data-tone="danger" aria-hidden="true"><use href="../../dist/icons.svg#alert-circle"/></svg>
+<div>
+  <div data-ds-status>
+    <svg class="icon" data-tone="info" aria-hidden="true"><use href="../../dist/icons.svg#info-circle"/></svg>
+    <svg class="icon" data-tone="success" aria-hidden="true"><use href="../../dist/icons.svg#circle-check"/></svg>
+    <svg class="icon" data-tone="warning" aria-hidden="true"><use href="../../dist/icons.svg#alert-triangle"/></svg>
+    <svg class="icon" data-tone="danger" aria-hidden="true"><use href="../../dist/icons.svg#alert-circle"/></svg>
     <p role="status"></p>
     <p role="alert"></p>
   </div>
-  <div class="ds-progress ds-progress--inline" id="upload-progress" hidden>
-    <label class="ds-progress__label" for="upload-bar" id="upload-label">Uploading</label>
+  <div id="upload-progress" hidden>
+    <label for="upload-bar" id="upload-label">Uploading</label>
     <progress id="upload-bar" value="0" max="100" aria-describedby="upload-value"></progress>
-    <p class="ds-progress__value" id="upload-value"></p>
+    <p id="upload-value"></p>
   </div>
 </div>
 
 <!-- Menus. One sample menu serves every row, its button and its right-click. -->
-<div class="ds-menu" id="project-menu" role="menu" aria-label="Project" popover="manual">
-  <button type="button" class="ds-menu__item" role="menuitem" id="cmd-export-project" data-ds-command="Export the project" data-ds-keywords="download backup save zip">Export the project</button>
-  <a class="ds-menu__item" role="menuitem" href="../index.html" data-ds-command="Open the reference page">Open the reference page</a>
-  <hr class="ds-menu__separator">
-  <a class="ds-menu__item" role="menuitem" href="#delete-project" data-ds-dialog="delete-project" id="cmd-delete-project" data-ds-command="Delete the project" data-ds-keywords="remove erase destroy">Delete the project</a>
+<div id="project-menu" role="menu" aria-label="Project" popover="manual">
+  <button type="button" role="menuitem" id="cmd-export-project" data-ds-command="Export the project" data-ds-keywords="download backup save zip">Export the project</button>
+  <a role="menuitem" href="../index.html" data-ds-command="Open the reference page">Open the reference page</a>
+  <hr>
+  <a role="menuitem" href="#delete-project" data-ds-dialog="delete-project" id="cmd-delete-project" data-ds-command="Delete the project" data-ds-keywords="remove erase destroy">Delete the project</a>
 </div>
 
-<div class="ds-menu" id="type-menu" role="menu" aria-label="Show type" popover="manual">
+<div id="type-menu" role="menu" aria-label="Show type" popover="manual">
   <div role="group" aria-label="Type">
-    <button type="button" class="ds-menu__item" role="menuitemradio" aria-checked="true" data-type=""><svg class="ds-icon ds-menu__check" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>All types</button>
-    <button type="button" class="ds-menu__item" role="menuitemradio" aria-checked="false" data-type="Drum"><svg class="ds-icon ds-menu__check" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Drum</button>
-    <button type="button" class="ds-menu__item" role="menuitemradio" aria-checked="false" data-type="Bass"><svg class="ds-icon ds-menu__check" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Bass</button>
-    <button type="button" class="ds-menu__item" role="menuitemradio" aria-checked="false" data-type="Lead"><svg class="ds-icon ds-menu__check" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Lead</button>
-    <button type="button" class="ds-menu__item" role="menuitemradio" aria-checked="false" data-type="Vocal"><svg class="ds-icon ds-menu__check" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Vocal</button>
+    <button type="button" role="menuitemradio" aria-checked="true" data-type=""><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>All types</button>
+    <button type="button" role="menuitemradio" aria-checked="false" data-type="Drum"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Drum</button>
+    <button type="button" role="menuitemradio" aria-checked="false" data-type="Bass"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Bass</button>
+    <button type="button" role="menuitemradio" aria-checked="false" data-type="Lead"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Lead</button>
+    <button type="button" role="menuitemradio" aria-checked="false" data-type="Vocal"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Vocal</button>
   </div>
 </div>
 
-<div class="ds-menu" id="columns-menu" role="menu" aria-label="Columns" popover="manual">
-  <button type="button" class="ds-menu__item" role="menuitemcheckbox" aria-checked="true" data-ds-col-toggle="samples:type"><svg class="ds-icon ds-menu__check" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Type</button>
-  <button type="button" class="ds-menu__item" role="menuitemcheckbox" aria-checked="true" data-ds-col-toggle="samples:size"><svg class="ds-icon ds-menu__check" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Size</button>
-  <button type="button" class="ds-menu__item" role="menuitemcheckbox" aria-checked="true" data-ds-col-toggle="samples:length"><svg class="ds-icon ds-menu__check" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Length</button>
-  <button type="button" class="ds-menu__item" role="menuitemcheckbox" aria-checked="true" data-ds-col-toggle="samples:songs"><svg class="ds-icon ds-menu__check" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Songs</button>
-  <button type="button" class="ds-menu__item" role="menuitemcheckbox" aria-checked="true" data-ds-col-toggle="samples:gain"><svg class="ds-icon ds-menu__check" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Gain</button>
+<div id="columns-menu" role="menu" aria-label="Columns" popover="manual">
+  <button type="button" role="menuitemcheckbox" aria-checked="true" data-ds-col-toggle="samples:type"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Type</button>
+  <button type="button" role="menuitemcheckbox" aria-checked="true" data-ds-col-toggle="samples:size"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Size</button>
+  <button type="button" role="menuitemcheckbox" aria-checked="true" data-ds-col-toggle="samples:length"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Length</button>
+  <button type="button" role="menuitemcheckbox" aria-checked="true" data-ds-col-toggle="samples:songs"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Songs</button>
+  <button type="button" role="menuitemcheckbox" aria-checked="true" data-ds-col-toggle="samples:gain"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>Gain</button>
 </div>
 
-<div class="ds-menu" id="sample-menu" role="menu" aria-label="Sample" popover="manual">
-  <button type="button" class="ds-menu__item" role="menuitem" id="cmd-rename" data-ds-command="Rename the sample" data-ds-keywords="name title" data-ds-shortcut="F2">Rename <kbd>F2</kbd></button>
-  <button type="button" class="ds-menu__item" role="menuitem" id="cmd-duplicate" data-ds-command="Duplicate the samples" data-ds-keywords="copy clone" data-ds-shortcut="Mod+D">Duplicate <kbd>Ctrl+D</kbd></button>
-  <button type="button" class="ds-menu__item" role="menuitem" id="cmd-export" data-ds-command="Export the samples as files" data-ds-keywords="download save wav" data-ds-shortcut="Mod+E">Export as a file <kbd>Ctrl+E</kbd></button>
-  <button type="button" class="ds-menu__item" role="menuitem" id="cmd-replace" aria-disabled="true" aria-describedby="replace-why">Replace the file</button>
-  <hr class="ds-menu__separator">
-  <button type="button" class="ds-menu__item" role="menuitem" id="cmd-delete" data-ds-command="Delete the samples" data-ds-keywords="remove trash erase" data-ds-shortcut="Mod+Backspace">Delete <kbd>Ctrl+Backspace</kbd></button>
+<div id="sample-menu" role="menu" aria-label="Sample" popover="manual">
+  <button type="button" role="menuitem" id="cmd-rename" data-ds-command="Rename the sample" data-ds-keywords="name title" data-ds-shortcut="F2">Rename <kbd>F2</kbd></button>
+  <button type="button" role="menuitem" id="cmd-duplicate" data-ds-command="Duplicate the samples" data-ds-keywords="copy clone" data-ds-shortcut="Mod+D">Duplicate <kbd>Ctrl+D</kbd></button>
+  <button type="button" role="menuitem" id="cmd-export" data-ds-command="Export the samples as files" data-ds-keywords="download save wav" data-ds-shortcut="Mod+E">Export as a file <kbd>Ctrl+E</kbd></button>
+  <button type="button" role="menuitem" id="cmd-replace" aria-disabled="true" aria-describedby="replace-why">Replace the file</button>
+  <hr>
+  <button type="button" role="menuitem" id="cmd-delete" data-ds-command="Delete the samples" data-ds-keywords="remove trash erase" data-ds-shortcut="Mod+Backspace">Delete <kbd>Ctrl+Backspace</kbd></button>
 </div>
 <p id="replace-why" hidden>Replacing a file needs a song to be closed first.</p>
 
 <!-- A confirmation for what can't be undone (P2.5, P2.6). The link's own page would ask the same without the script. -->
-<dialog class="ds-dialog" id="delete-project" aria-labelledby="delete-project-title">
-  <h2 class="ds-dialog__title" id="delete-project-title">Delete the project Harbour sessions?</h2>
+<dialog id="delete-project" aria-labelledby="delete-project-title">
+  <h2 id="delete-project-title">Delete the project Harbour sessions?</h2>
   <p>Its 12 songs and all of its samples are deleted for good. This can’t be undone.</p>
-  <form class="ds-form" method="dialog" novalidate id="delete-project-form">
-    <div class="ds-field">
-      <label class="ds-field__label" for="confirm-name">Type the project’s name to delete it</label>
-      <input class="ds-input ds-input--full" id="confirm-name" name="confirm" autocomplete="off" spellcheck="false" data-ds-confirm-match="Harbour sessions" data-ds-error="Type Harbour sessions to delete the project">
+  <form method="dialog" novalidate id="delete-project-form">
+    <div>
+      <label for="confirm-name">Type the project’s name to delete it</label>
+      <input class="full" id="confirm-name" name="confirm" autocomplete="off" spellcheck="false" data-ds-confirm-match="Harbour sessions" data-ds-error="Type Harbour sessions to delete the project">
     </div>
-    <div class="ds-form__actions">
-      <button type="submit" class="ds-button ds-button--destructive" value="delete">Delete project</button>
-      <button type="button" class="ds-button" data-ds-dialog-close autofocus>Keep project</button>
+    <div>
+      <button type="submit" class="destructive" value="delete">Delete project</button>
+      <button type="button" data-ds-dialog-close autofocus>Keep project</button>
     </div>
   </form>
 </dialog>
@@ -203,7 +203,8 @@ const redoStack = [];
 
 const table = $("#samples-table");
 const tbody = $("#rows");
-const selectedIds = () => $$("tbody .ds-table__select input:checked", table).map((box) => Number(box.value));
+const ROW_BOX = "tbody > tr > :first-child > label > input[type=checkbox]";
+const selectedIds = () => $$(`${ROW_BOX}:checked`, table).map((box) => Number(box.value));
 const visible = () => samples.filter((s) => !filterType || s.type === filterType);
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -215,25 +216,25 @@ function render(keep = selectedIds()) {
   });
   tbody.innerHTML = rows.map((s) => `
     <tr data-id="${s.id}" data-ds-context-menu="sample-menu">
-      <td class="ds-table__select"><label class="ds-choice"><input type="checkbox" value="${s.id}" aria-label="Select ${esc(s.name)}"${keep.includes(s.id) ? " checked" : ""}></label></td>
+      <td><label><input type="checkbox" value="${s.id}" aria-label="Select ${esc(s.name)}"${keep.includes(s.id) ? " checked" : ""}></label></td>
       <th scope="row">${esc(s.name)}</th>
       <td>${s.type}</td>
-      <td class="ds-table__num">${s.size} kB</td>
-      <td class="ds-table__num">${s.length.toFixed(2)} s</td>
-      <td class="ds-table__num">${s.songs}</td>
-      <td class="ds-table__num"><input class="ds-table__input" inputmode="decimal" autocomplete="off" value="${s.gain}" aria-label="Gain for ${esc(s.name)}, in decibels" data-gain></td>
-      <td class="ds-table__actions"><button type="button" class="ds-icon-button" aria-label="Actions for ${esc(s.name)}" aria-haspopup="menu" aria-controls="sample-menu"><svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#dots"/></svg></button></td>
+      <td class="num">${s.size} kB</td>
+      <td class="num">${s.length.toFixed(2)} s</td>
+      <td class="num">${s.songs}</td>
+      <td class="num"><input inputmode="decimal" autocomplete="off" value="${s.gain}" aria-label="Gain for ${esc(s.name)}, in decibels" data-gain></td>
+      <td><button type="button" aria-label="Actions for ${esc(s.name)}" aria-haspopup="menu" aria-controls="sample-menu"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#dots"/></svg></button></td>
     </tr>`).join("");
   for (const th of $$("thead th[data-sort]", table)) {
     const on = th.dataset.sort === sort.by;
     if (on) th.setAttribute("aria-sort", sort.dir);
     else th.removeAttribute("aria-sort");
     th.querySelector("svg")?.remove();
-    if (on) th.querySelector("button").insertAdjacentHTML("beforeend", `<svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#${sort.dir === "ascending" ? "arrow-up" : "arrow-down"}"/></svg>`);
+    if (on) th.querySelector("button").insertAdjacentHTML("beforeend", `<svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#${sort.dir === "ascending" ? "arrow-up" : "arrow-down"}"/></svg>`);
   }
   // A filter that hides rows says so, with the way out beside it (P7.10).
   $("#filter-state").innerHTML = filterType
-    ? `Showing ${rows.length} of ${plural(samples.length, "sample", "samples")}: type is ${filterType}. <button type="button" class="ds-button" data-show-all>Show all</button>`
+    ? `Showing ${rows.length} of ${plural(samples.length, "sample", "samples")}: type is ${filterType}. <button type="button" data-show-all>Show all</button>`
     : plural(samples.length, "sample", "samples");
   $("#no-rows").hidden = rows.length > 0;
   $("#undo").disabled = undoStack.length === 0;
@@ -247,31 +248,31 @@ function renderProperties() {
   const body = $("#properties-body");
   const s = ids.length === 1 ? samples.find((sample) => sample.id === ids[0]) : null;
   if (!s) {
-    body.innerHTML = `<p class="ds-empty">${ids.length > 1 ? `${ids.length} samples are selected. Select one to edit its properties.` : "Select a sample to edit its properties."}</p>`;
+    body.innerHTML = `<p class="empty">${ids.length > 1 ? `${ids.length} samples are selected. Select one to edit its properties.` : "Select a sample to edit its properties."}</p>`;
     return;
   }
   if (body.dataset.id === String(s.id) && body.contains(document.activeElement)) return; // never swap what is being edited (P2.2)
   body.dataset.id = String(s.id);
   body.innerHTML = `
-    <section class="ds-panel" aria-labelledby="pp-file">
-      <h3 class="ds-panel__title" id="pp-file">File</h3>
-      <div class="ds-panel__body">
-        <div class="ds-field ds-field--inline"><label class="ds-field__label" for="p-name">Name</label><input class="ds-input ds-input--full" id="p-name" value="${esc(s.name)}" autocomplete="off"></div>
-        <div class="ds-field ds-field--inline"><label class="ds-field__label" for="p-type">Type</label>
-          <span class="ds-select ds-input--chars-10"><select id="p-type">${["Drum", "Bass", "Lead", "Vocal"].map((t) => `<option${t === s.type ? " selected" : ""}>${t}</option>`).join("")}</select><svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#selector"/></svg></span></div>
+    <section aria-labelledby="pp-file">
+      <h3 id="pp-file">File</h3>
+      <div>
+        <div class="inline"><label for="p-name">Name</label><input class="full" id="p-name" value="${esc(s.name)}" autocomplete="off"></div>
+        <div class="inline"><label for="p-type">Type</label>
+          <select class="fit" id="p-type">${["Drum", "Bass", "Lead", "Vocal"].map((t) => `<option${t === s.type ? " selected" : ""}>${t}</option>`).join("")}</select></div>
       </div>
     </section>
-    <details class="ds-panel" open data-ds-key="tools-playback">
-      <summary class="ds-panel__summary"><svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#chevron-right"/></svg><h3 class="ds-panel__title">Playback</h3></summary>
-      <div class="ds-panel__body">
-        <div class="ds-field ds-field--inline"><label class="ds-field__label" for="p-gain">Gain, dB</label><input class="ds-input ds-input--chars-4" id="p-gain" inputmode="decimal" value="${s.gain}" autocomplete="off"></div>
-        <label class="ds-choice"><input type="checkbox" id="p-loop"><span>Loop while the note is held</span></label>
+    <details open data-ds-key="tools-playback">
+      <summary><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#chevron-right"/></svg><h3>Playback</h3></summary>
+      <div>
+        <div class="inline"><label for="p-gain">Gain, dB</label><input id="p-gain" size="4" inputmode="decimal" value="${s.gain}" autocomplete="off"></div>
+        <label><input type="checkbox" id="p-loop"><span>Loop while the note is held</span></label>
       </div>
     </details>
-    <details class="ds-panel" data-ds-key="tools-notes">
-      <summary class="ds-panel__summary"><svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#chevron-right"/></svg><h3 class="ds-panel__title">Notes</h3></summary>
-      <div class="ds-panel__body">
-        <div class="ds-field"><label class="ds-field__label" for="p-notes">Notes for this sample</label><textarea class="ds-input" id="p-notes" rows="3"></textarea></div>
+    <details data-ds-key="tools-notes">
+      <summary><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#chevron-right"/></svg><h3>Notes</h3></summary>
+      <div>
+        <div><label for="p-notes">Notes for this sample</label><textarea id="p-notes" rows="3"></textarea></div>
       </div>
     </details>`;
   initPanels(body);
@@ -315,7 +316,7 @@ $("#cmd-export").addEventListener("click", (event) => {
 $("#cmd-rename").addEventListener("click", (event) => {
   const ids = targets(event);
   if (ids.length !== 1) return void announce("Select one sample to rename it", { tone: "warning" });
-  for (const box of $$("tbody .ds-table__select input", table)) box.checked = Number(box.value) === ids[0];
+  for (const box of $$(ROW_BOX, table)) box.checked = Number(box.value) === ids[0];
   initTables();
   renderProperties();
   const field = $("#p-name");
@@ -375,7 +376,7 @@ document.addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
   if (event.target.closest("[data-show-all]")) $('#type-menu [data-type=""]').click();
   const th = event.target.closest("thead th[data-sort]");
-  if (th && event.target.closest(".ds-table__sort")) {
+  if (th && event.target.closest("th[data-sort] > button")) {
     sort = { by: th.dataset.sort, dir: sort.by === th.dataset.sort && sort.dir === "ascending" ? "descending" : "ascending" };
     render();
     announce(`Sorted by ${th.textContent.trim().toLowerCase()}, ${sort.dir}`);
@@ -404,13 +405,13 @@ initPanes();
 // For screenshots: ?show=menu, columns, palette, dialog, shortcuts or upload opens that state.
 const show = params.get("show");
 if (show) setTimeout(() => {
-  for (const b of $$(".ds-table__select input", tbody)) b.checked = ["1", "5"].includes(b.value);
+  for (const b of $$(ROW_BOX, table)) b.checked = ["1", "5"].includes(b.value);
   initTables();
   renderProperties();
-  if (show === "menu") $(".ds-table__actions button", $('tr[data-id="8"]')).click();
+  if (show === "menu") $("td:last-child > button", $('tr[data-id="8"]')).click();
   if (show === "columns") { $("#columns-button").click(); $('[data-ds-col-toggle="samples:songs"]').click(); }
-  if (show === "palette") { openPalette(); const input = $(".ds-palette__input"); input.value = "de"; input.dispatchEvent(new Event("input", { bubbles: true })); }
-  if (show === "dialog") { $("#cmd-delete-project").click(); $("#confirm-name").value = "harbour"; $("#delete-project-form").requestSubmit($("#delete-project .ds-button--destructive")); }
+  if (show === "palette") { openPalette(); const input = $("dialog[data-ds-palette] input"); input.value = "de"; input.dispatchEvent(new Event("input", { bubbles: true })); }
+  if (show === "dialog") { $("#cmd-delete-project").click(); $("#confirm-name").value = "harbour"; $("#delete-project-form").requestSubmit($("#delete-project button.destructive")); }
   if (show === "shortcuts") openShortcuts();
   if (show === "upload") { $("#upload-progress").hidden = false; $("#upload-label").textContent = "Uploading night-drive.wav"; $("#upload-bar").max = 96; $("#upload-bar").value = 40; $("#upload-value").textContent = "40 of 96 MB"; }
 }, 100);
@@ -434,8 +435,8 @@ async function runTests() {
   const isOpen = (el) => el.matches(":popover-open");
   const rowIds = () => $$("tr", tbody).map((tr) => Number(tr.dataset.id));
   const rowOf = (id) => $(`tr[data-id="${id}"]`, tbody);
-  const boxOf = (id) => $(".ds-table__select input", rowOf(id));
-  const pick = (...ids) => { for (const b of $$(".ds-table__select input", tbody)) b.checked = ids.includes(Number(b.value)); initTables(); renderProperties(); };
+  const boxOf = (id) => $(":scope > :first-child > label > input[type=checkbox]", rowOf(id));
+  const pick = (...ids) => { for (const b of $$(ROW_BOX, table)) b.checked = ids.includes(Number(b.value)); initTables(); renderProperties(); };
   for (const k of ["ds-table:samples", "ds-palette:recent", "ds-panel:tools-playback", "ds-panel:tools-notes", "ds-pane:tools-properties"]) localStorage.removeItem(k);
   initTables(); initPanes();
   await wait(60);
@@ -445,7 +446,7 @@ async function runTests() {
   const controls = $$("button", toolbar);
   check("the toolbar has a name and its controls are in one row", toolbar.getAttribute("aria-label") === "Samples" && new Set(controls.filter(shown).map((b) => Math.round(box(b).top + box(b).height / 2))).size === 1);
   check("every toolbar control is at least 24 px each way (P5.1)", controls.every((b) => box(b).width >= 24 && box(b).height >= 24), controls.map((b) => Math.round(box(b).height)).join(" "));
-  check("icon buttons in the toolbar have a name and a tooltip (P6.9)", $$(".ds-icon-button", toolbar).every((b) => b.getAttribute("aria-label") && b.hasAttribute("data-ds-tooltip")));
+  check("icon buttons in the toolbar have a name and a tooltip (P6.9)", $$("button[aria-label]", toolbar).every((b) => b.getAttribute("aria-label") && b.hasAttribute("data-ds-tooltip")));
   $("#upload").focus();
   check("after focus the toolbar is one Tab stop", controls.filter((b) => !b.disabled && b.tabIndex === 0).length === 1 && $("#upload").tabIndex === 0);
   key($("#upload"), "ArrowRight");
@@ -467,7 +468,7 @@ async function runTests() {
   check("focus is on the first item", document.activeElement === $('[data-type=""]', typeMenu));
   const mb = box(typeMenu), tb = box(typeButton);
   check("the menu sits under its button, inside the window", near(mb.top, tb.bottom + 4, 2) && near(mb.left, tb.left, 2) && mb.right <= innerWidth && mb.bottom <= innerHeight, `${Math.round(mb.top)} ${Math.round(tb.bottom)} ${Math.round(mb.left)} ${Math.round(tb.left)}`);
-  check("menu items are at least 24 px high, and pills set 4 px in from the menu's edge (P5.1, P13.4)", $$(".ds-menu__item", typeMenu).every((i) => box(i).height >= 24 && near(box(i).width, typeMenu.clientWidth - 8, 1) && parseFloat(getComputedStyle(i).borderTopLeftRadius) >= box(i).height / 2));
+  check("menu items are at least 24 px high, and pills set 4 px in from the menu's edge (P5.1, P13.4)", $$("[role^=menuitem]", typeMenu).every((i) => box(i).height >= 24 && near(box(i).width, typeMenu.clientWidth - 8, 1) && parseFloat(getComputedStyle(i).borderTopLeftRadius) >= box(i).height / 2));
   key(document.activeElement, "ArrowDown");
   check("the down arrow moves to the next item", document.activeElement === $('[data-type="Drum"]', typeMenu));
   key(document.activeElement, "End");
@@ -483,7 +484,7 @@ async function runTests() {
   $('[data-type="Drum"]', typeMenu).click();
   await wait(80);
   check("choosing a radio item turns it on and the others off, and closes the menu", $('[data-type="Drum"]', typeMenu).getAttribute("aria-checked") === "true" && $$('[aria-checked="true"]', typeMenu).length === 1 && !isOpen(typeMenu));
-  check("the tick shows only on the chosen item", getComputedStyle($('[data-type="Drum"] .ds-menu__check', typeMenu)).visibility === "visible" && getComputedStyle($('[data-type="Bass"] .ds-menu__check', typeMenu)).visibility === "hidden");
+  check("the tick shows only on the chosen item", getComputedStyle($('[data-type="Drum"] > .icon:first-child', typeMenu)).visibility === "visible" && getComputedStyle($('[data-type="Bass"] > .icon:first-child', typeMenu)).visibility === "hidden");
   check("focus is back on the button after a command", document.activeElement === typeButton);
 
   // ---------- Data table: filter state (P7.10)
@@ -495,11 +496,11 @@ async function runTests() {
   check("Show all clears the filter", rowIds().length === 14 && $('[data-type=""]', typeMenu).getAttribute("aria-checked") === "true" && !$("#filter-state [data-show-all]"));
 
   // ---------- Data table: structure
-  const scroll = $(".ds-table-scroll");
+  const scroll = $("[role=region][tabindex]:has(> table)");
   check("the table is a native table in a named, focusable scrolling region (P1.9)", table.tagName === "TABLE" && !table.hasAttribute("role") && scroll.getAttribute("role") === "region" && scroll.tabIndex === 0 && scroll.getAttribute("aria-labelledby") === "samples-title");
   check("every row has a row header and every column a column header", $$("tr", tbody).every((tr) => tr.querySelector('th[scope="row"]')) && $$("thead th", table).every((th) => th.textContent.trim() !== "" || th.querySelector("input[aria-label]")));
   const head = $("thead th[data-ds-col='name']", table);
-  check("the region fills its pane, and neither the pane nor the page scrolls", near(box(scroll).bottom + parseFloat(getComputedStyle($("#samples .ds-pane__body")).paddingBlockEnd), box($("#samples")).bottom, 1) && $("#samples .ds-pane__body").scrollHeight <= $("#samples .ds-pane__body").clientHeight + 1 && document.documentElement.scrollHeight <= innerHeight + 1, `${box(scroll).bottom} ${box($("#samples")).bottom}`);
+  check("the region fills its pane, and neither the pane nor the page scrolls", near(box(scroll).bottom + parseFloat(getComputedStyle($("#samples > div")).paddingBlockEnd), box($("#samples")).bottom, 1) && $("#samples > div").scrollHeight <= $("#samples > div").clientHeight + 1 && document.documentElement.scrollHeight <= innerHeight + 1, `${box(scroll).bottom} ${box($("#samples")).bottom}`);
   if (scroll.scrollHeight > scroll.clientHeight) {
     scroll.scrollTop = 120;
     await wait(30);
@@ -518,11 +519,11 @@ async function runTests() {
   check("the sorted column says so", head.getAttribute("aria-sort") === "ascending" && head.querySelector("svg") && $$("thead [aria-sort]", table).length === 1);
   const firstName = () => $("tr th", tbody).textContent;
   check("rows start in name order", firstName() === "Bell soft", firstName());
-  $(".ds-table__sort", head).click();
+  $("button", head).click();
   check("a press on the header reverses the order", head.getAttribute("aria-sort") === "descending" && firstName() === "Vox chop B", firstName());
-  $("thead th[data-sort='size'] .ds-table__sort", table).click();
+  $("thead th[data-sort='size'] > button", table).click();
   check("another header takes over the sort", $("thead th[data-sort='size']", table).getAttribute("aria-sort") === "ascending" && !head.hasAttribute("aria-sort") && firstName() === "Closed hat", firstName());
-  $(".ds-table__sort", head).click();
+  $("button", head).click();
 
   // ---------- Data table: selection
   const summary = $("[data-ds-selection-summary]");
@@ -601,7 +602,7 @@ async function runTests() {
   await wait(80);
   check("a command from the context menu acts on that row", !samples.some((s) => s.id === 7) && samples.length === 13 && !isOpen(sampleMenu), samples.length);
   check("a routine delete asks nothing and says how to undo it (P2.3)", !document.querySelector("dialog[open]") && status() === `Reese low deleted. ${formatShortcut("Mod+Z")} undoes it.`, status());
-  const rowButton = $(".ds-table__actions button", rowOf(8));
+  const rowButton = $("td:last-child > button", rowOf(8));
   rowButton.click();
   const rb = box(rowButton), sm2 = box(sampleMenu);
   check("the row's button opens the same menu, under the button or above it where there is no room", isOpen(sampleMenu) && rowButton.getAttribute("aria-expanded") === "true" && (near(sm2.top, rb.bottom + 4, 2) || near(sm2.bottom, rb.top - 4, 2)) && sm2.right <= innerWidth && sm2.top >= 0 && sm2.bottom <= innerHeight, `${Math.round(sm2.top)} ${Math.round(rb.bottom)}`);
@@ -661,7 +662,7 @@ async function runTests() {
 
   // A shortcut of one key, registered from script, is local to its scope (P1.4)
   let steps = 0;
-  const forget = registerShortcut({ keys: "J", name: "Next step", group: "Sample", scope: ".ds-panel", run: () => steps++ });
+  const forget = registerShortcut({ keys: "J", name: "Next step", group: "Sample", scope: "details", run: () => steps++ });
   $("#p-loop").focus();
   key($("#p-loop"), "j");
   check("a registered one-key shortcut runs while the focus is in its scope", steps === 1, steps);
@@ -701,10 +702,10 @@ async function runTests() {
   check("the overlay lists every shortcut once", listed.length === new Set(listed.map((r) => r.name)).size && ["Undo", "Redo", "Upload", "Rename the sample", "Commands", "Keyboard shortcuts"].every((n) => listed.some((r) => r.name === n)), listed.map((r) => r.name).join("|"));
   check("grouped by where the command is", listed.find((r) => r.name === "Undo").group === "Samples" && listed.find((r) => r.name === "Rename the sample").group === "Sample" && listed.find((r) => r.name === "Commands").group === "General");
   key(document.body, "/", mod);
-  const overlay = $("dialog.ds-dialog--wide");
+  const overlay = $("dialog.wide");
   check("its shortcut opens it as a modal dialog with a heading", overlay?.matches(":modal") && overlay.querySelector("h2").textContent === "Keyboard shortcuts" && overlay.getAttribute("aria-labelledby") === overlay.querySelector("h2").id);
-  check("each row shows the command and its keys", $$(".ds-shortcuts__list li", overlay).length === listed.length && $$(".ds-shortcuts__list li", overlay).every((li) => li.querySelector("span").textContent && li.querySelector("kbd").textContent));
-  check("the rows fit the dialog", $$(".ds-shortcuts__list li", overlay).every((li) => box(li).right <= box(overlay).right && box(li).left >= box(overlay).left));
+  check("each row shows the command and its keys", $$("[data-ds-shortcut-list] li", overlay).length === listed.length && $$("[data-ds-shortcut-list] li", overlay).every((li) => li.querySelector("span").textContent && li.querySelector("kbd").textContent));
+  check("the rows fit the dialog", $$("[data-ds-shortcut-list] li", overlay).every((li) => box(li).right <= box(overlay).right && box(li).left >= box(overlay).left));
   const blocked = samples.length;
   key(overlay, "d", mod);
   check("while a dialog is open the page's shortcuts are off", samples.length === blocked);
@@ -721,7 +722,7 @@ async function runTests() {
   pick(4);
   $("#palette-button").focus();
   key(document.body, "k", mod);
-  const palette = $("dialog.ds-palette");
+  const palette = $("dialog[data-ds-palette]");
   const input = $("input", palette);
   const options = () => $$('[role="option"]', palette);
   const optionNames = () => options().map((o) => o.firstElementChild.textContent);
@@ -730,7 +731,7 @@ async function runTests() {
   const all = optionNames();
   check("with nothing typed every available command is listed, in the page's order (P6.4)", all.join("|") === "Upload|Export the project|Open the reference page|Delete the project|Rename the sample|Duplicate the samples|Export the samples as files|Delete the samples|Show all samples", all.join("|"));
   check("unavailable commands are left out", !all.includes("Undo") && !all.includes("Redo"));
-  check("each result shows its shortcut and where it lives (P6.1)", options()[0].querySelector("kbd").textContent === formatShortcut("Mod+U") && options()[4].querySelector(".ds-palette__where").textContent === "Sample");
+  check("each result shows its shortcut and where it lives (P6.1)", options()[0].querySelector("kbd").textContent === formatShortcut("Mod+U") && options()[4].querySelector(":scope > span + span").textContent === "Sample");
   check("the first result is the active one", options()[0].getAttribute("aria-selected") === "true" && input.getAttribute("aria-activedescendant") === options()[0].id);
   const type = (text) => { input.value = text; input.dispatchEvent(new Event("input", { bubbles: true })); };
   type("dup");
@@ -748,7 +749,7 @@ async function runTests() {
   const act = options()[1];
   check("the active result has a tint and an edge all the way round (P8.3, P13.13)", getComputedStyle(act).backgroundColor !== getComputedStyle(options()[0]).backgroundColor && ["Top", "Right", "Bottom", "Left"].every((e) => getComputedStyle(act)[`border${e}Color`] !== getComputedStyle(options()[0])[`border${e}Color`] && getComputedStyle(act)[`border${e}Width`] === "1px"));
   type("zzzz");
-  check("no match says so", options().length === 0 && $(".ds-palette__empty", palette).textContent === "No command matches “zzzz”");
+  check("no match says so", options().length === 0 && $(":scope > div:last-child > p", palette).textContent === "No command matches “zzzz”");
   type("dupl");
   const count = samples.length;
   key(input, "Enter");
@@ -757,7 +758,7 @@ async function runTests() {
   check("focus returns to where it was", document.activeElement === $("#palette-button"), document.activeElement?.id);
   $("#palette-button").click();
   check("its button opens it too", palette.open);
-  const groups = $$(".ds-palette__group-label", palette).map((g) => g.textContent);
+  const groups = $$("li[role=presentation]", palette).map((g) => g.textContent);
   check("the command used last comes first, under Recent, and the full list keeps its order (P6.5)", groups.join("|") === "Recent|All commands" && optionNames()[0] === "Duplicate the samples" && optionNames().slice(1).join("|") === ["Upload", "Undo", ...all.slice(1)].join("|"), optionNames().join("|"));
   key(input, "Escape");
   palette.close();
@@ -773,43 +774,43 @@ async function runTests() {
   check("its title names the action and the object", $("h2", dialog).textContent === "Delete the project Harbour sessions?" && dialog.getAttribute("aria-labelledby") === $("h2", dialog).id);
   check("focus starts on the safe button (P2.5)", document.activeElement?.textContent === "Keep project", document.activeElement?.textContent);
   check("the buttons are named for the outcome", $$("button", dialog).map((b) => b.textContent.trim()).join("|") === "Delete project|Keep project");
-  check("only the dialog has the destructive button style on this page (P2.10)", $$(".ds-button--destructive").every((b) => dialog.contains(b)));
+  check("only the dialog has the destructive button style on this page (P2.10)", $$("button.destructive, a.button.destructive").every((b) => dialog.contains(b)));
   const db = box(dialog);
   check("the dialog is centred and inside the window", near(db.left + db.width / 2, innerWidth / 2, 2) && db.top >= 0 && db.bottom <= innerHeight);
   dialog.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 5, clientY: 5 }));
   check("a press on the backdrop doesn't answer the question", dialog.open);
   const confirmName = $("#confirm-name");
   confirmName.value = "harbour";
-  $("#delete-project-form").requestSubmit($(".ds-button--destructive", dialog));
+  $("#delete-project-form").requestSubmit($("button.destructive", dialog));
   await wait(80);
   check("the wrong name keeps the dialog open, shows an error at the field and moves focus there (P2.6)", dialog.open && confirmName.getAttribute("aria-invalid") === "true" && document.activeElement === confirmName && document.getElementById(confirmName.getAttribute("aria-describedby").split(" ").pop()).textContent.includes("Type Harbour sessions to delete the project"));
   confirmName.value = "  Harbour sessions ";
   const closed = new Promise((r) => dialog.addEventListener("close", r, { once: true }));
-  $("#delete-project-form").requestSubmit($(".ds-button--destructive", dialog));
+  $("#delete-project-form").requestSubmit($("button.destructive", dialog));
   await closed;
   await wait(80);
   check("the right name lets it through", !dialog.open && status() === "The project Harbour sessions is deleted", `${dialog.open} [${dialog.returnValue}] ${status()}`);
   check("focus returns to the control that opened the menu (P11.4)", document.activeElement === projectButton, document.activeElement?.id);
   projectButton.click();
   $("#cmd-delete-project").click();
-  check("opened again, the field is empty and has no error", confirmName.value === "" && !$(".ds-button--destructive", dialog).hasAttribute("aria-busy") && confirmName.getAttribute("aria-invalid") !== "true", `[${confirmName.value}] ${$(".ds-button--destructive", dialog).hasAttribute("aria-busy")} ${confirmName.getAttribute("aria-invalid")}`);
+  check("opened again, the field is empty and has no error", confirmName.value === "" && !$("button.destructive", dialog).hasAttribute("aria-busy") && confirmName.getAttribute("aria-invalid") !== "true", `[${confirmName.value}] ${$("button.destructive", dialog).hasAttribute("aria-busy")} ${confirmName.getAttribute("aria-invalid")}`);
   $("[data-ds-dialog-close]", dialog).click();
   check("the safe button closes it and nothing happens", !dialog.open);
   const asked = confirmDialog({ title: "Delete 3 samples for good?", body: "They are used in 2 songs. This can't be undone.", confirm: "Delete samples", cancel: "Keep samples", destructive: true });
   await wait(20);
-  const made = $$("dialog.ds-dialog").find((d) => d.open);
+  const made = $$("dialog:not([data-ds-palette])").find((d) => d.open);
   check("confirmDialog builds the same dialog from script", made?.matches(":modal") && $("h2", made).textContent === "Delete 3 samples for good?" && document.activeElement?.textContent === "Keep samples" && made.getAttribute("aria-describedby") === $("p", made).id);
   made.dispatchEvent(new Event("cancel", { cancelable: true }));
   made.close();
   check("Escape answers no", (await asked) === false && !made.isConnected);
   const asked2 = confirmDialog({ title: "Empty the trash?", confirm: "Empty trash", cancel: "Keep it" });
   await wait(20);
-  $$("dialog.ds-dialog").find((d) => d.open).querySelector('button[type="submit"]').click();
+  $$("dialog:not([data-ds-palette])").find((d) => d.open).querySelector('button[type="submit"]').click();
   check("the confirm button answers yes", (await asked2) === true);
 
   // ---------- Panel
   pick(1);
-  const panels = $$("#properties-body .ds-panel");
+  const panels = $$("#properties-body > :is(section, details)");
   check("every panel has a visible heading (P7.2)", panels.length === 3 && panels.every((p) => shown(p.querySelector("h3"))));
   check("a panel is not a card (P13.14)", panels.every((p) => parseFloat(getComputedStyle(p).borderInlineStartWidth) === 0 && getComputedStyle(p).borderRadius === "0px" && getComputedStyle(p).backgroundColor === "rgba(0, 0, 0, 0)"));
   check("a rule separates a panel from the one above", parseFloat(getComputedStyle(panels[1]).borderBlockStartWidth) === 1 && parseFloat(getComputedStyle(panels[0]).borderBlockStartWidth) === 0);
@@ -826,27 +827,27 @@ async function runTests() {
     if (now === "-90deg") break;
   }
   await wait(60);
-  check("the arrow follows the heading, which starts at the pane's edge like the other headings", near(box($("h3", notes)).left, box($(".ds-panel__title", panels[0])).left) && box($("summary svg", notes)).left > box($("h3", notes)).right);
+  check("the arrow follows the heading, which starts at the pane's edge like the other headings", near(box($("h3", notes)).left, box($("h3", panels[0])).left) && box($("summary svg", notes)).left > box($("h3", notes)).right);
   check("the arrow turns over in motion, not in one step (P4.10)", turning !== "90deg" && turning !== "-90deg", turning);
   check("a press opens the panel and turns its arrow from down to up", notes.open && $("#p-notes").checkVisibility() && getComputedStyle($("summary svg", notes)).rotate === "-90deg" && getComputedStyle($("summary svg", playback)).rotate === "-90deg");
   check("that is remembered (P2.8)", localStorage.getItem("ds-panel:tools-notes") === "open");
   pick(2);
-  check("and applies to the next sample shown", $$("#properties-body .ds-panel")[2].open);
+  check("and applies to the next sample shown", $$("#properties-body > :is(section, details)")[2].open);
   localStorage.removeItem("ds-panel:tools-notes");
   pick(2, 3);
-  check("with several samples selected the pane says what to do", $("#properties-body .ds-empty").textContent === "2 samples are selected. Select one to edit its properties.");
+  check("with several samples selected the pane says what to do", $("#properties-body .empty").textContent === "2 samples are selected. Select one to edit its properties.");
   pick();
 
   // ---------- Progress bar (P4.3, P11.2)
   const progress = $("#upload-progress"), bar = $("#upload-bar");
-  const barTop = box($(".ds-table-bar")).height;
+  const barTop = box($("div:has(> [data-ds-selection-summary])")).height;
   check("no progress bar while nothing runs", !shown(progress));
   const tableTop = box(table).top;
   $("#upload").click();
   await wait(70);
   check("an upload shows a determinate bar with a label and the amount in the user's units", shown(progress) && bar.labels[0].textContent === "Uploading night-drive.wav" && bar.value > 0 && bar.value < bar.max && /^\d+ of 96 MB$/.test($("#upload-value").textContent) && bar.getAttribute("aria-describedby") === "upload-value", $("#upload-value").textContent);
   check("the bar has an edge all the way round and a visible fill", parseFloat(getComputedStyle(bar).borderTopWidth) === 1 && box(bar).height >= 8 && box(bar).width >= 96);
-  check("it appears in the status line, without moving the table (P6.4)", $(".ds-shell__status").contains(progress) && near(box(table).top, tableTop, 0.5) && near(box($(".ds-table-bar")).height, barTop, 0.5), `${box(table).top} ${tableTop}`);
+  check("it appears in the status line, without moving the table (P6.4)", $(".shell > div:has(> [data-ds-status])").contains(progress) && near(box(table).top, tableTop, 0.5) && near(box($("div:has(> [data-ds-selection-summary])")).height, barTop, 0.5), `${box(table).top} ${tableTop}`);
   const v1 = bar.value;
   await wait(60);
   check("it moves forward", bar.value > v1);

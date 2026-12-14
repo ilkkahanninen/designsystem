@@ -102,9 +102,9 @@ function blocks(lines, ctx) {
       for (i += 2; i < lines.length && lines[i].startsWith("|"); i++) rows.push(cells(lines[i]));
       const cell = (tag, text, column) => {
         const html = ctx.tableCell({ headers, column, text, html: inline(text, ctx), header: tag === "th" });
-        return `<${tag}${tag === "th" ? ' scope="col"' : ""}${align[column] ? ' class="ds-table__num"' : ""}>${html}</${tag}>`;
+        return `<${tag}${tag === "th" ? ' scope="col"' : ""}${align[column] ? ' class="num"' : ""}>${html}</${tag}>`;
       };
-      out += `<div class="ds-table-scroll" tabindex="0" role="group" aria-label="${escapeAttr(finish(headers.join(", ").replace(/[`*]/g, "")))}"><table class="ds-table ds-table--wrap ds-table--flush">\n<thead><tr>${headers.map((h, c) => cell("th", h, c)).join("")}</tr></thead>\n<tbody>\n` +
+      out += `<div role="region" tabindex="0" aria-label="${escapeAttr(finish(headers.join(", ").replace(/[`*]/g, "")))}"><table class="wrap flush">\n<thead><tr>${headers.map((h, c) => cell("th", h, c)).join("")}</tr></thead>\n<tbody>\n` +
         rows.map((r) => `<tr>${headers.map((_, c) => cell("td", r[c] ?? "", c)).join("")}</tr>`).join("\n") + `\n</tbody></table></div>\n`;
       continue;
     }

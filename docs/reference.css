@@ -4,14 +4,40 @@
 
 html { scroll-padding-block-start: calc(var(--ref-header-size, 4rem) + var(--ds-gap-group)); }
 
-/* ---------- header: the title and the switches */
+/* ---------- skip link (WCAG 2.4.1): the first thing Tab reaches, seen only then. As an app shell's. */
+.ref-skip {
+  position: absolute;
+  inset-block-start: var(--ds-space-8);
+  inset-inline-start: var(--ds-space-8);
+  z-index: 4;
+  padding: var(--ds-space-8) var(--ds-space-12);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-color-bg-raised);
+  box-shadow: var(--ds-shadow-raised);
+}
+.ref-skip:not(:focus) {
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- header: the title and the switches, on a band of ink as an app shell's header. The page
+   is a document, not an app shell, so the band is drawn here: data-theme="dark" gives it the dark
+   theme's tokens, so every control in it keeps its contrast. */
 .ref-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ds-gap-related) var(--ds-gap-group);
+  min-block-size: calc(var(--ds-control-height) + 2 * var(--ds-space-8) + var(--ds-border-width-thin));
   padding: var(--ds-space-12) var(--ds-layout-margin);
   border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+  color-scheme: dark;
+  background: var(--ds-color-bg-surface);
+  color: var(--ds-color-fg-default);
 }
 .ref-header__title {
   margin-inline-end: auto;
@@ -93,7 +119,7 @@ html { scroll-padding-block-start: calc(var(--ref-header-size, 4rem) + var(--ds-
 .example { display: grid; gap: var(--ds-gap-related); }
 .example > * { min-inline-size: 0; }
 .caption { max-inline-size: var(--ds-text-measure-max); color: var(--ds-color-fg-muted); font-size: var(--ds-text-size-caption); line-height: var(--ds-text-line-caption); font-weight: var(--ds-text-weight-caption); }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-gap-related); }
+.ref-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-gap-related); }
 .icons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-gap-group); }
 
 /* ---------- markup, shown as code */

@@ -7644,5 +7644,97 @@
     "caveats": "Student sample, static screenshots, one consumer-app domain, self-reported intentions. The total indirect effects on ease of use and satisfaction were not significant; only the specific paths through aesthetics (and aesthetics then warmth) were. Radius values in px are not reported. Single study. No DOI; read in full from the journal's PDF.",
     "verified_via": "fetched-url",
     "verified_on": "2026-12-12"
+  },
+  {
+    "id": "pico-2026",
+    "title": "Pico CSS documentation, version 2",
+    "authors": [
+      "Pico CSS"
+    ],
+    "year": 2026,
+    "venue": "picocss.com",
+    "doi": null,
+    "url": "https://picocss.com/docs",
+    "type": "design-system-guidance",
+    "level": "D",
+    "access": "open",
+    "topics": [
+      "design-systems-research"
+    ],
+    "findings": "A minimal CSS framework that styles semantic HTML elements directly, with few classes. The class-less version styles body > header, main and footer as the page's containers; the conditional version scopes every rule to .pico. Buttons are <button>, with variants as plain classes (.secondary, .contrast, .outline) and role=\"button\" for other elements. A <small> after a control is its helper text, and a label may wrap its input or point at it with for. role=\"group\" and role=\"search\" set controls side by side; a switch is <input type=\"checkbox\" role=\"switch\">; aria-invalid marks a field's validity; aria-busy=\"true\" shows a loading indicator; a breadcrumb is nav[aria-label=breadcrumb]; a modal is dialog > article; a dropdown is details.dropdown. The 2.1.1 stylesheet hooks on [role=button] 66 times, [aria-invalid] 52, [role=search] 47, [data-tooltip] 46 and [role=group] 44, and uses the classes .dropdown, .contrast, .secondary, .outline, .grid, .container, .striped and .close.",
+    "implication": "The model for styling plain HTML: the element or its role is the component, a state comes from its ARIA attribute, and a class is left only for what HTML has no word for. See research/semantic-html.md for what we take and what we don't.",
+    "caveats": "Convention, not evidence: no research is cited. Some of its hooks depend on English text (the breadcrumb's aria-label), and role=\"button\" on a div or link styles something that isn't a native button. Version 2.1.1 was read from the copy one of the owner's apps serves.",
+    "verified_via": "fetched-url",
+    "verified_on": "2026-12-14"
+  },
+  {
+    "id": "html-aam-2026",
+    "title": "HTML Accessibility API Mappings 1.0",
+    "authors": [
+      "O'Hara, Scott",
+      "Abdi, Rahim"
+    ],
+    "year": 2026,
+    "venue": "W3C Working Draft, 4 December 2026",
+    "doi": null,
+    "url": "https://www.w3.org/TR/html-aam-1.0/",
+    "type": "standard",
+    "level": "D",
+    "access": "open",
+    "topics": [
+      "accessibility-inclusive",
+      "design-systems-research"
+    ],
+    "findings": "Says which accessibility role each HTML element maps to. A footer scoped to the body maps to contentinfo; a footer scoped to main or to a sectioning content element maps to sectionfooter, which may not be exposed without an accessible name. An aside scoped to the body or main maps to complementary; an aside scoped to a sectioning content element is complementary only with an accessible name, and generic otherwise.",
+    "implication": "Where an element is used as a component's hook, its mapping says what it announces. A header or footer inside a section is not a landmark, so using it for a section's or a form's title row adds no landmark; an aside inside main is complementary, so a page's side column is one only where it is named.",
+    "caveats": "A Working Draft, not a Recommendation; browsers follow most of it. How each screen reader presents the roles varies.",
+    "verified_via": "fetched-url",
+    "verified_on": "2026-12-14"
+  },
+  {
+    "id": "whatwg-html-input-2026",
+    "title": "HTML Living Standard, §4.10.5 The input element: the size attribute",
+    "authors": [
+      "WHATWG"
+    ],
+    "year": 2026,
+    "venue": "WHATWG HTML Living Standard",
+    "doi": null,
+    "url": "https://html.spec.whatwg.org/multipage/input.html#attr-input-size",
+    "type": "standard",
+    "level": "Normative",
+    "access": "open",
+    "topics": [
+      "forms-validation",
+      "design-systems-research"
+    ],
+    "findings": "The size attribute gives the number of characters that, in a visual rendering, the user agent is to allow the user to see while editing the element's value. It must be a valid non-negative integer greater than zero, and its IDL default is 20. It applies to the Text, Search, Telephone, URL, Email and Password states.",
+    "implication": "A text box's width in characters (P10.4) can be HTML's own attribute instead of a class: <input size=\"4\">. The stylesheet matches the values it supports and sets the box's maximum width from them.",
+    "caveats": "A living standard, read on 2026-12-14. Browsers size the box from the attribute in their own way; the design system's stylesheet sets the width itself, so the attribute is a hook, and the browser's own sizing doesn't show.",
+    "verified_via": "fetched-url",
+    "verified_on": "2026-12-14"
+  },
+  {
+    "id": "myers-2022",
+    "title": "Style with Stateful, Semantic Selectors",
+    "authors": [
+      "Myers, Ben"
+    ],
+    "year": 2022,
+    "venue": "benmyers.dev, 5 July 2022",
+    "doi": null,
+    "url": "https://benmyers.dev/blog/semantic-selectors/",
+    "type": "practitioner-article",
+    "level": "D",
+    "access": "open",
+    "topics": [
+      "accessibility-inclusive",
+      "design-systems-research"
+    ],
+    "findings": "Argues for styling components by the ARIA attributes and native states that describe them (aria-expanded, aria-current, aria-pressed, aria-checked, :disabled) instead of classes such as .active or .open. In its words: if a state is important enough to indicate visually, it's probably important enough to expose to assistive technologies. Styling by the attribute makes the visual state and the announced state the same thing, so a missing attribute shows up as a missing style.",
+    "implication": "The reason behind keying every state, and now every role, to the attribute assistive technology reads: a menu looks like a menu only when it is announced as one, and a selection shows only when it is exposed.",
+    "caveats": "A practitioner's argument, with no study behind it. The article covers states; extending it to roles and elements is our step.",
+    "verified_via": "fetched-url",
+    "verified_on": "2026-12-14"
   }
 ]

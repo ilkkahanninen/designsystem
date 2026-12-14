@@ -12,35 +12,37 @@ export async function runTests({ state, $ }) {
   const results = [];
   const report = () => { document.getElementById("json").textContent = JSON.stringify({ passed: results.filter((r) => r.pass).length, failed: results.filter((r) => !r.pass).length, results }); };
   const check = (name, pass, detail = "") => { results.push({ name, pass: Boolean(pass), detail: String(detail) }); report(); };
-  const openTip = () => document.querySelector(".ds-tooltip:popover-open");
+  const openTip = () => document.querySelector("[role=tooltip]:popover-open");
+  const BUTTONS = "button:not([role]), a.button";
+  const visibleText = (el) => { const copy = el.cloneNode(true); copy.querySelectorAll("svg, .visually-hidden").forEach((n) => n.remove()); return copy.textContent.trim(); };
   const over = (el, related = null) => el.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse", relatedTarget: related }));
   const out = (el, related = null) => el.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, pointerType: "mouse", relatedTarget: related }));
   const px = (el, prop) => parseFloat(getComputedStyle(el)[prop]);
 
   // Names (P1.2, P9.1)
-  const unnamed = [...document.querySelectorAll(".ds-icon-button")].filter((b) => !(b.getAttribute("aria-label") || "").trim());
-  check("every icon button has an accessible name", unnamed.length === 0, `${unnamed.length} without`);
-  const empty = [...document.querySelectorAll(".ds-button")].filter((b) => !b.textContent.trim());
-  check("no button is empty", empty.length === 0, `${empty.length} empty`);
+  const unnamed = [...document.querySelectorAll(BUTTONS)].filter((b) => !visibleText(b) && !(b.getAttribute("aria-label") || "").trim());
+  check("every button without words has an accessible name", unnamed.length === 0, `${unnamed.length} without`);
+  const both = [...document.querySelectorAll(BUTTONS)].filter((b) => b.closest("main") && visibleText(b) && b.hasAttribute("aria-label") && !b.closest("thead, .list"));
+  check("no button with words of its own has an aria-label as well (P12.8)", both.length === 0, both.map((b) => b.outerHTML.slice(0, 80)).join(" | "));
   check("the page sets lang", document.documentElement.lang === "en");
 
   // Sizes (P5.1) in both densities
   for (const density of ["comfortable", "compact"]) {
     document.documentElement.dataset.density = density;
     // a button in a closed dialog or menu has no size until it opens
-    const small = [...document.querySelectorAll(".ds-button, .ds-icon-button")].filter((b) => b.checkVisibility()).map((b) => b.getBoundingClientRect()).filter((r) => r.width < 24 || r.height < 24);
+    const small = [...document.querySelectorAll(BUTTONS)].filter((b) => b.checkVisibility()).map((b) => b.getBoundingClientRect()).filter((r) => r.width < 24 || r.height < 24);
     const ib = document.getElementById("t-undo").getBoundingClientRect();
     check(`${density}: every button is at least 24 × 24 px`, small.length === 0, `icon button ${ib.width} × ${ib.height}`);
   }
   document.documentElement.dataset.density = state.density;
 
   // Icons take size and stroke from the tokens
-  const ic = document.querySelector("#t-undo .ds-icon");
+  const ic = document.querySelector("#t-undo .icon");
   check("icon is 16 px with the token stroke", px(ic, "width") === 16 && px(ic, "strokeWidth") === 2, `${px(ic, "width")} px, stroke ${getComputedStyle(ic).strokeWidth}`);
 
   // Variants use distinct, token-driven colours
   const bg = (sel) => getComputedStyle(document.querySelector(sel)).backgroundColor;
-  check("primary and destructive differ from secondary", new Set([bg(".ds-button:not([class*='--'])"), bg(".ds-button--primary"), bg(".ds-button--destructive")]).size === 3);
+  check("primary and destructive differ from secondary", new Set([bg("main button:not([role], [aria-label], .primary, .destructive)"), bg("main button.primary"), bg("main button.destructive")]).size === 3);
 
   // Tooltip: pointer (P9.3)
   const undo = document.getElementById("t-undo"), redo = document.getElementById("t-redo");
@@ -106,7 +108,7 @@ export async function runTests({ state, $ }) {
     const css = (el) => getComputedStyle(el);
     const level = $("x-range-level"), value = $("x-range-level-value"), warmth = $("x-range-warmth");
     const box = level.getBoundingClientRect(), words = value.getBoundingClientRect();
-    const control = document.querySelector("main .ds-button").getBoundingClientRect().height;
+    const control = document.querySelector("main button:not([role], [aria-label])").getBoundingClientRect().height;
     check("a slider is a control high, so its whole row is the target (P5.3)", Math.abs(box.height - control) <= 0.5 && box.height >= 24, `${box.height} against ${control}`);
     check("a slider draws its own track and thumb", css(level).appearance === "none" && css(level).backgroundColor === "rgba(0, 0, 0, 0)");
     check("its value is said in words beside it, on the same line", value.textContent.trim() === "80 %" && words.left >= box.right && Math.abs(box.top + box.height / 2 - (words.top + words.height / 2)) <= 1, `${box.top + box.height / 2} against ${words.top + words.height / 2}`);
@@ -123,8 +125,8 @@ export async function runTests({ state, $ }) {
   // Note (P8.3, P11.9, P13.14)
   {
     const css = (el) => getComputedStyle(el);
-    const note = $("x-note-warning"), icon = note.querySelector(".ds-icon"), words = note.querySelector("p");
-    const plain = $("x-note-info").querySelector(".ds-icon"), bad = $("x-note-danger").querySelector(".ds-icon");
+    const note = $("x-note-warning"), icon = note.querySelector(".icon"), words = note.querySelector("p");
+    const plain = $("x-note-info").querySelector(".icon"), bad = $("x-note-danger").querySelector(".icon");
     const body = css(document.body).color;
     check("a note's icon carries the tone and its words stay in the text colour", css(icon).color !== body && css(words).color === body && css(plain).color !== css(icon).color && css(bad).color !== css(icon).color, `${css(icon).color}, ${css(words).color}`);
     check("a note is no box: no border, background, radius or shadow", css(note).borderTopWidth === "0px" && css(note).backgroundColor === "rgba(0, 0, 0, 0)" && css(note).borderRadius === "0px" && css(note).boxShadow === "none");
@@ -144,7 +146,7 @@ export async function runTests({ state, $ }) {
   check("the region is cleared before the new text is written", status.textContent === "");
   await settle();
   check("a status message is written to role=status", status.textContent === "3 patterns saved." && alert.textContent === "" && region.dataset.tone === "success");
-  check("the tone's icon shows, and only it", [...region.querySelectorAll(".ds-icon")].filter((i) => getComputedStyle(i).display !== "none").map((i) => i.dataset.tone).join() === "success");
+  check("the tone's icon shows, and only it", [...region.querySelectorAll(".icon")].filter((i) => getComputedStyle(i).display !== "none").map((i) => i.dataset.tone).join() === "success");
   announce("The server can't be reached.", { level: "alert" });
   await settle();
   check("an alert is written to role=alert and clears the status", alert.textContent === "The server can't be reached." && status.textContent === "" && region.dataset.tone === "danger");
@@ -159,34 +161,35 @@ export async function runTests({ state, $ }) {
   // Busy button (P4.3)
   const still = document.getElementById("busy-still");
   check("a busy button shows its spinner after the delay", px(still, "width") > 0 && parseFloat(getComputedStyle(still, "::before").width) === 12, getComputedStyle(still, "::before").width);
-  check("the spinner takes the place of the leading icon", getComputedStyle(still.querySelector(".ds-icon")).display === "none", getComputedStyle(still.querySelector(".ds-icon")).display);
+  check("the spinner takes the place of the leading icon", getComputedStyle(still.querySelector(".icon")).display === "none", getComputedStyle(still.querySelector(".icon")).display);
 
   // ---------- forms
   const type = (el, v) => { el.focus(); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };
   const key = (el, k) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
-  const errorOf = (control) => control.closest(".ds-field, .ds-fieldset").querySelector(".ds-field__error");
+  const FIELD = "div:has(> label[for]), fieldset";
+  const errorOf = (control) => control.closest(FIELD).querySelector(":scope > strong");
   const shownError = (control) => { const e = errorOf(control); return e && !e.hidden && getComputedStyle(e).visibility !== "hidden" ? e.textContent.replace("Error: ", "").trim() : ""; };
 
   // Field (P10.1, P1.2)
-  const controls = [...document.querySelectorAll(":is(.ds-field, .ds-fieldset) :is(input, select, textarea)")].filter((c) => !c.hidden);
+  const controls = [...document.querySelectorAll(":is(div:has(> label[for]), fieldset) :is(input, select, textarea)")].filter((c) => !c.hidden);
   const unlabelled = controls.filter((c) => !(c.labels?.length || c.getAttribute("aria-label")));
   check("every form control has a label", controls.length > 20 && unlabelled.length === 0, `${controls.length} controls, ${unlabelled.length} without`);
   const loose = [...document.querySelectorAll("input[type=radio]")].filter((r) => !r.closest("fieldset")?.querySelector("legend")?.textContent.trim());
   check("every radio group is a fieldset with a legend", loose.length === 0, `${loose.length} outside`);
   const invalid = [...document.querySelectorAll("[aria-invalid='true']")];
-  const silent = invalid.filter((c) => !(c.getAttribute("aria-describedby") || "").split(/\s+/).some((id) => { const e = $(id); return e?.classList.contains("ds-field__error") && !e.hidden && e.textContent.trim() && e.querySelector(".ds-icon"); }));
+  const silent = invalid.filter((c) => !(c.getAttribute("aria-describedby") || "").split(/\s+/).some((id) => { const e = $(id); return e?.matches(":is(div, fieldset) > strong") && !e.hidden && e.textContent.trim() && e.querySelector(".icon"); }));
   check("every invalid control points at a visible message with an icon", invalid.length > 0 && silent.length === 0, `${invalid.length} invalid, ${silent.length} without`);
-  const rank = (el) => (el.matches(".ds-field__label, .ds-fieldset__legend") ? 0 : el.matches(".ds-field__hint") ? 1 : el.matches(".ds-field__error") ? 2 : 3);
-  const misordered = [...document.querySelectorAll(".ds-field, .ds-fieldset")].filter((f) => { const r = [...f.children].map(rank); return r.some((v, i) => i && v < r[i - 1]); });
+  const rank = (el) => (el.matches("label[for], legend") ? 0 : el.matches("small") ? 1 : el.matches("strong") ? 2 : 3);
+  const misordered = [...document.querySelectorAll(FIELD)].filter((f) => { const r = [...f.children].map(rank); return r.some((v, i) => i && v < r[i - 1]); });
   check("every field is ordered label, hint, error, control", misordered.length === 0, `${misordered.length} out of order`);
   const wide = (id) => $(id).getBoundingClientRect().width;
   check("the box is as wide as the expected answer", wide("f-tempo") < 80 && wide("f-tempo") < wide("f-author") && wide("f-author") < wide("f-name") && wide("f-name") < wide("f-notes"), `${[wide("f-tempo"), wide("f-author"), wide("f-name"), wide("f-notes")].map(Math.round).join(" < ")}`);
   for (const density of ["comfortable", "compact"]) {
     document.documentElement.dataset.density = density;
     const h = (el) => Math.round(el.getBoundingClientRect().height);
-    const button = h(document.querySelector(".ds-button"));
+    const button = h(document.querySelector(BUTTONS));
     check(`${density}: text box, select and button are the same height`, h($("f-name")) === button && h($("f-key")) === button, `${h($("f-name"))}, ${h($("f-key"))}, ${button}`);
-    const rows = [...document.querySelectorAll(".ds-choice")].map(h);
+    const rows = [...document.querySelectorAll("label:has(> input:is([type=checkbox], [type=radio]))")].map(h);
     check(`${density}: every choice row is at least 24 px tall`, Math.min(...rows) >= 24, `shortest ${Math.min(...rows)}`);
   }
   document.documentElement.dataset.density = state.density;
@@ -214,7 +217,7 @@ export async function runTests({ state, $ }) {
     // Corners (P13.4): one line is a pill, several lines take half a control's height
     const probe = document.createElement("div"); probe.style.cssText = "block-size: var(--ds-control-height); inline-size: var(--ds-radius-box);"; document.body.append(probe);
     const control = probe.getBoundingClientRect().height, boxRadius = probe.getBoundingClientRect().width; probe.remove();
-    const button = document.querySelector("main button.ds-button"), input = document.querySelector("input.ds-input:not(.ds-input--heading)"), area = $("f-notes");
+    const button = document.querySelector("main button:not([role], [aria-label])"), input = document.querySelector("main div:has(> label[for]) > input:not([type])"), area = $("f-notes");
     check("a button and a text box of one line are pills", [button, input].every((el) => px(el, "borderTopLeftRadius") >= el.getBoundingClientRect().height / 2), `${getComputedStyle(button).borderTopLeftRadius} ${getComputedStyle(input).borderTopLeftRadius}`);
     check("a text area's corner is half a control's height", px(area, "borderTopLeftRadius") === boxRadius && boxRadius === control / 2, `${px(area, "borderTopLeftRadius")} against ${control}`);
   }
@@ -236,7 +239,7 @@ export async function runTests({ state, $ }) {
     for (let i = 0; i < 6; i++) { await wait(40); largest = Math.max(largest, parseFloat(getComputedStyle(dot, "::before").scale)); }
     await wait(200);
     check("a radio's dot springs a little past its size and settles on it (P4.10)", largest > 1 && largest < 1.2 && getComputedStyle(dot, "::before").scale === "1", largest);
-    const button = document.querySelector(".ds-button");
+    const button = document.querySelector(BUTTONS);
     const moves = getComputedStyle(button).transitionProperty;
     check("a button's colours and its rise are the only things that move", moves === "background-color, border-color, color, box-shadow, translate", moves);
     document.documentElement.dataset.motion = "reduced";
@@ -250,7 +253,7 @@ export async function runTests({ state, $ }) {
 
   // Combobox (P10.6)
   const cb = $("f-country"), sel = $("f-country-select");
-  const popup = () => cb.parentElement.querySelector(".ds-combobox__popup:popover-open");
+  const popup = () => cb.parentElement.querySelector("[popover]:popover-open");
   const activeOption = () => $(cb.getAttribute("aria-activedescendant") || "-");
   let changes = 0;
   sel?.addEventListener("change", () => changes++);
@@ -274,14 +277,14 @@ export async function runTests({ state, $ }) {
   check("Escape closes the list and puts the value back", !popup() && cb.value === "Finland" && sel.value === "FI");
   key(cb, "ArrowDown");
   const listed = popup()?.querySelectorAll("[role=option]").length;
-  check("Down opens the whole list at the current value", listed === sel.options.length - 1 && activeOption()?.textContent.trim() === "Finland" && activeOption().querySelector(".ds-icon"), `${listed} options, on ${activeOption()?.textContent}`);
+  check("Down opens the whole list at the current value", listed === sel.options.length - 1 && activeOption()?.textContent.trim() === "Finland" && activeOption().querySelector(".icon"), `${listed} options, on ${activeOption()?.textContent}`);
   const ar = activeOption().getBoundingClientRect(), lr = popup().getBoundingClientRect();
   check("the option the keys are on is scrolled into view", ar.top >= lr.top && ar.bottom <= lr.bottom);
   key(cb, "ArrowDown"); key(cb, "Enter");
   check("Down then Enter chooses the next option", sel.value === "FR" && cb.value === "France" && changes === 2, sel.value);
   type(cb, "zzz");
   await settle();
-  check("no match says so, in the list and in the status region", popup()?.querySelector(".ds-combobox__note")?.textContent === "No matches" && status.textContent.startsWith("No matches"), status.textContent);
+  check("no match says so, in the list and in the status region", popup()?.querySelector(":scope > p")?.textContent === "No matches" && status.textContent.startsWith("No matches"), status.textContent);
   cb.blur();
   check("leaving with no match puts the value back", cb.value === "France" && sel.value === "FR" && !popup(), `${cb.value}, ${sel.value}, ${popup() ? "open" : "closed"}, focus on ${document.activeElement?.id}`);
   type(cb, "swe");
@@ -367,10 +370,9 @@ export async function runTests({ state, $ }) {
   await wait(50);
 
   // One submit at a time (P10.9)
-  const sink = Object.assign(document.createElement("iframe"), { name: "ds-test-sink", hidden: true });
-  const native = Object.assign(document.createElement("form"), { className: "ds-form", target: "ds-test-sink", action: "about:blank" });
-  native.innerHTML = '<button type="submit" class="ds-button">Send</button>';
-  document.body.append(sink, native);
+  const native = Object.assign(document.createElement("form"), { action: "javascript:void 0" }); // stays on the page, as a form posted to the server would until its answer
+  native.innerHTML = '<button type="submit">Send</button>';
+  document.body.append(native);
   const seen = [];
   const watch = (e) => seen.push(e.defaultPrevented);
   window.addEventListener("submit", watch);
@@ -379,7 +381,7 @@ export async function runTests({ state, $ }) {
   native.requestSubmit(native.firstElementChild);
   check("a second submit is ignored while the first is in flight", seen[1] === true);
   window.removeEventListener("submit", watch);
-  native.remove(); sink.remove();
+  native.remove();
 
   // The context menu. The script answers the browser's contextmenu event and adds no key of its own,
   // so each platform keeps its key: Shift+F10 or the menu key on Windows and Linux, Ctrl+Enter on macOS 15+.
@@ -461,7 +463,7 @@ export async function runTests({ state, $ }) {
     notes.removeAttribute("data-ds-save-failed");
 
     // Completion
-    const popup = () => document.querySelector(".ds-combobox__popup:popover-open");
+    const popup = () => document.querySelector("[popover]:has(> ul[role=listbox]):popover-open");
     const options = () => [...(popup()?.querySelectorAll("[role=option]") ?? [])];
     const type = async (text) => { notes.focus(); notes.value = text; notes.setSelectionRange(text.length, text.length); notes.dispatchEvent(new Event("input", { bubbles: true })); await wait(500); };
     await type("Ask [[Der");
@@ -488,7 +490,7 @@ export async function runTests({ state, $ }) {
 
     // The pieces beside them
     const beat = document.getElementById("x-inplace-beat"), kind = document.querySelector("#x-inplace select[name=kind]");
-    check("one line that wraps starts as tall as a control", (() => { const old = beat.value; beat.value = "Short"; beat.dispatchEvent(new Event("input", { bubbles: true })); const h = beat.getBoundingClientRect().height; beat.value = old; beat.dispatchEvent(new Event("input", { bubbles: true })); return h === kind.closest(".ds-select").getBoundingClientRect().height; })(), String(beat.getBoundingClientRect().height));
+    check("one line that wraps starts as tall as a control", (() => { const old = beat.value; beat.value = "Short"; beat.dispatchEvent(new Event("input", { bubbles: true })); const h = beat.getBoundingClientRect().height; beat.value = old; beat.dispatchEvent(new Event("input", { bubbles: true })); return h === kind.getBoundingClientRect().height; })(), String(beat.getBoundingClientRect().height));
     let sent = 0;
     const form = document.getElementById("x-inplace");
     const onSubmit = (event) => { sent += 1; event.preventDefault(); };
@@ -501,7 +503,7 @@ export async function runTests({ state, $ }) {
     check("a pasted line break becomes a space", beat.value === "one two", JSON.stringify(beat.value));
     beat.value = "Take a resource from a place the Hound has marked as its own";
     beat.dispatchEvent(new Event("input", { bubbles: true }));
-    const legend = document.querySelector("#x-inplace .ds-fieldset--row > legend").getBoundingClientRect();
+    const legend = document.querySelector("#x-inplace fieldset.row > legend").getBoundingClientRect();
     check("fields of one question sit side by side under its legend", Math.abs(kind.getBoundingClientRect().top - beat.getBoundingClientRect().top) <= 1 && beat.getBoundingClientRect().left > kind.getBoundingClientRect().right && legend.bottom <= kind.getBoundingClientRect().top);
     const name = document.getElementById("x-inplace-name"), random = document.getElementById("x-inplace-random");
     check("a button beside a control is level with it and as tall", name.getBoundingClientRect().top === random.getBoundingClientRect().top && name.getBoundingClientRect().height === random.getBoundingClientRect().height && random.getBoundingClientRect().left - name.getBoundingClientRect().right === parseFloat(getComputedStyle(name.parentElement).columnGap), `${random.getBoundingClientRect().left - name.getBoundingClientRect().right}`);
@@ -511,15 +513,15 @@ export async function runTests({ state, $ }) {
   {
     const title = document.getElementById("x-autosave-title"), composer = document.getElementById("x-autosave-composer"), down = document.getElementById("x-autosave-down");
     // With scripts on the form saves by itself, so its Save button doesn't show. It is still the form's submit button.
-    const save = document.querySelector("#x-autosave .ds-autosave__save");
+    const save = document.querySelector("#x-autosave [data-ds-autosave-save]");
     check("an autosave form's Save button is hidden while scripts run", getComputedStyle(save).display === "none");
     check("the Save button belongs to the form", save.form === document.getElementById("x-autosave") && save.type === "submit");
-    const status = () => document.querySelector(".ds-status [role=status]").textContent.trim();
-    const alertText = () => document.querySelector(".ds-status [role=alert]").textContent.trim();
+    const status = () => document.querySelector("[data-ds-status] [role=status]").textContent.trim();
+    const alertText = () => document.querySelector("[data-ds-status] [role=alert]").textContent.trim();
     const change = async (field, value) => { field.value = value; field.dispatchEvent(new Event("change", { bubbles: true })); await wait(400); };
-    check("the title field is in the page heading's type, with no box and a rule under it (P13.14)", getComputedStyle(title).fontSize === getComputedStyle(document.querySelector("h1")).fontSize &&
+    check("the title field is in its heading's type, with no box and a rule under it (P13.14)", getComputedStyle(title).fontSize === getComputedStyle(title.parentElement).fontSize && getComputedStyle(title).fontFamily === getComputedStyle(title.parentElement).fontFamily &&
       getComputedStyle(title).borderTopColor !== getComputedStyle(title).borderBottomColor && getComputedStyle(title).borderBottomWidth === "1px" &&
-      getComputedStyle(title).borderRadius === "0px" && getComputedStyle(title).boxShadow === "none" && title.getBoundingClientRect().height === 48, `${getComputedStyle(title).fontSize} ${title.getBoundingClientRect().height}`);
+      getComputedStyle(title).borderRadius === "0px" && getComputedStyle(title).boxShadow === "none" && title.getBoundingClientRect().height >= parseFloat(getComputedStyle(title.parentElement).lineHeight) + 8, `${getComputedStyle(title).fontSize} ${title.getBoundingClientRect().height}`);
     await change(composer, "A. Virta");
     check("a saved field is marked, and the status line says so", composer.hasAttribute("data-ds-saved") && status() === "Changes saved.", status());
     check("the mark is the change highlight, fading", getComputedStyle(composer).animationName === "ds-field-saved");
@@ -542,26 +544,26 @@ export async function runTests({ state, $ }) {
   {
     const opener = document.getElementById("x-palette-button");
     const type = async (text, ms = 500) => {
-      const box = document.querySelector("dialog.ds-palette input");
+      const box = document.querySelector("dialog[data-ds-palette] input");
       box.value = text;
       box.dispatchEvent(new Event("input", { bubbles: true }));
       await wait(ms);
     };
-    const options = () => [...document.querySelectorAll("dialog.ds-palette [role=option]")].map((o) => o.textContent.trim());
+    const options = () => [...document.querySelectorAll("dialog[data-ds-palette] [role=option]")].map((o) => o.textContent.trim());
     opener.click();
     await wait(50);
-    const box = document.querySelector("dialog.ds-palette input");
+    const box = document.querySelector("dialog[data-ds-palette] input");
     check("the palette's box says it also searches what the server offers", box?.getAttribute("aria-label") === "Search commands and songs", box?.getAttribute("aria-label"));
     check("with nothing typed, the server is not asked", !options().includes("Harbour theme"));
     await type("harb");
     check("typing lists the server's links under their label", options().includes("Harbour theme") &&
-      [...document.querySelectorAll("dialog.ds-palette .ds-palette__group-label")].some((l) => l.textContent === "Songs"), options().join(" | "));
-    check("a result from the server shows the link's icon", Boolean(document.querySelector("dialog.ds-palette [role=option] > svg.ds-icon")));
+      [...document.querySelectorAll("dialog[data-ds-palette] li[role=presentation]")].some((l) => l.textContent === "Songs"), options().join(" | "));
+    check("a result from the server shows the link's icon", Boolean(document.querySelector("dialog[data-ds-palette] [role=option] > svg.icon")));
     await type("duplicat");
     check("a command that matches at the start of a word comes before the server's results", options()[0]?.startsWith("Duplicate") && options().includes("Night drive"), options().join(" | "));
     await type("up");
     check("a command that matches only inside a word comes after them, under More commands", options()[0] === "Harbour theme" && options().at(-1)?.startsWith("Duplicate") &&
-      [...document.querySelectorAll("dialog.ds-palette .ds-palette__group-label")].map((l) => l.textContent).join() === "Songs,More commands", options().join(" | "));
+      [...document.querySelectorAll("dialog[data-ds-palette] li[role=presentation]")].map((l) => l.textContent).join() === "Songs,More commands", options().join(" | "));
     const forget = registerCommands(["one", "two", "three", "four", "five", "six"].map((n) => ({ name: `Zebra ${n}`, run() {} })));
     await type("zebra");
     check("at most four commands come before the server's results", options().indexOf("Harbour theme") === 4 && options().filter((o) => o.startsWith("Zebra")).length === 6, options().join(" | "));
@@ -575,7 +577,7 @@ export async function runTests({ state, $ }) {
     history.replaceState(null, "", location.pathname + location.search);
     box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     await wait(100);
-    check("Enter on a result from the server goes to its address", location.hash === "#x-palette-button" && !document.querySelector("dialog.ds-palette[open]"), location.hash);
+    check("Enter on a result from the server goes to its address", location.hash === "#x-palette-button" && !document.querySelector("dialog[data-ds-palette][open]"), location.hash);
     history.replaceState(null, "", location.pathname + location.search);
     check("a record is not remembered under Recent", !(localStorage.getItem("ds-palette:recent") ?? "").includes("Harbour"));
     const source = opener.getAttribute("data-ds-palette-source");
@@ -583,15 +585,15 @@ export async function runTests({ state, $ }) {
     opener.click();
     await wait(50);
     await type("harb", 700);
-    check("a source that fails says so", [...document.querySelectorAll("dialog.ds-palette .ds-palette__empty")].some((p) => p.textContent.startsWith("Songs couldn’t be searched")), document.querySelector("dialog.ds-palette .ds-palette__results")?.textContent.slice(0, 120));
-    document.querySelector("dialog.ds-palette").close();
+    check("a source that fails says so", [...document.querySelectorAll("dialog[data-ds-palette] > div:last-child > p")].some((p) => p.textContent.startsWith("Songs couldn’t be searched")), document.querySelector("dialog[data-ds-palette] > div:last-child")?.textContent.slice(0, 120));
+    document.querySelector("dialog[data-ds-palette]").close();
     opener.setAttribute("data-ds-palette-source", source);
   }
 
   // A scroll region: its wide content scrolls inside it, and the page stays as wide as the window (P1.6).
   {
     const region = document.createElement("div");
-    region.className = "ds-scroll"; region.tabIndex = 0; region.setAttribute("role", "region"); region.setAttribute("aria-label", "A wide drawing");
+    region.tabIndex = 0; region.setAttribute("role", "region"); region.setAttribute("aria-label", "A wide drawing");
     region.innerHTML = '<svg width="3000" height="40" viewBox="0 0 3000 40" aria-hidden="true"><rect width="3000" height="40" fill="none"/></svg>';
     document.querySelector("main").append(region);
     const svg = region.firstElementChild;
@@ -603,28 +605,25 @@ export async function runTests({ state, $ }) {
   // Sheet and Terms: a row's name beside its content when the sheet has the room, above it when not.
   {
     const sheet = document.getElementById("x-sheet");
-    const rows = [...sheet.querySelectorAll(".ds-sheet__row")];
+    const rows = [...sheet.querySelectorAll(":scope > section")];
     const beside = sheet.getBoundingClientRect().width >= 600;
     const top = (el) => el.getBoundingClientRect().top, left = (el) => el.getBoundingClientRect().left;
-    const label = (r) => r.querySelector(".ds-sheet__label"), body = (r) => r.querySelector(".ds-sheet__body");
+    const label = (r) => r.firstElementChild, body = (r) => r.lastElementChild;
     check(beside ? "a sheet's row has its name beside its content" : "a narrow sheet's row has its name above its content",
       rows.every((r) => beside ? left(body(r)) > left(label(r)) && Math.abs(top(body(r)) - top(label(r))) <= 1 : top(body(r)) > top(label(r)) && Math.abs(left(body(r)) - left(label(r))) <= 1));
     check("each row of a sheet starts with one rule and is no box", rows.every((r) => px(r, "borderTopWidth") === 1 && px(r, "borderLeftWidth") === 0 && px(r, "borderTopLeftRadius") === 0 && getComputedStyle(r).backgroundColor === "rgba(0, 0, 0, 0)"));
-    const terms = [...sheet.querySelectorAll(".ds-terms > dt")];
+    const terms = [...sheet.querySelectorAll("dl > dt")];
     check("a term sits beside its description and is quieter", terms.every((dt) => left(dt.nextElementSibling) > left(dt) && Math.abs(top(dt) - top(dt.nextElementSibling)) <= 1 && getComputedStyle(dt).color !== getComputedStyle(dt.nextElementSibling).color));
-    const accent = document.querySelector("#x-icon-kind .ds-icon");
+    const accent = document.querySelector("#x-icon-kind .icon");
     const probe = document.createElement("span"); probe.style.color = "var(--ds-color-complement-fg)"; document.body.append(probe);
     check("an icon for a kind of record takes the complement, not the accent (P7.4)", getComputedStyle(accent).color === getComputedStyle(probe).color && getComputedStyle(accent).color !== getComputedStyle(accent.parentElement).color, getComputedStyle(accent).color);
     probe.style.color = "var(--ds-color-accent-fg)";
     check("and the complement differs from the accent", getComputedStyle(accent).color !== getComputedStyle(probe).color);
     probe.remove();
-    const old = document.createElement("svg"); old.setAttribute("class", "ds-icon ds-icon--accent"); accent.parentElement.append(old);
-    check("the old name ds-icon--accent still draws the same tile", ["color", "backgroundColor", "boxShadow"].every((p) => getComputedStyle(old)[p] === getComputedStyle(accent)[p]));
-    old.remove();
-    const plain = document.querySelector("main .ds-button > .ds-icon");
+    const plain = document.querySelector("main button:not([role], [aria-label]) > .icon");
     check("it sits on a tile painted round it, which takes no room: the icon keeps its size (P13.1)", /\b4px\b/.test(getComputedStyle(accent).boxShadow) && getComputedStyle(accent).backgroundColor !== "rgba(0, 0, 0, 0)" &&
       accent.getBoundingClientRect().height === plain.getBoundingClientRect().height && accent.parentElement.getBoundingClientRect().height <= 24, getComputedStyle(accent).boxShadow);
-    const header = document.querySelector(".ds-shell__header"), lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r + g + b) / 3; };
+    const header = document.querySelector(".ref-header"), lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r + g + b) / 3; };
     check("the header is a band of ink in every theme, with light text (P13.15)", lum(getComputedStyle(header).backgroundColor) < 60 && lum(getComputedStyle(header).color) > 180, `${getComputedStyle(header).backgroundColor} ${getComputedStyle(header).color}`);
   }
 

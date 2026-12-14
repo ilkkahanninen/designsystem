@@ -1,27 +1,27 @@
 <div class="example">
   <p class="caption">A level set by feel, with the value in words beside it.</p>
-  <form class="ds-form" id="x-range" novalidate>
-    <div class="ds-field">
-      <label class="ds-field__label" for="x-range-level">Level</label>
-      <div class="ds-field__row">
-        <input class="ds-range" type="range" id="x-range-level" name="level" min="0" max="100" value="80">
-        <output class="ds-range__value" for="x-range-level" id="x-range-level-value">80 %</output>
+  <form id="x-range" novalidate>
+    <div>
+      <label for="x-range-level">Level</label>
+      <div>
+        <input type="range" id="x-range-level" name="level" min="0" max="100" value="80">
+        <output for="x-range-level" id="x-range-level-value">80 %</output>
       </div>
     </div>
-    <div class="ds-field">
-      <label class="ds-field__label" for="x-range-warmth">Colour temperature</label>
-      <p class="ds-field__hint" id="x-range-warmth-hint">The track shows the colour at each point</p>
-      <div class="ds-field__row">
-        <input class="ds-range" type="range" id="x-range-warmth" name="warmth" min="2000" max="6500" step="100" value="2700" aria-describedby="x-range-warmth-hint"
+    <div>
+      <label for="x-range-warmth">Colour temperature</label>
+      <small id="x-range-warmth-hint">The track shows the colour at each point</small>
+      <div>
+        <input type="range" id="x-range-warmth" name="warmth" min="2000" max="6500" step="100" value="2700" aria-describedby="x-range-warmth-hint"
                style="--range-scale: linear-gradient(90deg, rgb(255 138 18), rgb(255 180 107), rgb(255 209 163), rgb(255 228 206), rgb(255 243 239), rgb(255 249 253))">
-        <output class="ds-range__value" for="x-range-warmth" id="x-range-warmth-value">2700 K</output>
+        <output for="x-range-warmth" id="x-range-warmth-value">2700 K</output>
       </div>
     </div>
-    <div class="ds-field">
-      <label class="ds-field__label" for="x-range-off">Send to reverb</label>
-      <div class="ds-field__row">
-        <input class="ds-range" type="range" id="x-range-off" min="0" max="100" value="0" disabled>
-        <output class="ds-range__value" for="x-range-off">Off</output>
+    <div>
+      <label for="x-range-off">Send to reverb</label>
+      <div>
+        <input type="range" id="x-range-off" min="0" max="100" value="0" disabled>
+        <output for="x-range-off">Off</output>
       </div>
     </div>
   </form>

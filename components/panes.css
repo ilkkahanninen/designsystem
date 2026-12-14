@@ -1,31 +1,33 @@
 /* Panes, Splitter, List-detail and the supporting pane (P7.13–P7.15). Behaviour is in panes.js.
    Markup and rules: components/README.md.
 
-   <div class="ds-panes">
-     <section class="ds-pane" aria-labelledby="samples-title">
-       <header class="ds-pane__header"><h1 class="ds-pane__title" id="samples-title">Samples</h1>…</header>
-       <div class="ds-pane__body">…</div>
+   <div class="panes">
+     <section aria-labelledby="samples-title">                 a pane: a header, then a body
+       <header><h1 id="samples-title">Samples</h1>…</header>
+       <div>…</div>
      </section>
-     <div class="ds-splitter" role="separator" tabindex="0" aria-orientation="vertical"
+     <div role="separator" tabindex="0" aria-orientation="vertical"
           aria-label="Resize properties" aria-controls="properties" data-ds-splitter></div>
-     <aside class="ds-pane ds-pane--supporting" id="properties" aria-labelledby="properties-title" data-ds-key="properties">…</aside>
+     <aside id="properties" aria-labelledby="properties-title" data-ds-key="properties">…</aside>
    </div>
 
-   All content is in a pane. Panes sit side by side, --ds-layout-spacer apart, with a divider between
-   them. ds-panes--flush runs them edge to edge, for compact apps (P7.14).
+   Every child of .panes is a pane, except the splitter: a focusable separator. An aside is the
+   supporting pane, .fixed a pane of the fixed width. .panes.flush runs them edge to edge, for compact
+   apps (P7.14). With data-ds-view the set is list-detail: its first pane is the list and its second the detail. A
+   supporting pane may follow them.
 
    A pane is not a card. It has no border, no corner radius and no background of its own: space, a
    divider and its heading set it apart (P13.14). */
 
 @layer ds.components {
-  .ds-panes {
+  .panes {
     display: flex;
     align-items: stretch;
     min-inline-size: 0;
     min-block-size: 0;
   }
 
-  .ds-pane {
+  .panes > :where(:not([role="separator"])) {
     flex: 1 1 0;
     display: flex;
     flex-direction: column;
@@ -36,7 +38,7 @@
     container-type: inline-size; /* what's inside lays itself out by the pane's width (P7.13) */
   }
   /* Between two panes: the spacer, with a divider down its middle. A splitter draws the same line. */
-  .ds-pane + .ds-pane {
+  .panes > :where(:not([role="separator"])) + :where(:not([role="separator"])) {
     margin-inline-start: calc(var(--ds-layout-spacer) / 2);
     padding-inline-start: calc(var(--ds-layout-spacer) / 2);
     border-inline-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
@@ -44,13 +46,12 @@
 
   /* A pane of a set width: the fixed pane width, or the width the user dragged it to (P2.8).
      It gives way before the pane beside it gets too narrow to use. */
-  .ds-pane--fixed,
-  .ds-pane--supporting,
-  .ds-list-detail__list {
+  .panes > :where(.fixed, aside),
+  :where(.panes[data-ds-view]) > :first-child { /* light, so a set laid out in a column can say otherwise */
     flex: 0 1 var(--_pane-size, var(--ds-pane-width-fixed));
   }
 
-  .ds-pane__header {
+  .panes > :where(:not([role="separator"])) > header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -58,13 +59,13 @@
     min-block-size: var(--ds-control-height);
   }
   /* Every pane has a visible heading (P7.2, P1.9). Its level follows the page's outline. Its size is the pane's. */
-  .ds-pane__title {
+  .panes > :where(:not([role="separator"])) > header > :is(h1, h2, h3, h4, h5, h6) {
     margin-inline-end: auto;
     font-family: var(--ds-text-family-heading-3);
     font-size: var(--ds-text-size-heading-3);
     line-height: var(--ds-text-line-heading-3);
   }
-  .ds-pane__body {
+  .panes > :where(:not([role="separator"])) > div {
     flex: 1 1 auto;
     display: grid;
     align-content: start;
@@ -72,33 +73,33 @@
     min-block-size: 0;
   }
   /* In a tool the window doesn't scroll. Each pane does, under its header: a line marks that edge. */
-  .ds-shell--tool .ds-pane { gap: 0; }
+  .shell:where(.tool) .panes > :where(:not([role="separator"])) { gap: 0; }
   /* Every pane header in a tool is the same height, with controls or without, so the rules under
      them meet in one line across the panes. */
-  .ds-shell--tool .ds-pane__header {
+  .shell:where(.tool) .panes > :where(:not([role="separator"])) > header {
     min-block-size: calc(var(--ds-control-height) + var(--ds-gap-related) + var(--ds-border-width-thin));
     padding-block-end: var(--ds-gap-related);
     border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
   }
-  .ds-shell--tool .ds-pane__body {
+  .shell:where(.tool) .panes > :where(:not([role="separator"])) > div {
     padding-block: var(--ds-gap-group);
     overflow: auto;
   }
 
   /* Edge to edge: the dividers run the height of the window, and each pane keeps its content off them. */
-  .ds-panes--flush > .ds-pane + .ds-pane {
+  .panes.flush > :where(:not([role="separator"])) + :where(:not([role="separator"])) {
     margin-inline-start: 0;
     padding-inline-start: 0;
   }
-  .ds-panes--flush > .ds-pane > .ds-pane__header {
+  .panes.flush > :where(:not([role="separator"])) > header {
     min-block-size: calc(var(--ds-control-height) + 2 * var(--ds-gap-related) + var(--ds-border-width-thin));
     padding: var(--ds-gap-related) var(--ds-pad-panel);
   }
-  .ds-panes--flush > .ds-pane > .ds-pane__body { padding: var(--ds-pad-panel); }
+  .panes.flush > :where(:not([role="separator"])) > div { padding: var(--ds-pad-panel); }
 
-  /* ---------- Splitter: the ARIA window splitter (P7.14, P1.4).
+  /* ---------- Splitter: the ARIA window splitter (P7.14, P1.4), a focusable separator.
      It is the divider between two panes: a thin line with a wide hit area (P5.3). */
-  .ds-splitter {
+  [role="separator"]:where([tabindex]) {
     --_hit: var(--ds-layout-spacer);
     flex: 0 0 var(--_hit);
     display: grid;
@@ -107,39 +108,39 @@
     touch-action: none;
     user-select: none;
   }
-  .ds-splitter::before {
+  [role="separator"]:where([tabindex])::before {
     content: "";
     inline-size: var(--ds-border-width-thin);
     block-size: 100%;
     background: var(--ds-color-border-divider);
   }
-  .ds-splitter[aria-orientation="horizontal"] {
+  [role="separator"]:where([tabindex])[aria-orientation="horizontal"] {
     align-items: center;
     cursor: row-resize;
   }
-  .ds-splitter[aria-orientation="horizontal"]::before {
+  [role="separator"]:where([tabindex])[aria-orientation="horizontal"]::before {
     inline-size: 100%;
     block-size: var(--ds-border-width-thin);
   }
   /* Pointing at it, pressing it or focusing it thickens the line in the accent colour. */
   @media (hover: hover) {
-    .ds-splitter:hover::before {
+    [role="separator"]:where([tabindex]):hover::before {
       box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-accent-solid);
       background: var(--ds-color-accent-solid);
     }
   }
-  .ds-splitter:is(:active, :focus-visible)::before {
+  [role="separator"]:where([tabindex]):is(:active, :focus-visible)::before {
     box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-accent-solid);
     background: var(--ds-color-accent-solid);
   }
-  .ds-splitter + .ds-pane {
+  .panes > [role="separator"] + :where(*) {
     margin-inline-start: 0;
     padding-inline-start: 0;
     border-inline-start: 0;
   }
   /* Touch can't hover to find it, so it shows a grip, kept in the middle of what is in view. */
   @media (pointer: coarse) {
-    .ds-splitter::after {
+    [role="separator"]:where([tabindex])::after {
       content: "";
       grid-area: 1 / 1;
       position: sticky;
@@ -150,47 +151,47 @@
       border-radius: var(--ds-radius-full);
       background: var(--ds-color-border-control);
     }
-    .ds-splitter::before { grid-area: 1 / 1; }
+    [role="separator"]:where([tabindex])::before { grid-area: 1 / 1; }
   }
 
   /* Edge to edge, the splitter takes only its line's width in the layout. Its hit area lies over the
      edges of the two panes, so the rules under their headers run right up to the line. */
-  .ds-panes--flush > .ds-splitter {
+  .panes.flush > [role="separator"]:where([tabindex]) {
     --_hit: calc(2 * var(--ds-space-4) + var(--ds-border-width-thin));
     position: relative;
     z-index: 2;
     margin-inline: calc((var(--ds-border-width-thin) - var(--_hit)) / 2);
   }
   @media (pointer: coarse) {
-    .ds-panes--flush > .ds-splitter { --_hit: calc(var(--ds-space-24) + var(--ds-border-width-thin)); }
+    .panes.flush > [role="separator"]:where([tabindex]) { --_hit: calc(var(--ds-space-24) + var(--ds-border-width-thin)); }
   }
 
   /* ---------- Supporting pane (P7.15): beside the main content where there is room, under it where there isn't.
      "Room" is the width of the pane or page the set sits in, not of the window. The width is in rem:
      an em in a container query follows the container's own text size, not the user's default. */
   @container not (min-width: 52.5rem) {
-    .ds-panes:has(> .ds-pane--supporting) { flex-direction: column; gap: var(--ds-gap-section); }
-    .ds-panes:has(> .ds-pane--supporting) > .ds-pane + .ds-pane {
+    .panes:has(> aside) { flex-direction: column; gap: var(--ds-gap-section); }
+    .panes:has(> aside) > :where(:not([role="separator"])) + :where(:not([role="separator"])) {
       margin-inline-start: 0;
       padding-inline-start: 0;
       border-inline-start: 0;
     }
-    .ds-panes:has(> .ds-pane--supporting) > .ds-pane { flex: 0 0 auto; }
+    .panes:has(> aside) > :where(:not([role="separator"])) { flex: 0 0 auto; }
     /* Under the content the pane keeps the width it was made for. Stretched across the page, a row's
        action would sit far from its name (P7.1). */
-    .ds-panes:not(.ds-panes--flush):has(> .ds-pane--supporting) > .ds-pane--supporting { max-inline-size: var(--ds-pane-width-fixed); }
-    .ds-panes:has(> .ds-pane--supporting) > .ds-pane:not(.ds-pane--supporting) { flex: 1 1 auto; }
-    .ds-panes:has(> .ds-pane--supporting) > .ds-splitter { display: none; }
-    .ds-panes--flush:has(> .ds-pane--supporting) { gap: 0; }
-    .ds-panes--flush:has(> .ds-pane--supporting) > .ds-pane--supporting {
+    .panes:not(.flush):has(> aside) > aside { max-inline-size: var(--ds-pane-width-fixed); }
+    .panes:has(> aside) > :where(:not([role="separator"], aside)) { flex: 1 1 auto; }
+    .panes:has(> aside) > [role="separator"] { display: none; }
+    .panes.flush:has(> aside) { gap: 0; }
+    .panes.flush:has(> aside) > aside {
       border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
     }
     /* In a tool the two share the window's height, and each scrolls. */
-    .ds-shell--tool .ds-panes:has(> .ds-pane--supporting) > .ds-pane--supporting { flex: 0 1 auto; max-block-size: 50%; }
+    .shell:where(.tool) .panes:has(> aside) > aside { flex: 0 1 auto; max-block-size: 50%; }
   }
 
   /* ---------- List-detail (P7.15) */
-  .ds-list {
+  :is(ul, ol).list {
     display: grid;
     gap: var(--ds-space-2);
     /* A row's text lines up with the pane's heading. Its tint reaches a little past it. */
@@ -200,17 +201,26 @@
   }
   /* On a page a list has the whole column to itself. It keeps to a pane's width, so a row's own
      action stays near the row's name (P7.1). */
-  .ds-page .ds-list:not(.ds-pane .ds-list) { max-inline-size: calc(var(--ds-pane-width-fixed) + 2 * var(--ds-space-8)); }
+  :where(.shell:not(.tool) > main, .page) :is(ul, ol).list:not(.panes :is(ul, ol).list) { max-inline-size: calc(var(--ds-pane-width-fixed) + 2 * var(--ds-space-8)); }
   /* A scrolling pane with no padding has no room for that. */
-  .ds-shell--tool .ds-panes:not(.ds-panes--flush) .ds-list { margin-inline: 0; }
+  .shell:where(.tool) .panes:not(.flush) :is(ul, ol).list { margin-inline: 0; }
   /* Edge to edge, a row reaches to 4 px from its pane's edges, as an item does in a menu. The row's
      text still starts under the pane's title. */
-  .ds-panes--flush .ds-list { margin-inline: calc(var(--ds-space-4) - var(--ds-pad-panel)); }
-  .ds-panes--flush .ds-list__item { padding-inline: calc(var(--ds-pad-panel) - var(--ds-space-4)); }
+  .panes.flush :is(ul, ol).list { margin-inline: calc(var(--ds-space-4) - var(--ds-pad-panel)); }
+  .panes.flush :is(ul, ol).list > li > :first-child { padding-inline: calc(var(--ds-pad-panel) - var(--ds-space-4)); }
   /* A list that opens its pane starts a row's padding higher, so its first line of text is level with
      the first line of the pane beside it (P13.1). */
-  .ds-pane__body > .ds-list:first-child { margin-block-start: calc(-1 * var(--ds-pad-cell-block)); }
-  .ds-list__item {
+  .panes > :where(:not([role="separator"])) > div > :is(ul, ol).list:first-child { margin-block-start: calc(-1 * var(--ds-pad-cell-block)); }
+  /* A row: its first child is the row itself, a link, a button or a span. One action of its own, such
+     as an icon button that removes it, may follow. */
+  :is(ul, ol).list > li {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-4);
+  }
+  :is(ul, ol).list > li > :first-child {
+    flex: 1 1 auto;
+    min-inline-size: 0;
     display: grid;
     gap: var(--ds-space-2);
     min-block-size: var(--ds-control-height);
@@ -222,16 +232,8 @@
     color: inherit;
     text-decoration: none;
   }
-  /* A row with an action of its own, such as removing it: the row's link, then the button.
-     <li class="ds-list__row"><a class="ds-list__item" href="…">…</a><button class="ds-icon-button" aria-label="Remove …">…</button></li> */
-  .ds-list__row {
-    display: flex;
-    align-items: center;
-    gap: var(--ds-space-4);
-  }
-  .ds-list__row > .ds-list__item { flex: 1 1 auto; min-inline-size: 0; }
   /* A row that does something instead of leading somewhere is a button. */
-  button.ds-list__item {
+  :is(ul, ol).list > li > button:first-child {
     appearance: none;
     box-sizing: border-box;
     inline-size: 100%;
@@ -242,22 +244,23 @@
     text-align: start;
     cursor: pointer;
   }
-  button.ds-list__item:disabled { color: var(--ds-color-fg-disabled); cursor: default; }
+  :is(ul, ol).list > li > button:first-child:disabled { color: var(--ds-color-fg-disabled); cursor: default; }
   /* A row that holds its link beside other things: the name is a link by its place, as a row that is
      itself the link. In ink, and underlined under the pointer or with the focus (P8.3). */
-  .ds-list__item a {
+  :is(ul, ol).list > li > :first-child a {
     color: inherit;
     text-decoration-line: none;
   }
-  .ds-list__item a:focus-visible { text-decoration-line: underline; }
+  :is(ul, ol).list > li > :first-child a:focus-visible { text-decoration-line: underline; }
   @media (hover: hover) {
-    .ds-list__item a:hover {
+    :is(ul, ol).list > li > :first-child a:hover {
       color: var(--ds-color-accent-fg);
       text-decoration-line: underline;
     }
   }
-  /* Lists in groups: the name of each group, a heading before its list. */
-  .ds-list__label {
+  /* Lists in groups: the name of each group, a heading right before its list. A section's own heading, its
+     first child, stays the section's heading when a list follows it. */
+  :is(h1, h2, h3, h4, h5, h6):where(:not(section > :first-child)):has(+ :is(ul, ol).list) {
     margin: 0;
     padding-block-end: var(--ds-space-4);
     color: var(--ds-color-fg-muted);
@@ -266,17 +269,12 @@
     font-weight: var(--ds-font-weight-medium);
     line-height: var(--ds-text-line-caption);
   }
-  .ds-list__meta {
-    color: var(--ds-color-fg-muted);
-    font-size: var(--ds-text-size-caption);
-    line-height: var(--ds-text-line-caption);
-  }
   @media (hover: hover) {
-    :is(a, button).ds-list__item:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+    :is(ul, ol).list > li > :is(a, button):first-child:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
   }
 
   /* Nothing selected: the detail pane says so. */
-  .ds-empty {
+  .empty {
     display: grid;
     place-content: center;
     justify-items: center;
@@ -286,28 +284,29 @@
     text-align: center;
   }
   /* A stand-alone icon above the words takes the complement: it says what would be here (P13.5). */
-  .ds-empty > .ds-icon {
+  .empty > .icon {
     color: var(--ds-color-complement-fg);
   }
 
   /* One pane at a time below the expanded width. data-ds-view says which: "list" or "detail". */
   @media not (min-width: 52.5em) {
-    .ds-list-detail { display: grid; grid-template-columns: minmax(0, 1fr); }
-    .ds-list-detail > .ds-pane { grid-area: 1 / 1; }
-    .ds-list-detail > .ds-splitter { display: none; }
-    .ds-list-detail[data-ds-view="detail"] > .ds-list-detail__list,
-    .ds-list-detail:not([data-ds-view="detail"]) > .ds-list-detail__detail { display: none; }
+    .panes[data-ds-view] { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .panes[data-ds-view] > :where(:not([role="separator"])) { grid-area: 1 / 1; }
+    .panes[data-ds-view] > [role="separator"] { display: none; }
+    .panes[data-ds-view="detail"] > :first-child,
+    .panes[data-ds-view]:not([data-ds-view="detail"]) > :nth-child(2 of :not([role="separator"])) { display: none; }
     /* A tool keeps the hidden pane's box, so its scroll position is still there on the way back (P2.8). */
-    .ds-shell--tool .ds-list-detail[data-ds-view="detail"] > .ds-list-detail__list,
-    .ds-shell--tool .ds-list-detail:not([data-ds-view="detail"]) > .ds-list-detail__detail {
+    .shell:where(.tool) .panes[data-ds-view="detail"] > :first-child,
+    .shell:where(.tool) .panes[data-ds-view]:not([data-ds-view="detail"]) > :nth-child(2 of :not([role="separator"])) {
       display: flex;
       visibility: hidden;
     }
   }
-  /* Two panes: no back button, and the selection shows (P7.15). */
+  /* Two panes: no back button, and the selection shows (P7.15). The back button is the detail's
+     first header link. */
   @media (min-width: 52.5em) {
-    .ds-list-detail__back { display: none; }
+    .panes[data-ds-view] > :nth-child(2 of :not([role="separator"])) > header > a.button:first-child { display: none; }
     /* The tint is the mark: it differs from every page grey in lightness, and no line goes with it (P8.3, P13.13). */
-    .ds-list__item[aria-current] { background-color: var(--ds-color-selected-bg); }
+    :is(ul, ol).list > li > :first-child[aria-current] { background-color: var(--ds-color-selected-bg); }
   }
 }

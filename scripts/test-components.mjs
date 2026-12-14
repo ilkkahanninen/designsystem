@@ -41,6 +41,9 @@ const RUNS = [
   ...[500, 1300].map((width) => ["examples/page.html?test=1&view=mix", width, 700]),
   ["examples/page.html?test=1&view=mix&theme=dark&density=compact", 900, 500],
   ["examples/page.html?test=1&view=overview", 2560, 1200],
+  // Plain HTML: no class of the design system's own on any component.
+  ...[500, 900, 1300].map((width) => ["examples/plain.html?test=1", width, 800]),
+  ["examples/plain.html?test=1&theme=dark&density=compact", 1300, 800],
   ["examples/tools.html?test=1", 1300, 800],
   ["examples/tools.html?test=1", 1300, 460],
   ["examples/tools.html?test=1", 900, 700],
@@ -79,8 +82,15 @@ const TOUCH = [
     ["section=songs", "section=songs&song=3", "section=samples"].map((screen, i) => ({ name: `layout-${shell}-${i}`, path: `/docs/examples/layout.html?shell=${shell}&${screen}`, enforced: true })),
   ),
   { name: "tools", path: "/docs/examples/tools.html", enforced: true },
-  { name: "palette-editor", path: "/palette-editor/index.html", enforced: true },
-  { name: "palette-editor-step", path: "/palette-editor/index.html#palette/accent/pink", enforced: true },
+  { name: "plain", path: "/docs/examples/plain.html", enforced: true },
+  // The preview pane's body gives its frames the rest of the pane, which no pane body does yet: the same
+  // exception the editor's own self-test lists.
+  ...[["palette-editor", ""], ["palette-editor-step", "#palette/accent/pink"]].map(([name, hash]) => ({
+    name,
+    path: `/palette-editor/index.html${hash}`,
+    enforced: true,
+    allow: [{ check: "tokens", message: ".pe-preview:", reason: "the preview's frames take the rest of the pane, which no pane body does yet" }],
+  })),
   { name: "palette-preview", path: "/palette-editor/preview.html", enforced: true },
   { name: "palette-quick", path: "/palette-editor/quick.html", views: ".pe-quick__theme", enforced: true },
   { name: "tools-tablet", path: "/docs/examples/tools.html", widths: [900], touch: true, enforced: true },

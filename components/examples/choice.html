@@ -1,58 +1,48 @@
 <div class="example">
   <p class="caption">A short single-choice list is a radio group, with every option in view.</p>
-  <fieldset class="ds-fieldset">
-    <legend class="ds-fieldset__legend">Export format</legend>
-    <div class="ds-choices">
-      <label class="ds-choice"><input type="radio" name="c-format" id="c-wav" value="wav" checked><span>WAV</span></label>
-      <label class="ds-choice"><input type="radio" name="c-format" id="c-mp3" value="mp3"><span>MP3</span></label>
-      <label class="ds-choice"><input type="radio" name="c-format" value="flac"><span>FLAC</span></label>
-      <label class="ds-choice"><input type="radio" name="c-format" value="mod" disabled><span>MOD</span></label>
-    </div>
+  <fieldset>
+    <legend>Export format</legend>
+    <label><input type="radio" name="c-format" id="c-wav" value="wav" checked><span>WAV</span></label>
+    <label><input type="radio" name="c-format" id="c-mp3" value="mp3"><span>MP3</span></label>
+    <label><input type="radio" name="c-format" value="flac"><span>FLAC</span></label>
+    <label><input type="radio" name="c-format" value="mod" disabled><span>MOD</span></label>
   </fieldset>
 </div>
 <div class="example">
   <p class="caption">A few short options share a line as chips. Each chip keeps its radio button or tick box.</p>
-  <fieldset class="ds-fieldset">
-    <legend class="ds-fieldset__legend">Loop</legend>
-    <div class="ds-choices ds-choices--row">
-      <label class="ds-choice"><input type="radio" name="c-loop" id="c-loop-off" value="off"><span>Off</span></label>
-      <label class="ds-choice"><input type="radio" name="c-loop" id="c-loop-pattern" value="pattern" checked><span>Pattern</span></label>
-      <label class="ds-choice"><input type="radio" name="c-loop" value="song"><span>Song</span></label>
-    </div>
+  <fieldset class="row">
+    <legend>Loop</legend>
+    <label><input type="radio" name="c-loop" id="c-loop-off" value="off"><span>Off</span></label>
+    <label><input type="radio" name="c-loop" id="c-loop-pattern" value="pattern" checked><span>Pattern</span></label>
+    <label><input type="radio" name="c-loop" value="song"><span>Song</span></label>
   </fieldset>
 </div>
 <div class="example">
   <p class="caption">Several can be on at once, so these chips hold tick boxes.</p>
-  <fieldset class="ds-fieldset">
-    <legend class="ds-fieldset__legend">Tracks to export</legend>
-    <div class="ds-choices ds-choices--row">
-      <label class="ds-choice"><input type="checkbox" name="c-tracks-out" value="drums" checked><span>Drums</span></label>
-      <label class="ds-choice"><input type="checkbox" name="c-tracks-out" value="bass" checked><span>Bass</span></label>
-      <label class="ds-choice"><input type="checkbox" name="c-tracks-out" value="lead"><span>Lead</span></label>
-      <label class="ds-choice"><input type="checkbox" name="c-tracks-out" value="vocals"><span>Vocals</span></label>
-    </div>
+  <fieldset class="row">
+    <legend>Tracks to export</legend>
+    <label><input type="checkbox" name="c-tracks-out" value="drums" checked><span>Drums</span></label>
+    <label><input type="checkbox" name="c-tracks-out" value="bass" checked><span>Bass</span></label>
+    <label><input type="checkbox" name="c-tracks-out" value="lead"><span>Lead</span></label>
+    <label><input type="checkbox" name="c-tracks-out" value="vocals"><span>Vocals</span></label>
   </fieldset>
 </div>
 <div class="example">
   <p class="caption">Checkboxes: off, on, partly on, and unavailable.</p>
-  <fieldset class="ds-fieldset">
-    <legend class="ds-fieldset__legend">Include</legend>
-    <div class="ds-choices">
-      <label class="ds-choice"><input type="checkbox" name="c-inc" id="c-samples" value="samples"><span>Samples</span></label>
-      <label class="ds-choice"><input type="checkbox" name="c-inc" id="c-patterns" value="patterns" checked><span>Patterns</span></label>
-      <label class="ds-choice"><input type="checkbox" name="c-inc" id="c-tracks" value="tracks"><span>All tracks</span></label>
-      <label class="ds-choice"><input type="checkbox" name="c-inc" value="history" disabled><span>Edit history</span></label>
-    </div>
+  <fieldset>
+    <legend>Include</legend>
+    <label><input type="checkbox" name="c-inc" id="c-samples" value="samples"><span>Samples</span></label>
+    <label><input type="checkbox" name="c-inc" id="c-patterns" value="patterns" checked><span>Patterns</span></label>
+    <label><input type="checkbox" name="c-inc" id="c-tracks" value="tracks"><span>All tracks</span></label>
+    <label><input type="checkbox" name="c-inc" value="history" disabled><span>Edit history</span></label>
   </fieldset>
 </div>
 <div class="example">
   <p class="caption">A group with an error.</p>
-  <fieldset class="ds-fieldset" aria-describedby="c-err-error">
-    <legend class="ds-fieldset__legend">Competition</legend>
-    <p class="ds-field__error" id="c-err-error"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg><span><span class="ds-visually-hidden">Error: </span>Select a competition</span></p>
-    <div class="ds-choices">
-      <label class="ds-choice"><input type="radio" name="c-comp" id="c-comp-demo" value="demo"><span>Demo</span></label>
-      <label class="ds-choice"><input type="radio" name="c-comp" value="music"><span>Music</span></label>
-    </div>
+  <fieldset aria-describedby="c-err-error">
+    <legend>Competition</legend>
+    <strong id="c-err-error"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg><span><span class="visually-hidden">Error: </span>Select a competition</span></strong>
+    <label><input type="radio" name="c-comp" id="c-comp-demo" value="demo"><span>Demo</span></label>
+    <label><input type="radio" name="c-comp" value="music"><span>Music</span></label>
   </fieldset>
 </div>

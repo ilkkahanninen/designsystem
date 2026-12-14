@@ -80,11 +80,6 @@
   font-weight: var(--ds-font-weight-medium);
 }
 
-/* The parts of a ramp's detail: fields, then the strip, then the steps. */
-.pe-stack {
-  display: grid;
-  gap: var(--ds-gap-group);
-}
 /* Fields take one column, then two from the medium width of the pane they're in, so the column count
    changes at the system's breakpoints and not wherever the margins happen to leave room (P7.13). Two
    columns pair the sliders: hue with peak, the light end's turn with the dark end's. */
@@ -156,7 +151,7 @@
   justify-items: start;
   padding: var(--ds-layout-margin);
 }
-.pe-quick__body > :is(.ds-table-scroll, .ds-progress) {
+.pe-quick__body > :is([role="region"], div:has(> progress)) {
   justify-self: stretch;
 }
 

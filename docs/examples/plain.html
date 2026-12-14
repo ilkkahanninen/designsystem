@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-density="comfortable">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Night drive</title>
+<link rel="stylesheet" href="../../dist/tokens.css">
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../../dist/components.css">
+<script>
+  // A parameter in the address sets the theme and the density, for screenshots and tests.
+  (() => {
+    const params = new URLSearchParams(location.search);
+    document.documentElement.dataset.theme = params.get("theme") || "light";
+    document.documentElement.dataset.density = params.get("density") || "comfortable";
+  })();
+</script>
+</head>
+<!-- Plain HTML. The only classes are the shell, the icon, the variants HTML has no word for and the
+     visually hidden text. Everything else takes its look from the element or its role. -->
+<body class="shell">
+<a href="#main">Skip to content</a>
+<header>
+  <a href="plain.html"><svg class="icon large" aria-hidden="true"><use href="../../dist/icons.svg#waveform"/></svg>Tracker</a>
+  <div>
+    <a class="button" href="../index.html">Reference</a>
+  </div>
+</header>
+<nav aria-label="Main">
+  <ul>
+    <li><a href="plain.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#playlist"/></svg><span>Songs</span></a></li>
+    <li><a href="page.html?view=sheet"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#book"/></svg><span>Sound sheet</span></a></li>
+    <li><a href="page.html?view=mix"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#volume"/></svg><span>Mix</span></a></li>
+  </ul>
+</nav>
+<main id="main" tabindex="-1">
+  <header>
+    <h1>Night drive</h1>
+    <div>
+      <button type="button" aria-haspopup="menu" aria-controls="song-menu" popovertarget="song-menu">
+        Song <svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#chevron-down"/></svg>
+      </button>
+      <a class="button destructive" href="?confirm=delete" data-ds-dialog="delete-song">Delete song</a>
+    </div>
+  </header>
+
+  <div role="note" data-tone="warning">
+    <svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#alert-triangle"/></svg>
+    <div>
+      <p>Nothing plays “Glass pad” yet, so editing it changes no song.</p>
+    </div>
+  </div>
+
+  <section aria-labelledby="details-title">
+    <header><h2 id="details-title">Details</h2></header>
+    <form method="post" action="plain.html" novalidate>
+      <div data-ds-error-summary tabindex="-1" aria-labelledby="errors-title">
+        <h2 id="errors-title">
+          <svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#alert-circle"/></svg>
+          The song wasn’t saved
+        </h2>
+        <ul>
+          <li><a href="#name">Enter a song name</a></li>
+          <li><a href="#tempo">Tempo must be between 40 and 300</a></li>
+        </ul>
+      </div>
+      <div>
+        <label for="name">Song name</label>
+        <small id="name-hint">8 to 64 characters</small>
+        <strong id="name-error">
+          <svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#alert-circle"/></svg>
+          <span><span class="visually-hidden">Error: </span>Enter a song name</span>
+        </strong>
+        <input id="name" name="name" size="20" aria-describedby="name-hint name-error" aria-invalid="true" data-ds-validate required minlength="8" maxlength="64" data-ds-error-required="Enter a song name" data-ds-error-length="Use 8 to 64 characters">
+      </div>
+      <div>
+        <label for="tempo">Tempo</label>
+        <small id="tempo-hint">Beats per minute, 40 to 300</small>
+        <strong id="tempo-error">
+          <svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#alert-circle"/></svg>
+          <span><span class="visually-hidden">Error: </span>Tempo must be between 40 and 300</span>
+        </strong>
+        <input id="tempo" name="tempo" size="4" inputmode="numeric" value="400" aria-describedby="tempo-hint tempo-error" aria-invalid="true" data-ds-validate min="40" max="300" data-ds-error-range="Tempo must be between 40 and 300" data-ds-error="Enter the tempo as a number, like 120">
+      </div>
+      <div>
+        <label for="key">Key</label>
+        <select id="key" name="key">
+          <option>C minor</option>
+          <option selected>A minor</option>
+          <option>E minor</option>
+        </select>
+      </div>
+      <fieldset>
+        <legend>Export format</legend>
+        <label><input type="radio" name="format" value="wav" checked> WAV</label>
+        <label><input type="radio" name="format" value="flac"> FLAC</label>
+        <label><input type="radio" name="format" value="mp3"> MP3</label>
+      </fieldset>
+      <fieldset class="row">
+        <legend>Mood</legend>
+        <label><input type="checkbox" name="mood" value="dark" checked> Dark</label>
+        <label><input type="checkbox" name="mood" value="driving" checked> Driving</label>
+        <label><input type="checkbox" name="mood" value="dreamy"> Dreamy</label>
+        <label><input type="checkbox" name="mood" value="sparse"> Sparse</label>
+      </fieldset>
+      <div>
+        <label for="notes">Notes <small>(optional)</small></label>
+        <textarea id="notes" name="notes"></textarea>
+      </div>
+      <label><input type="checkbox" name="loop" checked> Loop the song</label>
+      <div>
+        <button type="submit" class="primary">Save song</button>
+        <a class="button" href="plain.html">Cancel</a>
+      </div>
+    </form>
+  </section>
+
+  <section aria-labelledby="samples-title">
+    <header>
+      <h2 id="samples-title">Samples</h2>
+      <button type="button"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#plus"/></svg>Add sample</button>
+    </header>
+    <div role="region" aria-labelledby="samples-title" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" aria-sort="ascending"><a href="?sort=-name">Name <svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#arrow-up"/></svg></a></th>
+            <th scope="col" class="num"><a href="?sort=size">Size</a></th>
+            <th scope="col">Used in</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><a href="?sample=12">Glass pad</a></th>
+            <td class="num">1.2 MB</td>
+            <td>No song</td>
+            <td><button type="button" aria-label="Actions for Glass pad" aria-haspopup="menu" aria-controls="sample-menu" popovertarget="sample-menu"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#dots"/></svg></button></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="?sample=7">Kick 808</a></th>
+            <td class="num">48 kB</td>
+            <td>4 songs</td>
+            <td><button type="button" aria-label="Actions for Kick 808" aria-haspopup="menu" aria-controls="sample-menu" popovertarget="sample-menu"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#dots"/></svg></button></td>
+          </tr>
+          <tr class="muted">
+            <th scope="row"><a href="?sample=3">Tape hiss, archived</a></th>
+            <td class="num">310 kB</td>
+            <td>1 song</td>
+            <td><button type="button" aria-label="Actions for Tape hiss" aria-haspopup="menu" aria-controls="sample-menu" popovertarget="sample-menu"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#dots"/></svg></button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="about-title">
+    <header><h2 id="about-title">About this song</h2></header>
+    <div class="prose">
+      <p>Written as markdown and rendered by the server: the paragraphs, the list and the key take their look from their elements, with no class on any of them.</p>
+      <ul>
+        <li>The bass line comes in on bar 9.</li>
+        <li>The pad fades out over the last 16 bars.</li>
+      </ul>
+      <p>Press <kbd>Space</kbd> to play it from the start.</p>
+    </div>
+  </section>
+</main>
+<div>
+  <div data-ds-status>
+    <svg class="icon" data-tone="info" aria-hidden="true"><use href="../../dist/icons.svg#info-circle"/></svg>
+    <svg class="icon" data-tone="success" aria-hidden="true"><use href="../../dist/icons.svg#circle-check"/></svg>
+    <svg class="icon" data-tone="warning" aria-hidden="true"><use href="../../dist/icons.svg#alert-triangle"/></svg>
+    <svg class="icon" data-tone="danger" aria-hidden="true"><use href="../../dist/icons.svg#alert-circle"/></svg>
+    <p role="status"></p>
+    <p role="alert"></p>
+  </div>
+</div>
+
+<div id="song-menu" role="menu" aria-label="Song" popover="manual">
+  <button type="button" role="menuitem" data-ds-shortcut="Mod+D">
+    <svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#copy-plus"/></svg>
+    Duplicate <kbd>Ctrl+D</kbd>
+  </button>
+  <a role="menuitem" href="?export=1"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#download"/></svg>Export as a file</a>
+  <hr>
+  <button type="button" role="menuitemcheckbox" aria-checked="true">
+    <svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#check"/></svg>
+    Show sizes
+  </button>
+</div>
+<div id="sample-menu" role="menu" aria-label="Sample" popover="manual">
+  <button type="button" role="menuitem"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#pencil"/></svg>Rename</button>
+  <button type="button" role="menuitem"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#trash"/></svg>Delete</button>
+</div>
+
+<dialog id="delete-song" aria-labelledby="delete-song-title">
+  <h2 id="delete-song-title">Delete the song Night drive?</h2>
+  <p>Its 14 patterns are deleted for good. This can’t be undone.</p>
+  <form method="dialog">
+    <div>
+      <button type="submit" class="destructive">Delete song</button>
+      <button type="button" data-ds-dialog-close autofocus>Keep song</button>
+    </div>
+  </form>
+</dialog>
+
+<pre id="json" hidden></pre>
+<script type="module" src="../../components/all.js"></script>
+<script type="module">
+import { audit, report as auditReport, restraint, offGrid, describe as describeGrid } from "../../audit/audit.js";
+
+const params = new URLSearchParams(location.search);
+// ?open=menu or ?open=dialog shows that state, for screenshots.
+addEventListener("load", () => {
+  if (params.get("open") === "menu") document.querySelector('[aria-controls="song-menu"]').click();
+  if (params.get("open") === "dialog") document.getElementById("delete-song").showModal();
+});
+
+// ---------- self-test: open with ?test=1 and read the JSON in #json.
+if (params.has("test")) document.fonts.ready.then(runTests).catch((e) => { document.getElementById("json").textContent = JSON.stringify({ error: String(e && e.stack || e) }); });
+
+function runTests() {
+  const results = [];
+  const report = () => { document.getElementById("json").textContent = JSON.stringify({ where: `${innerWidth} px`, passed: results.filter((r) => r.pass).length, failed: results.filter((r) => !r.pass).length, results }); };
+  const check = (name, pass, detail = "") => { results.push({ name, pass: Boolean(pass), detail: String(detail) }); report(); };
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => [...document.querySelectorAll(sel)];
+  const css = (el) => getComputedStyle(el);
+  const box = (el) => el.getBoundingClientRect();
+
+  // The point of the page: no component here is marked with a class of the design system's own.
+  const marked = $$("body *").filter((el) => [...el.classList].some((c) => c.startsWith("ds-")));
+  check("no element carries a ds- class", marked.length === 0, marked.slice(0, 3).map((el) => el.className).join(", "));
+  const bare = $$("body [class]").flatMap((el) => [...el.classList]);
+  const allowed = new Set(["shell", "icon", "large", "button", "primary", "destructive", "row", "num", "muted", "prose", "visually-hidden"]);
+  check("the only classes are the shell, the icon, the variants and the visually hidden text", bare.every((c) => allowed.has(c)), [...new Set(bare.filter((c) => !allowed.has(c)))].join(", "));
+
+  // Buttons
+  const plain = $('form button[type="submit"]').closest("div").querySelector("a.button");
+  const primary = $("button.primary");
+  check("a plain button is drawn: a rounded edge and a raised background", css($('header button[aria-haspopup="menu"]')).borderRadius !== "0px" && css($('header button[aria-haspopup="menu"]')).backgroundColor !== "rgba(0, 0, 0, 0)");
+  check("a link with class button looks like a button", css(plain).borderRadius === css($('header button[aria-haspopup="menu"]')).borderRadius && css(plain).textDecorationLine === "none");
+  check("the primary button takes the accent", css(primary).backgroundColor !== css($('header button[aria-haspopup="menu"]')).backgroundColor);
+  const iconButton = $('td button[aria-label]');
+  check("a button named by aria-label is an icon button: no border, no padding", css(iconButton).borderTopWidth === "0px" || css(iconButton).borderTopColor === "rgba(0, 0, 0, 0)", css(iconButton).border);
+  const item = $('[role="menuitem"]');
+  check("a button with a role looks like that role, not like a button", css(item).boxShadow === "none" && css(item).borderTopWidth === "0px", css(item).boxShadow);
+  const sort = $("thead th a");
+  check("a link in a column header sorts: it is not drawn as a button", css(sort).borderRadius === "0px");
+
+  // Fields
+  const name = $("#name"), tempo = $("#tempo"), select = $("#key");
+  check("a text box is as wide as its size attribute says", box(tempo).width < box(name).width, `${box(tempo).width} against ${box(name).width}`);
+  check("a select draws its arrow with no wrapper", css(select).backgroundImage.includes("url("), css(select).backgroundImage.slice(0, 40));
+  check("a field's label, hint, error and control are 4 px apart", (() => {
+    const f = name.closest("div");
+    const kids = [...f.children];
+    return kids.slice(1).every((el, i) => Math.round(box(el).top - box(kids[i]).bottom) === 4);
+  })(), [...name.closest("div").children].map((el) => Math.round(box(el).top)).join(" "));
+  check("an error is drawn in the danger colour with its icon", css($("#name-error")).color === css($("#tempo-error")).color && $("#name-error svg.icon") !== null);
+  check("an invalid box has the danger edge", css(name).borderTopColor !== css(select).borderTopColor);
+  const radios = $$("fieldset:not(.row) > label");
+  check("choices in a group stand with no space between them", radios.slice(1).every((r, i) => Math.round(box(r).top - box(radios[i]).bottom) === 0), radios.map((r) => Math.round(box(r).top)).join(" "));
+  const chips = $$("fieldset.row > label");
+  check("choices in a row are chips: pills with an edge", chips.every((c) => css(c).borderTopStyle === "solid" && parseFloat(css(c).borderTopLeftRadius) >= box(c).height / 2 - 1));
+  check("a text area with no rows grows with its text", css($("#notes")).resize === "none" || CSS.supports("field-sizing", "content") === false);
+  const actions = primary.closest("div");
+  check("a form's actions stand in one row", Math.round(box(actions.children[0]).top) === Math.round(box(actions.children[1]).top));
+
+  // Table
+  const table = $("table");
+  check("a table is rows and rules: no outer border", css(table).borderTopWidth === "0px");
+  check("a number column is right-aligned", css($("td.num")).textAlign === "end" || css($("td.num")).textAlign === "right");
+  check("a cell that holds a button is as narrow as the button", box($("tbody td:last-child")).width < 60, box($("tbody td:last-child")).width);
+  check("the header has the strong rule (owner decision)", css($("thead th")).borderBottomColor !== css($("tbody td")).borderBottomColor);
+  check("a muted row is quieter", css($("tr.muted td")).color !== css($("tbody tr td")).color);
+
+  // Note, prose, status, shell
+  check("a note shows its icon in the tone's colour", css($('[role="note"] > .icon')).color !== css($('[role="note"] p')).color);
+  check("prose keeps a readable measure", box($(".prose p")).width <= 760, box($(".prose p")).width);
+  check("the header is a band of ink", css($(".shell > header")).backgroundColor !== css(document.body).backgroundColor);
+  check("the current page is marked in the navigation", css($('nav a[aria-current="page"]')).backgroundColor !== "rgba(0, 0, 0, 0)");
+  check("the status line takes the shell's status row and stays in view", css($("[data-ds-status]").parentElement).gridArea.startsWith("status") && css($("[data-ds-status]").parentElement).position === "sticky", css($("[data-ds-status]").parentElement).gridArea);
+  check("the skip link is hidden until it has the focus", box($(".shell > a")).width <= 1);
+
+  // The page is as wide as the window and passes the restraint and grid checks and the audit.
+  check("the page is as wide as the window", document.documentElement.scrollWidth <= innerWidth + 1, document.documentElement.scrollWidth);
+  const found = restraint();
+  check("no box sits inside another box", found.nested.length === 0, found.nested.slice(0, 3).join(", "));
+  check("no line on one edge of a rounded shape", found.fingernails.length === 0, found.fingernails.slice(0, 4).join(", "));
+  const offPixel = offGrid();
+  check("every box sits on whole pixels down the page (P13.1)", offPixel.length === 0, `${offPixel.length}: ${describeGrid(offPixel)}`);
+  const audited = audit();
+  check("the audit finds nothing on this screen", audited.ok, auditReport(audited, 6));
+  results.push({ name: "all tests ran", pass: true, detail: "" });
+  report();
+}
+</script>
+</body>
+</html>

@@ -98,7 +98,9 @@ import sprite from "@ds/dist/icons.svg?no-inline"; // then <use href={`${sprite}
 - The scripts carry their types in JSDoc. A TypeScript app reads them with `allowJs` and a `paths` entry for the alias.
 - Styles in a component file are the app's own stylesheet too, and the same rule holds for them.
 
-**The app's own stylesheet** places components and lays out the page, with `--ds-*` tokens only. It holds no colour, font, text size or radius values, and it never restyles a `.ds-*` class.
+**Write plain HTML** ([P12.8](principles.md#p12-consistent-and-standard)). A `<button>`, `<select>`, `<table>` or `<dialog>` takes the system's look with no class, and roles and states (`role="menu"`, `aria-invalid`, `aria-current`) carry what HTML has no element for. A class names only what HTML has no word for, such as `primary`, `fit` or `icon`. [`components/README.md`](components/README.md) gives each component's markup.
+
+**The app's own stylesheet** places components and lays out the page, with `--ds-*` tokens only. It holds no colour, font, text size or radius values, and it restyles none of the system's elements. The class names the system uses are reserved: [`dist/classes.json`](dist/classes.json) lists them, and an app gives its own elements names of its own. A region that must keep the browser's look, such as a third-party widget, carries `data-ds-off`.
 
 **The audit.** [`audit/audit.js`](audit/audit.js) measures a rendered page against the rules a script can judge. A browser test in the app opens every screen at one width per width class, runs it and fails on any finding:
 

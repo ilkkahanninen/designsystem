@@ -1,6 +1,6 @@
 # Example screens
 
-Three small screens built only from the components. Each runs in a frame here and can be opened in its own window, where it follows the window's width.
+Four small screens built only from the components. Each runs in a frame here and can be opened in its own window, where it follows the window's width.
 
 ## Layout screen
 
@@ -19,3 +19,9 @@ A page of several sections on one grid: tables that share their edges, each sect
 One screen of a tool: toolbar, menus, a data table, panels, the command palette, a confirm dialog and the shortcut overlay.
 
 <!-- screen: tools -->
+
+## Plain HTML screen
+
+A page written as plain HTML, with no class on any component: a form with errors, a table, a menu, a dialog and text as Markdown renders it. The elements and their roles carry the look (P12.8).
+
+<!-- screen: plain -->

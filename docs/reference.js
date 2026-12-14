@@ -92,21 +92,20 @@ const RULES = [
   ["demo-country", (f) => (f.country.value ? "" : "Choose a country")],
 ];
 function renderDemo(errors) {
-  for (const el of demo.querySelectorAll(".ds-field__error")) { el.hidden = true; el.querySelector("span").replaceChildren(); }
+  for (const el of demo.querySelectorAll(":is(div, fieldset) > strong")) { el.hidden = true; el.querySelector("span").replaceChildren(); }
   for (const c of demo.querySelectorAll("[aria-invalid]")) { c.removeAttribute("aria-invalid"); delete c.dataset.dsLiveError; }
   demo.querySelector("[data-ds-error-summary]")?.remove();
   document.title = errors.length ? `Error: ${TITLE}` : TITLE;
   if (!errors.length) return void announce("Entry saved", { tone: "success" });
   const summary = document.createElement("div");
-  summary.className = "ds-error-summary";
   summary.setAttribute("data-ds-error-summary", "");
   summary.tabIndex = -1;
   summary.setAttribute("aria-labelledby", "demo-errors-title");
-  summary.innerHTML = `<h2 class="ds-error-summary__title" id="demo-errors-title"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg>The entry wasn’t saved</h2><ul class="ds-error-summary__list"></ul>`;
+  summary.innerHTML = `<h2 id="demo-errors-title"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg>The entry wasn’t saved</h2><ul></ul>`;
   for (const [id, message] of errors) {
     const control = $(id);
-    const error = control.closest(".ds-field, .ds-fieldset").querySelector(".ds-field__error");
-    const prefix = Object.assign(document.createElement("span"), { className: "ds-visually-hidden", textContent: "Error: " });
+    const error = control.closest("div:has(> label[for]), fieldset").querySelector(":scope > strong");
+    const prefix = Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: "Error: " });
     error.querySelector("span").replaceChildren(prefix, message);
     error.hidden = false;
     if (control.type !== "radio") control.setAttribute("aria-invalid", "true");
@@ -220,7 +219,7 @@ if (params.get("focus")) document.getElementById(params.get("focus"))?.focus();
 // Autosave: this page has no server, so a change "saves" after a moment, or fails when the box is ticked.
 document.getElementById("x-autosave")?.addEventListener("change", (event) => {
   const field = event.target;
-  if (!field.matches(".ds-input")) return;
+  if (!field.matches("input:not([type])")) return;
   field.dispatchEvent(new CustomEvent("ds:saving", { bubbles: true }));
   const down = document.getElementById("x-autosave-down").checked;
   setTimeout(() => field.dispatchEvent(new CustomEvent(down ? "ds:save-failed" : "ds:saved", { bubbles: true, detail: down ? { message: "" } : undefined })), 200);

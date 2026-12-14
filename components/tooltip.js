@@ -14,7 +14,7 @@
 // Two kinds, told apart by the control's attributes:
 //   data-ds-tooltip        a label tooltip: shows the control's accessible name, plus data-ds-shortcut.
 //                          It is aria-hidden, because the control already has that name.
-//   aria-describedby=<id>  a description tooltip: an element with class ds-tooltip and popover="manual".
+//   aria-describedby=<id>  a description tooltip: an element with role="tooltip" and popover="manual".
 
 import { formatShortcut } from "./keys.js";
 
@@ -39,7 +39,7 @@ function labelTooltip(trigger) {
   if (!text) return null;
   if (!labelTip) {
     labelTip = document.createElement("div");
-    labelTip.className = "ds-tooltip";
+    labelTip.setAttribute("role", "tooltip"); // for its look: it is hidden from assistive technology
     labelTip.setAttribute("aria-hidden", "true");
     labelTip.popover = "manual";
   }
@@ -57,7 +57,7 @@ function labelTooltip(trigger) {
 function descriptionTooltip(trigger) {
   for (const id of (trigger.getAttribute("aria-describedby") || "").split(/\s+/)) {
     const el = id && document.getElementById(id);
-    if (el && el.classList.contains("ds-tooltip")) return el;
+    if (el && el.getAttribute("role") === "tooltip") return el;
   }
   return null;
 }

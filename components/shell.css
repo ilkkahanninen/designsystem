@@ -1,35 +1,43 @@
 /* App shell: header, navigation, content and the status line (P7.11). Markup and rules: components/README.md.
 
-   <body class="ds-shell">
-     <a class="ds-skip-link" href="#main">Skip to content</a>
-     <header class="ds-shell__header">
-       <a class="ds-shell__title" href="/">
-         <svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="/dist/icons.svg#waveform"/></svg>Tracker</a>
-       <div class="ds-shell__actions">…</div>
+   <body class="shell">
+     <a href="#main">Skip to content</a>                  the skip link: a link that is a child of the shell
+     <header>
+       <a href="/">                                       the app's name, the header's first link
+         <svg class="icon large" aria-hidden="true"><use href="/dist/icons.svg#waveform"/></svg>Tracker</a>
+       <div>…</div>                                       the header's actions
      </header>
-     <nav class="ds-nav" aria-label="Main">
-       <ul class="ds-nav__list">
-         <li><a class="ds-nav__item" href="/songs" aria-current="page">
-           <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#playlist"/></svg><span>Songs</span></a></li>
+     <nav aria-label="Main">
+       <ul>
+         <li><a href="/songs" aria-current="page">
+           <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#playlist"/></svg><span>Songs</span></a></li>
          …
        </ul>
      </nav>
-     <main class="ds-shell__main" id="main" tabindex="-1">…</main>
-     <div class="ds-shell__status"><div class="ds-status" data-ds-status>…</div></div>
+     <main id="main" tabindex="-1">…</main>
+     <div><div data-ds-status>…</div></div>              the status line: the div that holds the status region
    </body>
 
    Two kinds:
-     ds-shell         a page. The document scrolls, so the browser keeps the scroll position on Back.
-     ds-shell--tool   a tool. The shell fills the window and each pane scrolls by itself.
+     shell        a page. The document scrolls, so the browser keeps the scroll position on Back. Its main is a
+                  page: one column of the page's heading and its sections.
+     shell tool   a tool. The shell fills the window and each pane scrolls by itself.
 
    Navigation follows the window's width class (P7.13), always with its labels (P9.2):
      compact            a bar at the bottom. A tool keeps the rail: its parts stay in place (P6.4).
      medium, expanded   a rail at the side, icon above label
-     large and up       a list at the side, icon beside label */
+     large and up       a list at the side, icon beside label
+
+   A page's own parts, in a page's main or in any block with class="page":
+     <header><h1>…</h1><div>actions</div></header>        the page's heading with its own actions beside it
+     <section><header><h2>…</h2><button>…</button></header>…</section>    a section, with its action on its heading's line
+     <div class="split"><div>sections</div><aside>sections</aside></div> a main column with a side column
+     <div class="sticky">…</div>                           a form's actions that stay in view (P5.7)
+     <div role="region" aria-label="…" tabindex="0">…</div>   content wider than the page, scrolling by itself */
 
 @layer ds.components {
   /* Skip link (WCAG 2.4.1): the first thing Tab reaches, seen only then. */
-  .ds-skip-link {
+  .shell > a {
     position: absolute;
     inset-block-start: var(--ds-space-8);
     inset-inline-start: var(--ds-space-8);
@@ -39,7 +47,7 @@
     background: var(--ds-color-bg-raised);
     box-shadow: var(--ds-shadow-raised);
   }
-  .ds-skip-link:not(:focus) {
+  .shell > a:not(:focus) {
     inline-size: 1px;
     block-size: 1px;
     padding: 0;
@@ -48,11 +56,15 @@
     white-space: nowrap;
   }
 
-  .ds-shell {
+  /* The shell lays the page out around its main. A shell without one is the app's chrome alone, as a
+     preview of a theme or a palette shows it: its header keeps its look, and nothing is laid out. */
+  .shell {
     --_bar-size: 3.5rem;
     --_rail-size: 4.5rem;
     --_rail-max: 6.5rem;
     --_side-size: 14rem;
+  }
+  .shell:has(> main) {
     display: grid;
     grid-template: "header header" auto "nav main" minmax(0, 1fr) "status status" auto / auto minmax(0, 1fr);
     min-block-size: 100vh;
@@ -60,14 +72,14 @@
     /* Keep clear of a notch or a rounded corner. The page needs viewport-fit=cover for these to apply. */
     padding-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   }
-  .ds-shell--tool {
+  .shell.tool {
     block-size: 100vh;
     block-size: 100dvh;
     overflow: hidden;
   }
 
   /* ---------- header */
-  .ds-shell__header {
+  .shell > header {
     grid-area: header;
     display: flex;
     flex-wrap: wrap;
@@ -85,7 +97,7 @@
     background: var(--ds-color-bg-surface);
     color: var(--ds-color-fg-default);
   }
-  .ds-shell__title {
+  .shell > header > a:first-child {
     display: inline-flex;
     align-items: center;
     gap: var(--ds-gap-related);
@@ -101,10 +113,10 @@
   }
   /* The app's icon before its name: the one mark of colour in the ink band, in the complement, since it says
      which app this is, not what can be done (owner decision 2026-12-14; P12.2, P13.5). */
-  .ds-shell__title > .ds-icon {
+  .shell > header > a:first-child > .icon {
     color: var(--ds-color-complement-fg);
   }
-  .ds-shell__actions {
+  .shell > header > div {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -112,31 +124,31 @@
   }
 
   /* ---------- content */
-  .ds-shell__main {
+  .shell > main {
     grid-area: main;
     min-inline-size: 0;
     padding: var(--ds-layout-margin);
     container-type: inline-size; /* what's inside lays itself out by this width (P7.13) */
   }
-  .ds-shell__main:focus { outline: none; } /* the skip link's target, not a control */
+  .shell > main:focus { outline: none; } /* the skip link's target, not a control */
 
   /* A page's content in one column: the page heading, then its blocks, a group gap apart (P7.1). The base
      stylesheet gives headings and paragraphs no margins of their own, so a container always sets the space.
-     On <main class="ds-shell__main ds-page">, or on any block inside it. */
-  .ds-page {
+     The main of a shell that is not a tool, or any block inside it with the class page. */
+  :where(.shell:not(.tool) > main, .page) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--ds-gap-group);
   }
-  .ds-page > :is(p, ul, ol, dl) { max-inline-size: var(--ds-text-measure-max); }
+  :where(.shell:not(.tool) > main, .page) > :is(p, ul, ol, dl) { max-inline-size: var(--ds-text-measure-max); }
   /* The page's heading with the page's own actions beside it. The heading takes the room, the actions
      keep to the end, and on a narrow page they go under it. */
   /* A page that is saved as a whole: its form's actions stay in view while the form is longer than
      the window (P5.7). The bar sits above the status line, which is a control high, and above the
      navigation bar of a compact window. It lets go where the form ends.
-       <div class="ds-form__actions ds-page__bar">…</div> */
-  .ds-page__bar {
+       <div class="sticky"><button class="primary">…</button></div>          the form's actions */
+  .sticky {
     position: sticky;
     inset-block-end: calc(var(--ds-control-height) + var(--ds-border-width-thin));
     z-index: 1; /* under the shell's bars, level with a table's header */
@@ -147,21 +159,21 @@
     border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
     background: var(--ds-color-bg-canvas);
   }
-  .ds-shell--tool .ds-page__bar { inset-block-end: 0; } /* a tool's panes scroll, and the status line is outside them */
+  .shell:where(.tool) .sticky { inset-block-end: 0; } /* a tool's panes scroll, and the status line is outside them */
   @media not (min-width: 37.5em) {
-    .ds-shell:not(.ds-shell--tool):has(> .ds-nav) .ds-page__bar {
+    .shell:not(.tool):has(> nav) .sticky {
       inset-block-end: calc(var(--ds-control-height) + var(--ds-border-width-thin) + var(--_bar-size) + env(safe-area-inset-bottom, 0px));
     }
   }
 
-  .ds-page__header {
+  :where(.shell:not(.tool) > main, .page) > header {
     display: flex;
     flex-wrap: wrap;
     align-items: start;
     gap: var(--ds-gap-related) var(--ds-gap-group);
   }
-  .ds-page__header > :first-child { flex: 1 1 20ch; min-inline-size: 0; }
-  .ds-page__actions {
+  :where(.shell:not(.tool) > main, .page) > header > :first-child { flex: 1 1 20ch; min-inline-size: 0; }
+  :where(.shell:not(.tool) > main, .page) > header > div {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -170,8 +182,9 @@
   }
 
   /* A section of the page: its heading, then its content, close together. Sections sit a section gap
-     apart, so a heading is closer to what it heads than to what is above it (P7.1, P7.2). */
-  .ds-page__section {
+     apart, so a heading is closer to what it heads than to what is above it (P7.1, P7.2). A column of a split
+     is a stack of sections too. */
+  :where(.shell:not(.tool) > main, .page, .split > *) > section {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--ds-gap-related);
@@ -179,21 +192,21 @@
   /* Content wider than the page, a drawing or a diagram at its own size, scrolls inside a region of its own, so
      the page never scrolls sideways (P1.6). The region takes role="region", a name and tabindex="0", so the keyboard
      can scroll it (P1.4). The ring is drawn inside, where the region's own edge can't clip it. */
-  .ds-scroll {
+  [role="region"][tabindex] {
     overflow: auto;
     min-inline-size: 0;
     max-inline-size: 100%;
     outline-offset: calc(-1 * var(--ds-focus-ring-width));
   }
-  .ds-scroll > :is(svg, img, canvas) {
+  [role="region"][tabindex] > :is(svg, img, canvas) {
     display: block;
     max-inline-size: none;
   }
-  .ds-page > :is(.ds-page__section, .ds-page__split):not(:first-child),
-  .ds-page > :is(.ds-page__section, .ds-page__split) + * { margin-block-start: calc(var(--ds-gap-section) - var(--ds-gap-group)); }
+  :where(.shell:not(.tool) > main, .page) > :is(section, .split):not(:first-child),
+  :where(.shell:not(.tool) > main, .page) > :is(section, .split) + * { margin-block-start: calc(var(--ds-gap-section) - var(--ds-gap-group)); }
   /* A section's heading with the section's own action at the end of its line: the action is beside what it
      acts on, every section has the same two edges, and the page is shorter by a row for each section (P7.3, P7.16). */
-  .ds-page__section-header {
+  :where(.shell:not(.tool) > main, .page) section > header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -207,9 +220,8 @@
      (P7.8). An aside before the main in the markup takes the top of the side column and one after it goes under
      that, so the reading order never depends on the window. Each column is its own stack: a short section
      leaves no hole beside a long one. */
-  .ds-page__split,
-  .ds-page__main,
-  .ds-page__aside {
+  .split,
+  .split > * {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
@@ -217,37 +229,39 @@
     min-inline-size: 0;
   }
   /* A column of tables stops growing here: past it a section's action would sit a long way from its heading. */
-  .ds-page__main,
-  .ds-page__aside { max-inline-size: 80rem; }
+  .split > * { max-inline-size: 80rem; }
+  /* A column that is itself a section: its heading and its content, close together, as in any section. */
+  .split > section { gap: var(--ds-gap-related); }
   @media (min-width: 100em) {
-    .ds-page__split {
+    .split {
       grid-template-columns: minmax(0, 80rem) var(--ds-pane-width-fixed);
       grid-template-rows: auto 1fr;
       column-gap: var(--ds-space-48);
     }
-    .ds-page__split > .ds-page__main { grid-column: 1; grid-row: 1 / span 2; }
-    .ds-page__split > .ds-page__aside { grid-column: 2; }
+    .split > :not(aside) { grid-column: 1; grid-row: 1 / span 2; }
+    .split > aside { grid-column: 2; }
     /* Two parts of equal weight, side by side: two sections of text, each keeping the measure (P8.6). */
-    .ds-page__split--even {
+    .split.even {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: none;
       align-items: start;
     }
+    .split.even > * { grid-column: auto; grid-row: auto; }
     /* A page of forms: the main column is as wide as a form's longest line, and the side column sits
        beside it. Across a wide window it would read as another page (P7.1). */
-    .ds-page__split--form { grid-template-columns: minmax(0, var(--ds-text-measure-max)) var(--ds-pane-width-fixed); }
+    .split.form { grid-template-columns: minmax(0, var(--ds-text-measure-max)) var(--ds-pane-width-fixed); }
   }
-  .ds-page__section > :is(p, ul, ol, dl) { max-inline-size: var(--ds-text-measure-max); }
-  .ds-shell--tool > .ds-shell__main {
+  :where(.shell:not(.tool) > main, .page, .split, .split > *) > section > :is(p, ul, ol, dl) { max-inline-size: var(--ds-text-measure-max); }
+  .shell.tool > main {
     display: grid;
     min-block-size: 0;
     overflow: hidden;
   }
   /* Panes that run edge to edge take the margin away. */
-  .ds-shell__main:has(> .ds-panes--flush) { padding: 0; }
+  .shell > main:has(> .panes.flush) { padding: 0; }
 
   /* ---------- status line: always in view (P1.5, P11.8) */
-  .ds-shell__status {
+  .shell > div:has(> [data-ds-status]) {
     grid-area: status;
     position: sticky;
     inset-block-end: 0;
@@ -263,19 +277,19 @@
     column-gap: var(--ds-gap-group);
   }
   /* The status line keeps the window's margins: its text starts under the header's title. */
-  .ds-shell__status > .ds-status {
+  .shell > div:has(> [data-ds-status]) > [data-ds-status] {
     flex: 1 1 12rem;
     min-inline-size: 0;
     padding-inline: var(--ds-layout-margin);
   }
-  .ds-shell__status > .ds-status > .ds-icon { margin-inline: calc(-1 * var(--ds-space-2)); } /* optical, as in a Button */
-  .ds-shell__status > .ds-progress {
+  .shell > div:has(> [data-ds-status]) > [data-ds-status] > .icon { margin-inline: calc(-1 * var(--ds-space-2)); } /* optical, as in a Button */
+  .shell > div:has(> [data-ds-status]) > div:has(> progress) {
     flex: none;
     padding-inline: var(--ds-layout-margin);
   }
 
   /* ---------- navigation. The rail is the base: icon above label. */
-  .ds-nav {
+  .shell > nav {
     grid-area: nav;
     position: sticky;
     inset-block-start: 0;
@@ -293,9 +307,9 @@
     border-inline-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
     background: var(--ds-color-bg-surface);
   }
-  .ds-shell--tool > .ds-nav { position: static; max-block-size: none; }
+  .shell.tool > nav { position: static; max-block-size: none; }
 
-  .ds-nav__list {
+  .shell > nav > ul {
     display: flex;
     flex-direction: column;
     gap: var(--ds-space-4);
@@ -303,9 +317,9 @@
     padding: 0;
     list-style: none;
   }
-  .ds-nav__list > li { display: flex; flex: none; min-inline-size: 0; }
+  .shell > nav > ul > li { display: flex; flex: none; min-inline-size: 0; }
 
-  .ds-nav__item {
+  .shell > nav > ul > li > a {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
@@ -327,16 +341,16 @@
     text-decoration: none;
     overflow-wrap: anywhere;
   }
-  .ds-nav__item > .ds-icon {
+  .shell > nav > ul > li > a > .icon {
     inline-size: var(--ds-icon-size-lg);
     block-size: var(--ds-icon-size-lg);
   }
   @media (hover: hover) {
-    .ds-nav__item:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+    .shell > nav > ul > li > a:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
   }
   /* Where the user is: a tint that differs from the band in lightness, and a darker, heavier label,
      so it doesn't rest on hue. No line on one edge (P8.3, P13.13). */
-  .ds-nav__item[aria-current="page"] {
+  .shell > nav > ul > li > a[aria-current="page"] {
     background-color: var(--ds-color-selected-bg);
     color: var(--ds-color-fg-default);
     font-weight: var(--ds-font-weight-semibold);
@@ -344,10 +358,10 @@
 
   /* Compact: a page moves its navigation to a bar at the bottom, in reach of the thumb. */
   @media not (min-width: 37.5em) {
-    .ds-shell:not(.ds-shell--tool) {
+    .shell:not(.tool) {
       grid-template: "header" auto "main" minmax(0, 1fr) "status" auto "nav" auto / minmax(0, 1fr);
     }
-    .ds-shell:not(.ds-shell--tool) > .ds-nav {
+    .shell:not(.tool) > nav {
       inset-block: auto 0;
       z-index: 3;
       inline-size: auto;
@@ -359,17 +373,17 @@
       border-inline-end: 0;
       border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
     }
-    .ds-shell:not(.ds-shell--tool) > .ds-nav > .ds-nav__list { flex-direction: row; }
-    .ds-shell:not(.ds-shell--tool) > .ds-nav > .ds-nav__list { gap: 0; }
-    .ds-shell:not(.ds-shell--tool) > .ds-nav > .ds-nav__list > li { flex: 1 1 0; }
+    .shell:not(.tool) > nav > ul { flex-direction: row; }
+    .shell:not(.tool) > nav > ul { gap: 0; }
+    .shell:not(.tool) > nav > ul > li { flex: 1 1 0; }
     /* In the bar an item is set in on every side, and the bar keeps its height. */
-    .ds-shell:not(.ds-shell--tool) > .ds-nav .ds-nav__item {
+    .shell:not(.tool) > nav > ul > li > a {
       margin: var(--ds-space-4);
       padding-block: var(--ds-space-2);
       min-block-size: calc(var(--_bar-size) - 2 * var(--ds-space-4));
     }
     /* The status line sits above the bar. A shell with no navigation has no bar to clear. */
-    .ds-shell:not(.ds-shell--tool):has(> .ds-nav) > .ds-shell__status {
+    .shell:not(.tool):has(> nav) > div:has(> [data-ds-status]) {
       inset-block-end: calc(var(--_bar-size) + env(safe-area-inset-bottom, 0px));
       padding-block-end: 0;
     }
@@ -377,8 +391,8 @@
 
   /* Large and up: room for a list with the label beside the icon. */
   @media (min-width: 75em) {
-    .ds-nav { inline-size: var(--_side-size); max-inline-size: none; }
-    .ds-nav__item {
+    .shell > nav { inline-size: var(--_side-size); max-inline-size: none; }
+    .shell > nav > ul > li > a {
       flex-direction: row;
       justify-content: flex-start;
       gap: var(--ds-gap-related);
@@ -391,7 +405,7 @@
       line-height: var(--ds-text-line-ui);
       text-align: start;
     }
-    .ds-nav__item > .ds-icon {
+    .shell > nav > ul > li > a > .icon {
       flex: none;
       inline-size: var(--ds-icon-size);
       block-size: var(--ds-icon-size);

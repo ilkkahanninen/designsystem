@@ -34,7 +34,9 @@ let sheet = null;
 
 const tableOf = (node) => (node instanceof Element ? node.closest("table[data-ds-table]") : null);
 const keyOf = (table) => table.getAttribute("data-ds-key") ?? "";
-const rowBoxes = (table) => [...table.querySelectorAll("tbody > tr > .ds-table__select input[type=checkbox]")];
+// The selection box: a checkbox in a label in the row's first cell (or the header's, for select all).
+const BOX = "tr > :first-child > label > input[type=checkbox]";
+const rowBoxes = (table) => [...table.querySelectorAll(`tbody > ${BOX}`)];
 const escape = (text) => (typeof CSS !== "undefined" && CSS.escape ? CSS.escape(text) : text.replace(/["\\]/g, "\\$&"));
 
 function read(key) {
@@ -82,7 +84,7 @@ function syncSelection(table, { announceIt = false } = {}) {
 function onChange(event) {
   const box = event.target instanceof HTMLInputElement && event.target.type === "checkbox" ? event.target : null;
   const table = tableOf(box);
-  if (!table || !box.closest(".ds-table__select")) return;
+  if (!table || !box.matches(BOX)) return;
   if (box.hasAttribute("data-ds-select-all")) for (const other of rowBoxes(table)) other.checked = box.checked;
   syncSelection(table, { announceIt: true });
 }
@@ -96,7 +98,7 @@ function onRowClick(event) {
   if (target.closest("a, button, input, select, textarea, label, [contenteditable]")) return;
   if (getSelection()?.toString()) return; // the user was selecting text
   const boxes = rowBoxes(table);
-  const box = row.querySelector(":scope > .ds-table__select input[type=checkbox]");
+  const box = row.querySelector(":scope > :first-child > label > input[type=checkbox]");
   if (!box) return;
   const previous = lastPressed.get(table);
   if (event.shiftKey && previous && boxes.includes(previous)) {
@@ -116,7 +118,7 @@ function onRowClick(event) {
 function onClick(event) {
   const box = event.target instanceof HTMLInputElement && event.target.type === "checkbox" ? event.target : null;
   const table = tableOf(box);
-  if (!table || !box.closest("tbody .ds-table__select")) return void onRowClick(event);
+  if (!table || !box.matches(`tbody > ${BOX}`)) return void onRowClick(event);
   const boxes = rowBoxes(table);
   const previous = lastPressed.get(table);
   if (event.shiftKey && previous && previous !== box && boxes.includes(previous)) {

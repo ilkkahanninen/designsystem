@@ -43,8 +43,8 @@ Density, accent and theme, as the main README lists them. Also two things that s
 
 - Pin one commit of the design system. Serve `dist/`, `fonts/` and `components/*.js` with their layout kept.
 - Give the app's build a switch that takes the three folders from a working copy of the design system instead of the pinned one. Every gap is tried this way before it is committed.
-- **Add a second page layout beside the old one.** The new layout loads only the design system and the app's new stylesheet. The old layout keeps the old stylesheet and script to itself. A page moves by changing which layout it extends, and nothing bleeds between the two.
-- **Guard the new stylesheet with a plain test on the first day:** no `.ds-` selector, no colour written out, no variable that isn't `--ds-*`, and colours, type, radii and gaps as tokens. Plant a fault to see it fire. In Tablekeeper this test was written last. It should have been first.
+- **Add a second page layout beside the old one.** The new layout loads only the design system and the app's new stylesheet. The old layout keeps the old stylesheet and script to itself. A page moves by changing which layout it extends, and nothing bleeds between the two. The system styles bare elements, so an app with one document (a single-page app) can't keep them apart this way: there, mark each region not yet moved with `data-ds-off`, and remove the mark as the region moves.
+- **Guard the new stylesheet with a plain test on the first day:** no rule that restyles an element the system styles, no class the system reserves (read `dist/classes.json`), no colour written out, no variable that isn't `--ds-*`, and colours, type, radii and gaps as tokens. Plant a fault to see it fire. In Tablekeeper this test was written last. It should have been first.
 - **Add the app to your `apps.local.json`,** so that [`scripts/check-apps.mjs`](../scripts/check-apps.mjs) runs its checks whenever the design system changes (step 6).
 
 The wiring changes how the app is built and shipped, so prove all of that now, in the first slice, while one page has moved and little can be wrong:
@@ -91,7 +91,7 @@ Taking the screenshots has three traps:
 - **A fault the eye finds becomes a check** when a script could have caught it. Plant the fault on `audit/faults.html` to see the check fire. Run the new check on the design system's own pages first: if it fires on screens that are right as they are, it is a matter for the eye and goes in the checklist.
 - **When the audit gains a check, run every screen again,** the ones already moved too. A new check is a second look at old work. In Tablekeeper a check written in the fifth slice found a fault from the third.
 - **Turn scripts off in the first slice and try to finish a task.** Then again on every page that saves by itself. What the page can't do then is a gap in the system or in what the app answers to a plain post. Tablekeeper did this in the fifth slice and found that two slices had shipped forms that could not be saved.
-- The app's own drawings (a map, a chart) are drawn at their own size inside `ds-scroll`, with their colours and type from tokens. A drawing fitted to a narrow window has names too small to read.
+- The app's own drawings (a map, a chart) are drawn at their own size inside a scrolling region (`role="region" tabindex="0"` with a name), with their colours and type from tokens. A drawing fitted to a narrow window has names too small to read.
 
 ### 6. Commit in this order
 

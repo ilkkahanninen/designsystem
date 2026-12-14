@@ -1,13 +1,16 @@
 /* Toolbar: the frequent commands of a tool, in fixed positions (P5.7, P6.4). Behaviour is in toolbar.js.
 
-   <div class="ds-toolbar" role="toolbar" aria-label="Edit" aria-controls="pattern-editor">
-     <button type="button" class="ds-icon-button" aria-label="Undo" data-ds-tooltip data-ds-shortcut="Mod+Z">…</button>
-     <button type="button" class="ds-icon-button" aria-label="Redo" data-ds-tooltip data-ds-shortcut="Mod+Shift+Z">…</button>
-     <span class="ds-toolbar__separator" role="separator" aria-orientation="vertical"></span>
-     <button type="button" class="ds-button" aria-pressed="false">Snap to grid</button>
-     <span class="ds-toolbar__spacer"></span>
-     <button type="button" class="ds-button" aria-haspopup="menu" aria-controls="view-menu">View …</button>
+   <div role="toolbar" aria-label="Edit" aria-controls="pattern-editor">
+     <button type="button" aria-label="Undo" data-ds-tooltip data-ds-shortcut="Mod+Z">…</button>
+     <button type="button" aria-label="Redo" data-ds-tooltip data-ds-shortcut="Mod+Shift+Z">…</button>
+     <hr aria-orientation="vertical">
+     <button type="button" aria-pressed="false">Snap to grid</button>
+     <span class="spacer"></span>
+     <button type="button" aria-haspopup="menu" aria-controls="view-menu">View …</button>
    </div>
+
+   An hr, or any element with role="separator", divides groups. span.spacer pushes what follows to
+   the far end.
 
    Rules: a command keeps its place in every view and release, and one that can't be used now is
    unavailable, not removed (P6.4); icon-only buttons are for frequent, learned commands and always
@@ -15,7 +18,7 @@
    The toolbar is one stop in the Tab order: the arrow keys move inside it (toolbar.js). */
 
 @layer ds.components {
-  .ds-toolbar {
+  [role="toolbar"] {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
@@ -32,23 +35,24 @@
     padding: var(--_ring);
     margin: calc(-1 * var(--_ring));
   }
-  .ds-toolbar > * { flex: none; }
+  [role="toolbar"] > * { flex: none; }
   /* In a pane's header the toolbar takes the room beside the title, so a spacer can push to the far end. */
-  .ds-pane__header > .ds-toolbar { flex: 1 1 auto; }
-  .ds-toolbar[aria-orientation="vertical"] { flex-direction: column; }
+  .panes > :where(*) > header > [role="toolbar"] { flex: 1 1 auto; }
+  [role="toolbar"][aria-orientation="vertical"] { flex-direction: column; }
 
   /* A rule between groups of commands (P7.1). */
-  .ds-toolbar__separator {
+  [role="toolbar"] > :is(hr, [role="separator"]) {
     inline-size: var(--ds-border-width-thin);
     block-size: var(--ds-space-20);
-    margin-inline: var(--ds-target-gap);
+    margin: 0 var(--ds-target-gap);
+    border: 0;
     background: var(--ds-color-border-divider);
   }
-  .ds-toolbar[aria-orientation="vertical"] > .ds-toolbar__separator {
+  [role="toolbar"][aria-orientation="vertical"] > :is(hr, [role="separator"]) {
     inline-size: var(--ds-space-20);
     block-size: var(--ds-border-width-thin);
     margin: var(--ds-target-gap) 0;
   }
   /* Pushes what follows to the far end. */
-  .ds-toolbar > .ds-toolbar__spacer { flex: 1 1 auto; }
+  [role="toolbar"] > .spacer { flex: 1 1 auto; }
 }

@@ -24,7 +24,7 @@
 // While the user types, the palette asks that address, with {q} replaced by the text, and expects a
 // fragment of links: <a href="/songs/3">Night drive</a>. Each link becomes a result under the label,
 // after the commands, and picking one goes to its address. A link may start with an icon
-// (svg.ds-icon), which the result shows too. Nothing is asked while the box is empty.
+// (svg.icon), which the result shows too. Nothing is asked while the box is empty.
 //
 // With a source, what is typed more often names a record than a command, so the list is in three parts:
 // "Commands", at most four, each matching at the start of a word. Then the server's results under their
@@ -66,7 +66,7 @@ function nameOf(el) {
   const own = el.getAttribute("data-ds-command") || el.getAttribute("aria-label");
   if (own) return own.trim();
   const copy = el.cloneNode(true);
-  copy.querySelectorAll("kbd, .ds-visually-hidden").forEach((node) => node.remove());
+  copy.querySelectorAll("kbd, .visually-hidden").forEach((node) => node.remove());
   return copy.textContent.replace(/\s+/g, " ").trim();
 }
 
@@ -167,17 +167,17 @@ function remember(name) {
 
 function build() {
   dialog = document.createElement("dialog");
-  dialog.className = "ds-palette";
+  dialog.setAttribute("data-ds-palette", "");
   dialog.setAttribute("aria-label", "Commands");
-  const sprite = document.querySelector("svg.ds-icon > use")?.getAttribute("href")?.split("#")[0];
+  const sprite = document.querySelector("svg.icon > use")?.getAttribute("href")?.split("#")[0];
   dialog.innerHTML =
-    '<div class="ds-palette__search">' +
-    (sprite !== undefined ? `<svg class="ds-icon" aria-hidden="true"><use href="${sprite}#search"/></svg>` : "") +
-    '<input class="ds-palette__input" type="text" role="combobox" aria-expanded="true" aria-controls="ds-palette-list" aria-autocomplete="list"' +
+    '<div>' +
+    (sprite !== undefined ? `<svg class="icon" aria-hidden="true"><use href="${sprite}#search"/></svg>` : "") +
+    '<input type="text" role="combobox" aria-expanded="true" aria-controls="ds-palette-list" aria-autocomplete="list"' +
     ' aria-label="Search commands" placeholder="Search commands" autocomplete="off" autocapitalize="off" spellcheck="false">' +
-    '</div><div class="ds-palette__results"></div>';
+    '</div><div></div>';
   input = dialog.querySelector("input");
-  results = dialog.querySelector(".ds-palette__results");
+  results = dialog.querySelector(":scope > div:last-child");
   input.addEventListener("input", render);
   input.addEventListener("keydown", onKeydown);
   results.addEventListener("click", (event) => {
@@ -216,7 +216,7 @@ function ask(query) {
         const page = new DOMParser().parseFromString(await response.text(), "text/html");
         return { label, items: [...page.querySelectorAll("a[href]")].map((a) => {
           const href = new URL(a.getAttribute("href"), document.baseURI).href;
-          return { name: a.textContent.trim().replace(/\s+/g, " "), icon: a.querySelector("svg.ds-icon"), remote: true, run: () => location.assign(href) };
+          return { name: a.textContent.trim().replace(/\s+/g, " "), icon: a.querySelector("svg.icon"), remote: true, run: () => location.assign(href) };
         }).filter((item) => item.name) };
       } catch (error) {
         return { label, items: [], failed: error.name !== "AbortError" };
@@ -231,7 +231,6 @@ function ask(query) {
 
 function optionFor(command, index) {
   const li = document.createElement("li");
-  li.className = "ds-palette__option";
   li.id = `ds-palette-option-${index}`;
   li.setAttribute("role", "option");
   li.setAttribute("aria-selected", "false");
@@ -243,7 +242,6 @@ function optionFor(command, index) {
   // Where the command lives, unless its name already starts with that: "Create: Room" needs no "Create" after it.
   if (command.group && !fold(command.name).startsWith(fold(command.group))) {
     const where = document.createElement("span");
-    where.className = "ds-palette__where";
     where.textContent = command.group;
     li.append(where);
   }
@@ -266,11 +264,9 @@ function render(keepActive = false) {
   const section = (label, list) => {
     if (list.length === 0) return;
     const ul = document.createElement("ul");
-    ul.className = "ds-palette__list";
     ul.setAttribute("role", "group");
     if (label) {
       const heading = document.createElement("li");
-      heading.className = "ds-palette__group-label";
       heading.setAttribute("role", "presentation");
       heading.id = `ds-palette-group-${results.children.length}`;
       heading.textContent = label;
@@ -320,13 +316,11 @@ function render(keepActive = false) {
   if (shown.length === 0 && !waiting) {
     results.removeAttribute("role");
     const empty = document.createElement("p");
-    empty.className = "ds-palette__empty";
     empty.textContent = query ? (fromServer ? `Nothing matches “${query}”` : `No command matches “${query}”`) : "This page has no commands";
     results.append(empty);
   }
   for (const label of failed) {
     const note = document.createElement("p");
-    note.className = "ds-palette__empty";
     note.textContent = `${label} couldn’t be searched. Check the connection, then type again.`;
     results.append(note);
   }

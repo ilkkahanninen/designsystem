@@ -1,11 +1,11 @@
 // Edit in place: formatted text that turns into its text box to be edited (P6.2).
 //
-//   <div class="ds-field ds-inplace" data-ds-inplace>
-//     <label class="ds-field__label" for="notes">Notes</label>
-//     <div class="ds-inplace__view ds-prose" data-ds-inplace-view>…the text, formatted…</div>
-//     <textarea class="ds-input ds-input--grow" id="notes" name="notes" hidden>…</textarea>
-//     <div class="ds-inplace__actions">
-//       <button type="button" class="ds-button" data-ds-inplace-edit>Edit<span class="ds-visually-hidden"> notes</span></button>
+//   <div data-ds-inplace>
+//     <label for="notes">Notes</label>
+//     <div class="prose" data-ds-inplace-view>…the text, formatted…</div>
+//     <textarea id="notes" name="notes" hidden>…</textarea>
+//     <div>
+//       <button type="button" data-ds-inplace-edit>Edit<span class="visually-hidden"> notes</span></button>
 //     </div>
 //   </div>
 //

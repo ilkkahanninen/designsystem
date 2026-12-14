@@ -3,7 +3,7 @@
 //
 //   <script type="module" src="/components/panel.js"></script>
 //
-//   <details class="ds-panel" open data-ds-key="envelope">…</details>
+//   <details open data-ds-key="envelope">…</details>
 //
 // The open attribute in the markup is the default. Without the script the panel still folds.
 
@@ -19,7 +19,7 @@ function read(key) {
 
 /** Opens or closes the panels under root as the user left them. Call it after a swap. */
 export function initPanels(root = document) {
-  for (const panel of root.querySelectorAll("details.ds-panel[data-ds-key]")) {
+  for (const panel of root.querySelectorAll("details[data-ds-key]")) {
     const saved = read(panel.getAttribute("data-ds-key"));
     if (saved !== null) panel.open = saved === "open";
   }
@@ -28,7 +28,7 @@ export function initPanels(root = document) {
 if (typeof document !== "undefined") {
   // The toggle event doesn't bubble: listen while it travels down.
   document.addEventListener("toggle", (event) => {
-    const panel = event.target instanceof HTMLDetailsElement && event.target.matches(".ds-panel[data-ds-key]") ? event.target : null;
+    const panel = event.target instanceof HTMLDetailsElement && event.target.matches("[data-ds-key]") ? event.target : null;
     if (!panel) return;
     try {
       localStorage.setItem(STORE + panel.getAttribute("data-ds-key"), panel.open ? "open" : "closed");

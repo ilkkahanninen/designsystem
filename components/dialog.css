@@ -1,21 +1,24 @@
 /* Dialog and Confirm dialog: a decision that can't wait (P11.1). Behaviour is in dialog.js.
 
-   <a class="ds-button ds-button--destructive" href="/projects/7/delete" data-ds-dialog="delete-project">Delete project</a>
+   <a class="button destructive" href="/projects/7/delete" data-ds-dialog="delete-project">Delete project</a>
 
-   <dialog class="ds-dialog" id="delete-project" aria-labelledby="delete-project-title">
-     <h2 class="ds-dialog__title" id="delete-project-title">Delete the project Harbour sessions?</h2>
+   <dialog id="delete-project" aria-labelledby="delete-project-title">
+     <h2 id="delete-project-title">Delete the project Harbour sessions?</h2>
      <p>Its 12 songs and 214 samples are deleted for good. This can't be undone.</p>
-     <form class="ds-form" method="post" action="/projects/7/delete">
-       <div class="ds-field">
-         <label class="ds-field__label" for="confirm-name">Type the project's name to delete it</label>
-         <input class="ds-input" id="confirm-name" name="confirm" autocomplete="off" data-ds-confirm-match="Harbour sessions">
+     <form method="post" action="/projects/7/delete">
+       <div>
+         <label for="confirm-name">Type the project's name to delete it</label>
+         <input id="confirm-name" name="confirm" autocomplete="off" data-ds-confirm-match="Harbour sessions">
        </div>
-       <div class="ds-form__actions">
-         <button type="submit" class="ds-button ds-button--destructive">Delete project</button>
-         <button type="button" class="ds-button" data-ds-dialog-close autofocus>Keep project</button>
+       <div>
+         <button type="submit" class="destructive">Delete project</button>
+         <button type="button" data-ds-dialog-close autofocus>Keep project</button>
        </div>
      </form>
    </dialog>
+
+   Every dialog takes this look. dialog.wide is for a list, such as the keyboard shortcuts. A title
+   row with a close button is a header holding the h2 and the button.
 
    Rules: confirm only what can't be undone, and let routine deletes be undone instead (P2.3, P2.5);
    the title names the action and the object; buttons are named for the outcome, never Yes and No;
@@ -26,7 +29,7 @@
    A dialog floats over the page, so it is one of the few things with an edge all the way round (P13.14). */
 
 @layer ds.components {
-  .ds-dialog {
+  dialog {
     inline-size: min(32rem, calc(100vw - 2 * var(--ds-layout-margin)));
     max-block-size: calc(100dvh - 2 * var(--ds-layout-margin));
     padding: var(--ds-space-24);
@@ -38,24 +41,24 @@
     color: var(--ds-color-fg-default);
   }
   /* Only while open: a display value on the closed dialog would show it. */
-  .ds-dialog[open] {
+  dialog[open] {
     display: grid;
     gap: var(--ds-gap-group);
   }
-  .ds-dialog::backdrop { background: var(--ds-color-scrim); }
+  dialog::backdrop { background: var(--ds-color-scrim); }
 
-  .ds-dialog__title {
+  dialog > :is(h2, header > h2) {
     font-family: var(--ds-text-family-heading-3);
     font-size: var(--ds-text-size-heading-3);
     line-height: var(--ds-text-line-heading-3);
   }
-  .ds-dialog--wide > p { max-inline-size: var(--ds-text-measure-prose); } /* a standard dialog is already narrower than the measure */
-  .ds-dialog > .ds-form { justify-items: stretch; }
+  dialog.wide > p { max-inline-size: var(--ds-text-measure-prose); } /* a standard dialog is already narrower than the measure */
+  dialog > form { justify-items: stretch; }
 
   /* A wide dialog, for a list such as the keyboard shortcuts. */
-  .ds-dialog--wide { inline-size: min(52rem, calc(100vw - 2 * var(--ds-layout-margin))); }
+  dialog.wide { inline-size: min(52rem, calc(100vw - 2 * var(--ds-layout-margin))); }
   /* The title row of a dialog that has a close button. */
-  .ds-dialog__header {
+  dialog > header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -63,30 +66,30 @@
   }
 
   /* Keyboard shortcuts (keys.js): the commands of each group, with their keys at the end of the row. */
-  .ds-shortcuts {
+  [data-ds-shortcut-list] {
     columns: 18rem;
     column-gap: var(--ds-layout-spacer);
   }
-  .ds-shortcuts__group {
+  [data-ds-shortcut-list] > section {
     display: grid;
     gap: var(--ds-space-4);
     break-inside: avoid;
     padding-block-end: var(--ds-gap-group);
   }
-  .ds-shortcuts { margin-block-end: calc(-1 * var(--ds-gap-group)); } /* the last group's space doesn't add to the dialog's own padding */
-  .ds-shortcuts__group > h3 { font-size: var(--ds-text-size-ui); line-height: var(--ds-text-line-ui); }
-  .ds-shortcuts__list {
+  [data-ds-shortcut-list] { margin-block-end: calc(-1 * var(--ds-gap-group)); } /* the last group's space doesn't add to the dialog's own padding */
+  [data-ds-shortcut-list] > section > h3 { font-size: var(--ds-text-size-ui); line-height: var(--ds-text-line-ui); }
+  [data-ds-shortcut-list] > section > ul {
     display: grid;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .ds-shortcuts__list > li {
+  [data-ds-shortcut-list] > section > ul > li {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: var(--ds-space-16);
     padding-block: var(--ds-space-4);
   }
-  .ds-shortcuts__list > li + li { border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider); } /* rules between rows, none trailing */
+  [data-ds-shortcut-list] > section > ul > li + li { border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider); } /* rules between rows, none trailing */
 }

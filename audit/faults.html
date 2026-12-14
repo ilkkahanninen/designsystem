@@ -18,7 +18,7 @@
   .planted-tight { display: block; }
   .planted-close { gap: var(--ds-space-4); }
   .box { box-sizing: border-box; min-block-size: var(--ds-space-64); min-inline-size: var(--ds-space-64); padding: var(--ds-space-8); border: var(--ds-border-width-thin) solid var(--ds-color-border-divider); }
-  .row { display: flex; gap: var(--ds-gap-related); }
+  .planted-row { display: flex; gap: var(--ds-gap-related); }
 
   /* grid: half a pixel down */
   .planted-half { position: relative; top: 0.5px; }
@@ -37,7 +37,11 @@
   .planted-size { font-size: 13px; }
   .planted-radius { border-radius: 5px; }
   .planted-space { padding: 7px; }
-  .planted-restyle .ds-button { text-decoration: underline; }
+  select.planted-flat { background-image: none; }
+  .planted-restyle button { text-decoration: underline; }
+  .planted-own .spacer { color: var(--ds-color-fg-muted); }
+  .planted-pad { padding: var(--ds-space-8); }
+  .planted-widget { block-size: var(--ds-space-24); }
   /* targets: two small targets side by side */
   /* An open menu right on top of a small link: the link is covered, so the two don't share a press. */
   .planted-under { anchor-name: --planted-under; }
@@ -73,30 +77,30 @@
 <section data-expect="none">
   <h2>Nothing wrong here</h2>
   <p>A paragraph, a button and a field, all from the system.</p>
-  <div class="ds-field"><label class="ds-field__label" for="ok-name">Song name</label><input class="ds-input" id="ok-name" name="name" value="Night drive"></div>
-  <p><button type="button" class="ds-button">Save song</button></p>
+  <div><label for="ok-name">Song name</label><input id="ok-name" name="name" value="Night drive"></div>
+  <p><button type="button">Save song</button></p>
 </section>
 
 <section class="planted-tight" data-expect="spacing C4">
   <h2>A heading on its form</h2>
-  <form class="ds-form"><div class="ds-field"><label class="ds-field__label" for="tight-name">Name</label><input class="ds-input" id="tight-name" name="tight"></div></form>
+  <form><div><label for="tight-name">Name</label><input id="tight-name" name="tight"></div></form>
 </section>
 
 <section data-expect="spacing C2">
   <h2>Fields as close as a label and its box</h2>
-  <form class="ds-form planted-close">
-    <div class="ds-field"><label class="ds-field__label" for="close-a">Latitude</label><input class="ds-input" id="close-a" name="close-a"></div>
-    <div class="ds-field"><label class="ds-field__label" for="close-b">Longitude</label><input class="ds-input" id="close-b" name="close-b"></div>
+  <form class="planted-close">
+    <div><label for="close-a">Latitude</label><input id="close-a" name="close-a"></div>
+    <div><label for="close-b">Longitude</label><input id="close-b" name="close-b"></div>
   </form>
 </section>
 
 <section data-expect="none">
   <h2>Fields under one legend, a group apart</h2>
-  <form class="ds-form">
-    <fieldset class="ds-fieldset">
-      <legend class="ds-fieldset__legend">Location</legend>
-      <div class="ds-field"><label class="ds-field__label" for="apart-a">Latitude</label><input class="ds-input" id="apart-a" name="apart-a"></div>
-      <div class="ds-field"><label class="ds-field__label" for="apart-b">Longitude</label><input class="ds-input" id="apart-b" name="apart-b"></div>
+  <form>
+    <fieldset>
+      <legend>Location</legend>
+      <div><label for="apart-a">Latitude</label><input id="apart-a" name="apart-a"></div>
+      <div><label for="apart-b">Longitude</label><input id="apart-b" name="apart-b"></div>
     </fieldset>
   </form>
 </section>
@@ -113,7 +117,7 @@
 
 <section data-expect="boxes A4 P13.14 identical">
   <h2>A row of boxes</h2>
-  <div class="row"><div class="box">One</div><div class="box">Two</div><div class="box">Three</div></div>
+  <div class="planted-row"><div class="box">One</div><div class="box">Two</div><div class="box">Three</div></div>
 </section>
 
 <section data-expect="boxes A4 P13.13">
@@ -129,7 +133,7 @@
 <section data-expect="none">
   <h2>A selection marked with a tint</h2>
   <ul class="planted-rows"><li>Night drive</li><li aria-current="true">Paper planes</li><li>Low tide</li></ul>
-  <p><button type="button" class="ds-button" aria-pressed="true">Only mine</button> <button type="button" class="ds-button" aria-pressed="false">Keep open</button></p>
+  <p><button type="button" aria-pressed="true">Only mine</button> <button type="button" aria-pressed="false">Keep open</button></p>
 </section>
 
 <section data-expect="copy K1 P9.15 em dash">
@@ -139,7 +143,7 @@
 
 <section data-expect="copy K1 P9.15 aria-label">
   <h2>A semicolon in a name</h2>
-  <p><button type="button" class="ds-button" aria-label="Save; then close">Save</button></p>
+  <p><button type="button" aria-label="Save; then close"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#device-floppy"/></svg></button></p>
 </section>
 
 <section data-expect="contrast F2">
@@ -154,19 +158,34 @@
 
 <section data-expect="components M4">
   <h2>A form that saves by itself and has no button</h2>
-  <form class="ds-form" data-ds-autosave>
-    <div class="ds-field"><label class="ds-field__label" for="planted-autosave">Composer</label><input class="ds-input" id="planted-autosave" name="composer" value="M. Salo"></div>
+  <form data-ds-autosave>
+    <div><label for="planted-autosave">Composer</label><input id="planted-autosave" name="composer" value="M. Salo"></div>
   </form>
 </section>
 
 <section data-expect="components I7">
   <h2>A select without its arrow</h2>
-  <div class="ds-field"><label class="ds-field__label" for="planted-select">Key</label><span class="ds-select"><select id="planted-select"><option>C major</option></select></span></div>
+  <div><label for="planted-select">Key</label><select id="planted-select" class="planted-flat"><option>C major</option></select></div>
 </section>
 
-<section data-expect="components A7">
-  <h2>A plain table</h2>
-  <table><tbody><tr><td>Not the table component</td></tr></tbody></table>
+<section data-expect="components A7 acting as a button">
+  <h2>A div acting as a button</h2>
+  <div class="planted-pad" role="button" tabindex="0">Not a button element</div>
+</section>
+
+<section data-expect="components A7 opted out">
+  <h2>A widget that keeps the browser’s look</h2>
+  <div class="planted-widget" data-ds-off><label>Date <input type="date" name="planted-date"></label></div>
+</section>
+
+<section data-expect="components A7 visible text and an aria-label">
+  <h2>A text button named by aria-label</h2>
+  <p><button type="button" aria-label="Delete the song Night drive">Delete</button></p>
+</section>
+
+<section data-expect="none">
+  <h2>A text button with more words for a screen reader</h2>
+  <p><button type="button">Delete<span class="visually-hidden"> the song Night drive</span></button></p>
 </section>
 
 <section data-expect="none">
@@ -174,21 +193,21 @@
   <p>The legal marks are text: © 2026 Example, Tracker™ and Mixer®.</p>
   <p><a class="planted-under" href="#under">Night drive</a></p>
   <p><a class="planted-beside" href="#beside">Harbour theme</a></p>
-  <div class="planted-bar"><button type="button" class="ds-button">Save song</button></div>
-  <div class="ds-menu planted-over" id="planted-over" role="menu" aria-label="Song" popover="manual">
-    <button type="button" class="ds-menu__item" role="menuitem">Rename</button>
-    <button type="button" class="ds-menu__item" role="menuitem">Duplicate</button>
+  <div class="planted-bar"><button type="button">Save song</button></div>
+  <div class="planted-over" id="planted-over" role="menu" aria-label="Song" popover="manual">
+    <button type="button" role="menuitem">Rename</button>
+    <button type="button" role="menuitem">Duplicate</button>
   </div>
 </section>
 
 <section data-expect="hierarchy D4" data-view>
   <h2>Two primary buttons</h2>
-  <p><button type="button" class="ds-button ds-button--primary">Save song</button> <button type="button" class="ds-button ds-button--primary">Export song</button></p>
+  <p><button type="button" class="primary">Save song</button> <button type="button" class="primary">Export song</button></p>
 </section>
 
 <section data-expect="none" data-view>
   <h2>One primary button, and plain ones</h2>
-  <p><button type="button" class="ds-button ds-button--primary">Save song</button> <button type="button" class="ds-button">Export song</button></p>
+  <p><button type="button" class="primary">Save song</button> <button type="button">Export song</button></p>
 </section>
 
 <section data-expect="layers G10">
@@ -200,23 +219,23 @@
 
 <section data-expect="overflow E11">
   <h2>A value longer than its box</h2>
-  <div class="ds-field">
-    <label class="ds-field__label" for="planted-long">Troubling tale</label>
-    <input class="ds-input ds-input--chars-10" id="planted-long" value="Owes the Plague maze a debt it can never repay">
+  <div>
+    <label for="planted-long">Troubling tale</label>
+    <input id="planted-long" size="10" value="Owes the Plague maze a debt it can never repay">
   </div>
 </section>
 
 <section data-expect="none">
   <h2>The user’s own words in a text box</h2>
-  <div class="ds-field">
-    <label class="ds-field__label" for="planted-own">Lurker</label>
-    <textarea class="ds-input" id="planted-own">Tergol's escaped experiment; it hides -- and waits</textarea>
+  <div>
+    <label for="planted-own">Lurker</label>
+    <textarea id="planted-own">Tergol's escaped experiment; it hides -- and waits</textarea>
   </div>
 </section>
 
 <section data-expect="icons I1">
   <h2>An icon that isn’t in the sprite</h2>
-  <p><button type="button" class="ds-icon-button" aria-label="More"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#no-such-icon"/></svg></button></p>
+  <p><button type="button" aria-label="More"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#no-such-icon"/></svg></button></p>
 </section>
 
 <section data-expect="overflow E10">
@@ -241,12 +260,12 @@
 
 <section data-expect="names A7 P9.1 control with no name">
   <h2>A button with no name</h2>
-  <p><button type="button" class="ds-icon-button"><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#device-floppy"/></svg></button></p>
+  <p><button type="button"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#device-floppy"/></svg></button></p>
 </section>
 
 <section data-expect="names A7 P9.1 field with no label">
   <h2>A field with no label</h2>
-  <p><input class="ds-input" name="orphan"></p>
+  <p><input name="orphan"></p>
 </section>
 
 <section data-expect="names D5">
@@ -282,7 +301,7 @@
 
 <section data-expect="none">
   <h2>A drawing at its own size, in a region that scrolls</h2>
-  <div class="ds-scroll" role="region" aria-label="Two rooms, drawn" tabindex="0">
+  <div role="region" aria-label="Two rooms, drawn" tabindex="0">
     <svg viewBox="0 0 1200 120" width="1200" height="120" role="img" aria-label="Two rooms"><circle cx="60" cy="60" r="26"/><text x="100" y="66">Signal Room</text></svg>
   </div>
 </section>
@@ -299,16 +318,16 @@
 
 <section data-expect="edges B16">
   <h2>Tables of different widths, one after another</h2>
-  <table class="ds-table ds-table--fit"><thead><tr><th scope="col">Name</th><th scope="col">Date</th></tr></thead><tbody><tr><th scope="row">Rough mix</th><td>2026-11-02</td></tr></tbody></table>
+  <table class="fit"><thead><tr><th scope="col">Name</th><th scope="col">Date</th></tr></thead><tbody><tr><th scope="row">Rough mix</th><td>2026-11-02</td></tr></tbody></table>
   <h3>Samples</h3>
-  <table class="ds-table ds-table--fit"><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Used in</th></tr></thead><tbody><tr><th scope="row">Rain on a tin roof</th><td>Field recording</td><td>Low tide, Harbour lights</td></tr></tbody></table>
+  <table class="fit"><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Used in</th></tr></thead><tbody><tr><th scope="row">Rain on a tin roof</th><td>Field recording</td><td>Low tide, Harbour lights</td></tr></tbody></table>
 </section>
 
 <section data-expect="none">
   <h2>Tables of one width, one after another</h2>
-  <table class="ds-table ds-table--lead"><thead><tr><th scope="col">Name</th><th scope="col">Date</th></tr></thead><tbody><tr><th scope="row">Rough mix</th><td>2026-11-02</td></tr></tbody></table>
+  <table class="lead"><thead><tr><th scope="col">Name</th><th scope="col">Date</th></tr></thead><tbody><tr><th scope="row">Rough mix</th><td>2026-11-02</td></tr></tbody></table>
   <h3>Samples, on the same grid</h3>
-  <table class="ds-table ds-table--lead"><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Used in</th></tr></thead><tbody><tr><th scope="row">Rain on a tin roof</th><td>Field recording</td><td>Low tide, Harbour lights</td></tr></tbody></table>
+  <table class="lead"><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Used in</th></tr></thead><tbody><tr><th scope="row">Rain on a tin roof</th><td>Field recording</td><td>Low tide, Harbour lights</td></tr></tbody></table>
 </section>
 
 <section data-expect="balance D2" data-from="1600">
@@ -337,8 +356,18 @@
 </section>
 
 <section data-expect="none">
+  <h2>A button the page’s own rule restyles</h2>
+  <p class="planted-restyle"><button type="button">Save song</button></p>
+</section>
+
+<section data-expect="none">
+  <h2>A class of the page’s own with a name the system uses</h2>
+  <p class="planted-own">Night drive <span class="spacer">and its stems</span></p>
+</section>
+
+<section data-expect="none">
   <h2>A sheen on a button</h2>
-  <p><button type="button" class="ds-button">Save</button> <span class="ds-select"><select aria-label="Size"><option>Small</option></select><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#selector"/></svg></span></p>
+  <p><button type="button">Save</button> <select aria-label="Size"><option>Small</option></select></p>
 </section>
 
 <section data-expect="none" id="skipped">
@@ -370,8 +399,9 @@ if (new URLSearchParams(location.search).has("test")) {
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     const result = audit({ views: "[data-view]", allow: [{ check: "contrast", selector: "#allowed-faint", reason: "a planted fault that the caller allows" }] });
 
-    // Faults in the page's own CSS have no element: each is expected by what its message names.
-    const CSS_FAULTS = [["F1", ".planted-colour"], ["E1", ".planted-font"], ["E2", ".planted-size"], ["G1", ".planted-radius"], ["C1", ".planted-space"], ["H10", ".planted-restyle .ds-button"]];
+    // Faults in the page's own CSS have no element: each is expected by what its message names. Three of the
+    // restyles only set up other plants: the tight form, the select with no arrow and the menu placed over a link.
+    const CSS_FAULTS = [["F1", ".planted-colour"], ["E1", ".planted-font"], ["E2", ".planted-size"], ["G1", ".planted-radius"], ["C1", ".planted-space"], ["H10", ".planted-restyle button"], ["H10", ".planted-own .spacer"], ["H10", "select.planted-flat"], ["H10", ".planted-close"], ["H10", ".planted-over"]];
     const claimed = new Set();
     for (const [id, selector] of CSS_FAULTS) {
       const found = result.findings.filter((f) => f.check === "tokens" && f.id === id && f.message.includes(selector));

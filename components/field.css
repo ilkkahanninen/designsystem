@@ -1,88 +1,106 @@
-/* Form, Field, Fieldset and the text controls. Markup and rules: components/README.md.
+/* Form, Field, Fieldset and the text controls, on plain HTML. Markup and rules: components/README.md.
 
-   <form class="ds-form" method="post" novalidate>
-     <div class="ds-field">
-       <label class="ds-field__label" for="name">Song name</label>
-       <p class="ds-field__hint" id="name-hint">8–64 characters</p>
-       <p class="ds-field__error" id="name-error">
-         <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
-         <span><span class="ds-visually-hidden">Error: </span>Enter a song name</span>
-       </p>
-       <input class="ds-input" id="name" name="name" aria-describedby="name-hint name-error" aria-invalid="true">
+   <form method="post" novalidate>
+     <div>                                            a field: a div whose label points at its control with for=
+       <label for="name">Song name</label>
+       <small id="name-hint">8–64 characters</small>  the hint
+       <strong id="name-error">                       the error, there only when the field has one
+         <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
+         <span><span class="visually-hidden">Error: </span>Enter a song name</span>
+       </strong>
+       <input id="name" name="name" size="20" aria-describedby="name-hint name-error" aria-invalid="true">
      </div>
-     <div class="ds-form__actions"><button type="submit" class="ds-button ds-button--primary">Save song</button></div>
+     <div><button type="submit" class="primary">Save song</button></div>   the actions: a div of buttons
    </form>
 
-   The order inside a Field is always label, hint, error, control (P10.1). The error element is there only
-   when the field has an error, or hidden when forms.js validates the field live. */
+   The order inside a field is always label, hint, error, control (P10.1). A label that wraps its own
+   control is a choice (choice.css), not a field.
+
+   Hooks: a form is laid out when it holds fields. The text controls are every <input> that takes text,
+   <textarea> and a one-line <select>. They carry no weight of their own (:where), so the states and sizes
+   below win by any class or attribute, and a component that places a control in its own way wins too. */
 
 @layer ds.components {
-  /* Form: one column, with the group gap between fields (P10.1, P12.7). */
-  .ds-form {
+  /* Form: one column, with the group gap between fields (P10.1, P12.7). A form that holds no field, such
+     as one button that deletes a row, keeps its own flow, and a form that is the page is laid out as one. */
+  form:has(> div > label[for], > fieldset):where(:not(.page)) {
     display: grid;
     gap: var(--ds-gap-group);
     justify-items: start;
   }
-  .ds-form > * { min-inline-size: 0; max-inline-size: 100%; }
-  .ds-form__actions {
+  /* Light, so a field's own width or the sticky bar's can say otherwise. */
+  form:where(:has(> div > label[for], > fieldset)) > * { min-inline-size: 0; max-inline-size: 100%; }
+  /* The actions: the div of buttons at the end of a form. */
+  form > div:has(> :is(button, a.button, input[type="submit"])):not(:has(> label)) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--ds-space-8); /* in both densities: the buttons here often decide opposite things */
   }
 
-  /* Field: a label, its hint, its error and one control, close together (P7.1, P7.3). */
-  .ds-field,
-  .ds-fieldset {
+  /* Field: a label, its hint, its error and one control, close together (P7.1, P7.3). In a row of fields
+     that answer one question, each control is a field of its own, named by aria-label under the legend. */
+  div:has(> label[for]):where(:not(:has(> progress))),
+  fieldset.row > div,
+  fieldset {
     display: grid;
     gap: var(--ds-space-4);
     justify-items: start;
     inline-size: 100%;
     min-inline-size: 0;
   }
-  .ds-fieldset {
+  fieldset {
     margin: 0;
     padding: 0;
     border: 0;
   }
 
-  .ds-field__label,
-  .ds-fieldset__legend {
+  div:has(> label[for]):where(:not(:has(> progress))) > label,
+  fieldset > legend {
     padding: 0;
     font-weight: var(--ds-font-weight-medium);
   }
   /* A legend takes no part in its fieldset's grid, so it carries the gap itself. */
-  .ds-fieldset__legend { margin-block-end: var(--ds-space-4); }
+  fieldset > legend { margin-block-end: var(--ds-space-4); }
   /* Whole fields under one legend are as far apart as in a form, so each label reads with its own
      control and not with the one above it (P7.1). */
-  .ds-fieldset:not(.ds-fieldset--row) > :is(.ds-field, .ds-fieldset) { margin-block-start: calc(var(--ds-gap-group) - var(--ds-space-4)); }
+  fieldset:not(.row) > :is(div:has(> label[for]):where(:not(:has(> progress))), fieldset) { margin-block-start: calc(var(--ds-gap-group) - var(--ds-space-4)); }
 
-  /* "(optional)" or "(required)": status in words, not colour (P10.5). */
-  .ds-field__mark {
+  /* "(optional)" or "(required)" in the label: status in words, not colour (P10.5). <label for="…">Phone <small>(optional)</small></label> */
+  div:has(> label[for]):where(:not(:has(> progress))) > label > small {
+    font-size: inherit;
+    line-height: inherit;
     font-weight: var(--ds-font-weight-regular);
     color: var(--ds-color-fg-muted);
   }
 
-  /* The rule or format, stated before the user needs it (P9.5). */
-  .ds-field__hint { color: var(--ds-color-fg-muted); }
+  /* The hint: the rule or format, stated before the user needs it (P9.5). In the field's own size. */
+  :is(div:has(> label[for]):where(:not(:has(> progress))), fieldset) > small {
+    color: var(--ds-color-fg-muted);
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: inherit;
+    max-inline-size: none;
+  }
 
-  /* What went wrong and how to fix it, at the field (P9.7): an icon, a colour and text (P8.3). */
-  .ds-field__error {
+  /* The error: what went wrong and how to fix it, at the field (P9.7): an icon, a colour and text (P8.3).
+     <strong> is HTML's mark of seriousness or urgency. */
+  :is(div:has(> label[for]):where(:not(:has(> progress))), fieldset) > strong {
     display: flex;
     align-items: flex-start;
     gap: var(--ds-gap-inline);
     color: var(--ds-color-danger-fg);
     font-weight: var(--ds-font-weight-medium);
+    text-wrap: pretty;
   }
   /* Fixed while the user is still in the field: gone from sight, but its room stays until they leave,
      so the control doesn't move under their hands (P6.11). */
-  .ds-field__error[data-ds-cleared] { visibility: hidden; }
+  :is(div:has(> label[for]):where(:not(:has(> progress))), fieldset) > strong[data-ds-cleared] { visibility: hidden; }
   /* centred on the first line, on a whole pixel */
-  .ds-field__error > .ds-icon { margin-block-start: calc((var(--ds-text-line-ui) - var(--ds-icon-size)) / 2); }
+  :is(div:has(> label[for]):where(:not(:has(> progress))), fieldset) > strong > .icon { margin-block-start: calc((var(--ds-text-line-ui) - var(--ds-icon-size)) / 2); }
 
-  /* Text input, textarea and the select wrapper share one box. */
-  .ds-input,
-  .ds-select > select {
+  /* The text controls and the select share one box. */
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size])) {
     appearance: none;
     box-sizing: border-box;
     inline-size: 100%;
@@ -98,28 +116,29 @@
     line-height: var(--ds-text-line-ui);
   }
 
-  /* Width as an instruction (P10.4): the box is as wide as the expected answer, in characters.
-     It still shrinks with a narrow container. */
-  .ds-input,
-  .ds-select,
-  .ds-combobox {
+  /* Width as an instruction (P10.4): the box is as wide as the expected answer, in characters. HTML's own
+     size attribute says how many: <input size="4">. It still shrinks with a narrow container. */
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size])) {
     --_chars: 30;
     inline-size: 100%;
     max-inline-size: calc(var(--_chars) * 1ch + 2 * var(--ds-control-pad-inline) + 2 * var(--ds-border-width-thin));
   }
-  .ds-input--chars-2 { --_chars: 2; }
-  .ds-input--chars-3 { --_chars: 3; }
-  .ds-input--chars-4 { --_chars: 4; }
-  .ds-input--chars-5 { --_chars: 5; }
-  .ds-input--chars-10 { --_chars: 10; }
-  .ds-input--chars-20 { --_chars: 20; }
-  .ds-input--full,
-  textarea.ds-input--line.ds-input--full { max-inline-size: 100%; }
+  input[size="2"] { --_chars: 2; }
+  input[size="3"] { --_chars: 3; }
+  input[size="4"] { --_chars: 4; }
+  input[size="5"] { --_chars: 5; }
+  input[size="10"] { --_chars: 10; }
+  input[size="20"] { --_chars: 20; }
+  /* A control that fills its row. */
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size])).full { max-inline-size: 100%; }
   /* A select as wide as its longest option: for a short choice in a row of controls. */
-  .ds-select--auto { inline-size: auto; }
-  textarea.ds-input { max-inline-size: var(--ds-text-measure-prose); } /* a readable line (P8.5) */
+  select.fit { inline-size: auto; }
 
-  textarea.ds-input {
+  /* A text area. Without rows it is as tall as its text, so nothing scrolls inside it (P1.6): forms.js does
+     the same where the browser can't. rows="1" is one value that may be long: one line that wraps instead of
+     cutting the text off. Any other rows is a box of that many lines that the user can grow. */
+  textarea {
+    max-inline-size: var(--ds-text-measure-prose); /* a readable line (P8.5) */
     min-block-size: calc(3 * var(--ds-control-height));
     padding-block: var(--ds-space-6);
     resize: vertical; /* never a fixed height: the user can grow it (P1.6) */
@@ -127,69 +146,67 @@
        one-line box beside it (P13.4). */
     border-radius: var(--ds-radius-box);
   }
-
-  /* A text area as tall as its text, so nothing scrolls inside it (P1.6). forms.js does the same where the
-     browser can't. */
-  textarea.ds-input--grow,
-  textarea.ds-input--line { field-sizing: content; resize: none; overflow: hidden; }
-  /* One value that may be long: a text area one line tall that wraps instead of cutting the text off. */
-  textarea.ds-input--line {
+  textarea:is(:not([rows]), [rows="1"]) { field-sizing: content; resize: none; overflow: hidden; }
+  textarea[rows="1"] {
     /* As wide as a text box, in characters (P10.4), not as wide as a paragraph. */
     max-inline-size: calc(var(--_chars) * 1ch + 2 * var(--ds-control-pad-inline) + 2 * var(--ds-border-width-thin));
     min-block-size: var(--ds-control-height);
     padding-block: calc((var(--ds-control-height) - var(--ds-text-line-ui)) / 2 - var(--ds-border-width-thin));
   }
+  textarea.full { max-inline-size: 100%; }
 
   /* A control with a button beside it, such as a text box and the button that fills it:
-     <div class="ds-field__row"><input class="ds-input" …><button class="ds-button">Random</button></div> */
-  .ds-field__row {
+     <div><input …><button type="button">Random</button></div> inside the field. */
+  :is(div:has(> label[for]):where(:not(:has(> progress))), fieldset.row > div) > div:has(> :is(input, select, textarea)) {
     display: flex;
     flex-wrap: wrap;
     align-items: start;
     gap: var(--ds-gap-related);
     inline-size: 100%; /* the control inside keeps its own width, in characters (P10.4) */
   }
-  .ds-field__row > :is(.ds-input, .ds-select, .ds-combobox) { flex: 1 1 8rem; inline-size: auto; }
+  :is(div:has(> label[for]):where(:not(:has(> progress))), fieldset.row > div) > div:has(> :is(input, select, textarea)) > :is(:where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size]))) { flex: 1 1 8rem; inline-size: auto; }
 
   /* Fields that belong to one question, side by side under its legend, as the parts of a date are:
-     <fieldset class="ds-fieldset ds-fieldset--row"><legend class="ds-fieldset__legend">Beat 1</legend> fields </fieldset> */
-  .ds-fieldset--row {
+     <fieldset class="row"><legend>Beat 1</legend> fields </fieldset> */
+  fieldset.row {
     display: flex;
     flex-wrap: wrap;
     align-items: start;
     gap: var(--ds-gap-related);
   }
-  .ds-fieldset--row > .ds-fieldset__legend { flex: 1 0 100%; }
-  .ds-fieldset--row > .ds-field { flex: 0 1 auto; inline-size: auto; }
-  .ds-fieldset--row > .ds-field:has(textarea, .ds-input--full) { flex: 1 1 12rem; }
+  fieldset.row > legend { flex: 1 0 100%; }
+  /* The group's own hint and error take a line each, 4 px above the row, as in a field. */
+  fieldset.row > :is(small, strong) { flex: 1 0 100%; margin-block-end: calc(var(--ds-space-4) - var(--ds-gap-related)); }
+  fieldset.row > div { flex: 0 1 auto; inline-size: auto; }
+  fieldset.row > div:has(textarea, .full) { flex: 1 1 12rem; }
 
   /* Edit in place: formatted text that turns into its text box (inplace.js). */
-  .ds-inplace__view { max-inline-size: var(--ds-text-measure-prose); cursor: text; }
-  .ds-inplace__view :is(a, button) { cursor: pointer; }
-  .ds-inplace__actions {
+  [data-ds-inplace-view] { max-inline-size: var(--ds-text-measure-prose); cursor: text; }
+  [data-ds-inplace-view] :is(a, button) { cursor: pointer; }
+  [data-ds-inplace] > div:not([data-ds-inplace-view]) {
     display: flex;
     flex-wrap: wrap;
     gap: var(--ds-gap-related);
   }
-  .ds-inplace__actions:not(:has(> :not([hidden]))) { display: none; }
+  [data-ds-inplace] > div:not([data-ds-inplace-view]):not(:has(> :not([hidden]))) { display: none; }
   /* With scripting off the Edit button can't work, so the text box shows instead of the view. */
   @media (scripting: none) {
-    .ds-inplace__view,
-    .ds-inplace [data-ds-inplace-edit] { display: none; }
-    .ds-inplace > textarea[hidden] { display: block; }
+    [data-ds-inplace-view],
+    [data-ds-inplace] [data-ds-inplace-edit] { display: none; }
+    [data-ds-inplace] > textarea[hidden] { display: block; }
   }
 
-  .ds-input::placeholder { color: var(--ds-color-fg-muted); opacity: 1; }
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size]))::placeholder { color: var(--ds-color-fg-muted); opacity: 1; }
 
   /* A file: the native control, whose own button looks like a secondary button. The file's name
-     follows it as text. <input class="ds-file" type="file" id="…" name="…"> */
-  .ds-file {
+     follows it as text. <input type="file" id="…" name="…"> */
+  input[type="file"] {
     max-inline-size: 100%;
     color: var(--ds-color-fg-default);
     font: inherit;
     line-height: var(--ds-text-line-ui);
   }
-  .ds-file::file-selector-button {
+  input[type="file"]::file-selector-button {
     box-sizing: border-box;
     min-block-size: var(--ds-control-height);
     margin: 0;
@@ -208,44 +225,57 @@
     cursor: pointer;
   }
   @media (hover: hover) {
-    .ds-file::file-selector-button:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)), linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); }
+    input[type="file"]::file-selector-button:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)), linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); }
   }
-  .ds-file:disabled::file-selector-button { background-image: none; box-shadow: none; }
-  .ds-file[aria-invalid="true"]::file-selector-button { border-color: var(--ds-color-danger-border); }
+  input[type="file"]:disabled::file-selector-button { background-image: none; box-shadow: none; }
+  input[type="file"][aria-invalid="true"]::file-selector-button { border-color: var(--ds-color-danger-border); }
 
-  /* Select: the native control, with the set's own arrow.
-     <span class="ds-select"><select id="…" name="…">…</select><svg class="ds-icon" aria-hidden="true"><use href="…#selector"/></svg></span> */
-  .ds-select,
-  .ds-combobox {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-  }
-  .ds-select > select,
-  .ds-combobox > .ds-input {
+  /* Select: the native control, with the set's own arrow drawn behind its text: no wrapper to forget.
+     The arrow is an image in the theme's muted colour (--ds-image-select, from the token build). */
+  :where(select:not([multiple], [size])) {
     padding-inline-end: calc(var(--ds-control-pad-inline) + var(--ds-icon-size) + var(--ds-gap-inline));
-    max-inline-size: 100%;
+    background-image: var(--ds-image-select);
+    background-repeat: no-repeat;
+    background-position: right var(--ds-control-pad-inline) center;
+    background-size: var(--ds-icon-size) var(--ds-icon-size);
+    cursor: pointer;
   }
-  .ds-select > select { cursor: pointer; }
+  :where(select:not([multiple], [size])):dir(rtl) { background-position: left var(--ds-control-pad-inline) center; }
   /* A select is pressed, not typed in, so it is lifted like a button, with its sheen and shadow. A text
      box stays flat. */
-  .ds-select > select:not(:disabled) { background-image: linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); box-shadow: var(--ds-shadow-control); }
-  .ds-select > .ds-icon,
-  .ds-combobox > .ds-icon {
-    position: absolute;
-    inset-inline-end: var(--ds-control-pad-inline);
-    color: var(--ds-color-fg-muted);
-    pointer-events: none;
+  :where(select:not([multiple], [size])):not(:disabled) {
+    background-image: var(--ds-image-select), linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom));
+    background-size: var(--ds-icon-size) var(--ds-icon-size), auto;
+    background-position: right var(--ds-control-pad-inline) center, 0 0;
+    box-shadow: var(--ds-shadow-control);
+  }
+  :where(select:not([multiple], [size])):not(:disabled):dir(rtl) { background-position: left var(--ds-control-pad-inline) center, 0 0; }
+  /* Forced colours: the browser draws its own arrow in the user's palette. */
+  @media (forced-colors: active) {
+    :where(select:not([multiple], [size])) { appearance: auto; background-image: none; }
+  }
+  /* The combobox's box (combobox.js puts it before the select it enhances): a text box with the
+     select's arrow behind its text, so it reads as a choice from a list. */
+  input[role="combobox"]:not(dialog[data-ds-palette] *) {
+    padding-inline-end: calc(var(--ds-control-pad-inline) + var(--ds-icon-size) + var(--ds-gap-inline));
+    background-image: var(--ds-image-select);
+    background-repeat: no-repeat;
+    background-position: right var(--ds-control-pad-inline) center;
+    background-size: var(--ds-icon-size) var(--ds-icon-size);
+  }
+  input[role="combobox"]:not(dialog[data-ds-palette] *):dir(rtl) { background-position: left var(--ds-control-pad-inline) center; }
+  @media (forced-colors: active) {
+    input[role="combobox"] { background-image: none; }
   }
 
   /* A text box is a well you type into: a small inner shadow sets it into the page, where a button is
      lifted off it (P13.11). An unavailable or read-only box is flat. */
-  .ds-input:where(:not(:disabled, :read-only)) { box-shadow: var(--ds-shadow-well); }
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea):where(:not(:disabled, :read-only)) { box-shadow: var(--ds-shadow-well); }
 
-  /* The page's title as a field: a text box in the heading's type, for a title that is edited in place.
-     <h1><input class="ds-input ds-input--heading" aria-label="Song name" value="Night drive"></h1> */
-  .ds-input--heading {
-    min-block-size: calc(var(--ds-text-line-heading-1) + var(--ds-space-8));
+  /* A title as a field: a text box in its heading's type, for a title that is edited in place. Usually the
+     page's own: <h1><input aria-label="Song name" value="Night drive"></h1> */
+  :is(h1, h2, h3) > input {
+    min-block-size: calc(1lh + var(--ds-space-8));
     /* Room for a long title, and no wider (P10.4). */
     max-inline-size: min(100%, 32em);
     /* It reads as the page's heading, not as a form: no box, and a rule under it that says it can be
@@ -256,31 +286,29 @@
     border-radius: 0;
     background-color: transparent;
     box-shadow: none;
-    font-family: var(--ds-text-family-heading-1);
-    font-size: var(--ds-text-size-heading-1);
-    font-weight: var(--ds-text-weight-heading);
-    line-height: var(--ds-text-line-heading-1);
+    font: inherit;
+    letter-spacing: inherit;
   }
   /* The rule is as long as the title where the browser can size a field by its content. */
   @supports (field-sizing: content) {
-    .ds-input--heading {
+    :is(h1, h2, h3) > input {
       field-sizing: content;
       inline-size: auto;
       min-inline-size: 8ch;
     }
   }
   @media (hover: hover) {
-    .ds-input--heading:hover { border-block-end-color: var(--ds-color-fg-default); }
+    :is(h1, h2, h3) > input:hover { border-block-end-color: var(--ds-color-fg-default); }
   }
   /* With the focus the ring takes over from the rule, a little off the text. */
-  .ds-input--heading:focus-visible {
+  :is(h1, h2, h3) > input:focus-visible {
     border-block-end-color: transparent;
     outline-offset: var(--ds-space-4);
   }
 
   /* Autosave (autosave.js). A field whose change was just saved: a brief highlight that fades (P4.5).
      Zero under reduced motion (P1.7). */
-  :is(.ds-input, .ds-select > select)[data-ds-saved] {
+  :is(:where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size])))[data-ds-saved] {
     animation: ds-field-saved var(--ds-motion-duration-highlight) var(--ds-motion-easing-standard);
   }
   @keyframes ds-field-saved {
@@ -289,50 +317,46 @@
   /* An autosave form's Save button. Scripts do the saving, so it shows only where they are off (P12.5).
      A browser that doesn't know the question shows the button, which still works. */
   @media (scripting: enabled) {
-    .ds-autosave__save { display: none; }
+    [data-ds-autosave] [data-ds-autosave-save] { display: none; }
   }
   /* A change that was not saved: marked as an error is, until a later save succeeds (P2.9). The status
      line says why, with its icon, so the mark doesn't rest on colour (P8.3). */
-  .ds-input[data-ds-save-failed],
-  .ds-select > select[data-ds-save-failed] {
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size]))[data-ds-save-failed] {
     border-color: var(--ds-color-danger-border);
     box-shadow: inset 0 0 0 var(--ds-border-width-thin) var(--ds-color-danger-border);
   }
 
   /* An error: a thicker border in the danger colour, next to the message and its icon (P8.3). */
-  .ds-input[aria-invalid="true"],
-  .ds-select > select[aria-invalid="true"] {
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size]))[aria-invalid="true"] {
     border-color: var(--ds-color-danger-border);
     box-shadow: inset 0 0 0 var(--ds-border-width-thin) var(--ds-color-danger-border);
   }
-  .ds-input[aria-invalid="true"]:where(:not(:disabled, :read-only)) {
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea)[aria-invalid="true"]:where(:not(:disabled, :read-only)) {
     box-shadow: inset 0 0 0 var(--ds-border-width-thin) var(--ds-color-danger-border), var(--ds-shadow-well);
   }
 
-  .ds-input:disabled,
-  .ds-select > select:disabled {
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size])):disabled {
     background-color: var(--ds-color-bg-sunken);
     border-color: var(--ds-color-border-divider);
     color: var(--ds-color-fg-disabled);
     cursor: not-allowed;
   }
-  .ds-input:read-only:not(:disabled):not(select) { background-color: var(--ds-color-bg-sunken); }
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea):read-only:not(:disabled) { background-color: var(--ds-color-bg-sunken); }
 
   /* Phones zoom the page when a focused control's text is under 16 px. This keeps them from doing it. */
   @media (pointer: coarse) {
-    .ds-input,
-    .ds-select > select { font-size: max(1rem, 1em); }
+    :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size])) { font-size: max(1rem, 1em); }
   }
 
   /* Dense property panels may put the label beside the control (P10.8). */
-  .ds-field--inline {
+  div:has(> label[for]):where(:not(:has(> progress))).inline {
     /* the label column stops growing at 12rem, so in a wide pane a label stays near its control (P7.3) */
     grid-template-columns: minmax(6rem, min(30%, 12rem)) minmax(0, 1fr);
     column-gap: var(--ds-gap-related);
     align-items: center;
   }
   /* Beside its control a label needs no extra weight to be found, and the panel's heading stays the strongest text. */
-  .ds-field--inline > .ds-field__label { grid-column: 1; grid-row: 1; font-weight: var(--ds-font-weight-regular); }
-  .ds-field--inline > :is(.ds-input, .ds-select, .ds-combobox) { grid-column: 2; grid-row: 1; }
-  .ds-field--inline > :is(.ds-field__hint, .ds-field__error) { grid-column: 2; }
+  div:has(> label[for]):where(:not(:has(> progress))).inline > label { grid-column: 1; grid-row: 1; font-weight: var(--ds-font-weight-regular); }
+  div:has(> label[for]):where(:not(:has(> progress))).inline > :is(:where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size]))) { grid-column: 2; grid-row: 1; }
+  div:has(> label[for]):where(:not(:has(> progress))).inline > :is(small, strong) { grid-column: 2; }
 }

@@ -8,7 +8,7 @@
 @layer ds.base, ds.components;
 
 @layer ds.base {
-  *, *::before, *::after { box-sizing: border-box; }
+  *:where(:not([data-ds-off], [data-ds-off] *)), *:where(:not([data-ds-off], [data-ds-off] *))::before, *:where(:not([data-ds-off], [data-ds-off] *))::after { box-sizing: border-box; }
 
   html {
     -webkit-text-size-adjust: 100%; /* no automatic text inflation on phones; the user's own text size still applies (P1.6) */
@@ -28,22 +28,22 @@
   }
 
   /* Containers own their spacing (P12.7): text elements carry no margins of their own. */
-  h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, blockquote, pre { margin: 0; }
+  h1:where(:not([data-ds-off], [data-ds-off] *)), h2:where(:not([data-ds-off], [data-ds-off] *)), h3:where(:not([data-ds-off], [data-ds-off] *)), h4:where(:not([data-ds-off], [data-ds-off] *)), h5:where(:not([data-ds-off], [data-ds-off] *)), h6:where(:not([data-ds-off], [data-ds-off] *)), p:where(:not([data-ds-off], [data-ds-off] *)), ul:where(:not([data-ds-off], [data-ds-off] *)), ol:where(:not([data-ds-off], [data-ds-off] *)), dl:where(:not([data-ds-off], [data-ds-off] *)), dd:where(:not([data-ds-off], [data-ds-off] *)), figure:where(:not([data-ds-off], [data-ds-off] *)), blockquote:where(:not([data-ds-off], [data-ds-off] *)), pre:where(:not([data-ds-off], [data-ds-off] *)) { margin: 0; }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1:where(:not([data-ds-off], [data-ds-off] *)), h2:where(:not([data-ds-off], [data-ds-off] *)), h3:where(:not([data-ds-off], [data-ds-off] *)), h4:where(:not([data-ds-off], [data-ds-off] *)), h5:where(:not([data-ds-off], [data-ds-off] *)), h6:where(:not([data-ds-off], [data-ds-off] *)) {
     font-size: inherit;
     font-weight: var(--ds-text-weight-heading);
     line-height: var(--ds-text-line-ui);
     text-wrap: balance;
   }
-  h1 { font-family: var(--ds-text-family-heading-1); font-size: var(--ds-text-size-heading-1); line-height: var(--ds-text-line-heading-1); }
-  h2 { font-family: var(--ds-text-family-heading-2); font-size: var(--ds-text-size-heading-2); line-height: var(--ds-text-line-heading-2); }
-  h3 { font-family: var(--ds-text-family-heading-3); font-size: var(--ds-text-size-heading-3); line-height: var(--ds-text-line-heading-3); }
+  h1:where(:not([data-ds-off], [data-ds-off] *)) { font-family: var(--ds-text-family-heading-1); font-size: var(--ds-text-size-heading-1); line-height: var(--ds-text-line-heading-1); }
+  h2:where(:not([data-ds-off], [data-ds-off] *)) { font-family: var(--ds-text-family-heading-2); font-size: var(--ds-text-size-heading-2); line-height: var(--ds-text-line-heading-2); }
+  h3:where(:not([data-ds-off], [data-ds-off] *)) { font-family: var(--ds-text-family-heading-3); font-size: var(--ds-text-size-heading-3); line-height: var(--ds-text-line-heading-3); }
 
-  p { text-wrap: pretty; }
+  p:where(:not([data-ds-off], [data-ds-off] *)) { text-wrap: pretty; }
 
   /* Links: underlined, so they don't depend on colour (P8.3). */
-  a {
+  a:where(:not([data-ds-off], [data-ds-off] *)) {
     color: var(--ds-color-accent-fg);
     text-decoration-line: underline;
     text-decoration-thickness: from-font;
@@ -51,14 +51,14 @@
   }
 
   /* One focus ring for everything focusable (P1.1). Shown for keyboard focus only. */
-  :focus-visible {
+  :focus-visible:where(:not([data-ds-off], [data-ds-off] *)) {
     outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);
     outline-offset: var(--ds-focus-ring-offset);
   }
   /* The ring arrives a little heavier and tightens to its resting width, which helps the eye find
      where focus went (P1.1, P4.10). It is at full strength from the first frame. Items stepped through
      with the arrow keys, in a menu or a list, take the plain ring: nothing should trail a fast hand (P4.7). */
-  :where(a, button, input, select, textarea, summary):where(:not([role^="menuitem"], [role="option"])):focus-visible {
+  :where(a, button, input, select, textarea, summary):where(:not([role^="menuitem"], [role="option"])):focus-visible:where(:not([data-ds-off], [data-ds-off] *)) {
     animation: ds-focus-settle var(--ds-motion-duration-settle) var(--ds-motion-easing-enter);
   }
   @keyframes ds-focus-settle {
@@ -66,16 +66,17 @@
   }
 
   /* Form controls take the page's type instead of the browser's. */
-  button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+  button:where(:not([data-ds-off], [data-ds-off] *)), input:where(:not([data-ds-off], [data-ds-off] *)), select:where(:not([data-ds-off], [data-ds-off] *)), textarea:where(:not([data-ds-off], [data-ds-off] *)) { font: inherit; letter-spacing: inherit; color: inherit; }
 
-  /* Numbers in columns line up: Fira Sans figures are proportional by default (tokens/typefaces.md). */
-  table, .ds-numeric { font-variant-numeric: tabular-nums; }
+  /* Numbers in columns line up: Fira Sans figures are proportional by default (tokens/typefaces.md).
+     A value the page computes or a reader compares (output, data, time) lines up too. */
+  table:where(:not([data-ds-off], [data-ds-off] *)), output:where(:not([data-ds-off], [data-ds-off] *)), data:where(:not([data-ds-off], [data-ds-off] *)), time:where(:not([data-ds-off], [data-ds-off] *)) { font-variant-numeric: tabular-nums; }
 
   /* A little smaller than the text around it, and never under the caption size (P8.5). */
-  code, kbd, samp, pre { font-family: var(--ds-font-family-mono); font-size: max(0.9375em, var(--ds-text-size-caption)); }
+  code:where(:not([data-ds-off], [data-ds-off] *)), kbd:where(:not([data-ds-off], [data-ds-off] *)), samp:where(:not([data-ds-off], [data-ds-off] *)), pre:where(:not([data-ds-off], [data-ds-off] *)) { font-family: var(--ds-font-family-mono); font-size: max(0.9375em, var(--ds-text-size-caption)); }
 
   /* A key or shortcut, as shown in menus and tooltips (P6.1). */
-  kbd {
+  kbd:where(:not([data-ds-off], [data-ds-off] *)) {
     font-family: var(--ds-font-family-ui);
     font-size: var(--ds-text-size-caption);
     line-height: var(--ds-text-line-caption);
@@ -84,29 +85,35 @@
     white-space: nowrap;
   }
 
+  /* Hidden means hidden, in opted-out regions too. */
   [hidden]:not([hidden="until-found"]) { display: none !important; }
 
-  /* Running text: the prose size, line height and measure (P8.4–P8.6), with space between blocks. */
-  .ds-prose {
+  /* Running text: the prose size, line height and measure (P8.4–P8.6), with space between blocks.
+     HTML has no element for "a passage of running text", so it is a class: <div class="prose">. */
+  .prose:where(:not([data-ds-off], [data-ds-off] *)) {
     font-family: var(--ds-font-family-prose);
     font-size: var(--ds-text-size-prose);
     line-height: var(--ds-text-line-prose);
     max-inline-size: var(--ds-text-measure-prose);
   }
-  .ds-prose > * + * { margin-block-start: var(--ds-gap-group); }
-  .ds-prose > :is(h1, h2, h3) + * { margin-block-start: var(--ds-gap-related); }
+  .prose > * + *:where(:not([data-ds-off], [data-ds-off] *)) { margin-block-start: var(--ds-gap-group); }
+  .prose > :is(h1, h2, h3) + *:where(:not([data-ds-off], [data-ds-off] *)) { margin-block-start: var(--ds-gap-related); }
 
-  /* Secondary text in the caption size: a note under a table, the legal lines at the foot of a page. */
-  .ds-caption {
+  /* Secondary text in the caption size: a note under a table, the legal lines at the foot of a page. A table's
+     own caption keeps the table's size: it is the table's name.
+     <small> is HTML's side comment and small print. In a grid or a flex container it is a block of its own;
+     inside a sentence it stays a run of smaller text. */
+  small:where(:not([data-ds-off], [data-ds-off] *)), figcaption:where(:not([data-ds-off], [data-ds-off] *)) {
     color: var(--ds-color-fg-muted);
     font-size: var(--ds-text-size-caption);
     line-height: var(--ds-text-line-caption);
     font-weight: var(--ds-text-weight-caption);
     max-inline-size: var(--ds-text-measure-max);
+    text-wrap: pretty;
   }
 
   /* Present for assistive technology, absent on screen. */
-  .ds-visually-hidden {
+  .visually-hidden:where(:not([data-ds-off], [data-ds-off] *)) {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -118,6 +125,7 @@
   /* Safety net for P1.7: the motion tokens are already zero under reduced motion; this also stops
      any animation or transition that doesn't use them. */
   @media (prefers-reduced-motion: reduce) {
+    /* A user's wish for less motion holds in opted-out regions too. */
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
@@ -129,13 +137,13 @@
 
 /* Icon. A Tabler icon from the sprite or pasted inline: see icons/README.md.
 
-   <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#trash"/></svg>
+   <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#trash"/></svg>
 
    Size and stroke come from tokens; colour is the text colour. An icon next to its label is
    aria-hidden. A meaningful icon without a label is an Icon button, which carries the name (P9.1). */
 
 @layer ds.components {
-  .ds-icon {
+  .icon:where(:not([data-ds-off], [data-ds-off] *)) {
     flex: none;
     display: inline-block;
     inline-size: var(--ds-icon-size);
@@ -152,7 +160,7 @@
   }
 
   /* A stand-alone icon, as in an empty state or a navigation bar. */
-  .ds-icon--lg {
+  .icon.large:where(:not([data-ds-off], [data-ds-off] *)) {
     inline-size: var(--ds-icon-size-lg);
     block-size: var(--ds-icon-size-lg);
   }
@@ -162,8 +170,8 @@
      with it, so a kind icon is never taken for a control (owner decision 2026-12-14; P7.4). The shape tells the
      kinds apart, not the colour (P13.5, P8.3). The tile is painted round the icon's own box and takes no room,
      so a row keeps its height (P13.1): it is not a shadow (P13.11). In a muted row it is muted too.
-     ds-icon--accent is its old name, kept so the apps that use it keep working. */
-  :is(.ds-icon--kind, .ds-icon--accent) {
+     <svg class="icon kind" aria-hidden="true">…</svg> */
+  .icon.kind:where(:not([data-ds-off], [data-ds-off] *)) {
     --_tile: var(--ds-color-complement-subtle);
     /* the tile starts at the text's edge, and the name after it stays clear of it */
     margin-inline: var(--ds-space-4) var(--ds-space-8);
@@ -172,41 +180,51 @@
     box-shadow: 0 0 0 var(--ds-space-4) var(--_tile);
     color: var(--ds-color-complement-fg);
   }
-  .ds-table__row--muted :is(.ds-icon--kind, .ds-icon--accent) {
+  tr.muted .icon.kind:where(:not([data-ds-off], [data-ds-off] *)) {
     --_tile: var(--ds-color-bg-sunken);
     color: inherit;
   }
 
   /* A filled variant pasted inline. From the sprite, use the id "<name>-filled" instead. */
-  .ds-icon--filled {
+  .icon.filled:where(:not([data-ds-off], [data-ds-off] *)) {
     fill: currentColor;
     stroke: none;
   }
 }
 
-/* Button and Icon button.
+/* Button and Icon button. The element is the component: a <button> looks like a button with no class.
 
-   <button type="button" class="ds-button">Upload</button>                        secondary: the default
-   <button type="submit" class="ds-button ds-button--primary">Save song</button>  primary: the one main action
-   <button type="button" class="ds-button ds-button--destructive">Delete account</button>
-   <a class="ds-button" href="/songs/new">New song</a>                            a link that looks like a button
-
-   <button type="button" class="ds-icon-button" aria-label="Undo" data-ds-tooltip>
-     <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#arrow-back-up"/></svg>
+   <button type="button">Upload</button>                         secondary: the default
+   <button type="submit" class="primary">Save song</button>      primary: the one main action
+   <button type="button" class="destructive">Delete account</button>
+   <a class="button" href="/songs/new">New song</a>              a link that looks like a button. It stays a link,
+                                                                 so it is announced as one and opens where links do.
+   <button type="button" aria-label="Undo" data-ds-tooltip>      an Icon button: a name and only an icon
+     <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#arrow-back-up"/></svg>
    </button>
+
+   Which buttons:
+     button                         a button. A <button> that a component draws its own way is left to it: one with
+                                    a role (menuitem, option, tab), a row of a list, a column header's sort control.
+     a.button                       a link drawn as a button
+     input[type=submit|button|reset]
+     …[aria-label]                  an Icon button. Its name is not on screen, so it shows only its icon. A button with
+                                    words never has aria-label: to add to its name, use a visually-hidden span (P9.1).
 
    States, all from native attributes:
      :disabled, [aria-disabled="true"]      unavailable. Prefer leaving a button enabled and saying why (P10.9).
      [aria-busy="true"], .htmx-request      a request is in flight: a spinner appears after the indicator delay (P4.3)
      [aria-pressed="true"]                  a toggle that is on
 
+   Every hook weighs one class and one element (the exclusions are in :where and weigh nothing), so the variants
+   and states below win by their order, as they did when each was a class.
+
    Rules: one size, set by density (T3); primary and secondary keep their hierarchy (P3.4); destructive only
    for serious actions that can't be undone (P2.10); labels name the outcome with a verb (P9.8); an Icon
    button always has an accessible name (P1.2, P9.1) and is for frequent actions in dense toolbars (P6.9). */
 
 @layer ds.components {
-  .ds-button,
-  .ds-icon-button {
+  :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]))), a.button, input:where([type="submit"], [type="button"], [type="reset"])):where(:not([data-ds-off], [data-ds-off] *)) {
     --_bg: var(--ds-color-bg-surface);
     --_fg: var(--ds-color-fg-default);
     /* A quiet edge: the label identifies a button, so its outline needn't reach 3:1 (P8.1), and a
@@ -253,14 +271,14 @@
   /* A button with a surface is lifted a little off the page: the lightest fill, a very gentle sheen lit
      from above and a small shadow say it can be pressed (P13.11). Pressing it sets it down, flat. An Icon
      button has no surface, so no sheen and no shadow. */
-  .ds-button {
+  :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]), [aria-label])), a.button:where(:not([aria-label])), input:where([type="submit"], [type="button"], [type="reset"])):where(:not([data-ds-off], [data-ds-off] *)) {
     --_bg: var(--ds-color-bg-raised);
     --_sheen: linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom));
     box-shadow: var(--ds-shadow-control);
   }
   /* Pressing sets the button down on the page: it sinks by a hairline as its shadow goes, at once.
      Letting go, it rises back with a small spring (P4.10). The layout around it never moves. */
-  .ds-button:active:not(:disabled, [aria-disabled="true"]) {
+  :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]), [aria-label])), a.button:where(:not([aria-label])), input:where([type="submit"], [type="button"], [type="reset"])):active:not(:disabled, [aria-disabled="true"]):where(:not([data-ds-off], [data-ds-off] *)) {
     --_sheen: none;
     box-shadow: none;
     translate: 0 var(--ds-border-width-thin);
@@ -269,50 +287,50 @@
 
   /* Optical balance: an icon's drawing sits 2 px inside its box, so beside a label it is pulled out by
      that much. The drawing is then as far from the button's edge as the label's last letter is. */
-  .ds-button > .ds-icon { margin-inline: calc(-1 * var(--ds-space-2)); }
+  :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]), [aria-label])), a.button:where(:not([aria-label])), input:where([type="submit"], [type="button"], [type="reset"])) > .icon:where(:not([data-ds-off], [data-ds-off] *)) { margin-inline: calc(-1 * var(--ds-space-2)); }
 
   /* Hover only where the pointer can hover, so a tap leaves no stuck hover state. */
   @media (hover: hover) {
-    :is(.ds-button, .ds-icon-button):hover { --_overlay: var(--ds-color-state-hover); }
+    :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]))), a.button, input:where([type="submit"], [type="button"], [type="reset"])):hover:where(:not([data-ds-off], [data-ds-off] *)) { --_overlay: var(--ds-color-state-hover); }
   }
-  :is(.ds-button, .ds-icon-button):active { --_overlay: var(--ds-color-state-active); }
+  :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]))), a.button, input:where([type="submit"], [type="button"], [type="reset"])):active:where(:not([data-ds-off], [data-ds-off] *)) { --_overlay: var(--ds-color-state-active); }
 
   /* Someone who asks the system for more contrast gets the strong outline back. */
   @media (prefers-contrast: more) {
-    .ds-button { --_border: var(--ds-color-border-control); }
+    :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]), [aria-label])), a.button:where(:not([aria-label])), input:where([type="submit"], [type="button"], [type="reset"])):where(:not([data-ds-off], [data-ds-off] *)) { --_border: var(--ds-color-border-control); }
   }
 
   /* Primary: the one main action of a form or view. */
-  .ds-button--primary {
+  :is(button, a, input).primary:where(:not([data-ds-off], [data-ds-off] *)) {
     --_bg: var(--ds-color-accent-solid);
     --_fg: var(--ds-color-accent-on-solid);
     --_border: transparent; /* kept, so the button has an edge in forced-colours mode */
   }
   @media (hover: hover) {
-    .ds-button--primary:hover { --_bg: var(--ds-color-accent-solid-hover); --_overlay: transparent; }
+    :is(button, a, input).primary:hover:where(:not([data-ds-off], [data-ds-off] *)) { --_bg: var(--ds-color-accent-solid-hover); --_overlay: transparent; }
   }
-  .ds-button--primary:active { --_bg: var(--ds-color-accent-solid-active); --_overlay: transparent; }
+  :is(button, a, input).primary:active:where(:not([data-ds-off], [data-ds-off] *)) { --_bg: var(--ds-color-accent-solid-active); --_overlay: transparent; }
 
   /* Destructive: serious and irreversible only (P2.10). */
-  .ds-button--destructive {
+  :is(button, a, input).destructive:where(:not([data-ds-off], [data-ds-off] *)) {
     --_bg: var(--ds-color-danger-solid);
     --_fg: var(--ds-color-danger-on-solid);
     --_border: transparent;
   }
   @media (hover: hover) {
-    .ds-button--destructive:hover { --_bg: var(--ds-color-danger-solid-hover); --_overlay: transparent; }
+    :is(button, a, input).destructive:hover:where(:not([data-ds-off], [data-ds-off] *)) { --_bg: var(--ds-color-danger-solid-hover); --_overlay: transparent; }
   }
-  .ds-button--destructive:active { --_bg: var(--ds-color-danger-solid-active); --_overlay: transparent; }
+  :is(button, a, input).destructive:active:where(:not([data-ds-off], [data-ds-off] *)) { --_bg: var(--ds-color-danger-solid-active); --_overlay: transparent; }
 
   /* Icon button: square and quiet. Its hit area is the full control, not the drawing (P5.3). */
-  .ds-icon-button {
+  :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]))), a.button):where([aria-label]):where(:not([data-ds-off], [data-ds-off] *)) {
     --_bg: transparent;
     --_border: transparent;
     padding: 0;
   }
   /* It has no surface to set down, so its drawing gives a little under the press and springs back (P4.10). */
-  .ds-icon-button > .ds-icon { transition: scale var(--ds-motion-duration-settle) var(--ds-motion-easing-settle); }
-  .ds-icon-button:active:not(:disabled, [aria-disabled="true"]) > .ds-icon {
+  :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]))), a.button):where([aria-label]) > .icon:where(:not([data-ds-off], [data-ds-off] *)) { transition: scale var(--ds-motion-duration-settle) var(--ds-motion-easing-settle); }
+  :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]))), a.button):where([aria-label]):active:not(:disabled, [aria-disabled="true"]) > .icon:where(:not([data-ds-off], [data-ds-off] *)) {
     scale: 0.88;
     transition-duration: calc(var(--ds-motion-duration-feedback) / 2);
   }
@@ -320,7 +338,7 @@
   /* A toggle that is on: a tint and an accent edge all the way round, as thin as any other edge, so
      the state doesn't rest on a tint alone (P8.3). It is set down, so it has no shadow. Never a line
      on one edge: on a rounded corner that curls into a fingernail (P13.13). */
-  :is(.ds-button, .ds-icon-button)[aria-pressed="true"] {
+  :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]))), a.button, input:where([type="submit"], [type="button"], [type="reset"]))[aria-pressed="true"]:where(:not([data-ds-off], [data-ds-off] *)) {
     --_bg: var(--ds-color-selected-bg);
     --_fg: var(--ds-color-fg-default);
     --_border: var(--ds-color-selected-indicator);
@@ -329,7 +347,7 @@
   }
 
   /* Unavailable. aria-disabled keeps the button focusable, so the reason can be read (P10.9). */
-  :is(.ds-button, .ds-icon-button):is(:disabled, [aria-disabled="true"]) {
+  :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]))), a.button, input:where([type="submit"], [type="button"], [type="reset"])):is(:disabled, [aria-disabled="true"]):where(:not([data-ds-off], [data-ds-off] *)) {
     --_bg: var(--ds-color-bg-sunken);
     --_fg: var(--ds-color-fg-disabled);
     --_border: var(--ds-color-border-divider);
@@ -338,15 +356,15 @@
     box-shadow: none;
     cursor: not-allowed;
   }
-  .ds-icon-button:is(:disabled, [aria-disabled="true"]) { --_bg: transparent; --_border: transparent; }
+  :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]))), a.button):where([aria-label]):is(:disabled, [aria-disabled="true"]):where(:not([data-ds-off], [data-ds-off] *)) { --_bg: transparent; --_border: transparent; }
 
   /* In flight. The spinner takes the leading icon's place, and appears only after the indicator
      delay, so a fast request never flashes one (P4.3). Under reduced motion it is a still ring (P1.7). */
-  :is(.ds-button, .ds-icon-button):is([aria-busy="true"], .htmx-request) { cursor: progress; }
-  :is(.ds-button, .ds-icon-button):is([aria-busy="true"], .htmx-request) > .ds-icon:first-child {
+  :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]))), a.button, input:where([type="submit"], [type="button"], [type="reset"])):is([aria-busy="true"], .htmx-request):where(:not([data-ds-off], [data-ds-off] *)) { cursor: progress; }
+  :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]))), a.button, input:where([type="submit"], [type="button"], [type="reset"])):is([aria-busy="true"], .htmx-request) > .icon:first-child:where(:not([data-ds-off], [data-ds-off] *)) {
     animation: ds-button-icon-out 0s linear var(--ds-motion-delay-indicator) both;
   }
-  :is(.ds-button, .ds-icon-button):is([aria-busy="true"], .htmx-request)::before {
+  :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]))), a.button, input:where([type="submit"], [type="button"], [type="reset"])):is([aria-busy="true"], .htmx-request):where(:not([data-ds-off], [data-ds-off] *))::before {
     content: "";
     flex: none;
     box-sizing: border-box;
@@ -371,91 +389,109 @@
   }
 }
 
-/* Form, Field, Fieldset and the text controls. Markup and rules: components/README.md.
+/* Form, Field, Fieldset and the text controls, on plain HTML. Markup and rules: components/README.md.
 
-   <form class="ds-form" method="post" novalidate>
-     <div class="ds-field">
-       <label class="ds-field__label" for="name">Song name</label>
-       <p class="ds-field__hint" id="name-hint">8–64 characters</p>
-       <p class="ds-field__error" id="name-error">
-         <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
-         <span><span class="ds-visually-hidden">Error: </span>Enter a song name</span>
-       </p>
-       <input class="ds-input" id="name" name="name" aria-describedby="name-hint name-error" aria-invalid="true">
+   <form method="post" novalidate>
+     <div>                                            a field: a div whose label points at its control with for=
+       <label for="name">Song name</label>
+       <small id="name-hint">8–64 characters</small>  the hint
+       <strong id="name-error">                       the error, there only when the field has one
+         <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
+         <span><span class="visually-hidden">Error: </span>Enter a song name</span>
+       </strong>
+       <input id="name" name="name" size="20" aria-describedby="name-hint name-error" aria-invalid="true">
      </div>
-     <div class="ds-form__actions"><button type="submit" class="ds-button ds-button--primary">Save song</button></div>
+     <div><button type="submit" class="primary">Save song</button></div>   the actions: a div of buttons
    </form>
 
-   The order inside a Field is always label, hint, error, control (P10.1). The error element is there only
-   when the field has an error, or hidden when forms.js validates the field live. */
+   The order inside a field is always label, hint, error, control (P10.1). A label that wraps its own
+   control is a choice (choice.css), not a field.
+
+   Hooks: a form is laid out when it holds fields. The text controls are every <input> that takes text,
+   <textarea> and a one-line <select>. They carry no weight of their own (:where), so the states and sizes
+   below win by any class or attribute, and a component that places a control in its own way wins too. */
 
 @layer ds.components {
-  /* Form: one column, with the group gap between fields (P10.1, P12.7). */
-  .ds-form {
+  /* Form: one column, with the group gap between fields (P10.1, P12.7). A form that holds no field, such
+     as one button that deletes a row, keeps its own flow, and a form that is the page is laid out as one. */
+  form:has(> div > label[for], > fieldset):where(:not(.page)):where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     gap: var(--ds-gap-group);
     justify-items: start;
   }
-  .ds-form > * { min-inline-size: 0; max-inline-size: 100%; }
-  .ds-form__actions {
+  /* Light, so a field's own width or the sticky bar's can say otherwise. */
+  form:where(:has(> div > label[for], > fieldset)) > *:where(:not([data-ds-off], [data-ds-off] *)) { min-inline-size: 0; max-inline-size: 100%; }
+  /* The actions: the div of buttons at the end of a form. */
+  form > div:has(> :is(button, a.button, input[type="submit"])):not(:has(> label)):where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--ds-space-8); /* in both densities: the buttons here often decide opposite things */
   }
 
-  /* Field: a label, its hint, its error and one control, close together (P7.1, P7.3). */
-  .ds-field,
-  .ds-fieldset {
+  /* Field: a label, its hint, its error and one control, close together (P7.1, P7.3). In a row of fields
+     that answer one question, each control is a field of its own, named by aria-label under the legend. */
+  div:has(> label[for]):where(:not(:has(> progress))):where(:not([data-ds-off], [data-ds-off] *)),
+  fieldset.row > div:where(:not([data-ds-off], [data-ds-off] *)),
+  fieldset:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     gap: var(--ds-space-4);
     justify-items: start;
     inline-size: 100%;
     min-inline-size: 0;
   }
-  .ds-fieldset {
+  fieldset:where(:not([data-ds-off], [data-ds-off] *)) {
     margin: 0;
     padding: 0;
     border: 0;
   }
 
-  .ds-field__label,
-  .ds-fieldset__legend {
+  div:has(> label[for]):where(:not(:has(> progress))) > label:where(:not([data-ds-off], [data-ds-off] *)),
+  fieldset > legend:where(:not([data-ds-off], [data-ds-off] *)) {
     padding: 0;
     font-weight: var(--ds-font-weight-medium);
   }
   /* A legend takes no part in its fieldset's grid, so it carries the gap itself. */
-  .ds-fieldset__legend { margin-block-end: var(--ds-space-4); }
+  fieldset > legend:where(:not([data-ds-off], [data-ds-off] *)) { margin-block-end: var(--ds-space-4); }
   /* Whole fields under one legend are as far apart as in a form, so each label reads with its own
      control and not with the one above it (P7.1). */
-  .ds-fieldset:not(.ds-fieldset--row) > :is(.ds-field, .ds-fieldset) { margin-block-start: calc(var(--ds-gap-group) - var(--ds-space-4)); }
+  fieldset:not(.row) > :is(div:has(> label[for]):where(:not(:has(> progress))), fieldset):where(:not([data-ds-off], [data-ds-off] *)) { margin-block-start: calc(var(--ds-gap-group) - var(--ds-space-4)); }
 
-  /* "(optional)" or "(required)": status in words, not colour (P10.5). */
-  .ds-field__mark {
+  /* "(optional)" or "(required)" in the label: status in words, not colour (P10.5). <label for="…">Phone <small>(optional)</small></label> */
+  div:has(> label[for]):where(:not(:has(> progress))) > label > small:where(:not([data-ds-off], [data-ds-off] *)) {
+    font-size: inherit;
+    line-height: inherit;
     font-weight: var(--ds-font-weight-regular);
     color: var(--ds-color-fg-muted);
   }
 
-  /* The rule or format, stated before the user needs it (P9.5). */
-  .ds-field__hint { color: var(--ds-color-fg-muted); }
+  /* The hint: the rule or format, stated before the user needs it (P9.5). In the field's own size. */
+  :is(div:has(> label[for]):where(:not(:has(> progress))), fieldset) > small:where(:not([data-ds-off], [data-ds-off] *)) {
+    color: var(--ds-color-fg-muted);
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: inherit;
+    max-inline-size: none;
+  }
 
-  /* What went wrong and how to fix it, at the field (P9.7): an icon, a colour and text (P8.3). */
-  .ds-field__error {
+  /* The error: what went wrong and how to fix it, at the field (P9.7): an icon, a colour and text (P8.3).
+     <strong> is HTML's mark of seriousness or urgency. */
+  :is(div:has(> label[for]):where(:not(:has(> progress))), fieldset) > strong:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     align-items: flex-start;
     gap: var(--ds-gap-inline);
     color: var(--ds-color-danger-fg);
     font-weight: var(--ds-font-weight-medium);
+    text-wrap: pretty;
   }
   /* Fixed while the user is still in the field: gone from sight, but its room stays until they leave,
      so the control doesn't move under their hands (P6.11). */
-  .ds-field__error[data-ds-cleared] { visibility: hidden; }
+  :is(div:has(> label[for]):where(:not(:has(> progress))), fieldset) > strong[data-ds-cleared]:where(:not([data-ds-off], [data-ds-off] *)) { visibility: hidden; }
   /* centred on the first line, on a whole pixel */
-  .ds-field__error > .ds-icon { margin-block-start: calc((var(--ds-text-line-ui) - var(--ds-icon-size)) / 2); }
+  :is(div:has(> label[for]):where(:not(:has(> progress))), fieldset) > strong > .icon:where(:not([data-ds-off], [data-ds-off] *)) { margin-block-start: calc((var(--ds-text-line-ui) - var(--ds-icon-size)) / 2); }
 
-  /* Text input, textarea and the select wrapper share one box. */
-  .ds-input,
-  .ds-select > select {
+  /* The text controls and the select share one box. */
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size])):where(:not([data-ds-off], [data-ds-off] *)) {
     appearance: none;
     box-sizing: border-box;
     inline-size: 100%;
@@ -471,28 +507,29 @@
     line-height: var(--ds-text-line-ui);
   }
 
-  /* Width as an instruction (P10.4): the box is as wide as the expected answer, in characters.
-     It still shrinks with a narrow container. */
-  .ds-input,
-  .ds-select,
-  .ds-combobox {
+  /* Width as an instruction (P10.4): the box is as wide as the expected answer, in characters. HTML's own
+     size attribute says how many: <input size="4">. It still shrinks with a narrow container. */
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size])):where(:not([data-ds-off], [data-ds-off] *)) {
     --_chars: 30;
     inline-size: 100%;
     max-inline-size: calc(var(--_chars) * 1ch + 2 * var(--ds-control-pad-inline) + 2 * var(--ds-border-width-thin));
   }
-  .ds-input--chars-2 { --_chars: 2; }
-  .ds-input--chars-3 { --_chars: 3; }
-  .ds-input--chars-4 { --_chars: 4; }
-  .ds-input--chars-5 { --_chars: 5; }
-  .ds-input--chars-10 { --_chars: 10; }
-  .ds-input--chars-20 { --_chars: 20; }
-  .ds-input--full,
-  textarea.ds-input--line.ds-input--full { max-inline-size: 100%; }
+  input[size="2"]:where(:not([data-ds-off], [data-ds-off] *)) { --_chars: 2; }
+  input[size="3"]:where(:not([data-ds-off], [data-ds-off] *)) { --_chars: 3; }
+  input[size="4"]:where(:not([data-ds-off], [data-ds-off] *)) { --_chars: 4; }
+  input[size="5"]:where(:not([data-ds-off], [data-ds-off] *)) { --_chars: 5; }
+  input[size="10"]:where(:not([data-ds-off], [data-ds-off] *)) { --_chars: 10; }
+  input[size="20"]:where(:not([data-ds-off], [data-ds-off] *)) { --_chars: 20; }
+  /* A control that fills its row. */
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size])).full:where(:not([data-ds-off], [data-ds-off] *)) { max-inline-size: 100%; }
   /* A select as wide as its longest option: for a short choice in a row of controls. */
-  .ds-select--auto { inline-size: auto; }
-  textarea.ds-input { max-inline-size: var(--ds-text-measure-prose); } /* a readable line (P8.5) */
+  select.fit:where(:not([data-ds-off], [data-ds-off] *)) { inline-size: auto; }
 
-  textarea.ds-input {
+  /* A text area. Without rows it is as tall as its text, so nothing scrolls inside it (P1.6): forms.js does
+     the same where the browser can't. rows="1" is one value that may be long: one line that wraps instead of
+     cutting the text off. Any other rows is a box of that many lines that the user can grow. */
+  textarea:where(:not([data-ds-off], [data-ds-off] *)) {
+    max-inline-size: var(--ds-text-measure-prose); /* a readable line (P8.5) */
     min-block-size: calc(3 * var(--ds-control-height));
     padding-block: var(--ds-space-6);
     resize: vertical; /* never a fixed height: the user can grow it (P1.6) */
@@ -500,69 +537,67 @@
        one-line box beside it (P13.4). */
     border-radius: var(--ds-radius-box);
   }
-
-  /* A text area as tall as its text, so nothing scrolls inside it (P1.6). forms.js does the same where the
-     browser can't. */
-  textarea.ds-input--grow,
-  textarea.ds-input--line { field-sizing: content; resize: none; overflow: hidden; }
-  /* One value that may be long: a text area one line tall that wraps instead of cutting the text off. */
-  textarea.ds-input--line {
+  textarea:is(:not([rows]), [rows="1"]):where(:not([data-ds-off], [data-ds-off] *)) { field-sizing: content; resize: none; overflow: hidden; }
+  textarea[rows="1"]:where(:not([data-ds-off], [data-ds-off] *)) {
     /* As wide as a text box, in characters (P10.4), not as wide as a paragraph. */
     max-inline-size: calc(var(--_chars) * 1ch + 2 * var(--ds-control-pad-inline) + 2 * var(--ds-border-width-thin));
     min-block-size: var(--ds-control-height);
     padding-block: calc((var(--ds-control-height) - var(--ds-text-line-ui)) / 2 - var(--ds-border-width-thin));
   }
+  textarea.full:where(:not([data-ds-off], [data-ds-off] *)) { max-inline-size: 100%; }
 
   /* A control with a button beside it, such as a text box and the button that fills it:
-     <div class="ds-field__row"><input class="ds-input" …><button class="ds-button">Random</button></div> */
-  .ds-field__row {
+     <div><input …><button type="button">Random</button></div> inside the field. */
+  :is(div:has(> label[for]):where(:not(:has(> progress))), fieldset.row > div) > div:has(> :is(input, select, textarea)):where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     flex-wrap: wrap;
     align-items: start;
     gap: var(--ds-gap-related);
     inline-size: 100%; /* the control inside keeps its own width, in characters (P10.4) */
   }
-  .ds-field__row > :is(.ds-input, .ds-select, .ds-combobox) { flex: 1 1 8rem; inline-size: auto; }
+  :is(div:has(> label[for]):where(:not(:has(> progress))), fieldset.row > div) > div:has(> :is(input, select, textarea)) > :is(:where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size]))):where(:not([data-ds-off], [data-ds-off] *)) { flex: 1 1 8rem; inline-size: auto; }
 
   /* Fields that belong to one question, side by side under its legend, as the parts of a date are:
-     <fieldset class="ds-fieldset ds-fieldset--row"><legend class="ds-fieldset__legend">Beat 1</legend> fields </fieldset> */
-  .ds-fieldset--row {
+     <fieldset class="row"><legend>Beat 1</legend> fields </fieldset> */
+  fieldset.row:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     flex-wrap: wrap;
     align-items: start;
     gap: var(--ds-gap-related);
   }
-  .ds-fieldset--row > .ds-fieldset__legend { flex: 1 0 100%; }
-  .ds-fieldset--row > .ds-field { flex: 0 1 auto; inline-size: auto; }
-  .ds-fieldset--row > .ds-field:has(textarea, .ds-input--full) { flex: 1 1 12rem; }
+  fieldset.row > legend:where(:not([data-ds-off], [data-ds-off] *)) { flex: 1 0 100%; }
+  /* The group's own hint and error take a line each, 4 px above the row, as in a field. */
+  fieldset.row > :is(small, strong):where(:not([data-ds-off], [data-ds-off] *)) { flex: 1 0 100%; margin-block-end: calc(var(--ds-space-4) - var(--ds-gap-related)); }
+  fieldset.row > div:where(:not([data-ds-off], [data-ds-off] *)) { flex: 0 1 auto; inline-size: auto; }
+  fieldset.row > div:has(textarea, .full):where(:not([data-ds-off], [data-ds-off] *)) { flex: 1 1 12rem; }
 
   /* Edit in place: formatted text that turns into its text box (inplace.js). */
-  .ds-inplace__view { max-inline-size: var(--ds-text-measure-prose); cursor: text; }
-  .ds-inplace__view :is(a, button) { cursor: pointer; }
-  .ds-inplace__actions {
+  [data-ds-inplace-view]:where(:not([data-ds-off], [data-ds-off] *)) { max-inline-size: var(--ds-text-measure-prose); cursor: text; }
+  [data-ds-inplace-view] :is(a, button):where(:not([data-ds-off], [data-ds-off] *)) { cursor: pointer; }
+  [data-ds-inplace] > div:not([data-ds-inplace-view]):where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     flex-wrap: wrap;
     gap: var(--ds-gap-related);
   }
-  .ds-inplace__actions:not(:has(> :not([hidden]))) { display: none; }
+  [data-ds-inplace] > div:not([data-ds-inplace-view]):not(:has(> :not([hidden]))):where(:not([data-ds-off], [data-ds-off] *)) { display: none; }
   /* With scripting off the Edit button can't work, so the text box shows instead of the view. */
   @media (scripting: none) {
-    .ds-inplace__view,
-    .ds-inplace [data-ds-inplace-edit] { display: none; }
-    .ds-inplace > textarea[hidden] { display: block; }
+    [data-ds-inplace-view]:where(:not([data-ds-off], [data-ds-off] *)),
+    [data-ds-inplace] [data-ds-inplace-edit]:where(:not([data-ds-off], [data-ds-off] *)) { display: none; }
+    [data-ds-inplace] > textarea[hidden]:where(:not([data-ds-off], [data-ds-off] *)) { display: block; }
   }
 
-  .ds-input::placeholder { color: var(--ds-color-fg-muted); opacity: 1; }
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size])):where(:not([data-ds-off], [data-ds-off] *))::placeholder { color: var(--ds-color-fg-muted); opacity: 1; }
 
   /* A file: the native control, whose own button looks like a secondary button. The file's name
-     follows it as text. <input class="ds-file" type="file" id="…" name="…"> */
-  .ds-file {
+     follows it as text. <input type="file" id="…" name="…"> */
+  input[type="file"]:where(:not([data-ds-off], [data-ds-off] *)) {
     max-inline-size: 100%;
     color: var(--ds-color-fg-default);
     font: inherit;
     line-height: var(--ds-text-line-ui);
   }
-  .ds-file::file-selector-button {
+  input[type="file"]:where(:not([data-ds-off], [data-ds-off] *))::file-selector-button {
     box-sizing: border-box;
     min-block-size: var(--ds-control-height);
     margin: 0;
@@ -581,44 +616,57 @@
     cursor: pointer;
   }
   @media (hover: hover) {
-    .ds-file::file-selector-button:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)), linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); }
+    input[type="file"]:where(:not([data-ds-off], [data-ds-off] *))::file-selector-button:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)), linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); }
   }
-  .ds-file:disabled::file-selector-button { background-image: none; box-shadow: none; }
-  .ds-file[aria-invalid="true"]::file-selector-button { border-color: var(--ds-color-danger-border); }
+  input[type="file"]:disabled:where(:not([data-ds-off], [data-ds-off] *))::file-selector-button { background-image: none; box-shadow: none; }
+  input[type="file"][aria-invalid="true"]:where(:not([data-ds-off], [data-ds-off] *))::file-selector-button { border-color: var(--ds-color-danger-border); }
 
-  /* Select: the native control, with the set's own arrow.
-     <span class="ds-select"><select id="…" name="…">…</select><svg class="ds-icon" aria-hidden="true"><use href="…#selector"/></svg></span> */
-  .ds-select,
-  .ds-combobox {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-  }
-  .ds-select > select,
-  .ds-combobox > .ds-input {
+  /* Select: the native control, with the set's own arrow drawn behind its text: no wrapper to forget.
+     The arrow is an image in the theme's muted colour (--ds-image-select, from the token build). */
+  :where(select:not([multiple], [size])):where(:not([data-ds-off], [data-ds-off] *)) {
     padding-inline-end: calc(var(--ds-control-pad-inline) + var(--ds-icon-size) + var(--ds-gap-inline));
-    max-inline-size: 100%;
+    background-image: var(--ds-image-select);
+    background-repeat: no-repeat;
+    background-position: right var(--ds-control-pad-inline) center;
+    background-size: var(--ds-icon-size) var(--ds-icon-size);
+    cursor: pointer;
   }
-  .ds-select > select { cursor: pointer; }
+  :where(select:not([multiple], [size])):dir(rtl):where(:not([data-ds-off], [data-ds-off] *)) { background-position: left var(--ds-control-pad-inline) center; }
   /* A select is pressed, not typed in, so it is lifted like a button, with its sheen and shadow. A text
      box stays flat. */
-  .ds-select > select:not(:disabled) { background-image: linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); box-shadow: var(--ds-shadow-control); }
-  .ds-select > .ds-icon,
-  .ds-combobox > .ds-icon {
-    position: absolute;
-    inset-inline-end: var(--ds-control-pad-inline);
-    color: var(--ds-color-fg-muted);
-    pointer-events: none;
+  :where(select:not([multiple], [size])):not(:disabled):where(:not([data-ds-off], [data-ds-off] *)) {
+    background-image: var(--ds-image-select), linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom));
+    background-size: var(--ds-icon-size) var(--ds-icon-size), auto;
+    background-position: right var(--ds-control-pad-inline) center, 0 0;
+    box-shadow: var(--ds-shadow-control);
+  }
+  :where(select:not([multiple], [size])):not(:disabled):dir(rtl):where(:not([data-ds-off], [data-ds-off] *)) { background-position: left var(--ds-control-pad-inline) center, 0 0; }
+  /* Forced colours: the browser draws its own arrow in the user's palette. */
+  @media (forced-colors: active) {
+    :where(select:not([multiple], [size])):where(:not([data-ds-off], [data-ds-off] *)) { appearance: auto; background-image: none; }
+  }
+  /* The combobox's box (combobox.js puts it before the select it enhances): a text box with the
+     select's arrow behind its text, so it reads as a choice from a list. */
+  input[role="combobox"]:not(dialog[data-ds-palette] *):where(:not([data-ds-off], [data-ds-off] *)) {
+    padding-inline-end: calc(var(--ds-control-pad-inline) + var(--ds-icon-size) + var(--ds-gap-inline));
+    background-image: var(--ds-image-select);
+    background-repeat: no-repeat;
+    background-position: right var(--ds-control-pad-inline) center;
+    background-size: var(--ds-icon-size) var(--ds-icon-size);
+  }
+  input[role="combobox"]:not(dialog[data-ds-palette] *):dir(rtl):where(:not([data-ds-off], [data-ds-off] *)) { background-position: left var(--ds-control-pad-inline) center; }
+  @media (forced-colors: active) {
+    input[role="combobox"]:where(:not([data-ds-off], [data-ds-off] *)) { background-image: none; }
   }
 
   /* A text box is a well you type into: a small inner shadow sets it into the page, where a button is
      lifted off it (P13.11). An unavailable or read-only box is flat. */
-  .ds-input:where(:not(:disabled, :read-only)) { box-shadow: var(--ds-shadow-well); }
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea):where(:not(:disabled, :read-only)):where(:not([data-ds-off], [data-ds-off] *)) { box-shadow: var(--ds-shadow-well); }
 
-  /* The page's title as a field: a text box in the heading's type, for a title that is edited in place.
-     <h1><input class="ds-input ds-input--heading" aria-label="Song name" value="Night drive"></h1> */
-  .ds-input--heading {
-    min-block-size: calc(var(--ds-text-line-heading-1) + var(--ds-space-8));
+  /* A title as a field: a text box in its heading's type, for a title that is edited in place. Usually the
+     page's own: <h1><input aria-label="Song name" value="Night drive"></h1> */
+  :is(h1, h2, h3) > input:where(:not([data-ds-off], [data-ds-off] *)) {
+    min-block-size: calc(1lh + var(--ds-space-8));
     /* Room for a long title, and no wider (P10.4). */
     max-inline-size: min(100%, 32em);
     /* It reads as the page's heading, not as a form: no box, and a rule under it that says it can be
@@ -629,31 +677,29 @@
     border-radius: 0;
     background-color: transparent;
     box-shadow: none;
-    font-family: var(--ds-text-family-heading-1);
-    font-size: var(--ds-text-size-heading-1);
-    font-weight: var(--ds-text-weight-heading);
-    line-height: var(--ds-text-line-heading-1);
+    font: inherit;
+    letter-spacing: inherit;
   }
   /* The rule is as long as the title where the browser can size a field by its content. */
   @supports (field-sizing: content) {
-    .ds-input--heading {
+    :is(h1, h2, h3) > input:where(:not([data-ds-off], [data-ds-off] *)) {
       field-sizing: content;
       inline-size: auto;
       min-inline-size: 8ch;
     }
   }
   @media (hover: hover) {
-    .ds-input--heading:hover { border-block-end-color: var(--ds-color-fg-default); }
+    :is(h1, h2, h3) > input:hover:where(:not([data-ds-off], [data-ds-off] *)) { border-block-end-color: var(--ds-color-fg-default); }
   }
   /* With the focus the ring takes over from the rule, a little off the text. */
-  .ds-input--heading:focus-visible {
+  :is(h1, h2, h3) > input:focus-visible:where(:not([data-ds-off], [data-ds-off] *)) {
     border-block-end-color: transparent;
     outline-offset: var(--ds-space-4);
   }
 
   /* Autosave (autosave.js). A field whose change was just saved: a brief highlight that fades (P4.5).
      Zero under reduced motion (P1.7). */
-  :is(.ds-input, .ds-select > select)[data-ds-saved] {
+  :is(:where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size])))[data-ds-saved]:where(:not([data-ds-off], [data-ds-off] *)) {
     animation: ds-field-saved var(--ds-motion-duration-highlight) var(--ds-motion-easing-standard);
   }
   @keyframes ds-field-saved {
@@ -662,83 +708,68 @@
   /* An autosave form's Save button. Scripts do the saving, so it shows only where they are off (P12.5).
      A browser that doesn't know the question shows the button, which still works. */
   @media (scripting: enabled) {
-    .ds-autosave__save { display: none; }
+    [data-ds-autosave] [data-ds-autosave-save]:where(:not([data-ds-off], [data-ds-off] *)) { display: none; }
   }
   /* A change that was not saved: marked as an error is, until a later save succeeds (P2.9). The status
      line says why, with its icon, so the mark doesn't rest on colour (P8.3). */
-  .ds-input[data-ds-save-failed],
-  .ds-select > select[data-ds-save-failed] {
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size]))[data-ds-save-failed]:where(:not([data-ds-off], [data-ds-off] *)) {
     border-color: var(--ds-color-danger-border);
     box-shadow: inset 0 0 0 var(--ds-border-width-thin) var(--ds-color-danger-border);
   }
 
   /* An error: a thicker border in the danger colour, next to the message and its icon (P8.3). */
-  .ds-input[aria-invalid="true"],
-  .ds-select > select[aria-invalid="true"] {
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size]))[aria-invalid="true"]:where(:not([data-ds-off], [data-ds-off] *)) {
     border-color: var(--ds-color-danger-border);
     box-shadow: inset 0 0 0 var(--ds-border-width-thin) var(--ds-color-danger-border);
   }
-  .ds-input[aria-invalid="true"]:where(:not(:disabled, :read-only)) {
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea)[aria-invalid="true"]:where(:not(:disabled, :read-only)):where(:not([data-ds-off], [data-ds-off] *)) {
     box-shadow: inset 0 0 0 var(--ds-border-width-thin) var(--ds-color-danger-border), var(--ds-shadow-well);
   }
 
-  .ds-input:disabled,
-  .ds-select > select:disabled {
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size])):disabled:where(:not([data-ds-off], [data-ds-off] *)) {
     background-color: var(--ds-color-bg-sunken);
     border-color: var(--ds-color-border-divider);
     color: var(--ds-color-fg-disabled);
     cursor: not-allowed;
   }
-  .ds-input:read-only:not(:disabled):not(select) { background-color: var(--ds-color-bg-sunken); }
+  :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea):read-only:not(:disabled):where(:not([data-ds-off], [data-ds-off] *)) { background-color: var(--ds-color-bg-sunken); }
 
   /* Phones zoom the page when a focused control's text is under 16 px. This keeps them from doing it. */
   @media (pointer: coarse) {
-    .ds-input,
-    .ds-select > select { font-size: max(1rem, 1em); }
+    :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size])):where(:not([data-ds-off], [data-ds-off] *)) { font-size: max(1rem, 1em); }
   }
 
   /* Dense property panels may put the label beside the control (P10.8). */
-  .ds-field--inline {
+  div:has(> label[for]):where(:not(:has(> progress))).inline:where(:not([data-ds-off], [data-ds-off] *)) {
     /* the label column stops growing at 12rem, so in a wide pane a label stays near its control (P7.3) */
     grid-template-columns: minmax(6rem, min(30%, 12rem)) minmax(0, 1fr);
     column-gap: var(--ds-gap-related);
     align-items: center;
   }
   /* Beside its control a label needs no extra weight to be found, and the panel's heading stays the strongest text. */
-  .ds-field--inline > .ds-field__label { grid-column: 1; grid-row: 1; font-weight: var(--ds-font-weight-regular); }
-  .ds-field--inline > :is(.ds-input, .ds-select, .ds-combobox) { grid-column: 2; grid-row: 1; }
-  .ds-field--inline > :is(.ds-field__hint, .ds-field__error) { grid-column: 2; }
+  div:has(> label[for]):where(:not(:has(> progress))).inline > label:where(:not([data-ds-off], [data-ds-off] *)) { grid-column: 1; grid-row: 1; font-weight: var(--ds-font-weight-regular); }
+  div:has(> label[for]):where(:not(:has(> progress))).inline > :is(:where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size]))):where(:not([data-ds-off], [data-ds-off] *)) { grid-column: 2; grid-row: 1; }
+  div:has(> label[for]):where(:not(:has(> progress))).inline > :is(small, strong):where(:not([data-ds-off], [data-ds-off] *)) { grid-column: 2; }
 }
 
-/* Radio group and Checkbox. Native inputs, drawn with tokens.
-
-   <fieldset class="ds-fieldset">
-     <legend class="ds-fieldset__legend">Export format</legend>
-     <div class="ds-choices">
-       <label class="ds-choice"><input type="radio" name="format" value="wav" checked><span>WAV</span></label>
-       <label class="ds-choice"><input type="radio" name="format" value="mp3"><span>MP3</span></label>
-     </div>
+/* Radio group and Checkbox. Native inputs, drawn with tokens. A choice is a label that holds its input.
+   <fieldset>
+     <legend>Export format</legend>
+     <label><input type="radio" name="format" value="wav" checked> WAV</label>
+     <label><input type="radio" name="format" value="mp3"> MP3</label>
    </fieldset>
-
-   <label class="ds-choice"><input type="checkbox" name="loop"><span>Loop the song</span></label>
-
+   <label><input type="checkbox" name="loop"> Loop the song</label>
+   A few short options on one line are chips: <fieldset class="row">.
    A short single-choice list is a Radio group, never a select: options hidden in a select are chosen
    less often (P10.6). The whole row is the hit area (P5.3). */
 
 @layer ds.components {
-  .ds-choices {
-    display: grid;
-    justify-items: start;
-  }
-  /* A few short options on one line are chips: each is a pill that holds its tick box or radio button, so
-     what is on reads at a glance, and the box still says whether one or several can be chosen (P8.3, P13.4). */
-  .ds-choices--row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ds-gap-related);
-  }
+  /* A group of choices: each is a control's height already, so they stand with no space between them.
+     The hint and the error keep theirs. */
+  fieldset:not(.row):has(> label > input:is([type="checkbox"], [type="radio"])):where(:not([data-ds-off], [data-ds-off] *)) { row-gap: 0; }
+  fieldset:not(.row):has(> label > input:is([type="checkbox"], [type="radio"])) > :is(small, strong):where(:not([data-ds-off], [data-ds-off] *)) { margin-block-end: var(--ds-space-4); }
 
-  .ds-choice {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))):where(:not([data-ds-off], [data-ds-off] *)) {
     display: inline-flex;
     align-items: center;
     gap: var(--ds-gap-related);
@@ -746,7 +777,7 @@
     cursor: pointer;
   }
 
-  .ds-choice > input {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input:where(:not([data-ds-off], [data-ds-off] *)) {
     appearance: none;
     flex: none;
     display: inline-grid;
@@ -765,13 +796,13 @@
       background-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard),
       border-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard);
   }
-  .ds-choice > input[type="radio"] { border-radius: 50%; }
-  .ds-choice > input[type="checkbox"] { border-radius: var(--ds-radius-sm); }
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="radio"]:where(:not([data-ds-off], [data-ds-off] *)) { border-radius: 50%; }
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="checkbox"]:where(:not([data-ds-off], [data-ds-off] *)) { border-radius: var(--ds-radius-sm); }
 
   /* The mark: a dot or a tick, drawn in the text colour set above. */
   /* The mark. Sizes come from the control's size and land on whole pixels, so the dot and the tick
      are sharp and centred: a 6 px dot and a 14 px tick in a 16 px control. */
-  .ds-choice > input::before {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input:where(:not([data-ds-off], [data-ds-off] *))::before {
     content: "";
     inline-size: calc(var(--ds-icon-size) * 0.375);
     block-size: calc(var(--ds-icon-size) * 0.375);
@@ -781,56 +812,56 @@
     background-color: currentColor;
     scale: 0;
   }
-  .ds-choice > input[type="radio"]::before { border-radius: 50%; }
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="radio"]:where(:not([data-ds-off], [data-ds-off] *))::before { border-radius: 50%; }
   /* The tick and the dash are the icon set's own check and minus, drawn heavier to read on the fill (P13.3). */
-  .ds-choice > input[type="checkbox"]::before {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="checkbox"]:where(:not([data-ds-off], [data-ds-off] *))::before {
     inline-size: calc(var(--ds-icon-size) - 2 * var(--ds-border-width-thin));
     block-size: calc(var(--ds-icon-size) - 2 * var(--ds-border-width-thin));
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E") center / contain no-repeat;
   }
 
-  .ds-choice > input:checked {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input:checked:where(:not([data-ds-off], [data-ds-off] *)) {
     border-color: var(--ds-color-accent-solid);
     background-color: var(--ds-color-accent-solid);
     box-shadow: none;
   }
-  .ds-choice > input:checked::before { scale: 1; }
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input:checked:where(:not([data-ds-off], [data-ds-off] *))::before { scale: 1; }
 
   /* The mark arrives with a little life, and leaves at once (P4.10).
      A radio's dot springs out from its centre. */
-  .ds-choice > input[type="radio"]:checked::before {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="radio"]:checked:where(:not([data-ds-off], [data-ds-off] *))::before {
     transition: scale var(--ds-motion-duration-settle) var(--ds-motion-easing-settle);
   }
   /* A checkbox's tick is drawn in the direction a hand would draw it, from its short stroke to its long one. */
-  .ds-choice > input[type="checkbox"]::before { clip-path: inset(0 100% 0 0); }
-  .ds-choice > input[type="checkbox"]:is(:checked, :indeterminate)::before {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="checkbox"]:where(:not([data-ds-off], [data-ds-off] *))::before { clip-path: inset(0 100% 0 0); }
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="checkbox"]:is(:checked, :indeterminate):where(:not([data-ds-off], [data-ds-off] *))::before {
     clip-path: inset(0);
     transition: clip-path var(--ds-motion-duration-settle) var(--ds-motion-easing-enter);
   }
 
   /* Partly selected, for a "select all" checkbox: a bar. */
-  .ds-choice > input[type="checkbox"]:indeterminate {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="checkbox"]:indeterminate:where(:not([data-ds-off], [data-ds-off] *)) {
     border-color: var(--ds-color-accent-solid);
     background-color: var(--ds-color-accent-solid);
     box-shadow: none;
   }
-  .ds-choice > input[type="checkbox"]:indeterminate::before {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="checkbox"]:indeterminate:where(:not([data-ds-off], [data-ds-off] *))::before {
     scale: 1;
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E");
   }
 
   /* A group shows its error on every box. No attribute is needed: the message being there says it. */
-  .ds-choice > input[aria-invalid="true"],
-  .ds-fieldset:has(> .ds-field__error:not([hidden])) .ds-choice > input:not(:checked) {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[aria-invalid="true"]:where(:not([data-ds-off], [data-ds-off] *)),
+  fieldset:has(> strong:not([hidden])) :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input:not(:checked):where(:not([data-ds-off], [data-ds-off] *)) {
     border-color: var(--ds-color-danger-border);
     box-shadow: inset 0 0 0 var(--ds-border-width-thin) var(--ds-color-danger-border), var(--ds-shadow-control);
   }
 
-  .ds-choice:has(> input:disabled) {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:disabled):where(:not([data-ds-off], [data-ds-off] *)) {
     color: var(--ds-color-fg-disabled);
     cursor: not-allowed;
   }
-  .ds-choice > input:disabled {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input:disabled:where(:not([data-ds-off], [data-ds-off] *)) {
     border-color: var(--ds-color-border-divider);
     background-color: var(--ds-color-bg-sunken);
     color: var(--ds-color-fg-disabled);
@@ -839,14 +870,16 @@
 
   /* Forced colours: hand the drawing back to the browser, which knows the user's palette. */
   @media (forced-colors: active) {
-    .ds-choice > input { appearance: auto; }
-    .ds-choice > input::before { content: none; }
+    :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input:where(:not([data-ds-off], [data-ds-off] *)) { appearance: auto; }
+    :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input:where(:not([data-ds-off], [data-ds-off] *))::before { content: none; }
   }
 
-  /* A chip is pressed like a button, so it is lifted like one, with its sheen and shadow. One that is on is
+  /* A few short options on one line are chips: each is a pill that holds its tick box or radio button, so
+     what is on reads at a glance, and the box still says whether one or several can be chosen (P8.3, P13.4).
+     A chip is pressed like a button, so it is lifted like one, with its sheen and shadow. One that is on is
      set down, flat, with a tint and an edge in the accent all the way round, as a toggle button that is on
      (P13.11). */
-  .ds-choices--row > .ds-choice {
+  fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):where(:not([data-ds-off], [data-ds-off] *)) {
     box-sizing: border-box;
     padding-inline: var(--ds-space-8) var(--ds-control-pad-inline);
     border: var(--ds-border-width-thin) solid var(--ds-color-border-button);
@@ -858,40 +891,40 @@
       background-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard),
       border-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard);
   }
-  .ds-choices--row > .ds-choice > input { box-shadow: none; } /* the chip is what is lifted */
+  fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input:where(:not([data-ds-off], [data-ds-off] *)) { box-shadow: none; } /* the chip is what is lifted */
   @media (hover: hover) {
-    .ds-choices--row > .ds-choice:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)), linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); }
+    fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):hover:where(:not([data-ds-off], [data-ds-off] *)) { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)), linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); }
   }
-  .ds-choices--row > .ds-choice:has(> input:checked) {
+  fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:checked):where(:not([data-ds-off], [data-ds-off] *)) {
     border-color: var(--ds-color-selected-indicator);
     background-color: var(--ds-color-selected-bg);
     background-image: none;
     box-shadow: none;
   }
-  .ds-choices--row > .ds-choice:has(> input:disabled) {
+  fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:disabled):where(:not([data-ds-off], [data-ds-off] *)) {
     background-image: none;
     box-shadow: none;
     cursor: default;
   }
   /* The ring goes round the whole chip. */
-  .ds-choices--row > .ds-choice:has(> input:focus-visible) {
+  fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:focus-visible):where(:not([data-ds-off], [data-ds-off] *)) {
     outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);
     outline-offset: var(--ds-focus-ring-offset);
   }
-  .ds-choices--row > .ds-choice > input:focus-visible { outline: none; }
+  fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input:focus-visible:where(:not([data-ds-off], [data-ds-off] *)) { outline: none; }
   @media (prefers-contrast: more) {
-    .ds-choices--row > .ds-choice { border-color: var(--ds-color-border-control); }
+    fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):where(:not([data-ds-off], [data-ds-off] *)) { border-color: var(--ds-color-border-control); }
   }
 }
 
 /* Error summary: every error of a failed submit, at the top of the form, each a link to its field (P10.2).
 
-   <div class="ds-error-summary" data-ds-error-summary tabindex="-1" aria-labelledby="errors-title">
-     <h2 class="ds-error-summary__title" id="errors-title">
-       <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
+   <div data-ds-error-summary tabindex="-1" aria-labelledby="errors-title">
+     <h2 id="errors-title">
+       <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
        The song wasn't saved
      </h2>
-     <ul class="ds-error-summary__list">
+     <ul>
        <li><a href="#name">Enter a song name</a></li>
        <li><a href="#tempo">Tempo must be between 40 and 300</a></li>
      </ul>
@@ -901,7 +934,7 @@
    swap. Each link says the same words as the message at its field. */
 
 @layer ds.components {
-  .ds-error-summary {
+  [data-ds-error-summary]:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     gap: var(--ds-gap-related);
     inline-size: 100%;
@@ -912,7 +945,7 @@
     background: var(--ds-color-danger-bg);
   }
 
-  .ds-error-summary__title {
+  [data-ds-error-summary] > :is(h2, h3, h4):where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     align-items: center;
     gap: var(--ds-gap-inline);
@@ -920,10 +953,10 @@
     font-size: var(--ds-text-size-heading-3);
     line-height: var(--ds-text-line-heading-3);
   }
-  .ds-error-summary__title > .ds-icon { color: var(--ds-color-danger-fg); }
+  [data-ds-error-summary] > :is(h2, h3, h4) > .icon:where(:not([data-ds-off], [data-ds-off] *)) { color: var(--ds-color-danger-fg); }
 
   /* The messages start under the title's words: the icon hangs in the margin, and the text keeps one edge. */
-  .ds-error-summary__list {
+  [data-ds-error-summary] > ul:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     gap: var(--ds-space-4);
     padding: 0;
@@ -931,27 +964,24 @@
     list-style: none;
   }
   /* An error that belongs to no one field is plain text, in the same colour and weight as the links. */
-  .ds-error-summary__list > li {
+  [data-ds-error-summary] > ul > li:where(:not([data-ds-off], [data-ds-off] *)) {
     color: var(--ds-color-danger-fg);
     font-weight: var(--ds-font-weight-medium);
   }
-  .ds-error-summary__list a { color: inherit; }
+  [data-ds-error-summary] > ul a:where(:not([data-ds-off], [data-ds-off] *)) { color: inherit; }
 }
 
 /* Combobox: a long single-choice list with type-ahead (P10.6). Behaviour is in combobox.js.
 
    The markup is a native select, which works without the script:
-     <span class="ds-select" data-ds-combobox>
-       <select id="country" name="country">…</select>
-       <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#selector"/></svg>
-     </span>
+     <select id="country" name="country" data-ds-combobox>…</select>
 
-   combobox.js swaps the wrapper's class to ds-combobox, hides the select and adds a text input and
-   this list. The box itself is styled in field.css, with the other text controls.
+   combobox.js hides the select and puts a text box with role="combobox" before it, and a list in a
+   popover after it. The box itself is styled in field.css, with the other text controls.
    The list opens in the top layer (the Popover API), so no pane or dialog can clip it. */
 
 @layer ds.components {
-  .ds-combobox__popup {
+  [popover]:has(> ul[role="listbox"]):where(:not([data-ds-off], [data-ds-off] *)) {
     position: fixed;
     inset: auto;
     margin: 0;
@@ -967,14 +997,14 @@
     color: var(--ds-color-fg-default);
   }
 
-  .ds-combobox__list {
+  [popover]:has(> ul[role="listbox"]) > ul:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .ds-combobox__option {
+  [popover]:has(> ul[role="listbox"]) > ul > li[role="option"]:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -988,18 +1018,18 @@
   }
   /* The option the arrow keys are on: a tint and an edge all the way round, so it doesn't rest on a
      tint alone (P8.3). */
-  .ds-combobox__option[aria-selected="true"] {
+  [popover]:has(> ul[role="listbox"]) > ul > li[role="option"][aria-selected="true"]:where(:not([data-ds-off], [data-ds-off] *)) {
     background-color: var(--ds-color-selected-bg);
     border-color: var(--ds-color-selected-indicator);
   }
   @media (hover: hover) {
-    .ds-combobox__option:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+    [popover]:has(> ul[role="listbox"]) > ul > li[role="option"]:hover:where(:not([data-ds-off], [data-ds-off] *)) { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
   }
   /* The tick on the current value. */
-  .ds-combobox__option > .ds-icon { flex: none; color: var(--ds-color-accent-fg); }
+  [popover]:has(> ul[role="listbox"]) > ul > li[role="option"] > .icon:where(:not([data-ds-off], [data-ds-off] *)) { flex: none; color: var(--ds-color-accent-fg); }
 
   /* "No matches", or how many of the matches are listed. */
-  .ds-combobox__note {
+  [popover]:has(> ul[role="listbox"]) > p:where(:not([data-ds-off], [data-ds-off] *)) {
     padding: var(--ds-space-4) calc(var(--ds-control-pad-inline) - var(--ds-space-4));
     color: var(--ds-color-fg-muted);
   }
@@ -1007,20 +1037,20 @@
 
 /* Slider: the native range input, for a value set by feel.
 
-   <div class="ds-field">
-     <label class="ds-field__label" for="level">Level</label>
-     <div class="ds-field__row">
-       <input class="ds-range" type="range" id="level" name="level" min="0" max="100" value="80">
-       <output class="ds-range__value" for="level">80 %</output>
+   <div>
+     <label for="level">Level</label>
+     <div>
+       <input type="range" id="level" name="level" min="0" max="100" value="80">
+       <output for="level">80 %</output>
      </div>
    </div>
 
    The input is a control high, so the whole row of it is the target (P5.3). What is drawn is a thin
    track and a round thumb. `--range-scale` paints the track where its colours are the values
-   themselves, as on a scale of colour temperatures. */
+   themselves, as on a scale of colour temperatures. The output after it is the value in words. */
 
 @layer ds.components {
-  .ds-range {
+  input[type="range"]:where(:not([data-ds-off], [data-ds-off] *)) {
     --_thumb: calc(var(--ds-control-height) / 2);
     --_track: var(--ds-space-4);
     appearance: none;
@@ -1039,13 +1069,13 @@
 
   /* The track keeps an edge all the way round. A scale's own colours may lack the contrast that
      shows where the track is (P8.1). */
-  .ds-range::-webkit-slider-runnable-track {
+  input[type="range"]:where(:not([data-ds-off], [data-ds-off] *))::-webkit-slider-runnable-track {
     block-size: var(--_track);
     border-radius: var(--ds-radius-full);
     background: var(--range-scale, var(--ds-color-border-control));
     box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-border-control);
   }
-  .ds-range::-moz-range-track {
+  input[type="range"]:where(:not([data-ds-off], [data-ds-off] *))::-moz-range-track {
     block-size: var(--_track);
     border-radius: var(--ds-radius-full);
     background: var(--range-scale, var(--ds-color-border-control));
@@ -1053,7 +1083,7 @@
   }
 
   /* The thumb is pressed and dragged, so it is lifted as a button is (P13.11). */
-  .ds-range::-webkit-slider-thumb {
+  input[type="range"]:where(:not([data-ds-off], [data-ds-off] *))::-webkit-slider-thumb {
     appearance: none;
     box-sizing: border-box;
     inline-size: var(--_thumb);
@@ -1064,7 +1094,7 @@
     background: var(--ds-color-bg-raised);
     box-shadow: var(--ds-shadow-control);
   }
-  .ds-range::-moz-range-thumb {
+  input[type="range"]:where(:not([data-ds-off], [data-ds-off] *))::-moz-range-thumb {
     box-sizing: border-box;
     inline-size: var(--_thumb);
     block-size: var(--_thumb);
@@ -1073,28 +1103,28 @@
     background: var(--ds-color-bg-raised);
     box-shadow: var(--ds-shadow-control);
   }
-  .ds-range:active::-webkit-slider-thumb { box-shadow: none; }
-  .ds-range:active::-moz-range-thumb { box-shadow: none; }
+  input[type="range"]:active:where(:not([data-ds-off], [data-ds-off] *))::-webkit-slider-thumb { box-shadow: none; }
+  input[type="range"]:active:where(:not([data-ds-off], [data-ds-off] *))::-moz-range-thumb { box-shadow: none; }
 
-  .ds-range:disabled { cursor: not-allowed; }
-  .ds-range:disabled::-webkit-slider-runnable-track { background: var(--ds-color-bg-sunken); box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-border-divider); }
-  .ds-range:disabled::-moz-range-track { background: var(--ds-color-bg-sunken); box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-border-divider); }
-  .ds-range:disabled::-webkit-slider-thumb { border-color: var(--ds-color-fg-disabled); box-shadow: none; }
-  .ds-range:disabled::-moz-range-thumb { border-color: var(--ds-color-fg-disabled); box-shadow: none; }
+  input[type="range"]:disabled:where(:not([data-ds-off], [data-ds-off] *)) { cursor: not-allowed; }
+  input[type="range"]:disabled:where(:not([data-ds-off], [data-ds-off] *))::-webkit-slider-runnable-track { background: var(--ds-color-bg-sunken); box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-border-divider); }
+  input[type="range"]:disabled:where(:not([data-ds-off], [data-ds-off] *))::-moz-range-track { background: var(--ds-color-bg-sunken); box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-border-divider); }
+  input[type="range"]:disabled:where(:not([data-ds-off], [data-ds-off] *))::-webkit-slider-thumb { border-color: var(--ds-color-fg-disabled); box-shadow: none; }
+  input[type="range"]:disabled:where(:not([data-ds-off], [data-ds-off] *))::-moz-range-thumb { border-color: var(--ds-color-fg-disabled); box-shadow: none; }
 
   /* The value in words, beside the track. It keeps its width, so the track doesn't move as the
      number grows a digit. */
-  .ds-range__value {
+  input[type="range"] + output:where(:not([data-ds-off], [data-ds-off] *)) {
     flex: none;
     align-self: center;
     min-inline-size: 6ch;
     text-align: end;
     font-variant-numeric: tabular-nums;
   }
-  .ds-field__row > .ds-range { flex: 1 1 8rem; }
+  div > input[type="range"]:where(:not([data-ds-off], [data-ds-off] *)) { flex: 1 1 8rem; }
 
   @media (pointer: coarse) {
-    .ds-range {
+    input[type="range"]:where(:not([data-ds-off], [data-ds-off] *)) {
       --_thumb: var(--ds-target-min);
       block-size: var(--ds-target-touch);
     }
@@ -1104,16 +1134,16 @@
 /* Tooltip. Behaviour is in tooltip.js; see components/README.md for the two kinds.
 
    A label tooltip shows a control's own name (and shortcut). tooltip.js creates it from the attributes:
-     <button class="ds-icon-button" aria-label="Undo" data-ds-tooltip data-ds-shortcut="Mod+Z">…</button>
+     <button aria-label="Undo" data-ds-tooltip data-ds-shortcut="Mod+Z">…</button>
 
    A description tooltip adds information. It is in the markup, and the control points at it:
-     <button class="ds-icon-button" aria-label="Quantise" aria-describedby="tip-q">…</button>
-     <div class="ds-tooltip" id="tip-q" role="tooltip" popover="manual">Snaps the notes to the nearest step.</div>
+     <button aria-label="Quantise" aria-describedby="tip-q">…</button>
+     <div id="tip-q" role="tooltip" popover="manual">Snaps the notes to the nearest step.</div>
 
    Tooltips open in the top layer (the Popover API), so no container can clip them. */
 
 @layer ds.components {
-  .ds-tooltip {
+  [role="tooltip"]:where(:not([data-ds-off], [data-ds-off] *)) {
     position: fixed;
     inset: auto;
     margin: 0;
@@ -1136,18 +1166,18 @@
   }
 
   /* The shortcut of a label tooltip (P6.1). */
-  .ds-tooltip > kbd { margin-inline-start: var(--ds-space-8); }
+  [role="tooltip"] > kbd:where(:not([data-ds-off], [data-ds-off] *)) { margin-inline-start: var(--ds-space-8); }
 }
 
 /* Status region: the page's one live region (P1.5), and its persistent status line (P11.8).
 
    Put it in the base layout, present and empty from page load. Only its text ever changes:
 
-   <div class="ds-status" data-ds-status>
-     <svg class="ds-icon" data-tone="info" aria-hidden="true"><use href="/dist/icons.svg#info-circle"/></svg>
-     <svg class="ds-icon" data-tone="success" aria-hidden="true"><use href="/dist/icons.svg#circle-check"/></svg>
-     <svg class="ds-icon" data-tone="warning" aria-hidden="true"><use href="/dist/icons.svg#alert-triangle"/></svg>
-     <svg class="ds-icon" data-tone="danger" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
+   <div data-ds-status>
+     <svg class="icon" data-tone="info" aria-hidden="true"><use href="/dist/icons.svg#info-circle"/></svg>
+     <svg class="icon" data-tone="success" aria-hidden="true"><use href="/dist/icons.svg#circle-check"/></svg>
+     <svg class="icon" data-tone="warning" aria-hidden="true"><use href="/dist/icons.svg#alert-triangle"/></svg>
+     <svg class="icon" data-tone="danger" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
      <p role="status"></p>
      <p role="alert"></p>
    </div>
@@ -1156,10 +1186,10 @@
    role="status" is for confirmations and progress; role="alert" only for errors that block the task.
    The message stays until the next one: nothing here disappears on its own.
 
-   A page with no room for a status line adds the class ds-visually-hidden: the region then only speaks. */
+   A page with no room for a status line adds the class visually-hidden: the region then only speaks. */
 
 @layer ds.components {
-  .ds-status {
+  [data-ds-status]:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     align-items: center;
     gap: var(--ds-gap-related);
@@ -1169,22 +1199,22 @@
   }
 
   /* The two message elements are always rendered, so screen readers track them. An empty one takes no room. */
-  .ds-status > [role="status"],
-  .ds-status > [role="alert"] {
+  [data-ds-status] > [role="status"]:where(:not([data-ds-off], [data-ds-off] *)),
+  [data-ds-status] > [role="alert"]:where(:not([data-ds-off], [data-ds-off] *)) {
     min-inline-size: 0;
     color: var(--ds-color-fg-default);
     overflow-wrap: anywhere;
   }
 
   /* Status carries an icon as well as a colour (P8.3). Only the current tone's icon shows. */
-  .ds-status > .ds-icon { display: none; }
-  .ds-status[data-tone="info"] > .ds-icon[data-tone="info"] { display: inline-block; color: var(--ds-color-info-fg); }
-  .ds-status[data-tone="success"] > .ds-icon[data-tone="success"] { display: inline-block; color: var(--ds-color-success-fg); }
-  .ds-status[data-tone="warning"] > .ds-icon[data-tone="warning"] { display: inline-block; color: var(--ds-color-warning-fg); }
-  .ds-status[data-tone="danger"] > .ds-icon[data-tone="danger"] { display: inline-block; color: var(--ds-color-danger-fg); }
+  [data-ds-status] > .icon:where(:not([data-ds-off], [data-ds-off] *)) { display: none; }
+  [data-ds-status][data-tone="info"] > .icon[data-tone="info"]:where(:not([data-ds-off], [data-ds-off] *)) { display: inline-block; color: var(--ds-color-info-fg); }
+  [data-ds-status][data-tone="success"] > .icon[data-tone="success"]:where(:not([data-ds-off], [data-ds-off] *)) { display: inline-block; color: var(--ds-color-success-fg); }
+  [data-ds-status][data-tone="warning"] > .icon[data-tone="warning"]:where(:not([data-ds-off], [data-ds-off] *)) { display: inline-block; color: var(--ds-color-warning-fg); }
+  [data-ds-status][data-tone="danger"] > .icon[data-tone="danger"]:where(:not([data-ds-off], [data-ds-off] *)) { display: inline-block; color: var(--ds-color-danger-fg); }
 
   /* A new message is marked with a brief highlight that fades (P4.5). Zero under reduced motion (P1.7). */
-  .ds-status[data-fresh] {
+  [data-ds-status][data-fresh]:where(:not([data-ds-off], [data-ds-off] *)) {
     animation: ds-status-fresh var(--ds-motion-duration-highlight) var(--ds-motion-easing-standard);
   }
   @keyframes ds-status-fresh {
@@ -1194,20 +1224,21 @@
 
 /* Note: something the user should know while they are on this page, said in the page (P11.8, P11.9).
 
-   <div class="ds-note" data-tone="warning">
-     <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#alert-triangle"/></svg>
-     <div class="ds-note__body">
+   <div role="note" data-tone="warning">
+     <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#alert-triangle"/></svg>
+     <div>
        <p>Nothing plays “Glass pad” yet, so editing it changes no song.</p>
        <p><a href="/songs">Add it to a song</a></p>
      </div>
    </div>
 
+   WAI-ARIA's note is a section whose content is parenthetic or ancillary to the main content.
    It is a standing condition, not an event: what just happened goes to the status region, and a
    field's error goes beside the field. The icon and the words carry the tone (P8.3). A note has no
    box, tint or bar (P13.13, P13.14). */
 
 @layer ds.components {
-  .ds-note {
+  [role="note"]:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     align-items: flex-start;
     gap: var(--ds-gap-inline);
@@ -1215,22 +1246,22 @@
   }
 
   /* centred on the first line, on a whole pixel */
-  .ds-note > .ds-icon {
+  [role="note"] > .icon:where(:not([data-ds-off], [data-ds-off] *)) {
     flex: none;
     margin-block-start: calc((var(--ds-text-line-ui) - var(--ds-icon-size)) / 2);
     color: var(--ds-color-info-fg);
   }
-  .ds-note[data-tone="success"] > .ds-icon { color: var(--ds-color-success-fg); }
-  .ds-note[data-tone="warning"] > .ds-icon { color: var(--ds-color-warning-fg); }
-  .ds-note[data-tone="danger"] > .ds-icon { color: var(--ds-color-danger-fg); }
+  [role="note"][data-tone="success"] > .icon:where(:not([data-ds-off], [data-ds-off] *)) { color: var(--ds-color-success-fg); }
+  [role="note"][data-tone="warning"] > .icon:where(:not([data-ds-off], [data-ds-off] *)) { color: var(--ds-color-warning-fg); }
+  [role="note"][data-tone="danger"] > .icon:where(:not([data-ds-off], [data-ds-off] *)) { color: var(--ds-color-danger-fg); }
 
   /* Several things to say are lines of one note, each starting at the same edge. */
-  .ds-note__body {
+  [role="note"] > div:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     gap: var(--ds-gap-related);
     min-inline-size: 0;
   }
-  .ds-note__body > ul {
+  [role="note"] > div > ul:where(:not([data-ds-off], [data-ds-off] *)) {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -1241,36 +1272,44 @@
 
 /* App shell: header, navigation, content and the status line (P7.11). Markup and rules: components/README.md.
 
-   <body class="ds-shell">
-     <a class="ds-skip-link" href="#main">Skip to content</a>
-     <header class="ds-shell__header">
-       <a class="ds-shell__title" href="/">
-         <svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="/dist/icons.svg#waveform"/></svg>Tracker</a>
-       <div class="ds-shell__actions">…</div>
+   <body class="shell">
+     <a href="#main">Skip to content</a>                  the skip link: a link that is a child of the shell
+     <header>
+       <a href="/">                                       the app's name, the header's first link
+         <svg class="icon large" aria-hidden="true"><use href="/dist/icons.svg#waveform"/></svg>Tracker</a>
+       <div>…</div>                                       the header's actions
      </header>
-     <nav class="ds-nav" aria-label="Main">
-       <ul class="ds-nav__list">
-         <li><a class="ds-nav__item" href="/songs" aria-current="page">
-           <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#playlist"/></svg><span>Songs</span></a></li>
+     <nav aria-label="Main">
+       <ul>
+         <li><a href="/songs" aria-current="page">
+           <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#playlist"/></svg><span>Songs</span></a></li>
          …
        </ul>
      </nav>
-     <main class="ds-shell__main" id="main" tabindex="-1">…</main>
-     <div class="ds-shell__status"><div class="ds-status" data-ds-status>…</div></div>
+     <main id="main" tabindex="-1">…</main>
+     <div><div data-ds-status>…</div></div>              the status line: the div that holds the status region
    </body>
 
    Two kinds:
-     ds-shell         a page. The document scrolls, so the browser keeps the scroll position on Back.
-     ds-shell--tool   a tool. The shell fills the window and each pane scrolls by itself.
+     shell        a page. The document scrolls, so the browser keeps the scroll position on Back. Its main is a
+                  page: one column of the page's heading and its sections.
+     shell tool   a tool. The shell fills the window and each pane scrolls by itself.
 
    Navigation follows the window's width class (P7.13), always with its labels (P9.2):
      compact            a bar at the bottom. A tool keeps the rail: its parts stay in place (P6.4).
      medium, expanded   a rail at the side, icon above label
-     large and up       a list at the side, icon beside label */
+     large and up       a list at the side, icon beside label
+
+   A page's own parts, in a page's main or in any block with class="page":
+     <header><h1>…</h1><div>actions</div></header>        the page's heading with its own actions beside it
+     <section><header><h2>…</h2><button>…</button></header>…</section>    a section, with its action on its heading's line
+     <div class="split"><div>sections</div><aside>sections</aside></div> a main column with a side column
+     <div class="sticky">…</div>                           a form's actions that stay in view (P5.7)
+     <div role="region" aria-label="…" tabindex="0">…</div>   content wider than the page, scrolling by itself */
 
 @layer ds.components {
   /* Skip link (WCAG 2.4.1): the first thing Tab reaches, seen only then. */
-  .ds-skip-link {
+  .shell > a:where(:not([data-ds-off], [data-ds-off] *)) {
     position: absolute;
     inset-block-start: var(--ds-space-8);
     inset-inline-start: var(--ds-space-8);
@@ -1280,7 +1319,7 @@
     background: var(--ds-color-bg-raised);
     box-shadow: var(--ds-shadow-raised);
   }
-  .ds-skip-link:not(:focus) {
+  .shell > a:not(:focus):where(:not([data-ds-off], [data-ds-off] *)) {
     inline-size: 1px;
     block-size: 1px;
     padding: 0;
@@ -1289,11 +1328,15 @@
     white-space: nowrap;
   }
 
-  .ds-shell {
+  /* The shell lays the page out around its main. A shell without one is the app's chrome alone, as a
+     preview of a theme or a palette shows it: its header keeps its look, and nothing is laid out. */
+  .shell:where(:not([data-ds-off], [data-ds-off] *)) {
     --_bar-size: 3.5rem;
     --_rail-size: 4.5rem;
     --_rail-max: 6.5rem;
     --_side-size: 14rem;
+  }
+  .shell:has(> main):where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     grid-template: "header header" auto "nav main" minmax(0, 1fr) "status status" auto / auto minmax(0, 1fr);
     min-block-size: 100vh;
@@ -1301,14 +1344,14 @@
     /* Keep clear of a notch or a rounded corner. The page needs viewport-fit=cover for these to apply. */
     padding-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   }
-  .ds-shell--tool {
+  .shell.tool:where(:not([data-ds-off], [data-ds-off] *)) {
     block-size: 100vh;
     block-size: 100dvh;
     overflow: hidden;
   }
 
   /* ---------- header */
-  .ds-shell__header {
+  .shell > header:where(:not([data-ds-off], [data-ds-off] *)) {
     grid-area: header;
     display: flex;
     flex-wrap: wrap;
@@ -1326,7 +1369,7 @@
     background: var(--ds-color-bg-surface);
     color: var(--ds-color-fg-default);
   }
-  .ds-shell__title {
+  .shell > header > a:first-child:where(:not([data-ds-off], [data-ds-off] *)) {
     display: inline-flex;
     align-items: center;
     gap: var(--ds-gap-related);
@@ -1342,10 +1385,10 @@
   }
   /* The app's icon before its name: the one mark of colour in the ink band, in the complement, since it says
      which app this is, not what can be done (owner decision 2026-12-14; P12.2, P13.5). */
-  .ds-shell__title > .ds-icon {
+  .shell > header > a:first-child > .icon:where(:not([data-ds-off], [data-ds-off] *)) {
     color: var(--ds-color-complement-fg);
   }
-  .ds-shell__actions {
+  .shell > header > div:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1353,31 +1396,31 @@
   }
 
   /* ---------- content */
-  .ds-shell__main {
+  .shell > main:where(:not([data-ds-off], [data-ds-off] *)) {
     grid-area: main;
     min-inline-size: 0;
     padding: var(--ds-layout-margin);
     container-type: inline-size; /* what's inside lays itself out by this width (P7.13) */
   }
-  .ds-shell__main:focus { outline: none; } /* the skip link's target, not a control */
+  .shell > main:focus:where(:not([data-ds-off], [data-ds-off] *)) { outline: none; } /* the skip link's target, not a control */
 
   /* A page's content in one column: the page heading, then its blocks, a group gap apart (P7.1). The base
      stylesheet gives headings and paragraphs no margins of their own, so a container always sets the space.
-     On <main class="ds-shell__main ds-page">, or on any block inside it. */
-  .ds-page {
+     The main of a shell that is not a tool, or any block inside it with the class page. */
+  :where(.shell:not(.tool) > main, .page):where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--ds-gap-group);
   }
-  .ds-page > :is(p, ul, ol, dl) { max-inline-size: var(--ds-text-measure-max); }
+  :where(.shell:not(.tool) > main, .page) > :is(p, ul, ol, dl):where(:not([data-ds-off], [data-ds-off] *)) { max-inline-size: var(--ds-text-measure-max); }
   /* The page's heading with the page's own actions beside it. The heading takes the room, the actions
      keep to the end, and on a narrow page they go under it. */
   /* A page that is saved as a whole: its form's actions stay in view while the form is longer than
      the window (P5.7). The bar sits above the status line, which is a control high, and above the
      navigation bar of a compact window. It lets go where the form ends.
-       <div class="ds-form__actions ds-page__bar">…</div> */
-  .ds-page__bar {
+       <div class="sticky"><button class="primary">…</button></div>          the form's actions */
+  .sticky:where(:not([data-ds-off], [data-ds-off] *)) {
     position: sticky;
     inset-block-end: calc(var(--ds-control-height) + var(--ds-border-width-thin));
     z-index: 1; /* under the shell's bars, level with a table's header */
@@ -1388,21 +1431,21 @@
     border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
     background: var(--ds-color-bg-canvas);
   }
-  .ds-shell--tool .ds-page__bar { inset-block-end: 0; } /* a tool's panes scroll, and the status line is outside them */
+  .shell:where(.tool) .sticky:where(:not([data-ds-off], [data-ds-off] *)) { inset-block-end: 0; } /* a tool's panes scroll, and the status line is outside them */
   @media not (min-width: 37.5em) {
-    .ds-shell:not(.ds-shell--tool):has(> .ds-nav) .ds-page__bar {
+    .shell:not(.tool):has(> nav) .sticky:where(:not([data-ds-off], [data-ds-off] *)) {
       inset-block-end: calc(var(--ds-control-height) + var(--ds-border-width-thin) + var(--_bar-size) + env(safe-area-inset-bottom, 0px));
     }
   }
 
-  .ds-page__header {
+  :where(.shell:not(.tool) > main, .page) > header:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     flex-wrap: wrap;
     align-items: start;
     gap: var(--ds-gap-related) var(--ds-gap-group);
   }
-  .ds-page__header > :first-child { flex: 1 1 20ch; min-inline-size: 0; }
-  .ds-page__actions {
+  :where(.shell:not(.tool) > main, .page) > header > :first-child:where(:not([data-ds-off], [data-ds-off] *)) { flex: 1 1 20ch; min-inline-size: 0; }
+  :where(.shell:not(.tool) > main, .page) > header > div:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1411,8 +1454,9 @@
   }
 
   /* A section of the page: its heading, then its content, close together. Sections sit a section gap
-     apart, so a heading is closer to what it heads than to what is above it (P7.1, P7.2). */
-  .ds-page__section {
+     apart, so a heading is closer to what it heads than to what is above it (P7.1, P7.2). A column of a split
+     is a stack of sections too. */
+  :where(.shell:not(.tool) > main, .page, .split > *) > section:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--ds-gap-related);
@@ -1420,21 +1464,21 @@
   /* Content wider than the page, a drawing or a diagram at its own size, scrolls inside a region of its own, so
      the page never scrolls sideways (P1.6). The region takes role="region", a name and tabindex="0", so the keyboard
      can scroll it (P1.4). The ring is drawn inside, where the region's own edge can't clip it. */
-  .ds-scroll {
+  [role="region"][tabindex]:where(:not([data-ds-off], [data-ds-off] *)) {
     overflow: auto;
     min-inline-size: 0;
     max-inline-size: 100%;
     outline-offset: calc(-1 * var(--ds-focus-ring-width));
   }
-  .ds-scroll > :is(svg, img, canvas) {
+  [role="region"][tabindex] > :is(svg, img, canvas):where(:not([data-ds-off], [data-ds-off] *)) {
     display: block;
     max-inline-size: none;
   }
-  .ds-page > :is(.ds-page__section, .ds-page__split):not(:first-child),
-  .ds-page > :is(.ds-page__section, .ds-page__split) + * { margin-block-start: calc(var(--ds-gap-section) - var(--ds-gap-group)); }
+  :where(.shell:not(.tool) > main, .page) > :is(section, .split):not(:first-child):where(:not([data-ds-off], [data-ds-off] *)),
+  :where(.shell:not(.tool) > main, .page) > :is(section, .split) + *:where(:not([data-ds-off], [data-ds-off] *)) { margin-block-start: calc(var(--ds-gap-section) - var(--ds-gap-group)); }
   /* A section's heading with the section's own action at the end of its line: the action is beside what it
      acts on, every section has the same two edges, and the page is shorter by a row for each section (P7.3, P7.16). */
-  .ds-page__section-header {
+  :where(.shell:not(.tool) > main, .page) section > header:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1448,9 +1492,8 @@
      (P7.8). An aside before the main in the markup takes the top of the side column and one after it goes under
      that, so the reading order never depends on the window. Each column is its own stack: a short section
      leaves no hole beside a long one. */
-  .ds-page__split,
-  .ds-page__main,
-  .ds-page__aside {
+  .split:where(:not([data-ds-off], [data-ds-off] *)),
+  .split > *:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
@@ -1458,37 +1501,39 @@
     min-inline-size: 0;
   }
   /* A column of tables stops growing here: past it a section's action would sit a long way from its heading. */
-  .ds-page__main,
-  .ds-page__aside { max-inline-size: 80rem; }
+  .split > *:where(:not([data-ds-off], [data-ds-off] *)) { max-inline-size: 80rem; }
+  /* A column that is itself a section: its heading and its content, close together, as in any section. */
+  .split > section:where(:not([data-ds-off], [data-ds-off] *)) { gap: var(--ds-gap-related); }
   @media (min-width: 100em) {
-    .ds-page__split {
+    .split:where(:not([data-ds-off], [data-ds-off] *)) {
       grid-template-columns: minmax(0, 80rem) var(--ds-pane-width-fixed);
       grid-template-rows: auto 1fr;
       column-gap: var(--ds-space-48);
     }
-    .ds-page__split > .ds-page__main { grid-column: 1; grid-row: 1 / span 2; }
-    .ds-page__split > .ds-page__aside { grid-column: 2; }
+    .split > :not(aside):where(:not([data-ds-off], [data-ds-off] *)) { grid-column: 1; grid-row: 1 / span 2; }
+    .split > aside:where(:not([data-ds-off], [data-ds-off] *)) { grid-column: 2; }
     /* Two parts of equal weight, side by side: two sections of text, each keeping the measure (P8.6). */
-    .ds-page__split--even {
+    .split.even:where(:not([data-ds-off], [data-ds-off] *)) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: none;
       align-items: start;
     }
+    .split.even > *:where(:not([data-ds-off], [data-ds-off] *)) { grid-column: auto; grid-row: auto; }
     /* A page of forms: the main column is as wide as a form's longest line, and the side column sits
        beside it. Across a wide window it would read as another page (P7.1). */
-    .ds-page__split--form { grid-template-columns: minmax(0, var(--ds-text-measure-max)) var(--ds-pane-width-fixed); }
+    .split.form:where(:not([data-ds-off], [data-ds-off] *)) { grid-template-columns: minmax(0, var(--ds-text-measure-max)) var(--ds-pane-width-fixed); }
   }
-  .ds-page__section > :is(p, ul, ol, dl) { max-inline-size: var(--ds-text-measure-max); }
-  .ds-shell--tool > .ds-shell__main {
+  :where(.shell:not(.tool) > main, .page, .split, .split > *) > section > :is(p, ul, ol, dl):where(:not([data-ds-off], [data-ds-off] *)) { max-inline-size: var(--ds-text-measure-max); }
+  .shell.tool > main:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     min-block-size: 0;
     overflow: hidden;
   }
   /* Panes that run edge to edge take the margin away. */
-  .ds-shell__main:has(> .ds-panes--flush) { padding: 0; }
+  .shell > main:has(> .panes.flush):where(:not([data-ds-off], [data-ds-off] *)) { padding: 0; }
 
   /* ---------- status line: always in view (P1.5, P11.8) */
-  .ds-shell__status {
+  .shell > div:has(> [data-ds-status]):where(:not([data-ds-off], [data-ds-off] *)) {
     grid-area: status;
     position: sticky;
     inset-block-end: 0;
@@ -1504,19 +1549,19 @@
     column-gap: var(--ds-gap-group);
   }
   /* The status line keeps the window's margins: its text starts under the header's title. */
-  .ds-shell__status > .ds-status {
+  .shell > div:has(> [data-ds-status]) > [data-ds-status]:where(:not([data-ds-off], [data-ds-off] *)) {
     flex: 1 1 12rem;
     min-inline-size: 0;
     padding-inline: var(--ds-layout-margin);
   }
-  .ds-shell__status > .ds-status > .ds-icon { margin-inline: calc(-1 * var(--ds-space-2)); } /* optical, as in a Button */
-  .ds-shell__status > .ds-progress {
+  .shell > div:has(> [data-ds-status]) > [data-ds-status] > .icon:where(:not([data-ds-off], [data-ds-off] *)) { margin-inline: calc(-1 * var(--ds-space-2)); } /* optical, as in a Button */
+  .shell > div:has(> [data-ds-status]) > div:has(> progress):where(:not([data-ds-off], [data-ds-off] *)) {
     flex: none;
     padding-inline: var(--ds-layout-margin);
   }
 
   /* ---------- navigation. The rail is the base: icon above label. */
-  .ds-nav {
+  .shell > nav:where(:not([data-ds-off], [data-ds-off] *)) {
     grid-area: nav;
     position: sticky;
     inset-block-start: 0;
@@ -1534,9 +1579,9 @@
     border-inline-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
     background: var(--ds-color-bg-surface);
   }
-  .ds-shell--tool > .ds-nav { position: static; max-block-size: none; }
+  .shell.tool > nav:where(:not([data-ds-off], [data-ds-off] *)) { position: static; max-block-size: none; }
 
-  .ds-nav__list {
+  .shell > nav > ul:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     flex-direction: column;
     gap: var(--ds-space-4);
@@ -1544,9 +1589,9 @@
     padding: 0;
     list-style: none;
   }
-  .ds-nav__list > li { display: flex; flex: none; min-inline-size: 0; }
+  .shell > nav > ul > li:where(:not([data-ds-off], [data-ds-off] *)) { display: flex; flex: none; min-inline-size: 0; }
 
-  .ds-nav__item {
+  .shell > nav > ul > li > a:where(:not([data-ds-off], [data-ds-off] *)) {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
@@ -1568,16 +1613,16 @@
     text-decoration: none;
     overflow-wrap: anywhere;
   }
-  .ds-nav__item > .ds-icon {
+  .shell > nav > ul > li > a > .icon:where(:not([data-ds-off], [data-ds-off] *)) {
     inline-size: var(--ds-icon-size-lg);
     block-size: var(--ds-icon-size-lg);
   }
   @media (hover: hover) {
-    .ds-nav__item:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+    .shell > nav > ul > li > a:hover:where(:not([data-ds-off], [data-ds-off] *)) { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
   }
   /* Where the user is: a tint that differs from the band in lightness, and a darker, heavier label,
      so it doesn't rest on hue. No line on one edge (P8.3, P13.13). */
-  .ds-nav__item[aria-current="page"] {
+  .shell > nav > ul > li > a[aria-current="page"]:where(:not([data-ds-off], [data-ds-off] *)) {
     background-color: var(--ds-color-selected-bg);
     color: var(--ds-color-fg-default);
     font-weight: var(--ds-font-weight-semibold);
@@ -1585,10 +1630,10 @@
 
   /* Compact: a page moves its navigation to a bar at the bottom, in reach of the thumb. */
   @media not (min-width: 37.5em) {
-    .ds-shell:not(.ds-shell--tool) {
+    .shell:not(.tool):where(:not([data-ds-off], [data-ds-off] *)) {
       grid-template: "header" auto "main" minmax(0, 1fr) "status" auto "nav" auto / minmax(0, 1fr);
     }
-    .ds-shell:not(.ds-shell--tool) > .ds-nav {
+    .shell:not(.tool) > nav:where(:not([data-ds-off], [data-ds-off] *)) {
       inset-block: auto 0;
       z-index: 3;
       inline-size: auto;
@@ -1600,17 +1645,17 @@
       border-inline-end: 0;
       border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
     }
-    .ds-shell:not(.ds-shell--tool) > .ds-nav > .ds-nav__list { flex-direction: row; }
-    .ds-shell:not(.ds-shell--tool) > .ds-nav > .ds-nav__list { gap: 0; }
-    .ds-shell:not(.ds-shell--tool) > .ds-nav > .ds-nav__list > li { flex: 1 1 0; }
+    .shell:not(.tool) > nav > ul:where(:not([data-ds-off], [data-ds-off] *)) { flex-direction: row; }
+    .shell:not(.tool) > nav > ul:where(:not([data-ds-off], [data-ds-off] *)) { gap: 0; }
+    .shell:not(.tool) > nav > ul > li:where(:not([data-ds-off], [data-ds-off] *)) { flex: 1 1 0; }
     /* In the bar an item is set in on every side, and the bar keeps its height. */
-    .ds-shell:not(.ds-shell--tool) > .ds-nav .ds-nav__item {
+    .shell:not(.tool) > nav > ul > li > a:where(:not([data-ds-off], [data-ds-off] *)) {
       margin: var(--ds-space-4);
       padding-block: var(--ds-space-2);
       min-block-size: calc(var(--_bar-size) - 2 * var(--ds-space-4));
     }
     /* The status line sits above the bar. A shell with no navigation has no bar to clear. */
-    .ds-shell:not(.ds-shell--tool):has(> .ds-nav) > .ds-shell__status {
+    .shell:not(.tool):has(> nav) > div:has(> [data-ds-status]):where(:not([data-ds-off], [data-ds-off] *)) {
       inset-block-end: calc(var(--_bar-size) + env(safe-area-inset-bottom, 0px));
       padding-block-end: 0;
     }
@@ -1618,8 +1663,8 @@
 
   /* Large and up: room for a list with the label beside the icon. */
   @media (min-width: 75em) {
-    .ds-nav { inline-size: var(--_side-size); max-inline-size: none; }
-    .ds-nav__item {
+    .shell > nav:where(:not([data-ds-off], [data-ds-off] *)) { inline-size: var(--_side-size); max-inline-size: none; }
+    .shell > nav > ul > li > a:where(:not([data-ds-off], [data-ds-off] *)) {
       flex-direction: row;
       justify-content: flex-start;
       gap: var(--ds-gap-related);
@@ -1632,7 +1677,7 @@
       line-height: var(--ds-text-line-ui);
       text-align: start;
     }
-    .ds-nav__item > .ds-icon {
+    .shell > nav > ul > li > a > .icon:where(:not([data-ds-off], [data-ds-off] *)) {
       flex: none;
       inline-size: var(--ds-icon-size);
       block-size: var(--ds-icon-size);
@@ -1645,7 +1690,7 @@
 /* Breadcrumb: where this page sits, as links back up (P7.7). A secondary aid: the navigation and the
    page's own links are the main routes, and few people use a breadcrumb [falcone-2024].
 
-   <nav class="ds-breadcrumb" aria-label="Breadcrumb">
+   <nav aria-label="Breadcrumb">
      <ol>
        <li><a href="/c/7">Winter campaign</a></li>
        <li><a href="/c/7/tables">Tables</a></li>
@@ -1653,11 +1698,12 @@
      </ol>
    </nav>
 
+   A navigation whose list is ordered is a breadcrumb: no class, and no words the hook depends on.
    The last item is the page itself, as text. The separators are drawn, so a screen reader hears a
    list of links. */
 
 @layer ds.components {
-  .ds-breadcrumb > ol {
+  nav > ol:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1667,33 +1713,33 @@
     list-style: none;
     color: var(--ds-color-fg-muted);
   }
-  .ds-breadcrumb li {
+  nav > ol > li:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     align-items: center;
     gap: var(--ds-gap-related);
     min-inline-size: 0;
   }
   /* A slash between two levels. It leans the other way in right-to-left text by itself. */
-  .ds-breadcrumb li + li::before {
+  nav > ol > li + li:where(:not([data-ds-off], [data-ds-off] *))::before {
     content: "/";
     color: var(--ds-color-fg-muted);
   }
   /* A link is a full target: other targets sit right beside it (P5.1). */
-  .ds-breadcrumb a {
+  nav > ol a:where(:not([data-ds-off], [data-ds-off] *)) {
     display: inline-flex;
     align-items: center;
     min-block-size: var(--ds-target-min);
   }
-  .ds-breadcrumb [aria-current="page"] { color: var(--ds-color-fg-default); }
+  nav > ol [aria-current="page"]:where(:not([data-ds-off], [data-ds-off] *)) { color: var(--ds-color-fg-default); }
 }
 
 /* Sheet and Terms. Text to read and look things up in, given a structure without boxes (P13.14).
 
-   <div class="ds-sheet">
-     <section class="ds-sheet__row" aria-labelledby="row-1">
-       <div class="ds-sheet__label"><h3 id="row-1">Adventure</h3></div>
-       <div class="ds-sheet__body">
-         <dl class="ds-terms">
+   <div class="sheet">
+     <section aria-labelledby="row-1">
+       <h3 id="row-1">Adventure</h3>
+       <div>
+         <dl>
            <dt>Minor beat</dt><dd>Find the Hound</dd>
          </dl>
        </div>
@@ -1701,48 +1747,49 @@
    </div>
 
    A sheet is rows under rules: each row's name in a narrow column, its content beside it, so the names
-   make one edge to scan down and every content starts at another (P7.2, P13.1). Terms is a description
-   list with each term beside what it describes. On a narrow page the name goes above its content. */
+   make one edge to scan down and every content starts at another (P7.2, P13.1). The row's first child is
+   its name, its last child the content. Terms is every description list: each term beside what it
+   describes. On a narrow page the name goes above its content. */
 
 @layer ds.components {
-  .ds-sheet {
+  .sheet:where(:not([data-ds-off], [data-ds-off] *)) {
     container-type: inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }
-  .ds-sheet__row {
+  .sheet > section:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--ds-gap-related) var(--ds-layout-spacer);
     padding-block: var(--ds-space-16);
     border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
   }
-  .ds-sheet__label,
-  .ds-sheet__body {
+  .sheet > section > :first-child:where(:not([data-ds-off], [data-ds-off] *)),
+  .sheet > section > :last-child:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--ds-space-4);
     min-inline-size: 0;
   }
-  .ds-sheet__body {
+  .sheet > section > :last-child:where(:not([data-ds-off], [data-ds-off] *)) {
     gap: var(--ds-gap-related);
     max-inline-size: var(--ds-text-measure-max);
   }
   /* Beside each other when the sheet itself has the room, wherever it sits: a page, a pane, half a page. */
   @container (min-width: 37.5em) {
-    .ds-sheet__row { grid-template-columns: 12rem minmax(0, 1fr); }
+    .sheet > section:where(:not([data-ds-off], [data-ds-off] *)) { grid-template-columns: 12rem minmax(0, 1fr); }
   }
 
-  .ds-terms {
+  dl:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     grid-template-columns: 6.5rem minmax(0, 1fr);
     gap: var(--ds-space-4) var(--ds-space-16);
   }
-  .ds-terms > dt { color: var(--ds-color-fg-muted); }
-  .ds-terms > dd { min-inline-size: 0; }
+  dl > dt:where(:not([data-ds-off], [data-ds-off] *)) { color: var(--ds-color-fg-muted); }
+  dl > dd:where(:not([data-ds-off], [data-ds-off] *)) { min-inline-size: 0; }
   /* A list inside a description: plain lines, since the term already says what they are. */
-  .ds-terms > dd > :is(ul, ol) {
+  dl > dd > :is(ul, ol):where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     gap: var(--ds-space-4);
     padding: 0;
@@ -1753,31 +1800,33 @@
 /* Panes, Splitter, List-detail and the supporting pane (P7.13–P7.15). Behaviour is in panes.js.
    Markup and rules: components/README.md.
 
-   <div class="ds-panes">
-     <section class="ds-pane" aria-labelledby="samples-title">
-       <header class="ds-pane__header"><h1 class="ds-pane__title" id="samples-title">Samples</h1>…</header>
-       <div class="ds-pane__body">…</div>
+   <div class="panes">
+     <section aria-labelledby="samples-title">                 a pane: a header, then a body
+       <header><h1 id="samples-title">Samples</h1>…</header>
+       <div>…</div>
      </section>
-     <div class="ds-splitter" role="separator" tabindex="0" aria-orientation="vertical"
+     <div role="separator" tabindex="0" aria-orientation="vertical"
           aria-label="Resize properties" aria-controls="properties" data-ds-splitter></div>
-     <aside class="ds-pane ds-pane--supporting" id="properties" aria-labelledby="properties-title" data-ds-key="properties">…</aside>
+     <aside id="properties" aria-labelledby="properties-title" data-ds-key="properties">…</aside>
    </div>
 
-   All content is in a pane. Panes sit side by side, --ds-layout-spacer apart, with a divider between
-   them. ds-panes--flush runs them edge to edge, for compact apps (P7.14).
+   Every child of .panes is a pane, except the splitter: a focusable separator. An aside is the
+   supporting pane, .fixed a pane of the fixed width. .panes.flush runs them edge to edge, for compact
+   apps (P7.14). With data-ds-view the set is list-detail: its first pane is the list and its second the detail. A
+   supporting pane may follow them.
 
    A pane is not a card. It has no border, no corner radius and no background of its own: space, a
    divider and its heading set it apart (P13.14). */
 
 @layer ds.components {
-  .ds-panes {
+  .panes:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     align-items: stretch;
     min-inline-size: 0;
     min-block-size: 0;
   }
 
-  .ds-pane {
+  .panes > :where(:not([role="separator"])):where(:not([data-ds-off], [data-ds-off] *)) {
     flex: 1 1 0;
     display: flex;
     flex-direction: column;
@@ -1788,7 +1837,7 @@
     container-type: inline-size; /* what's inside lays itself out by the pane's width (P7.13) */
   }
   /* Between two panes: the spacer, with a divider down its middle. A splitter draws the same line. */
-  .ds-pane + .ds-pane {
+  .panes > :where(:not([role="separator"])) + :where(:not([role="separator"])):where(:not([data-ds-off], [data-ds-off] *)) {
     margin-inline-start: calc(var(--ds-layout-spacer) / 2);
     padding-inline-start: calc(var(--ds-layout-spacer) / 2);
     border-inline-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
@@ -1796,13 +1845,12 @@
 
   /* A pane of a set width: the fixed pane width, or the width the user dragged it to (P2.8).
      It gives way before the pane beside it gets too narrow to use. */
-  .ds-pane--fixed,
-  .ds-pane--supporting,
-  .ds-list-detail__list {
+  .panes > :where(.fixed, aside):where(:not([data-ds-off], [data-ds-off] *)),
+  :where(.panes[data-ds-view]) > :first-child:where(:not([data-ds-off], [data-ds-off] *)) { /* light, so a set laid out in a column can say otherwise */
     flex: 0 1 var(--_pane-size, var(--ds-pane-width-fixed));
   }
 
-  .ds-pane__header {
+  .panes > :where(:not([role="separator"])) > header:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1810,13 +1858,13 @@
     min-block-size: var(--ds-control-height);
   }
   /* Every pane has a visible heading (P7.2, P1.9). Its level follows the page's outline. Its size is the pane's. */
-  .ds-pane__title {
+  .panes > :where(:not([role="separator"])) > header > :is(h1, h2, h3, h4, h5, h6):where(:not([data-ds-off], [data-ds-off] *)) {
     margin-inline-end: auto;
     font-family: var(--ds-text-family-heading-3);
     font-size: var(--ds-text-size-heading-3);
     line-height: var(--ds-text-line-heading-3);
   }
-  .ds-pane__body {
+  .panes > :where(:not([role="separator"])) > div:where(:not([data-ds-off], [data-ds-off] *)) {
     flex: 1 1 auto;
     display: grid;
     align-content: start;
@@ -1824,33 +1872,33 @@
     min-block-size: 0;
   }
   /* In a tool the window doesn't scroll. Each pane does, under its header: a line marks that edge. */
-  .ds-shell--tool .ds-pane { gap: 0; }
+  .shell:where(.tool) .panes > :where(:not([role="separator"])):where(:not([data-ds-off], [data-ds-off] *)) { gap: 0; }
   /* Every pane header in a tool is the same height, with controls or without, so the rules under
      them meet in one line across the panes. */
-  .ds-shell--tool .ds-pane__header {
+  .shell:where(.tool) .panes > :where(:not([role="separator"])) > header:where(:not([data-ds-off], [data-ds-off] *)) {
     min-block-size: calc(var(--ds-control-height) + var(--ds-gap-related) + var(--ds-border-width-thin));
     padding-block-end: var(--ds-gap-related);
     border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
   }
-  .ds-shell--tool .ds-pane__body {
+  .shell:where(.tool) .panes > :where(:not([role="separator"])) > div:where(:not([data-ds-off], [data-ds-off] *)) {
     padding-block: var(--ds-gap-group);
     overflow: auto;
   }
 
   /* Edge to edge: the dividers run the height of the window, and each pane keeps its content off them. */
-  .ds-panes--flush > .ds-pane + .ds-pane {
+  .panes.flush > :where(:not([role="separator"])) + :where(:not([role="separator"])):where(:not([data-ds-off], [data-ds-off] *)) {
     margin-inline-start: 0;
     padding-inline-start: 0;
   }
-  .ds-panes--flush > .ds-pane > .ds-pane__header {
+  .panes.flush > :where(:not([role="separator"])) > header:where(:not([data-ds-off], [data-ds-off] *)) {
     min-block-size: calc(var(--ds-control-height) + 2 * var(--ds-gap-related) + var(--ds-border-width-thin));
     padding: var(--ds-gap-related) var(--ds-pad-panel);
   }
-  .ds-panes--flush > .ds-pane > .ds-pane__body { padding: var(--ds-pad-panel); }
+  .panes.flush > :where(:not([role="separator"])) > div:where(:not([data-ds-off], [data-ds-off] *)) { padding: var(--ds-pad-panel); }
 
-  /* ---------- Splitter: the ARIA window splitter (P7.14, P1.4).
+  /* ---------- Splitter: the ARIA window splitter (P7.14, P1.4), a focusable separator.
      It is the divider between two panes: a thin line with a wide hit area (P5.3). */
-  .ds-splitter {
+  [role="separator"]:where([tabindex]):where(:not([data-ds-off], [data-ds-off] *)) {
     --_hit: var(--ds-layout-spacer);
     flex: 0 0 var(--_hit);
     display: grid;
@@ -1859,39 +1907,39 @@
     touch-action: none;
     user-select: none;
   }
-  .ds-splitter::before {
+  [role="separator"]:where([tabindex]):where(:not([data-ds-off], [data-ds-off] *))::before {
     content: "";
     inline-size: var(--ds-border-width-thin);
     block-size: 100%;
     background: var(--ds-color-border-divider);
   }
-  .ds-splitter[aria-orientation="horizontal"] {
+  [role="separator"]:where([tabindex])[aria-orientation="horizontal"]:where(:not([data-ds-off], [data-ds-off] *)) {
     align-items: center;
     cursor: row-resize;
   }
-  .ds-splitter[aria-orientation="horizontal"]::before {
+  [role="separator"]:where([tabindex])[aria-orientation="horizontal"]:where(:not([data-ds-off], [data-ds-off] *))::before {
     inline-size: 100%;
     block-size: var(--ds-border-width-thin);
   }
   /* Pointing at it, pressing it or focusing it thickens the line in the accent colour. */
   @media (hover: hover) {
-    .ds-splitter:hover::before {
+    [role="separator"]:where([tabindex]):hover:where(:not([data-ds-off], [data-ds-off] *))::before {
       box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-accent-solid);
       background: var(--ds-color-accent-solid);
     }
   }
-  .ds-splitter:is(:active, :focus-visible)::before {
+  [role="separator"]:where([tabindex]):is(:active, :focus-visible):where(:not([data-ds-off], [data-ds-off] *))::before {
     box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-accent-solid);
     background: var(--ds-color-accent-solid);
   }
-  .ds-splitter + .ds-pane {
+  .panes > [role="separator"] + :where(*):where(:not([data-ds-off], [data-ds-off] *)) {
     margin-inline-start: 0;
     padding-inline-start: 0;
     border-inline-start: 0;
   }
   /* Touch can't hover to find it, so it shows a grip, kept in the middle of what is in view. */
   @media (pointer: coarse) {
-    .ds-splitter::after {
+    [role="separator"]:where([tabindex]):where(:not([data-ds-off], [data-ds-off] *))::after {
       content: "";
       grid-area: 1 / 1;
       position: sticky;
@@ -1902,47 +1950,47 @@
       border-radius: var(--ds-radius-full);
       background: var(--ds-color-border-control);
     }
-    .ds-splitter::before { grid-area: 1 / 1; }
+    [role="separator"]:where([tabindex]):where(:not([data-ds-off], [data-ds-off] *))::before { grid-area: 1 / 1; }
   }
 
   /* Edge to edge, the splitter takes only its line's width in the layout. Its hit area lies over the
      edges of the two panes, so the rules under their headers run right up to the line. */
-  .ds-panes--flush > .ds-splitter {
+  .panes.flush > [role="separator"]:where([tabindex]):where(:not([data-ds-off], [data-ds-off] *)) {
     --_hit: calc(2 * var(--ds-space-4) + var(--ds-border-width-thin));
     position: relative;
     z-index: 2;
     margin-inline: calc((var(--ds-border-width-thin) - var(--_hit)) / 2);
   }
   @media (pointer: coarse) {
-    .ds-panes--flush > .ds-splitter { --_hit: calc(var(--ds-space-24) + var(--ds-border-width-thin)); }
+    .panes.flush > [role="separator"]:where([tabindex]):where(:not([data-ds-off], [data-ds-off] *)) { --_hit: calc(var(--ds-space-24) + var(--ds-border-width-thin)); }
   }
 
   /* ---------- Supporting pane (P7.15): beside the main content where there is room, under it where there isn't.
      "Room" is the width of the pane or page the set sits in, not of the window. The width is in rem:
      an em in a container query follows the container's own text size, not the user's default. */
   @container not (min-width: 52.5rem) {
-    .ds-panes:has(> .ds-pane--supporting) { flex-direction: column; gap: var(--ds-gap-section); }
-    .ds-panes:has(> .ds-pane--supporting) > .ds-pane + .ds-pane {
+    .panes:has(> aside):where(:not([data-ds-off], [data-ds-off] *)) { flex-direction: column; gap: var(--ds-gap-section); }
+    .panes:has(> aside) > :where(:not([role="separator"])) + :where(:not([role="separator"])):where(:not([data-ds-off], [data-ds-off] *)) {
       margin-inline-start: 0;
       padding-inline-start: 0;
       border-inline-start: 0;
     }
-    .ds-panes:has(> .ds-pane--supporting) > .ds-pane { flex: 0 0 auto; }
+    .panes:has(> aside) > :where(:not([role="separator"])):where(:not([data-ds-off], [data-ds-off] *)) { flex: 0 0 auto; }
     /* Under the content the pane keeps the width it was made for. Stretched across the page, a row's
        action would sit far from its name (P7.1). */
-    .ds-panes:not(.ds-panes--flush):has(> .ds-pane--supporting) > .ds-pane--supporting { max-inline-size: var(--ds-pane-width-fixed); }
-    .ds-panes:has(> .ds-pane--supporting) > .ds-pane:not(.ds-pane--supporting) { flex: 1 1 auto; }
-    .ds-panes:has(> .ds-pane--supporting) > .ds-splitter { display: none; }
-    .ds-panes--flush:has(> .ds-pane--supporting) { gap: 0; }
-    .ds-panes--flush:has(> .ds-pane--supporting) > .ds-pane--supporting {
+    .panes:not(.flush):has(> aside) > aside:where(:not([data-ds-off], [data-ds-off] *)) { max-inline-size: var(--ds-pane-width-fixed); }
+    .panes:has(> aside) > :where(:not([role="separator"], aside)):where(:not([data-ds-off], [data-ds-off] *)) { flex: 1 1 auto; }
+    .panes:has(> aside) > [role="separator"]:where(:not([data-ds-off], [data-ds-off] *)) { display: none; }
+    .panes.flush:has(> aside):where(:not([data-ds-off], [data-ds-off] *)) { gap: 0; }
+    .panes.flush:has(> aside) > aside:where(:not([data-ds-off], [data-ds-off] *)) {
       border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
     }
     /* In a tool the two share the window's height, and each scrolls. */
-    .ds-shell--tool .ds-panes:has(> .ds-pane--supporting) > .ds-pane--supporting { flex: 0 1 auto; max-block-size: 50%; }
+    .shell:where(.tool) .panes:has(> aside) > aside:where(:not([data-ds-off], [data-ds-off] *)) { flex: 0 1 auto; max-block-size: 50%; }
   }
 
   /* ---------- List-detail (P7.15) */
-  .ds-list {
+  :is(ul, ol).list:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     gap: var(--ds-space-2);
     /* A row's text lines up with the pane's heading. Its tint reaches a little past it. */
@@ -1952,17 +2000,26 @@
   }
   /* On a page a list has the whole column to itself. It keeps to a pane's width, so a row's own
      action stays near the row's name (P7.1). */
-  .ds-page .ds-list:not(.ds-pane .ds-list) { max-inline-size: calc(var(--ds-pane-width-fixed) + 2 * var(--ds-space-8)); }
+  :where(.shell:not(.tool) > main, .page) :is(ul, ol).list:not(.panes :is(ul, ol).list):where(:not([data-ds-off], [data-ds-off] *)) { max-inline-size: calc(var(--ds-pane-width-fixed) + 2 * var(--ds-space-8)); }
   /* A scrolling pane with no padding has no room for that. */
-  .ds-shell--tool .ds-panes:not(.ds-panes--flush) .ds-list { margin-inline: 0; }
+  .shell:where(.tool) .panes:not(.flush) :is(ul, ol).list:where(:not([data-ds-off], [data-ds-off] *)) { margin-inline: 0; }
   /* Edge to edge, a row reaches to 4 px from its pane's edges, as an item does in a menu. The row's
      text still starts under the pane's title. */
-  .ds-panes--flush .ds-list { margin-inline: calc(var(--ds-space-4) - var(--ds-pad-panel)); }
-  .ds-panes--flush .ds-list__item { padding-inline: calc(var(--ds-pad-panel) - var(--ds-space-4)); }
+  .panes.flush :is(ul, ol).list:where(:not([data-ds-off], [data-ds-off] *)) { margin-inline: calc(var(--ds-space-4) - var(--ds-pad-panel)); }
+  .panes.flush :is(ul, ol).list > li > :first-child:where(:not([data-ds-off], [data-ds-off] *)) { padding-inline: calc(var(--ds-pad-panel) - var(--ds-space-4)); }
   /* A list that opens its pane starts a row's padding higher, so its first line of text is level with
      the first line of the pane beside it (P13.1). */
-  .ds-pane__body > .ds-list:first-child { margin-block-start: calc(-1 * var(--ds-pad-cell-block)); }
-  .ds-list__item {
+  .panes > :where(:not([role="separator"])) > div > :is(ul, ol).list:first-child:where(:not([data-ds-off], [data-ds-off] *)) { margin-block-start: calc(-1 * var(--ds-pad-cell-block)); }
+  /* A row: its first child is the row itself, a link, a button or a span. One action of its own, such
+     as an icon button that removes it, may follow. */
+  :is(ul, ol).list > li:where(:not([data-ds-off], [data-ds-off] *)) {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-4);
+  }
+  :is(ul, ol).list > li > :first-child:where(:not([data-ds-off], [data-ds-off] *)) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
     display: grid;
     gap: var(--ds-space-2);
     min-block-size: var(--ds-control-height);
@@ -1974,16 +2031,8 @@
     color: inherit;
     text-decoration: none;
   }
-  /* A row with an action of its own, such as removing it: the row's link, then the button.
-     <li class="ds-list__row"><a class="ds-list__item" href="…">…</a><button class="ds-icon-button" aria-label="Remove …">…</button></li> */
-  .ds-list__row {
-    display: flex;
-    align-items: center;
-    gap: var(--ds-space-4);
-  }
-  .ds-list__row > .ds-list__item { flex: 1 1 auto; min-inline-size: 0; }
   /* A row that does something instead of leading somewhere is a button. */
-  button.ds-list__item {
+  :is(ul, ol).list > li > button:first-child:where(:not([data-ds-off], [data-ds-off] *)) {
     appearance: none;
     box-sizing: border-box;
     inline-size: 100%;
@@ -1994,22 +2043,23 @@
     text-align: start;
     cursor: pointer;
   }
-  button.ds-list__item:disabled { color: var(--ds-color-fg-disabled); cursor: default; }
+  :is(ul, ol).list > li > button:first-child:disabled:where(:not([data-ds-off], [data-ds-off] *)) { color: var(--ds-color-fg-disabled); cursor: default; }
   /* A row that holds its link beside other things: the name is a link by its place, as a row that is
      itself the link. In ink, and underlined under the pointer or with the focus (P8.3). */
-  .ds-list__item a {
+  :is(ul, ol).list > li > :first-child a:where(:not([data-ds-off], [data-ds-off] *)) {
     color: inherit;
     text-decoration-line: none;
   }
-  .ds-list__item a:focus-visible { text-decoration-line: underline; }
+  :is(ul, ol).list > li > :first-child a:focus-visible:where(:not([data-ds-off], [data-ds-off] *)) { text-decoration-line: underline; }
   @media (hover: hover) {
-    .ds-list__item a:hover {
+    :is(ul, ol).list > li > :first-child a:hover:where(:not([data-ds-off], [data-ds-off] *)) {
       color: var(--ds-color-accent-fg);
       text-decoration-line: underline;
     }
   }
-  /* Lists in groups: the name of each group, a heading before its list. */
-  .ds-list__label {
+  /* Lists in groups: the name of each group, a heading right before its list. A section's own heading, its
+     first child, stays the section's heading when a list follows it. */
+  :is(h1, h2, h3, h4, h5, h6):where(:not(section > :first-child)):has(+ :is(ul, ol).list):where(:not([data-ds-off], [data-ds-off] *)) {
     margin: 0;
     padding-block-end: var(--ds-space-4);
     color: var(--ds-color-fg-muted);
@@ -2018,17 +2068,12 @@
     font-weight: var(--ds-font-weight-medium);
     line-height: var(--ds-text-line-caption);
   }
-  .ds-list__meta {
-    color: var(--ds-color-fg-muted);
-    font-size: var(--ds-text-size-caption);
-    line-height: var(--ds-text-line-caption);
-  }
   @media (hover: hover) {
-    :is(a, button).ds-list__item:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+    :is(ul, ol).list > li > :is(a, button):first-child:hover:where(:not([data-ds-off], [data-ds-off] *)) { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
   }
 
   /* Nothing selected: the detail pane says so. */
-  .ds-empty {
+  .empty:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     place-content: center;
     justify-items: center;
@@ -2038,48 +2083,49 @@
     text-align: center;
   }
   /* A stand-alone icon above the words takes the complement: it says what would be here (P13.5). */
-  .ds-empty > .ds-icon {
+  .empty > .icon:where(:not([data-ds-off], [data-ds-off] *)) {
     color: var(--ds-color-complement-fg);
   }
 
   /* One pane at a time below the expanded width. data-ds-view says which: "list" or "detail". */
   @media not (min-width: 52.5em) {
-    .ds-list-detail { display: grid; grid-template-columns: minmax(0, 1fr); }
-    .ds-list-detail > .ds-pane { grid-area: 1 / 1; }
-    .ds-list-detail > .ds-splitter { display: none; }
-    .ds-list-detail[data-ds-view="detail"] > .ds-list-detail__list,
-    .ds-list-detail:not([data-ds-view="detail"]) > .ds-list-detail__detail { display: none; }
+    .panes[data-ds-view]:where(:not([data-ds-off], [data-ds-off] *)) { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .panes[data-ds-view] > :where(:not([role="separator"])):where(:not([data-ds-off], [data-ds-off] *)) { grid-area: 1 / 1; }
+    .panes[data-ds-view] > [role="separator"]:where(:not([data-ds-off], [data-ds-off] *)) { display: none; }
+    .panes[data-ds-view="detail"] > :first-child:where(:not([data-ds-off], [data-ds-off] *)),
+    .panes[data-ds-view]:not([data-ds-view="detail"]) > :nth-child(2 of :not([role="separator"])):where(:not([data-ds-off], [data-ds-off] *)) { display: none; }
     /* A tool keeps the hidden pane's box, so its scroll position is still there on the way back (P2.8). */
-    .ds-shell--tool .ds-list-detail[data-ds-view="detail"] > .ds-list-detail__list,
-    .ds-shell--tool .ds-list-detail:not([data-ds-view="detail"]) > .ds-list-detail__detail {
+    .shell:where(.tool) .panes[data-ds-view="detail"] > :first-child:where(:not([data-ds-off], [data-ds-off] *)),
+    .shell:where(.tool) .panes[data-ds-view]:not([data-ds-view="detail"]) > :nth-child(2 of :not([role="separator"])):where(:not([data-ds-off], [data-ds-off] *)) {
       display: flex;
       visibility: hidden;
     }
   }
-  /* Two panes: no back button, and the selection shows (P7.15). */
+  /* Two panes: no back button, and the selection shows (P7.15). The back button is the detail's
+     first header link. */
   @media (min-width: 52.5em) {
-    .ds-list-detail__back { display: none; }
+    .panes[data-ds-view] > :nth-child(2 of :not([role="separator"])) > header > a.button:first-child:where(:not([data-ds-off], [data-ds-off] *)) { display: none; }
     /* The tint is the mark: it differs from every page grey in lightness, and no line goes with it (P8.3, P13.13). */
-    .ds-list__item[aria-current] { background-color: var(--ds-color-selected-bg); }
+    :is(ul, ol).list > li > :first-child[aria-current]:where(:not([data-ds-off], [data-ds-off] *)) { background-color: var(--ds-color-selected-bg); }
   }
 }
 
 /* Panel: a named group of controls inside a pane, such as one part of a property inspector (P7.2).
-   A pane is a column of the layout. A panel is a part of a pane.
+   A pane is a column of the layout. A panel is a part of a pane: a section in the pane's body.
 
-   <section class="ds-panel" aria-labelledby="p-file">
-     <h3 class="ds-panel__title" id="p-file">File</h3>
-     <div class="ds-panel__body">…</div>
+   <section aria-labelledby="p-file">
+     <h3 id="p-file">File</h3>
+     <div>…</div>
    </section>
 
-   One that folds away is a native details element, which works without a script. panel.js
+   One that folds away is a details element anywhere, which works without a script. panel.js
    remembers whether it was open (P2.8):
-   <details class="ds-panel" open data-ds-key="envelope">
-     <summary class="ds-panel__summary">
-       <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#chevron-right"/></svg>
-       <h3 class="ds-panel__title">Envelope</h3>
+   <details open data-ds-key="envelope">
+     <summary>
+       <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#chevron-right"/></svg>
+       <h3>Envelope</h3>
      </summary>
-     <div class="ds-panel__body">…</div>
+     <div>…</div>
    </details>
 
    Rules: every panel has a visible heading (P7.2); panels keep their order and place (P6.4).
@@ -2087,34 +2133,35 @@
    panel above (P13.14). */
 
 @layer ds.components {
-  .ds-panel {
+  :is(details, :where(.panes > * > div) > section):where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     gap: var(--ds-gap-related);
   }
   /* More space above the rule than under it: the rule and the heading start the next group together. */
-  .ds-panel + .ds-panel {
+  :is(details, :where(.panes > * > div) > section) + :is(details, :where(.panes > * > div) > section):where(:not([data-ds-off], [data-ds-off] *)) {
     padding-block-start: var(--ds-space-8);
     border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
   }
-  .ds-panel__title {
+  :is(details, :where(.panes > * > div) > section) > :is(h2, h3, h4, h5, h6):where(:not([data-ds-off], [data-ds-off] *)),
+  details > summary > :is(h2, h3, h4, h5, h6):where(:not([data-ds-off], [data-ds-off] *)) {
     font-family: var(--ds-font-family-ui);
     font-size: var(--ds-text-size-ui);
     line-height: var(--ds-text-line-ui);
     font-weight: var(--ds-font-weight-semibold);
   }
-  .ds-panel__body {
+  :is(details, :where(.panes > * > div) > section) > div:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     gap: var(--ds-gap-group);
     justify-items: start;
   }
-  .ds-panel__body > * { min-inline-size: 0; max-inline-size: 100%; }
+  :is(details, :where(.panes > * > div) > section) > div > *:where(:not([data-ds-off], [data-ds-off] *)) { min-inline-size: 0; max-inline-size: 100%; }
   /* A list fills the panel, so its rows' actions share one edge. */
-  .ds-panel__body > .ds-list { justify-self: stretch; }
+  :is(details, :where(.panes > * > div) > section) > div > .list:where(:not([data-ds-off], [data-ds-off] *)) { justify-self: stretch; }
 
   /* The heading of a panel that folds: the whole row is the target (P5.3). The arrow turns when it is open. */
   /* The arrow follows the heading, so a folding panel's heading starts at the same edge as every
      other heading and label in the pane. It points down when there is more to show, up when open. */
-  .ds-panel__summary {
+  details > summary:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     flex-direction: row-reverse;
     justify-content: flex-end;
@@ -2126,24 +2173,27 @@
     user-select: none;
     -webkit-user-select: none;
   }
-  .ds-panel__summary::-webkit-details-marker { display: none; }
+  details > summary:where(:not([data-ds-off], [data-ds-off] *))::-webkit-details-marker { display: none; }
   /* The arrow turns over as the panel opens and closes (P4.6). */
-  .ds-panel__summary > .ds-icon { flex: none; color: var(--ds-color-fg-muted); rotate: 90deg; transition: rotate var(--ds-motion-duration-move) var(--ds-motion-easing-standard); }
-  .ds-panel[open] > .ds-panel__summary > .ds-icon { rotate: -90deg; }
+  details > summary > .icon:where(:not([data-ds-off], [data-ds-off] *)) { flex: none; color: var(--ds-color-fg-muted); rotate: 90deg; transition: rotate var(--ds-motion-duration-move) var(--ds-motion-easing-standard); }
+  details[open] > summary > .icon:where(:not([data-ds-off], [data-ds-off] *)) { rotate: -90deg; }
   /* Closed: the row of space that the body's gap would take is not needed. */
-  details.ds-panel:not([open]) { gap: 0; }
+  details:not([open]):where(:not([data-ds-off], [data-ds-off] *)) { gap: 0; }
 }
 
 /* Toolbar: the frequent commands of a tool, in fixed positions (P5.7, P6.4). Behaviour is in toolbar.js.
 
-   <div class="ds-toolbar" role="toolbar" aria-label="Edit" aria-controls="pattern-editor">
-     <button type="button" class="ds-icon-button" aria-label="Undo" data-ds-tooltip data-ds-shortcut="Mod+Z">…</button>
-     <button type="button" class="ds-icon-button" aria-label="Redo" data-ds-tooltip data-ds-shortcut="Mod+Shift+Z">…</button>
-     <span class="ds-toolbar__separator" role="separator" aria-orientation="vertical"></span>
-     <button type="button" class="ds-button" aria-pressed="false">Snap to grid</button>
-     <span class="ds-toolbar__spacer"></span>
-     <button type="button" class="ds-button" aria-haspopup="menu" aria-controls="view-menu">View …</button>
+   <div role="toolbar" aria-label="Edit" aria-controls="pattern-editor">
+     <button type="button" aria-label="Undo" data-ds-tooltip data-ds-shortcut="Mod+Z">…</button>
+     <button type="button" aria-label="Redo" data-ds-tooltip data-ds-shortcut="Mod+Shift+Z">…</button>
+     <hr aria-orientation="vertical">
+     <button type="button" aria-pressed="false">Snap to grid</button>
+     <span class="spacer"></span>
+     <button type="button" aria-haspopup="menu" aria-controls="view-menu">View …</button>
    </div>
+
+   An hr, or any element with role="separator", divides groups. span.spacer pushes what follows to
+   the far end.
 
    Rules: a command keeps its place in every view and release, and one that can't be used now is
    unavailable, not removed (P6.4); icon-only buttons are for frequent, learned commands and always
@@ -2151,7 +2201,7 @@
    The toolbar is one stop in the Tab order: the arrow keys move inside it (toolbar.js). */
 
 @layer ds.components {
-  .ds-toolbar {
+  [role="toolbar"]:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
@@ -2168,45 +2218,48 @@
     padding: var(--_ring);
     margin: calc(-1 * var(--_ring));
   }
-  .ds-toolbar > * { flex: none; }
+  [role="toolbar"] > *:where(:not([data-ds-off], [data-ds-off] *)) { flex: none; }
   /* In a pane's header the toolbar takes the room beside the title, so a spacer can push to the far end. */
-  .ds-pane__header > .ds-toolbar { flex: 1 1 auto; }
-  .ds-toolbar[aria-orientation="vertical"] { flex-direction: column; }
+  .panes > :where(*) > header > [role="toolbar"]:where(:not([data-ds-off], [data-ds-off] *)) { flex: 1 1 auto; }
+  [role="toolbar"][aria-orientation="vertical"]:where(:not([data-ds-off], [data-ds-off] *)) { flex-direction: column; }
 
   /* A rule between groups of commands (P7.1). */
-  .ds-toolbar__separator {
+  [role="toolbar"] > :is(hr, [role="separator"]):where(:not([data-ds-off], [data-ds-off] *)) {
     inline-size: var(--ds-border-width-thin);
     block-size: var(--ds-space-20);
-    margin-inline: var(--ds-target-gap);
+    margin: 0 var(--ds-target-gap);
+    border: 0;
     background: var(--ds-color-border-divider);
   }
-  .ds-toolbar[aria-orientation="vertical"] > .ds-toolbar__separator {
+  [role="toolbar"][aria-orientation="vertical"] > :is(hr, [role="separator"]):where(:not([data-ds-off], [data-ds-off] *)) {
     inline-size: var(--ds-space-20);
     block-size: var(--ds-border-width-thin);
     margin: var(--ds-target-gap) 0;
   }
   /* Pushes what follows to the far end. */
-  .ds-toolbar > .ds-toolbar__spacer { flex: 1 1 auto; }
+  [role="toolbar"] > .spacer:where(:not([data-ds-off], [data-ds-off] *)) { flex: 1 1 auto; }
 }
 
 /* Menu and Context menu. Behaviour is in menu.js.
 
-   <button type="button" class="ds-button" aria-haspopup="menu" aria-controls="song-menu" popovertarget="song-menu">
-     Song <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#chevron-down"/></svg>
+   <button type="button" aria-haspopup="menu" aria-controls="song-menu" popovertarget="song-menu">
+     Song <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#chevron-down"/></svg>
    </button>
-   <div class="ds-menu" id="song-menu" role="menu" aria-label="Song" popover="manual">
-     <button type="button" class="ds-menu__item" role="menuitem" data-ds-shortcut="Mod+D">
-       <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#copy-plus"/></svg>
+   <div id="song-menu" role="menu" aria-label="Song" popover="manual">
+     <button type="button" role="menuitem" data-ds-shortcut="Mod+D">
+       <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#copy-plus"/></svg>
        Duplicate <kbd>Ctrl+D</kbd>
      </button>
-     <a class="ds-menu__item" role="menuitem" href="/songs/3/export">Export as a file</a>
-     <hr class="ds-menu__separator">
-     <button type="button" class="ds-menu__item" role="menuitemcheckbox" aria-checked="true">
-       <svg class="ds-icon ds-menu__check" aria-hidden="true"><use href="/dist/icons.svg#check"/></svg>
+     <a role="menuitem" href="/songs/3/export">Export as a file</a>
+     <hr>
+     <button type="button" role="menuitemcheckbox" aria-checked="true">
+       <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#check"/></svg>
        Show sizes
      </button>
    </div>
 
+   The look follows the role: anything with role="menu" is a menu, and its menuitem, menuitemcheckbox and
+   menuitemradio children are its items. A checkable item's tick is its first icon.
    A context menu is the same menu, opened from a region:
      <tr data-ds-context-menu="song-menu">…</tr>
 
@@ -2218,7 +2271,7 @@
    The menu opens in the top layer (the Popover API), so no pane or dialog can clip it. */
 
 @layer ds.components {
-  .ds-menu {
+  [role="menu"]:where(:not([data-ds-off], [data-ds-off] *)) {
     position: fixed;
     /* Without the script the browser opens the menu in the middle of the window. menu.js places it. */
     margin: auto;
@@ -2241,12 +2294,12 @@
     text-align: start;
     /* No entry animation: a frequent action shows its result at once (P4.7). */
   }
-  .ds-menu[data-ds-placed] {
+  [role="menu"][data-ds-placed]:where(:not([data-ds-off], [data-ds-off] *)) {
     inset: auto;
     margin: 0;
   }
 
-  .ds-menu__item {
+  [role^="menuitem"]:where(:not([data-ds-off], [data-ds-off] *)) {
     appearance: none;
     display: flex;
     align-items: center;
@@ -2266,28 +2319,28 @@
     cursor: pointer;
     outline-offset: calc(-1 * var(--ds-focus-ring-width)); /* the ring stays inside: the menu clips what leaves it */
   }
-  .ds-menu__item > .ds-icon { flex: none; }
+  [role^="menuitem"] > .icon:where(:not([data-ds-off], [data-ds-off] *)) { flex: none; }
   /* The shortcut sits at the end of the row (P6.1). */
-  .ds-menu__item > kbd {
+  [role^="menuitem"] > kbd:where(:not([data-ds-off], [data-ds-off] *)) {
     margin-inline-start: auto;
     padding-inline-start: var(--ds-space-16);
   }
   /* The item the keys are on has the focus, and so the focus ring. The tint follows the pointer too. */
-  .ds-menu__item:focus { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+  [role^="menuitem"]:focus:where(:not([data-ds-off], [data-ds-off] *)) { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
   @media (hover: hover) {
-    .ds-menu__item:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+    [role^="menuitem"]:hover:where(:not([data-ds-off], [data-ds-off] *)) { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
   }
   /* Unavailable: it stays in its place and can be focused, so its position holds and its name can be read (P6.4). */
-  .ds-menu__item[aria-disabled="true"] {
+  [role^="menuitem"][aria-disabled="true"]:where(:not([data-ds-off], [data-ds-off] *)) {
     color: var(--ds-color-fg-disabled);
     background-image: none;
     cursor: default;
   }
 
   /* A checkable item: the tick shows only when it is on. Its slot stays, so labels line up. */
-  .ds-menu__item[aria-checked="false"] > .ds-menu__check { visibility: hidden; }
+  [role^="menuitem"][aria-checked="false"] > .icon:first-child:where(:not([data-ds-off], [data-ds-off] *)) { visibility: hidden; }
 
-  .ds-menu__separator {
+  [role="menu"] > hr:where(:not([data-ds-off], [data-ds-off] *)) {
     block-size: var(--ds-border-width-thin);
     margin: var(--ds-space-4) calc(var(--ds-control-pad-inline) - var(--ds-space-4));
     border: 0;
@@ -2297,22 +2350,25 @@
 
 /* Dialog and Confirm dialog: a decision that can't wait (P11.1). Behaviour is in dialog.js.
 
-   <a class="ds-button ds-button--destructive" href="/projects/7/delete" data-ds-dialog="delete-project">Delete project</a>
+   <a class="button destructive" href="/projects/7/delete" data-ds-dialog="delete-project">Delete project</a>
 
-   <dialog class="ds-dialog" id="delete-project" aria-labelledby="delete-project-title">
-     <h2 class="ds-dialog__title" id="delete-project-title">Delete the project Harbour sessions?</h2>
+   <dialog id="delete-project" aria-labelledby="delete-project-title">
+     <h2 id="delete-project-title">Delete the project Harbour sessions?</h2>
      <p>Its 12 songs and 214 samples are deleted for good. This can't be undone.</p>
-     <form class="ds-form" method="post" action="/projects/7/delete">
-       <div class="ds-field">
-         <label class="ds-field__label" for="confirm-name">Type the project's name to delete it</label>
-         <input class="ds-input" id="confirm-name" name="confirm" autocomplete="off" data-ds-confirm-match="Harbour sessions">
+     <form method="post" action="/projects/7/delete">
+       <div>
+         <label for="confirm-name">Type the project's name to delete it</label>
+         <input id="confirm-name" name="confirm" autocomplete="off" data-ds-confirm-match="Harbour sessions">
        </div>
-       <div class="ds-form__actions">
-         <button type="submit" class="ds-button ds-button--destructive">Delete project</button>
-         <button type="button" class="ds-button" data-ds-dialog-close autofocus>Keep project</button>
+       <div>
+         <button type="submit" class="destructive">Delete project</button>
+         <button type="button" data-ds-dialog-close autofocus>Keep project</button>
        </div>
      </form>
    </dialog>
+
+   Every dialog takes this look. dialog.wide is for a list, such as the keyboard shortcuts. A title
+   row with a close button is a header holding the h2 and the button.
 
    Rules: confirm only what can't be undone, and let routine deletes be undone instead (P2.3, P2.5);
    the title names the action and the object; buttons are named for the outcome, never Yes and No;
@@ -2323,7 +2379,7 @@
    A dialog floats over the page, so it is one of the few things with an edge all the way round (P13.14). */
 
 @layer ds.components {
-  .ds-dialog {
+  dialog:where(:not([data-ds-off], [data-ds-off] *)) {
     inline-size: min(32rem, calc(100vw - 2 * var(--ds-layout-margin)));
     max-block-size: calc(100dvh - 2 * var(--ds-layout-margin));
     padding: var(--ds-space-24);
@@ -2335,24 +2391,24 @@
     color: var(--ds-color-fg-default);
   }
   /* Only while open: a display value on the closed dialog would show it. */
-  .ds-dialog[open] {
+  dialog[open]:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     gap: var(--ds-gap-group);
   }
-  .ds-dialog::backdrop { background: var(--ds-color-scrim); }
+  dialog:where(:not([data-ds-off], [data-ds-off] *))::backdrop { background: var(--ds-color-scrim); }
 
-  .ds-dialog__title {
+  dialog > :is(h2, header > h2):where(:not([data-ds-off], [data-ds-off] *)) {
     font-family: var(--ds-text-family-heading-3);
     font-size: var(--ds-text-size-heading-3);
     line-height: var(--ds-text-line-heading-3);
   }
-  .ds-dialog--wide > p { max-inline-size: var(--ds-text-measure-prose); } /* a standard dialog is already narrower than the measure */
-  .ds-dialog > .ds-form { justify-items: stretch; }
+  dialog.wide > p:where(:not([data-ds-off], [data-ds-off] *)) { max-inline-size: var(--ds-text-measure-prose); } /* a standard dialog is already narrower than the measure */
+  dialog > form:where(:not([data-ds-off], [data-ds-off] *)) { justify-items: stretch; }
 
   /* A wide dialog, for a list such as the keyboard shortcuts. */
-  .ds-dialog--wide { inline-size: min(52rem, calc(100vw - 2 * var(--ds-layout-margin))); }
+  dialog.wide:where(:not([data-ds-off], [data-ds-off] *)) { inline-size: min(52rem, calc(100vw - 2 * var(--ds-layout-margin))); }
   /* The title row of a dialog that has a close button. */
-  .ds-dialog__header {
+  dialog > header:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2360,49 +2416,50 @@
   }
 
   /* Keyboard shortcuts (keys.js): the commands of each group, with their keys at the end of the row. */
-  .ds-shortcuts {
+  [data-ds-shortcut-list]:where(:not([data-ds-off], [data-ds-off] *)) {
     columns: 18rem;
     column-gap: var(--ds-layout-spacer);
   }
-  .ds-shortcuts__group {
+  [data-ds-shortcut-list] > section:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     gap: var(--ds-space-4);
     break-inside: avoid;
     padding-block-end: var(--ds-gap-group);
   }
-  .ds-shortcuts { margin-block-end: calc(-1 * var(--ds-gap-group)); } /* the last group's space doesn't add to the dialog's own padding */
-  .ds-shortcuts__group > h3 { font-size: var(--ds-text-size-ui); line-height: var(--ds-text-line-ui); }
-  .ds-shortcuts__list {
+  [data-ds-shortcut-list]:where(:not([data-ds-off], [data-ds-off] *)) { margin-block-end: calc(-1 * var(--ds-gap-group)); } /* the last group's space doesn't add to the dialog's own padding */
+  [data-ds-shortcut-list] > section > h3:where(:not([data-ds-off], [data-ds-off] *)) { font-size: var(--ds-text-size-ui); line-height: var(--ds-text-line-ui); }
+  [data-ds-shortcut-list] > section > ul:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .ds-shortcuts__list > li {
+  [data-ds-shortcut-list] > section > ul > li:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: var(--ds-space-16);
     padding-block: var(--ds-space-4);
   }
-  .ds-shortcuts__list > li + li { border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider); } /* rules between rows, none trailing */
+  [data-ds-shortcut-list] > section > ul > li + li:where(:not([data-ds-off], [data-ds-off] *)) { border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider); } /* rules between rows, none trailing */
 }
 
 /* Command palette: find a command again by typing part of its name (P6.7). Behaviour is in palette.js,
-   which builds this markup. A page needs only a visible way in:
+   which builds the dialog: dialog[data-ds-palette], holding a search row and the results. A page needs
+   only a visible way in:
 
-   <button type="button" class="ds-button" data-ds-palette-open data-ds-shortcut="Mod+K">
-     <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#search"/></svg> Commands <kbd>Ctrl+K</kbd>
+   <button type="button" data-ds-palette-open data-ds-shortcut="Mod+K">
+     <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#search"/></svg> Commands <kbd>Ctrl+K</kbd>
    </button>
 
    and commands, which are the page's own controls:
-   <button type="button" class="ds-menu__item" role="menuitem" data-ds-command data-ds-keywords="copy clone" data-ds-shortcut="Mod+D">Duplicate</button>
+   <button type="button" role="menuitem" data-ds-command data-ds-keywords="copy clone" data-ds-shortcut="Mod+D">Duplicate</button>
 
    Rules: the palette never replaces the visible route to a command (P6.6); recent commands come
    first and the rest keep their order (P6.5, P6.7); each result shows its shortcut (P6.1). */
 
 @layer ds.components {
-  .ds-palette {
+  dialog[data-ds-palette]:where(:not([data-ds-off], [data-ds-off] *)) {
     inline-size: min(36rem, calc(100vw - 2 * var(--ds-layout-margin)));
     max-block-size: min(28rem, calc(100dvh - 16vh));
     /* Fixed to the top: the box doesn't jump while the list under it grows and shrinks. */
@@ -2415,13 +2472,14 @@
     box-shadow: var(--ds-shadow-overlay);
     color: var(--ds-color-fg-default);
   }
-  .ds-palette[open] {
+  dialog[data-ds-palette][open]:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
+    gap: 0; /* not the dialog's */
     grid-template-rows: auto minmax(0, 1fr);
   }
-  .ds-palette::backdrop { background: var(--ds-color-scrim); }
+  dialog[data-ds-palette]:where(:not([data-ds-off], [data-ds-off] *))::backdrop { background: var(--ds-color-scrim); }
 
-  .ds-palette__search {
+  dialog[data-ds-palette] > div:first-child:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     align-items: center;
     gap: var(--ds-gap-related);
@@ -2432,7 +2490,7 @@
     border-start-end-radius: calc(var(--ds-radius-panel) - var(--ds-border-width-thin));
     color: var(--ds-color-fg-muted);
   }
-  .ds-palette__input {
+  dialog[data-ds-palette] > div:first-child > input:where(:not([data-ds-off], [data-ds-off] *)) {
     flex: 1 1 auto;
     min-inline-size: 0;
     min-block-size: var(--ds-control-height);
@@ -2444,32 +2502,32 @@
     line-height: var(--ds-text-line-prose);
     outline: none; /* the ring is on the row, below */
   }
-  .ds-palette__search:focus-within {
+  dialog[data-ds-palette] > div:first-child:focus-within:where(:not([data-ds-off], [data-ds-off] *)) {
     outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);
     outline-offset: calc(-1 * var(--ds-focus-ring-width));
   }
 
-  .ds-palette__results {
+  dialog[data-ds-palette] > div:last-child:where(:not([data-ds-off], [data-ds-off] *)) {
     overflow-y: auto;
     overscroll-behavior: contain;
     /* Options are pills set in from the edge, so the dialog's corner never cuts the last one (P13.4, P13.13). */
     padding: var(--ds-space-4);
   }
-  .ds-palette__list {
+  dialog[data-ds-palette] > div:last-child > ul:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   /* "Recent" and "Commands": the name of a part of the list. */
-  .ds-palette__group-label {
+  dialog[data-ds-palette] > div:last-child > ul > li[role="presentation"]:where(:not([data-ds-off], [data-ds-off] *)) {
     padding: var(--ds-space-8) var(--ds-space-8) var(--ds-space-2);
     color: var(--ds-color-fg-muted);
     font-size: var(--ds-text-size-caption);
     line-height: var(--ds-text-line-caption);
     font-weight: var(--ds-text-weight-caption);
   }
-  .ds-palette__option {
+  dialog[data-ds-palette] [role="option"]:where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     align-items: center;
     gap: var(--ds-gap-related);
@@ -2480,58 +2538,64 @@
     border-radius: var(--ds-radius-control);
     cursor: pointer;
   }
-  .ds-palette__option > .ds-icon { flex: none; }
+  dialog[data-ds-palette] [role="option"] > .icon:where(:not([data-ds-off], [data-ds-off] *)) { flex: none; }
   /* Where the command lives, such as the menu's name. */
-  .ds-palette__where {
+  dialog[data-ds-palette] [role="option"] > span + span:where(:not([data-ds-off], [data-ds-off] *)) {
     margin-inline-start: var(--ds-space-8); /* apart from the name, so the two don't read as one phrase */
     color: var(--ds-color-fg-muted);
   }
-  .ds-palette__option > kbd {
+  dialog[data-ds-palette] [role="option"] > kbd:where(:not([data-ds-off], [data-ds-off] *)) {
     margin-inline-start: auto;
     padding-inline-start: var(--ds-space-16);
   }
   /* The option the arrow keys are on: a tint and an edge all the way round, so it doesn't rest on a
      tint alone (P8.3). */
-  .ds-palette__option[aria-selected="true"] {
+  dialog[data-ds-palette] [role="option"][aria-selected="true"]:where(:not([data-ds-off], [data-ds-off] *)) {
     background-color: var(--ds-color-selected-bg);
     border-color: var(--ds-color-selected-indicator);
   }
-  .ds-palette__empty {
+  dialog[data-ds-palette] > div:last-child > p:where(:not([data-ds-off], [data-ds-off] *)) {
     padding: var(--ds-space-8);
     color: var(--ds-color-fg-muted);
   }
 }
 
 /* Data table: find, compare, open or edit one row, act on records (P7.10). Behaviour is in table.js.
+   Every <table> takes this look.
 
-   <div class="ds-table-bar">
-     <p class="ds-table-bar__filters">Showing 3 of 214 samples: type is Drum.
-       <a href="/samples">Show all</a></p>
-     <p class="ds-table-bar__selection" data-ds-selection-summary="samples"
-        data-ds-one="{n} sample selected" data-ds-many="{n} samples selected"></p>
-     <button type="button" class="ds-button" data-ds-needs-selection="samples">Delete</button>
+   <div>                                                   the bar above the table: the div that holds the selection's count
+     <p>Showing 3 of 214 samples: type is Drum. <a href="/samples">Show all</a></p>
+     <p data-ds-selection-summary="samples" data-ds-one="{n} sample selected" data-ds-many="{n} samples selected"></p>
+     <button type="button" data-ds-needs-selection="samples">Delete</button>
    </div>
-   <div class="ds-table-scroll" role="region" aria-labelledby="samples-title" tabindex="0">
-     <table class="ds-table" data-ds-table data-ds-key="samples">
+   <div role="region" aria-labelledby="samples-title" tabindex="0">     the scrolling region
+     <table data-ds-table data-ds-key="samples">
        <thead>
          <tr>
-           <th class="ds-table__select"><label class="ds-choice"><input type="checkbox" aria-label="Select all samples" data-ds-select-all></label></th>
+           <th><label><input type="checkbox" aria-label="Select all samples" data-ds-select-all></label></th>
            <th scope="col" aria-sort="ascending" data-ds-col="name">
-             <a class="ds-table__sort" href="?sort=-name">Name <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#arrow-up"/></svg></a></th>
-           <th scope="col" class="ds-table__num" data-ds-col="size"><a class="ds-table__sort" href="?sort=size">Size</a></th>
-           <th scope="col" class="ds-table__actions"><span class="ds-visually-hidden">Actions</span></th>
+             <a href="?sort=-name">Name <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#arrow-up"/></svg></a></th>
+           <th scope="col" class="num" data-ds-col="size"><a href="?sort=size">Size</a></th>
+           <th scope="col"><span class="visually-hidden">Actions</span></th>
          </tr>
        </thead>
        <tbody>
          <tr>
-           <td class="ds-table__select"><label class="ds-choice"><input type="checkbox" name="sample" value="12" aria-label="Select Kick 808"></label></td>
+           <td><label><input type="checkbox" name="sample" value="12" aria-label="Select Kick 808"></label></td>
            <th scope="row"><a href="/samples/12">Kick 808</a></th>
-           <td class="ds-table__num">48 kB</td>
-           <td class="ds-table__actions"><button type="button" class="ds-icon-button" aria-label="Actions for Kick 808" aria-haspopup="menu" aria-controls="sample-menu">…</button></td>
+           <td class="num">48 kB</td>
+           <td><button type="button" aria-label="Actions for Kick 808" aria-haspopup="menu" aria-controls="sample-menu">…</button></td>
          </tr>
        </tbody>
      </table>
    </div>
+
+   Hooks: a link or a text button in a column header sorts by that column. A checkbox in a row's first cell,
+   named by aria-label, selects the row. One with words of its own beside it is a choice, not a selection. A cell that holds a button is as narrow as its content. A text box in a cell edits the
+   cell in place. A number column is class="num". A row that matters less is <tr class="muted">, and a row
+   that belongs to the one above it <tr class="child">.
+   Variants: table.fit (as wide as its columns), table.wrap (rows of longer text), table.lead (tables under
+   one another share the name column), table.list (one column), table.flush (no outer padding).
 
    Rules: the header stays in view (P7.5); a filter that hides rows says so above the table, with a
    way to clear it (P7.10); columns keep their order (P6.4); numbers are right-aligned in tabular
@@ -2543,34 +2607,29 @@
    A table is rows and rules, never a box: no outer border, no radius, no zebra stripes (P13.14). */
 
 @layer ds.components {
-  /* The scrolling region. Its block size is the layout's to set: a tool's pane body does it by itself. */
-  .ds-table-scroll {
-    overflow: auto;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    outline-offset: calc(-1 * var(--ds-focus-ring-width));
-  }
+  /* The scrolling region is the shell's: <div role="region" tabindex="0">. Its block size is the layout's to set:
+     a tool's pane body does it by itself. */
 
   /* In a tool the region takes the rest of its pane and scrolls by itself, so the header stays in
      view (P7.5). On a page, give the region a block size if the header should stay. */
-  .ds-shell--tool .ds-pane__body:has(> .ds-table-scroll) {
+  .shell.tool .panes > * > div:has(> [role="region"][tabindex] > table):where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
-  .ds-shell--tool .ds-pane__body > .ds-table-scroll {
+  .shell.tool .panes > * > div > [role="region"][tabindex]:has(> table):where(:not([data-ds-off], [data-ds-off] *)) {
     flex: 1 1 0;
     min-block-size: 0;
   }
 
-  .ds-table {
+  table:where(:not([data-ds-off], [data-ds-off] *)) {
     --_bg: var(--ds-color-bg-canvas);
     inline-size: 100%;
     border-collapse: separate; /* collapsed borders don't travel with a sticky header */
     border-spacing: 0;
     font-variant-numeric: tabular-nums;
   }
-  .ds-table :is(th, td) {
+  table :is(th, td):where(:not([data-ds-off], [data-ds-off] *)) {
     /* A table cell treats this as a minimum. The rule is added to the height: the space above it is
        then exactly a control's height, and controls and text are centred on whole pixels. */
     block-size: calc(var(--ds-control-height) + var(--ds-border-width-thin));
@@ -2580,71 +2639,72 @@
     vertical-align: middle;
     font-weight: var(--ds-font-weight-regular);
     /* One line a row: rows keep their height and place when the pane narrows, and the region
-       scrolls sideways instead (P6.4). ds-table--wrap is for tables of longer text. */
+       scrolls sideways instead (P6.4). table.wrap is for tables of longer text. */
     white-space: nowrap;
   }
-  .ds-table--wrap :is(th, td) { white-space: normal; vertical-align: top; }
+  table.wrap :is(th, td):where(:not([data-ds-off], [data-ds-off] *)) { white-space: normal; vertical-align: top; }
   /* In running text: the first and last cells drop their outer padding, so the table's text starts
      at the same edge as the paragraphs around it. */
   /* A row that matters less now, such as an archived record: quieter text. The reason is in a cell or a
-     name too, so it doesn't rest on colour (P8.3). <tr class="ds-table__row--muted"> */
-  .ds-table__row--muted > :is(th, td),
-  .ds-table__row--muted a { color: var(--ds-color-fg-muted); }
+     name too, so it doesn't rest on colour (P8.3). <tr class="muted"> */
+  tr.muted > :is(th, td):where(:not([data-ds-off], [data-ds-off] *)),
+  tr.muted a:where(:not([data-ds-off], [data-ds-off] *)) { color: var(--ds-color-fg-muted); }
   /* A row that belongs to the row above it: its first cell starts one step in (P7.2). */
-  .ds-table__row--child > :is(th, td):first-child { padding-inline-start: calc(var(--ds-pad-cell-inline) + var(--ds-space-24)); }
+  tr.child > :is(th, td):first-child:where(:not([data-ds-off], [data-ds-off] *)) { padding-inline-start: calc(var(--ds-pad-cell-inline) + var(--ds-space-24)); }
 
   /* A short table on a wide page: as wide as its columns need, so the cells of a row stay close enough
      to read as one row (P7.1). The columns get more room between them in return. */
-  .ds-table--fit { inline-size: auto; }
-  .ds-table--fit :is(th, td):not(:last-child) { padding-inline-end: var(--ds-space-32); }
+  table.fit:where(:not([data-ds-off], [data-ds-off] *)) { inline-size: auto; }
+  /* Light, so a cell's own padding (the cell editor's) says otherwise. */
+  table.fit :where(th, td):where(:not(:last-child)):where(:not([data-ds-off], [data-ds-off] *)) { padding-inline-end: var(--ds-space-32); }
   /* Tables one under another on a page: each fills its column, so they share both edges. The first column, the
      row's name, has one width in all of them, and the other columns are as wide as their content, so the data
      stays close to the names. An empty cell after the last column takes what is left and carries the row's rule
      to the table's edge (P7.16). */
-  .ds-table--lead tr:not(.ds-table__row--child) > :first-child:not(:last-child) {
+  table.lead tr:not(tr.child) > :first-child:not(:last-child):where(:not([data-ds-off], [data-ds-off] *)) {
     inline-size: 14rem;
     min-inline-size: 14rem;
   }
-  .ds-table--lead :is(th, td):not(:first-child) { padding-inline-end: var(--ds-space-24); }
-  .ds-table--lead tr::after {
+  table.lead :is(th, td):not(:first-child):where(:not([data-ds-off], [data-ds-off] *)) { padding-inline-end: var(--ds-space-24); }
+  table.lead tr:where(:not([data-ds-off], [data-ds-off] *))::after {
     content: "";
     display: table-cell;
     inline-size: 100%;
     border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
   }
-  .ds-table--lead > thead tr::after {
+  table.lead > thead tr:where(:not([data-ds-off], [data-ds-off] *))::after {
     position: sticky;
     inset-block-start: 0;
     background: var(--_bg);
     border-block-end-color: var(--ds-color-border-control);
   }
   @media (min-width: 75em) {
-    .ds-table--lead tr:not(.ds-table__row--child) > :first-child:not(:last-child) {
+    table.lead tr:not(tr.child) > :first-child:not(:last-child):where(:not([data-ds-off], [data-ds-off] *)) {
       inline-size: 19rem;
       min-inline-size: 19rem;
     }
   }
   /* In a page's side column a list is narrow: the name takes what is left, a long name wraps, and a second
      column ends at the list's edge. */
-  .ds-page__aside .ds-table--lead tr::after { content: none; }
-  .ds-page__aside .ds-table--lead tr > :first-child {
+  .split > aside table.lead tr:where(:not([data-ds-off], [data-ds-off] *))::after { content: none; }
+  .split > aside table.lead tr > :first-child:where(:not([data-ds-off], [data-ds-off] *)) {
     inline-size: 100%;
     min-inline-size: 0;
     white-space: normal;
   }
-  .ds-page__aside .ds-table--lead :is(th, td):last-child:not(:first-child) { padding-inline-end: var(--ds-pad-cell-inline); }
+  .split > aside table.lead :is(th, td):last-child:not(:first-child):where(:not([data-ds-off], [data-ds-off] *)) { padding-inline-end: var(--ds-pad-cell-inline); }
   /* Beside the content the column is a pane wide, so a table of two columns gives up the shared name
      width too, or a long second column pushes it past the window (P1.6). Under the content, in a
      narrower window, it keeps that width like the tables above it (P7.16). */
   @media (min-width: 100em) {
-    .ds-page__aside .ds-table--lead tr:not(.ds-table__row--child) > :first-child:not(:last-child) {
+    .split > aside table.lead tr:not(tr.child) > :first-child:not(:last-child):where(:not([data-ds-off], [data-ds-off] *)) {
       inline-size: 100%;
       min-inline-size: 0;
     }
   }
   /* A table of one column is a list, and its section's heading names it: the column's header is kept for
      screen readers and hidden from view (P9.14). A rule starts the list in its place. */
-  .ds-table--list > thead {
+  table.list > thead:where(:not([data-ds-off], [data-ds-off] *)) {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -2653,20 +2713,20 @@
   }
   /* The first row carries two rules, so it is one rule taller: its text stays centred on whole
      pixels when the row is taller than its text, as under a coarse pointer. */
-  .ds-table--list > tbody > tr:first-child > * {
+  table.list > tbody > tr:first-child > *:where(:not([data-ds-off], [data-ds-off] *)) {
     border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-control);
     block-size: calc(var(--ds-control-height) + 2 * var(--ds-border-width-thin));
   }
-  .ds-table--flush :is(th, td):first-child { padding-inline-start: 0; }
-  .ds-table--flush :is(th, td):last-child { padding-inline-end: 0; }
-  .ds-table > caption {
+  table.flush :is(th, td):first-child:where(:not([data-ds-off], [data-ds-off] *)) { padding-inline-start: 0; }
+  table.flush :is(th, td):last-child:where(:not([data-ds-off], [data-ds-off] *)) { padding-inline-end: 0; }
+  table > caption:where(:not([data-ds-off], [data-ds-off] *)) {
     padding-block-end: var(--ds-gap-related);
     text-align: start;
     color: var(--ds-color-fg-muted);
   }
 
   /* The header: it stays at the top of the scrolling region, and a stronger rule sets it off. */
-  .ds-table > thead th {
+  table > thead th:where(:not([data-ds-off], [data-ds-off] *)) {
     position: sticky;
     inset-block-start: 0;
     z-index: 1;
@@ -2676,40 +2736,42 @@
     white-space: nowrap;
   }
   /* The name of a row. */
-  .ds-table > tbody th { font-weight: var(--ds-font-weight-medium); }
+  table > tbody th:where(:not([data-ds-off], [data-ds-off] *)) { font-weight: var(--ds-font-weight-medium); }
   /* A row's name is a link by its place: in ink, and underlined under the pointer or with the focus. A link in
      any other cell is a link in text and keeps its underline (P8.3). */
-  .ds-table > tbody th a {
+  table > tbody th a:where(:not([data-ds-off], [data-ds-off] *)) {
     color: inherit;
     text-decoration-line: none;
   }
-  .ds-table > tbody th a:focus-visible { text-decoration-line: underline; }
+  table > tbody th a:focus-visible:where(:not([data-ds-off], [data-ds-off] *)) { text-decoration-line: underline; }
   @media (hover: hover) {
-    .ds-table > tbody th a:hover {
+    table > tbody th a:hover:where(:not([data-ds-off], [data-ds-off] *)) {
       color: var(--ds-color-accent-fg);
       text-decoration-line: underline;
     }
   }
 
   /* Numbers: at the end of the cell, so digits of the same place line up. */
-  .ds-table .ds-table__num { text-align: end; }
-  .ds-table .ds-table__select,
-  .ds-table .ds-table__actions {
+  table :is(th, td).num:where(:not([data-ds-off], [data-ds-off] *)) { text-align: end; }
+  table :is(th, td):has(> label > input[type="checkbox"][aria-label]):where(:not([data-ds-off], [data-ds-off] *)),
+  table tbody :is(th, td):has(> :is(button, a.button)):where(:not([data-ds-off], [data-ds-off] *)) {
     inline-size: 1%; /* as narrow as the content */
     padding-block: 0;
     white-space: nowrap;
   }
   /* A control in a cell fills the row's height and adds nothing to it: no space is kept under it for descenders. */
-  .ds-table :is(th, td) > :is(.ds-choice, .ds-icon-button, .ds-button, .ds-table__sort, .ds-table__input) { vertical-align: top; }
-  .ds-table :is(th, td):has(> :is(.ds-choice, .ds-icon-button, .ds-button, .ds-table__sort)) { padding-block: 0; }
+  table :is(th, td) > :is(label:has(> input), button, a.button, :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"]))):where(:not([data-ds-off], [data-ds-off] *)),
+  thead th > :is(a, button:not([aria-label])):where(:not([data-ds-off], [data-ds-off] *)) { vertical-align: top; }
+  table :is(th, td):has(> label > input, > button, > a.button):where(:not([data-ds-off], [data-ds-off] *)),
+  thead th:has(> a):where(:not([data-ds-off], [data-ds-off] *)) { padding-block: 0; }
 
-  .ds-table__select > .ds-choice {
+  :is(th, td):has(> label > input[type="checkbox"][aria-label]) > label:where(:not([data-ds-off], [data-ds-off] *)) {
     min-inline-size: var(--ds-target-min);
     justify-content: center;
   }
 
   /* A header that sorts: the whole cell is the target (P5.3). The arrow shows the current order. */
-  .ds-table__sort {
+  thead th > :is(a, button:not([aria-label])):where(:not([data-ds-off], [data-ds-off] *)) {
     appearance: none;
     display: inline-flex;
     align-items: center;
@@ -2723,26 +2785,26 @@
     text-decoration: none;
     cursor: pointer;
   }
-  .ds-table__num > .ds-table__sort { flex-direction: row-reverse; }
+  thead th.num > :is(a, button:not([aria-label])):where(:not([data-ds-off], [data-ds-off] *)) { flex-direction: row-reverse; }
   @media (hover: hover) {
-    .ds-table__sort:hover { text-decoration: underline; }
+    thead th > :is(a, button:not([aria-label])):hover:where(:not([data-ds-off], [data-ds-off] *)) { text-decoration: underline; }
   }
 
   /* Rows: a hover tint for following a row across a wide table. */
   @media (hover: hover) {
-    .ds-table > tbody > tr:not(:has(> .ds-table__select input:checked)):hover > * {
+    table > tbody > tr:not(:has(> :first-child > label > input[type="checkbox"][aria-label]:checked)):hover > *:where(:not([data-ds-off], [data-ds-off] *)) {
       background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover));
     }
   }
   /* Selected rows: a tint over the whole row, which differs from the page in lightness. No bar goes
      with it, and a row that is ticked has its tick as well (P7.4, P8.3, P13.13). */
-  .ds-table > tbody > tr:has(> .ds-table__select input:checked) > *,
-  .ds-table > tbody > tr:is([aria-selected="true"], [aria-current="true"]) > * { background-color: var(--ds-color-selected-bg); }
+  table > tbody > tr:has(> :first-child > label > input[type="checkbox"][aria-label]:checked) > *:where(:not([data-ds-off], [data-ds-off] *)),
+  table > tbody > tr:is([aria-selected="true"], [aria-current="true"]) > *:where(:not([data-ds-off], [data-ds-off] *)) { background-color: var(--ds-color-selected-bg); }
 
   /* A cell that is edited in place: the editor fills the cell and keeps the row's height (P7.10).
      It reads as text until the pointer or the focus is on it. */
-  .ds-table td:has(> .ds-table__input) { padding: 0; }
-  .ds-table__input {
+  table tbody td:has(> :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"]))):where(:not([data-ds-off], [data-ds-off] *)) { padding: 0; }
+  table tbody td > :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"])):where(:not([data-ds-off], [data-ds-off] *)) {
     box-sizing: border-box;
     /* As wide as its cell, and no wider: the column's width comes from its header, not from the
        browser's default width for a text box. */
@@ -2759,39 +2821,44 @@
     font: inherit;
     font-variant-numeric: inherit;
     text-align: inherit;
+    /* What a text box is everywhere else, it is not here: no width in characters, no well, no margin. */
+    max-inline-size: none;
+    margin: 0;
+    box-shadow: none;
     outline-offset: calc(-1 * var(--ds-focus-ring-width));
   }
-  .ds-table__input:focus {
+  table tbody td > :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"])):focus:where(:not([data-ds-off], [data-ds-off] *)) {
     border-color: var(--ds-color-border-control);
     background-color: var(--ds-color-bg-input);
   }
   @media (hover: hover) {
-    .ds-table__input:hover { border-color: var(--ds-color-border-control); }
+    table tbody td > :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"])):hover:where(:not([data-ds-off], [data-ds-off] *)) { border-color: var(--ds-color-border-control); }
   }
 
   /* Above the table: what is filtered, what is selected, and the actions on the selection.
      The row keeps its height when the selection is empty, so the table doesn't jump (P6.4). */
-  .ds-table-bar {
+  div:has(> [data-ds-selection-summary]):where(:not([data-ds-off], [data-ds-off] *)) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--ds-gap-related) var(--ds-gap-group);
     min-block-size: var(--ds-control-height);
   }
-  .ds-table-bar__filters { margin-inline-end: auto; }
-  .ds-table-bar__selection:empty { display: none; }
+  div:has(> [data-ds-selection-summary]) > p:not([data-ds-selection-summary]):where(:not([data-ds-off], [data-ds-off] *)) { margin-inline-end: auto; }
+  [data-ds-selection-summary]:empty:where(:not([data-ds-off], [data-ds-off] *)) { display: none; }
 }
 
 /* Progress bar: how far a long operation has come (P4.3). A native progress element.
 
-   <div class="ds-progress">
-     <label class="ds-progress__label" for="upload">Uploading night-drive.wav</label>
+   <div>
+     <label for="upload">Uploading night-drive.wav</label>
      <progress id="upload" value="42" max="96" aria-describedby="upload-value"></progress>
-     <p class="ds-progress__value" id="upload-value">42 of 96 MB, about 20 seconds left</p>
+     <p id="upload-value">42 of 96 MB, about 20 seconds left</p>
    </div>
 
-   ds-progress--inline puts the three on one line. Its place is the end of the shell's status line,
-   where a background job can show without moving anything else (P6.4, P11.2).
+   The div that holds a progress element sets its label, bar and amount out. In the shell's status
+   line, after the status region, the three stand on one line, where a background job can show
+   without moving anything else (P6.4, P11.2).
 
    When the length isn't known yet, leave out the value: the bar shows that work is going on.
      <progress id="scan" aria-describedby="scan-value"></progress>
@@ -2805,13 +2872,13 @@
    pattern (P1.7). */
 
 @layer ds.components {
-  .ds-progress {
+  div:has(> progress):where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
     gap: var(--ds-space-4);
     max-inline-size: 32rem;
   }
-  .ds-progress__label { font-weight: var(--ds-font-weight-medium); }
-  .ds-progress__value {
+  div:has(> progress) > label:where(:not([data-ds-off], [data-ds-off] *)) { font-weight: var(--ds-font-weight-medium); }
+  div:has(> progress) > p:where(:not([data-ds-off], [data-ds-off] *)) {
     color: var(--ds-color-fg-muted);
     font-size: var(--ds-text-size-ui);
     line-height: var(--ds-text-line-ui);
@@ -2819,16 +2886,16 @@
   }
 
   /* On one line, for the status line: the label, the bar, the amount. */
-  .ds-progress--inline {
+  .shell > div:has(> [data-ds-status]) > div:has(> progress):where(:not([data-ds-off], [data-ds-off] *)) {
     grid-template-columns: auto minmax(6rem, 12rem) auto;
     align-items: center;
     gap: var(--ds-space-8); /* in both densities: the bar needs air between the two texts */
     max-inline-size: none;
     min-block-size: var(--ds-control-height);
   }
-  .ds-progress--inline > .ds-progress__label { font-weight: var(--ds-font-weight-regular); }
+  .shell > div:has(> [data-ds-status]) > div:has(> progress) > label:where(:not([data-ds-off], [data-ds-off] *)) { font-weight: var(--ds-font-weight-regular); }
 
-  .ds-progress > progress {
+  progress:where(:not([data-ds-off], [data-ds-off] *)) {
     appearance: none;
     display: block;
     box-sizing: border-box;
@@ -2841,28 +2908,28 @@
     background: none;
     color: var(--ds-color-accent-solid);
   }
-  .ds-progress > progress::-webkit-progress-bar { background: none; }
-  .ds-progress > progress::-webkit-progress-value {
+  progress:where(:not([data-ds-off], [data-ds-off] *))::-webkit-progress-bar { background: none; }
+  progress:where(:not([data-ds-off], [data-ds-off] *))::-webkit-progress-value {
     background: var(--ds-color-accent-solid);
     transition: inline-size var(--ds-motion-duration-move) var(--ds-motion-easing-standard);
   }
-  .ds-progress > progress::-moz-progress-bar { background: var(--ds-color-accent-solid); }
+  progress:where(:not([data-ds-off], [data-ds-off] *))::-moz-progress-bar { background: var(--ds-color-accent-solid); }
 
   /* Length not known: a block travels along the bar. */
-  .ds-progress > progress:indeterminate {
+  progress:indeterminate:where(:not([data-ds-off], [data-ds-off] *)) {
     background-image: linear-gradient(var(--ds-color-accent-solid), var(--ds-color-accent-solid));
     background-repeat: no-repeat;
     background-size: 30% 100%;
     animation: ds-progress-travel 1600ms var(--ds-motion-easing-standard) infinite alternate;
   }
-  .ds-progress > progress:indeterminate::-webkit-progress-value { background: none; }
-  .ds-progress > progress:indeterminate::-moz-progress-bar { background: none; }
+  progress:indeterminate:where(:not([data-ds-off], [data-ds-off] *))::-webkit-progress-value { background: none; }
+  progress:indeterminate:where(:not([data-ds-off], [data-ds-off] *))::-moz-progress-bar { background: none; }
   @keyframes ds-progress-travel {
     from { background-position: 0% 0; }
     to { background-position: 100% 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ds-progress > progress:indeterminate {
+    progress:indeterminate:where(:not([data-ds-off], [data-ds-off] *)) {
       background-image: repeating-linear-gradient(135deg, var(--ds-color-accent-solid) 0 var(--ds-space-4), transparent var(--ds-space-4) var(--ds-space-8));
       background-size: 100% 100%;
       animation: none;

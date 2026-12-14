@@ -2,7 +2,7 @@
 //
 // Splitter. The ARIA Authoring Practices window splitter (P7.14, P1.4):
 //
-//   <div class="ds-splitter" role="separator" tabindex="0" aria-orientation="vertical"
+//   <div role="separator" tabindex="0" aria-orientation="vertical"
 //        aria-label="Resize song list" aria-controls="songs" data-ds-splitter></div>
 //
 //   aria-controls names the pane it resizes, which is the pane right before or right after it.
@@ -16,7 +16,7 @@
 //
 // Toggle. A button that shows or hides a pane:
 //
-//   <button type="button" class="ds-button" aria-expanded="true" aria-controls="properties" data-ds-pane-toggle>Properties</button>
+//   <button type="button" aria-expanded="true" aria-controls="properties" data-ds-pane-toggle>Properties</button>
 //
 // Memory (P2.8). A pane with data-ds-key keeps its size and whether it is open across visits, in
 // localStorage under "ds-pane:<key>".

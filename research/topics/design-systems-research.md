@@ -127,6 +127,40 @@
 - **For the design system:** A useful shared vocabulary for structuring the component inventory and documentation. It carries no evidence that it improves user outcomes, so do not cite it as the reason for a UX decision.
 - **Caveats:** Practitioner book with no empirical data. The terms are used loosely across the industry; see [nielsen-2026-dsframework].
 
+#### [pico-2026] Pico CSS documentation, version 2
+- **Source:** Pico CSS. Documentation for version 2, with the 2.1.1 stylesheet. [picocss.com/docs](https://picocss.com/docs)
+- **Type / level:** design-system guidance · **D** · open
+- **Findings:**
+  - **The model:** a framework that styles semantic HTML elements directly, with few classes. The class-less version styles `body > header`, `main` and `footer` as the page's containers.
+  - **Hooks:** variants of a button are plain classes (`.secondary`, `.contrast`, `.outline`). Roles and states carry the rest: `role="group"`, `role="search"`, `role="switch"`, `aria-invalid`, `aria-busy`, `aria-current`.
+  - **Forms:** a `<small>` after a control is its helper text, and a label wraps its input or points at it with `for`.
+  - In the 2.1.1 stylesheet, `[role=button]` is used 66 times, `[aria-invalid]` 52 and `[role=group]` 44. The classes left are `.dropdown`, `.contrast`, `.secondary`, `.outline`, `.grid`, `.container`, `.striped` and `.close`.
+- **For the design system:** The reference for styling plain HTML: the element or its role is the component, and a class is left only where HTML has no word. What we take and what we don't is in [semantic-html.md](../semantic-html.md).
+- **Caveats:** Convention, with no research cited. Its breadcrumb hook depends on an English `aria-label`, and `role="button"` styles elements that are not native buttons.
+
+#### [html-aam-2026] HTML Accessibility API Mappings 1.0
+- **Source:** O'Hara, S. and Abdi, R. (eds.) (2026). W3C Working Draft, 4 December 2026. [w3.org/TR/html-aam-1.0](https://www.w3.org/TR/html-aam-1.0/)
+- **Type / level:** standard (draft) · **D** · open
+- **Findings:**
+  - A `footer` scoped to the body maps to contentinfo. Scoped to `main` or a sectioning element it maps to sectionfooter, which may not be exposed without an accessible name.
+  - An `aside` scoped to the body or `main` maps to complementary. Inside a sectioning element it is complementary only with an accessible name, and generic otherwise.
+- **For the design system:** Says what an element used as a hook announces. A `header` inside a section or a dialog is no landmark, so it can hold a section's title row. An `aside` in a page's main is a complementary landmark.
+- **Caveats:** A Working Draft. Screen readers present the roles in their own ways.
+
+#### [whatwg-html-input-2026] HTML Living Standard, §4.10.5 The input element: the size attribute
+- **Source:** WHATWG (2026). HTML Living Standard. [html.spec.whatwg.org/multipage/input.html#attr-input-size](https://html.spec.whatwg.org/multipage/input.html#attr-input-size)
+- **Type / level:** standard · **Normative** · open
+- **Findings:** The `size` attribute gives the number of characters the user agent is to let the user see while editing the value. It is a whole number above zero, defaults to 20 and applies to text, search, telephone, URL, email and password boxes.
+- **For the design system:** A text box's width in characters (P10.4) is HTML's own attribute, `<input size="4">`, not a class.
+- **Caveats:** Browsers size a box from it in their own way. The stylesheet sets the width itself and uses the attribute only as the hook.
+
+#### [myers-2022] Style with Stateful, Semantic Selectors
+- **Source:** Myers, B. (2022, 5 July). benmyers.dev. [benmyers.dev/blog/semantic-selectors](https://benmyers.dev/blog/semantic-selectors/)
+- **Type / level:** practitioner article · **D** · open
+- **Findings:** Argues for styling components by the ARIA attributes and native states that describe them, not by classes such as `.active`: "If a state is important enough to indicate visually, it's probably important enough to expose to assistive technologies." The visual and the announced state are then one thing, and a missing attribute shows as a missing style.
+- **For the design system:** The reason every state, and now every role, is keyed to the attribute that assistive technology reads.
+- **Caveats:** An argument, not a study. It covers states; extending it to roles and elements is our step.
+
 ## Contested / thin evidence
 - **The evidence base is thin overall.** The best controlled evidence is about *interface consistency* and dates from the 1980s–2000s [polson-1986] [satzinger-1998] [ozok-2000]. Recent academic work on design systems is descriptive: issue mining and interviews [lamine-2022], a literature mapping built mostly on grey sources [vendramini-2021] and conceptual framing [nielsen-2026-dsframework]. Industry reports are self-selected surveys [zeroheight-2025]. Every decision above should be read with that in mind.
 - **Is consistency always good?** Guidelines assume it is; the controlled evidence supports consistent *procedures and syntax* [polson-1986] [satzinger-1998] but not uniform *appearance* [satzinger-1998], and within-site consistency helped errors only, not speed or satisfaction [ozok-2000]. [grudin-1989] argues that task fit should win when the two conflict. All of these studies are old, small, and used prototypes or early web pages. Candidate for gaps.md: test whether a distinct per-app identity helps users who switch between our tools.

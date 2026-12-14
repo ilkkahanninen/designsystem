@@ -53,12 +53,15 @@ See them in every state in the [reference page](../docs/index.html), through a l
 
 ## Conventions
 
+- **Write plain HTML** (P12.8). The element or the ARIA role says what a thing is, and the system styles it: a `button` is a Button, a `dialog` a Dialog, `role="menu"` a Menu, a `div` whose `label` has `for` a Field. A page written as plain HTML, from a template, from Markdown or by an htmx fragment, looks right without a class. See the [plain HTML screen](../docs/examples/plain.html).
+- **A class names only what HTML has no word for:** a variant (`primary`, `destructive`, `fit`), a layout container (`shell`, `panes`, `split`, `sheet`, `list`) or an icon (`icon`). The names are bare words, as Pico's are, and every one is reserved: [`dist/classes.json`](../dist/classes.json) lists them, written by the build. An app gives its own elements other names, and the audit reports an app rule that names a reserved one (H10), since the app's rule would win.
+- **A button that is something else looks like it.** The Button look is for `button` without a role, `a class="button"` and the input buttons. A `button` with `role="menuitem"`, `"option"` or `"tab"` takes that role's look, and a link that goes somewhere stays a link.
+- **Opting out.** `data-ds-off` on an element keeps it and everything inside it in the browser's own look: for a third-party widget, such as a date picker with styles of its own, or for a region not moved yet. The build adds the exclusion to every rule. The audit reports each opted-out region, so none is forgotten.
 - **Cascade layers.** All rules sit in `ds.base` or `ds.components`. An app's own unlayered CSS always wins, without `!important`.
-- **Classes** are `ds-<component>`, with `ds-<component>--<variant>` for variants.
-- **State comes from native attributes,** never from state classes: `disabled`, `aria-disabled`, `aria-busy`, `aria-pressed`. The one exception is htmx's own `htmx-request` class.
+- **State comes from native attributes,** never from state classes: `disabled`, `aria-disabled`, `aria-busy`, `aria-pressed`, `aria-current`, `aria-invalid`, `aria-selected`. The one exception is htmx's own `htmx-request` class.
 - **Colours and sizes come from tokens.** No component holds a colour value, because only token pairs are contrast-checked (P8.1).
 - **Containers own their spacing,** and properties are logical (P12.7). Components set no outer margins: the layout around them sets `gap`.
-- The build enforces the last three, and that every token a component uses exists.
+- The build enforces the last three, that every token a component uses exists, that a class is a plain word, and the opt-out.
 - **Whole pixels** (P13.1). Every text size is set with its line height token (`--ds-text-line-*`), so every box, rule and baseline sits on a whole pixel. [`audit/audit.js`](../audit/audit.js) checks a rendered page for boxes that don't.
 - **Optical alignment.** A Tabler icon's drawing stops 2 px inside its box. Where an icon starts a row of text (a Button, a navigation item, the status line) it gives up that margin, so the space beside it looks the same as the space beside text. An icon inside a line of text sits a whole number of pixels below the baseline.
 - **Shadows have three jobs** (P13.11). `--ds-shadow-raised` and `--ds-shadow-overlay` are for surfaces that float over the page. `--ds-shadow-control` lifts controls that are pressed: a Button with a surface, a select, a checkbox and a radio. It goes when the control is pressed, on or unavailable. A Button with a surface, a chip, the file button and a select also take a very gentle sheen, `linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom))`, that goes with the shadow (owner decision 2026-12-14). Checkboxes and radios are too small to show one. `--ds-shadow-well` sets a text box into the page, so a field and a button don't look alike. It goes when the box is unavailable or read-only.
@@ -81,25 +84,26 @@ See them in every state in the [reference page](../docs/index.html), through a l
 `base.css` sets what every page shares, before any component:
 
 - **Text:** the page font, size and line height, the three heading sizes, and kerning and ligatures always on (P13.6).
-- **Prose:** `ds-prose` sets running text at 16 px with a measure of at most 66 characters (P8.5, P8.6).
+- **Prose:** `class="prose"` sets running text at 16 px with a measure of at most 66 characters (P8.5, P8.6).
 - **Links** in text are underlined, so they don't rest on colour (P8.3). The name of a row, in a list or in a table's row header, is a link by its place: it is in ink, and the underline comes under the pointer and with the focus.
 - **Focus:** one ring for every focusable thing, the same in every component (P1.1).
 - **Keys:** `<kbd>` shows a shortcut. `data-ds-keys="Mod+K"` writes it for the user's platform.
 - **Reduced motion:** a safety net stops every animation and transition when the user asks for less motion (P1.7).
-- `ds-visually-hidden` keeps text for screen readers and takes it off the screen.
+- **Small print** is `small`: a hint, a caption, the second line of a row.
+- `class="visually-hidden"` keeps text for screen readers and takes it off the screen.
 
 ## Icon
 
 <!-- example: icon -->
 
 ```html
-<svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#trash"/></svg>
+<svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#trash"/></svg>
 ```
 
 - Which icon stands for which concept: [`icons/README.md`](../icons/README.md).
-- `ds-icon--lg` is for an icon that stands alone (24 px).
+- `class="icon large"` is for an icon that stands alone (24 px).
 - A filled variant marks a state: use the sprite id `<name>-filled`.
-- `ds-icon--kind` is for the icon that stands for a kind of record, beside the record's name: a song, a person, a place. It sits on a small tile in the complement's tint, which is painted round the icon and takes no room, so a row keeps its height. Every kind takes the app's one complement, and the shape tells the kinds apart (P13.5, P8.3). The complement says what a thing is, and the accent what can be done with it, so a kind icon is never taken for a control (P7.4). `ds-icon--accent` is the old name, from before 2026-12-14, and draws the same tile. Icons in buttons, menus and navigation stay in the text colour and have no tile.
+- `class="icon kind"` is for the icon that stands for a kind of record, beside the record's name: a song, a person, a place. It sits on a small tile in the complement's tint, which is painted round the icon and takes no room, so a row keeps its height. Every kind takes the app's one complement, and the shape tells the kinds apart (P13.5, P8.3). The complement says what a thing is, and the accent what can be done with it, so a kind icon is never taken for a control (P7.4). Icons in buttons, menus and navigation stay in the text colour and have no tile.
 - An icon next to its label is `aria-hidden`. An icon without a label is an Icon button.
 
 ## Button
@@ -107,12 +111,13 @@ See them in every state in the [reference page](../docs/index.html), through a l
 <!-- example: button -->
 
 ```html
-<button type="button" class="ds-button">Upload</button>
-<button type="submit" class="ds-button ds-button--primary">Save song</button>
-<button type="button" class="ds-button ds-button--destructive">Delete account</button>
-<a class="ds-button" href="/songs/new">New song</a>
+<button type="button">Upload</button>
+<button type="submit" class="primary">Save song</button>
+<button type="button" class="destructive">Delete account</button>
+<a class="button" href="/songs/new">New song</a>
 ```
 
+- **A `button` is a Button,** and so are `a class="button"` and the input buttons. A link that goes somewhere stays an `a`, never `role="button"`, so it is announced as a link.
 - **Three variants** (owner decision):
   - Secondary is the default. It has a quiet edge (`--ds-color-border-button`): its label identifies it, so the edge needn't reach 3:1 (P8.1), and a toolbar of strong outlines competes with the content (P13.2). A text box keeps the strong outline, so the two don't look alike. Under `prefers-contrast: more` the button takes the strong outline too.
   - Every button with a surface is lifted a little: the lightest fill, a very gentle sheen lit from above and a small shadow say it can be pressed. The sheen and the shadow go when the button is pressed, on or unavailable. An Icon button has no surface, so neither.
@@ -136,13 +141,14 @@ States:
 <!-- example: icon-button -->
 
 ```html
-<button type="button" class="ds-icon-button" aria-label="Undo" data-ds-tooltip data-ds-shortcut="⌘Z">
-  <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#arrow-back-up"/></svg>
+<button type="button" aria-label="Undo" data-ds-tooltip data-ds-shortcut="⌘Z">
+  <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#arrow-back-up"/></svg>
 </button>
 ```
 
 - **Only for frequent, learned actions in dense desktop toolbars** (P6.9). Everywhere else, and always on touch layouts, use a Button with a label (P9.2).
-- **`aria-label` is required** (P1.2, P9.1). `title` is never the label.
+- **A button named by `aria-label` is an Icon button:** its only content is its icon. `aria-label` is required (P1.2, P9.1), and `title` is never the label.
+- **A button with words of its own takes no `aria-label`.** Where a screen reader needs more words, as in a row's Edit, they go in visually hidden text inside it: `<button>Edit<span class="visually-hidden"> notes</span></button>`. The audit reports a button with both (P12.8, WCAG 2.5.3).
 - **Add `data-ds-tooltip`,** so sighted users can read the name too.
 - The hit area is the whole control, 24 px or more, not the drawing (P5.3). Put `--ds-target-gap` between neighbours (P5.5).
 - It takes the same states as Button.
@@ -152,42 +158,40 @@ States:
 <!-- example: field -->
 
 ```html
-<form class="ds-form" method="post" novalidate>
-  <div class="ds-field">
-    <label class="ds-field__label" for="tempo">Tempo</label>
-    <p class="ds-field__hint" id="tempo-hint">40 to 300 beats a minute</p>
-    <input class="ds-input ds-input--chars-4" id="tempo" name="tempo" inputmode="numeric"
-           aria-describedby="tempo-hint" autocomplete="off">
+<form method="post" novalidate>
+  <div>
+    <label for="tempo">Tempo</label>
+    <small id="tempo-hint">40 to 300 beats a minute</small>
+    <input id="tempo" name="tempo" inputmode="numeric"
+           aria-describedby="tempo-hint" autocomplete="off" size="4">
   </div>
-  <div class="ds-form__actions">
-    <button type="submit" class="ds-button ds-button--primary">Save song</button>
+  <div>
+    <button type="submit" class="primary">Save song</button>
   </div>
 </form>
 ```
 
-- **One column, label above the control** (P10.1). `ds-field--inline` puts the label beside it, only for dense property panels (P10.8).
-- **The order inside a field is label, hint, error, control.** The hint and the error are linked with `aria-describedby`, hint first.
+- **A field is a `div` whose `label` names its control with `for`.** A form lays out the fields it holds, and its `div` of buttons is the actions row.
+- **One column, label above the control** (P10.1). `class="inline"` on the field puts the label beside it, only for dense property panels (P10.8).
+- **The order inside a field is label, hint, error, control.** The hint is a `small` and the error a `strong`, so the element tells them apart. Both are linked with `aria-describedby`, hint first.
 - **A hint states the rule or the format** before the user needs it (P9.5). A placeholder is never the hint: it disappears on typing.
-- **A text area that grows:** `ds-input--grow` is as tall as its text, so nothing scrolls inside it (P1.6). `ds-input--line` is one line that wraps, for one value that may be long: Enter sends the form, as in a text box.
-- **A button beside a control,** such as one that fills it: both go in `ds-field__row`.
-- **Fields that answer one question together,** as the parts of a date do, sit side by side in `ds-fieldset ds-fieldset--row` under its legend. Each control then has an `aria-label`. Everything else stays in one column (P10.1).
-- **Whole fields under one legend,** each with its own label, go in a plain `ds-fieldset`. They are as far apart as fields in a form, so a label is never as close to the box above it as to its own (P7.1).
-- **Width is an instruction** (P10.4). A text box is 30 characters wide. `ds-input--chars-2`, `-3`, `-4`, `-5`, `-10` and `-20` fit shorter answers, and `ds-input--full` fills the row. `ds-select--auto` makes a select as wide as its longest option, for a short choice in a row of controls.
-- **Required or optional is said in words** (P10.5). Mark the smaller group: `<span class="ds-field__mark">(optional)</span>` in the label when most fields are required.
+- **A text area that grows:** a `textarea` without `rows` is as tall as its text, so nothing scrolls inside it (P1.6). `rows="1"` is one line that wraps, for one value that may be long: Enter sends the form, as in a text box.
+- **A button beside a control,** such as one that fills it: both go in a `div` inside the field.
+- **Fields that answer one question together,** as the parts of a date do, sit side by side in a `fieldset class="row"` under its legend. Each control then has an `aria-label`. Everything else stays in one column (P10.1).
+- **Whole fields under one legend,** each with its own label, go in a plain `fieldset`. They are as far apart as fields in a form, so a label is never as close to the box above it as to its own (P7.1).
+- **Width is an instruction** (P10.4). A text box is 30 characters wide. HTML's own `size` gives a shorter one: `size="2"`, `"3"`, `"4"`, `"5"`, `"10"` and `"20"` are matched, value by value. `class="full"` fills the row. `class="fit"` makes a select as wide as its longest option, for a short choice in a row of controls.
+- **Required or optional is said in words** (P10.5). Mark the smaller group: `<small>(optional)</small>` in the label when most fields are required.
 - **Numbers** use `inputmode="numeric"` on a text box, not `type="number"`. In some browsers a number box changes its value when the user scrolls over it, and it reports nothing at all when the text isn't a number.
 - **Give `autocomplete`** its real value on personal data (P10, WCAG 1.3.5), and `off` elsewhere.
 - **`novalidate` on the form.** The browser's own error bubbles disappear on their own and can't be styled or listed.
 - **Submit stays enabled** (P10.9). `forms.js` marks the button busy for a native submit and ignores a second one. With htmx, add `hx-disabled-elt="find button[type=submit]"` and `hx-indicator` on the same button.
 
-A file is the native control with the class `ds-file`: `<input class="ds-file" type="file" id="backup" name="file" accept=".json">`. Its own button looks like a secondary button, and the browser writes the chosen file's name beside it.
+A file is the native control: `<input type="file" id="backup" name="file" accept=".json">`. Its own button looks like a secondary button, and the browser writes the chosen file's name beside it.
 
-Controls: `<input class="ds-input">`, `<textarea class="ds-input">`, and a select in its wrapper, for lists too long for a radio group and too short for a combobox:
+Controls are the elements themselves: `input`, `textarea`, and `select` for lists too long for a radio group and too short for a combobox. The select's arrow is drawn by the stylesheet, so a plain select needs nothing more:
 
 ```html
-<span class="ds-select">
-  <select id="key" name="key">…</select>
-  <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#selector"/></svg>
-</span>
+<select id="key" name="key">…</select>
 ```
 
 ## Autosave
@@ -195,26 +199,26 @@ Controls: `<input class="ds-input">`, `<textarea class="ds-input">`, and a selec
 <!-- example: autosave -->
 
 ```html
-<form class="ds-form" data-ds-autosave hx-post="/songs/3" hx-trigger="change" hx-swap="none">
-  <h1><input class="ds-input ds-input--heading" name="title" aria-label="Song name" value="Night drive"></h1>
-  <div class="ds-field">
-    <label class="ds-field__label" for="composer">Composer</label>
-    <input class="ds-input" id="composer" name="composer" value="M. Salo">
+<form data-ds-autosave hx-post="/songs/3" hx-trigger="change" hx-swap="none">
+  <h1><input name="title" aria-label="Song name" value="Night drive"></h1>
+  <div>
+    <label for="composer">Composer</label>
+    <input id="composer" name="composer" value="M. Salo">
   </div>
-  <button type="submit" class="ds-button ds-autosave__save">Save</button>
+  <button type="submit" data-ds-autosave-save>Save</button>
 </form>
 ```
 
 A form that saves by itself shows no Save button, so `autosave.js` shows how each save went (P2.9). The app sends the save.
 
-- **With scripting off, nothing saves by itself,** so every autosave form holds a `ds-autosave__save` submit button. It shows only then, and the form posts as any form does (P12.5). The app answers that post with a page.
+- **With scripting off, nothing saves by itself,** so every autosave form holds a submit button marked `data-ds-autosave-save`. It shows only then, and the form posts as any form does (P12.5). The app answers that post with a page.
 - **Saved:** the field that changed is marked for a second (P4.5), and the status region says "Changes saved." (P1.5). `data-ds-autosave-saved` on the form or a field gives other words.
 - **Failed:** the field stays marked until a later save of it succeeds, and the status region says why, as an alert. The text stays in the field.
 - **Slow:** after a second with no answer the status region says the save is on its way (P4.3).
 - **With htmx** there is nothing more to write. Requests from inside `data-ds-autosave` are followed. A save the server refuses answers with an error status, such as 422, and a short reason as plain text.
 - **Without htmx,** dispatch `ds:saving`, `ds:saved` or `ds:save-failed` (with `detail.message`) on the field that changed.
 - **A long text edited in place** is covered under [Edit in place](#edit-in-place-and-completion).
-- **A title edited in place** is a text box in the heading's type, inside the heading: `ds-input ds-input--heading`, with an `aria-label`. It has no box, so it reads as the page's heading. A rule under it, with a control's contrast, says it can be edited (P8.1). The rule is as long as the title where the browser can size a field by its content, and the focus ring takes its place while the title is edited.
+- **A title edited in place** is a text box in the heading's type, inside the page's `h1`: `<h1><input aria-label="Song name" value="Night drive"></h1>`. It has no box, so it reads as the page's heading. A rule under it, with a control's contrast, says it can be edited (P8.1). The rule is as long as the title where the browser can size a field by its content, and the focus ring takes its place while the title is edited.
 - **Not for a form with a Save button,** and not for an action that can't be undone.
 
 ## Edit in place and Completion
@@ -222,13 +226,13 @@ A form that saves by itself shows no Save button, so `autosave.js` shows how eac
 <!-- example: inplace -->
 
 ```html
-<div class="ds-field ds-inplace" data-ds-inplace>
-  <label class="ds-field__label" for="notes">Notes</label>
-  <div class="ds-inplace__view ds-prose" data-ds-inplace-view>…the text, formatted…</div>
-  <textarea class="ds-input ds-input--grow" id="notes" name="notes" hidden
+<div data-ds-inplace>
+  <label for="notes">Notes</label>
+  <div class="prose" data-ds-inplace-view>…the text, formatted…</div>
+  <textarea id="notes" name="notes" hidden
             data-ds-complete="[[" data-ds-complete-source="/pages?q={q}" data-ds-complete-label="Pages">…</textarea>
-  <div class="ds-inplace__actions">
-    <button type="button" class="ds-button" data-ds-inplace-edit>Edit<span class="ds-visually-hidden"> notes</span></button>
+  <div>
+    <button type="button" data-ds-inplace-edit>Edit<span class="visually-hidden"> notes</span></button>
   </div>
 </div>
 ```
@@ -240,7 +244,7 @@ A form that saves by itself shows no Save button, so `autosave.js` shows how eac
 - **To finish,** leave the box. The view comes back when the app has put the newly formatted text in it, and at once if nothing changed. Text that could not be saved stays in its box (P2.9).
 - **The app formats the text.** It replaces the view's content when its save answers. With htmx that is an out-of-band swap.
 - **With scripting off** the text box shows instead of the view.
-- **Other buttons that work on the text,** such as one that fills it, go in `ds-inplace__actions` beside Edit.
+- **Other buttons that work on the text,** such as one that fills it, go in the `div` that holds Edit.
 
 **Completion** (`complete.js`) offers things to write while typing: mentions, tags, links to other pages.
 
@@ -258,26 +262,26 @@ The server validates every submit and renders the errors. This is the whole flow
 ```html
 <title>Error: New song</title>
 …
-<form class="ds-form" method="post" novalidate>
-  <div class="ds-error-summary" data-ds-error-summary tabindex="-1" aria-labelledby="errors-title">
-    <h2 class="ds-error-summary__title" id="errors-title">
-      <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
+<form method="post" novalidate>
+  <div data-ds-error-summary tabindex="-1" aria-labelledby="errors-title">
+    <h2 id="errors-title">
+      <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
       The song wasn’t saved
     </h2>
-    <ul class="ds-error-summary__list">
+    <ul>
       <li><a href="#tempo">Tempo must be between 40 and 300</a></li>
     </ul>
   </div>
 
-  <div class="ds-field">
-    <label class="ds-field__label" for="tempo">Tempo</label>
-    <p class="ds-field__hint" id="tempo-hint">40 to 300 beats a minute</p>
-    <p class="ds-field__error" id="tempo-error">
-      <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
-      <span><span class="ds-visually-hidden">Error: </span>Tempo must be between 40 and 300</span>
-    </p>
-    <input class="ds-input ds-input--chars-4" id="tempo" name="tempo" inputmode="numeric" value="999"
-           aria-describedby="tempo-hint tempo-error" aria-invalid="true" autocomplete="off">
+  <div>
+    <label for="tempo">Tempo</label>
+    <small id="tempo-hint">40 to 300 beats a minute</small>
+    <strong id="tempo-error">
+      <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
+      <span><span class="visually-hidden">Error: </span>Tempo must be between 40 and 300</span>
+    </strong>
+    <input id="tempo" name="tempo" inputmode="numeric" value="999"
+           aria-describedby="tempo-hint tempo-error" aria-invalid="true" autocomplete="off" size="4">
   </div>
   …
 </form>
@@ -285,6 +289,7 @@ The server validates every submit and renders the errors. This is the whole flow
 
 - **Show every error at once,** in the summary and at its field, in the same words. Keep every answer (P10.1).
 - **The summary is the first thing in the form.** `forms.js` moves focus to it when the page loads or a swap brings it in. Its links move focus to their fields. A link to a radio group points at the first option.
+- **A sample of a summary,** as in a gallery of components, carries `inert`. It keeps its look and leaves the focus where it is.
 - **An error that belongs to no one field** goes in the summary only, as a list item with no link: a wrong name or password, or too many tries. Name no field in it when naming one would tell an attacker which half was right.
 - **Start the page title with "Error: "** so a screen-reader user hears it first.
 - **Wording** (P9.7): say what to do, or what the rule is. "Enter a song name". "Tempo must be between 40 and 300". Never "invalid", "required field" or "please" [govuk-error-message-2026].
@@ -294,14 +299,14 @@ The server validates every submit and renders the errors. This is the whole flow
 **Live validation is opt-in** (P10.3). Add `data-ds-validate` to a control only when users can't guess its rule. `forms.js` then checks it against its own attributes when the user leaves it with a value in it. It never checks on focus, while typing, or when the field is empty. The error goes on the keystroke that fixes it, but keeps its room until the user leaves the field, so the box doesn't move while they type (P6.11).
 
 ```html
-<p class="ds-field__error" id="tempo-error" hidden>
-  <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg><span></span>
-</p>
-<input class="ds-input ds-input--chars-4" id="tempo" name="tempo" inputmode="numeric" autocomplete="off"
+<strong id="tempo-error" hidden>
+  <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg><span></span>
+</strong>
+<input id="tempo" name="tempo" inputmode="numeric" autocomplete="off"
        aria-describedby="tempo-hint tempo-error"
        required pattern="[0-9]+" min="40" max="300" data-ds-validate
        data-ds-error-range="Tempo must be between 40 and 300"
-       data-ds-error="Enter the tempo as a number, like 120">
+       data-ds-error="Enter the tempo as a number, like 120" size="4">
 ```
 
 - The messages are yours, so the server and the page say the same words: `data-ds-error-required`, `-type`, `-pattern`, `-length`, `-range`, and `data-ds-error` for anything else.
@@ -315,20 +320,19 @@ The server validates every submit and renders the errors. This is the whole flow
 <!-- example: choice -->
 
 ```html
-<fieldset class="ds-fieldset">
-  <legend class="ds-fieldset__legend">Export format</legend>
-  <div class="ds-choices">
-    <label class="ds-choice"><input type="radio" name="format" value="wav" checked><span>WAV</span></label>
-    <label class="ds-choice"><input type="radio" name="format" value="mp3"><span>MP3</span></label>
-  </div>
+<fieldset>
+  <legend>Export format</legend>
+  <label><input type="radio" name="format" value="wav" checked><span>WAV</span></label>
+  <label><input type="radio" name="format" value="mp3"><span>MP3</span></label>
 </fieldset>
 
-<label class="ds-choice"><input type="checkbox" name="loop"><span>Loop the song</span></label>
+<label><input type="checkbox" name="loop"><span>Loop the song</span></label>
 ```
 
 - **A short single-choice list is a radio group, never a select** (P10.6): options hidden in a select are chosen less often. Use the Combobox for long lists.
 - **Every group is a fieldset with a legend.** The legend is the question.
-- **Options stack.** `ds-choices--row` puts a few short ones on a line as chips: each option is a pill that holds its tick box or radio button. The box stays, so the state doesn't rest on a tint and it shows whether one or several can be chosen (P8.3). A chip that is on has a tint and an edge in the accent all the way round.
+- **Each option is a `label` holding its input,** straight inside the fieldset.
+- **Options stack.** `class="row"` on the fieldset puts a few short ones on a line as chips: each option is a pill that holds its tick box or radio button. The box stays, so the state doesn't rest on a tint and it shows whether one or several can be chosen (P8.3). A chip that is on has a tint and an edge in the accent all the way round.
 - **The whole row is the hit area** (P5.3), at least as tall as a control.
 - **Preselect an option only when it serves the user** (P3.5). Never preselect an opt-in.
 - These are native inputs, so the arrow keys, Space and form submission work as they always do. A "partly on" checkbox is the native `indeterminate` property.
@@ -338,11 +342,11 @@ The server validates every submit and renders the errors. This is the whole flow
 <!-- example: range -->
 
 ```html
-<div class="ds-field">
-  <label class="ds-field__label" for="level">Level</label>
-  <div class="ds-field__row">
-    <input class="ds-range" type="range" id="level" name="level" min="0" max="100" value="80">
-    <output class="ds-range__value" for="level">80 %</output>
+<div>
+  <label for="level">Level</label>
+  <div>
+    <input type="range" id="level" name="level" min="0" max="100" value="80">
+    <output for="level">80 %</output>
   </div>
 </div>
 ```
@@ -360,20 +364,17 @@ The native range input, with its own keys: the arrow keys, Page Up, Page Down, H
 <!-- example: combobox -->
 
 ```html
-<div class="ds-field">
-  <label class="ds-field__label" for="country">Country</label>
-  <span class="ds-select" data-ds-combobox>
-    <select id="country" name="country">
-      <option value=""></option>
-      <option value="FI">Finland</option>
-      …
-    </select>
-    <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#selector"/></svg>
-  </span>
+<div>
+  <label for="country">Country</label>
+  <select id="country" name="country" data-ds-combobox>
+    <option value=""></option>
+    <option value="FI">Finland</option>
+    …
+  </select>
 </div>
 ```
 
-The markup is a native select with `data-ds-combobox` on its wrapper. `combobox.js` adds a text box that filters the options. The select stays in the form and carries the value, so the server sees the same field with or without the script.
+The markup is a native select with `data-ds-combobox`. `combobox.js` adds a text box that filters the options. The select stays in the form and carries the value, so the server sees the same field with or without the script.
 
 | Key | What it does |
 |---|---|
@@ -402,11 +403,11 @@ Two kinds:
 | Kind | Markup | For assistive technology |
 |---|---|---|
 | Label | `data-ds-tooltip` on the control. Shows the control's `aria-label`, or the attribute's own value if it has one, plus `data-ds-shortcut`. | Hidden: the control already has the name. Add `aria-keyshortcuts` for the shortcut. |
-| Description | An element with `class="ds-tooltip" role="tooltip" popover="manual"` and an id, which the control names in `aria-describedby`. | Read as the control's description. |
+| Description | An element with `role="tooltip" popover="manual"` and an id, which the control names in `aria-describedby`. | Read as the control's description. |
 
 ```html
-<button type="button" class="ds-icon-button" aria-label="Quantise" aria-describedby="tip-quantise">…</button>
-<div class="ds-tooltip" id="tip-quantise" role="tooltip" popover="manual">Snaps the selected notes to the nearest step.</div>
+<button type="button" aria-label="Quantise" aria-describedby="tip-quantise">…</button>
+<div id="tip-quantise" role="tooltip" popover="manual">Snaps the selected notes to the nearest step.</div>
 ```
 
 - **Show the shortcut** wherever a command has one (P6.1).
@@ -422,11 +423,11 @@ Two kinds:
 The page's one live region, and its persistent status line. Put it in the base layout, present and empty from page load (P1.5):
 
 ```html
-<div class="ds-status" data-ds-status>
-  <svg class="ds-icon" data-tone="info" aria-hidden="true"><use href="/dist/icons.svg#info-circle"/></svg>
-  <svg class="ds-icon" data-tone="success" aria-hidden="true"><use href="/dist/icons.svg#circle-check"/></svg>
-  <svg class="ds-icon" data-tone="warning" aria-hidden="true"><use href="/dist/icons.svg#alert-triangle"/></svg>
-  <svg class="ds-icon" data-tone="danger" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
+<div data-ds-status>
+  <svg class="icon" data-tone="info" aria-hidden="true"><use href="/dist/icons.svg#info-circle"/></svg>
+  <svg class="icon" data-tone="success" aria-hidden="true"><use href="/dist/icons.svg#circle-check"/></svg>
+  <svg class="icon" data-tone="warning" aria-hidden="true"><use href="/dist/icons.svg#alert-triangle"/></svg>
+  <svg class="icon" data-tone="danger" aria-hidden="true"><use href="/dist/icons.svg#alert-circle"/></svg>
   <p role="status"></p>
   <p role="alert"></p>
 </div>
@@ -448,7 +449,7 @@ HX-Trigger: {"ds:announce": {"message": "Song saved", "tone": "success"}}
 - **`tone`** picks the icon: `info`, `success`, `warning` or `danger`. Status always carries an icon as well as a colour (P8.3).
 - **The message stays** until the next one. Nothing disappears on its own (P11.8). Call `clearStatus()` when a message no longer applies.
 - **Focus never moves** (P1.5, P11.2).
-- A page with no room for a status line adds `ds-visually-hidden` to the region: it then only speaks.
+- A page with no room for a status line adds `class="visually-hidden"` to the region: it then only speaks.
 - Validation errors don't go here: they go next to the field and into the error summary (P10, the forms components).
 - Whether htmx swaps are announced reliably this way on each screen reader is not tested yet ([gap #5](../research/gaps.md#1-test-it-ourselves)).
 
@@ -457,9 +458,9 @@ HX-Trigger: {"ds:announce": {"message": "Song saved", "tone": "success"}}
 <!-- example: note -->
 
 ```html
-<div class="ds-note" data-tone="warning">
-  <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#alert-triangle"/></svg>
-  <div class="ds-note__body">
+<div data-tone="warning" role="note">
+  <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#alert-triangle"/></svg>
+  <div>
     <p>Nothing plays “Glass pad” yet, so editing it changes no song.</p>
     <p><a href="/songs">Add it to a song</a></p>
   </div>
@@ -486,33 +487,37 @@ See it running in the [layout screen](../docs/examples/layout.html): the shell a
 ```html
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 …
-<body class="ds-shell">
-  <a class="ds-skip-link" href="#main">Skip to content</a>
-  <header class="ds-shell__header">
-    <a class="ds-shell__title" href="/">
-      <svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="/dist/icons.svg#waveform"/></svg>Tracker</a>
-    <div class="ds-shell__actions">…</div>
+<body class="shell">
+  <a href="#main">Skip to content</a>
+  <header>
+    <a href="/">
+      <svg class="icon large" aria-hidden="true"><use href="/dist/icons.svg#waveform"/></svg>Tracker</a>
+    <div>…</div>
   </header>
-  <nav class="ds-nav" aria-label="Main">
-    <ul class="ds-nav__list">
-      <li><a class="ds-nav__item" href="/songs" aria-current="page">
-        <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#playlist"/></svg><span>Songs</span></a></li>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/songs" aria-current="page">
+        <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#playlist"/></svg><span>Songs</span></a></li>
       …
     </ul>
   </nav>
-  <main class="ds-shell__main" id="main" tabindex="-1">…</main>
-  <div class="ds-shell__status"><div class="ds-status" data-ds-status>…</div></div>
+  <main id="main" tabindex="-1">…</main>
+  <div><div data-ds-status>…</div></div>
 </body>
 ```
 
-The app's icon before its name is optional. It takes the complement, the one mark of colour in the ink band (P12.2, P13.5). Use the app's own drawing, in the sprite or inline, at `ds-icon--lg`.
+The app's icon before its name is optional. It takes the complement, the one mark of colour in the ink band (P12.2, P13.5). Use the app's own drawing, in the sprite or inline, at `class="icon large"`.
+
+The shell's parts are its children, found by element: the skip link, the `header` (its first link is the app's name, its `div` holds the app's actions), the `nav`, the `main` and the `div` that holds the status region.
 
 Two kinds:
 
 | Class | For | Scrolling |
 |---|---|---|
-| `ds-shell` | Pages: admin, public, settings | The document scrolls, so the browser puts the user back where they were on Back (P2.8). |
-| `ds-shell ds-shell--tool` | Tools: editors, trackers, maps | The shell fills the window. Each pane scrolls by itself. |
+| `shell` | Pages: admin, public, settings | The document scrolls, so the browser puts the user back where they were on Back (P2.8). |
+| `shell tool` | Tools: editors, trackers, maps | The shell fills the window. Each pane scrolls by itself. |
+
+The shell lays the page out around its `main`. A `shell` without one is the app's chrome alone, as a preview of a theme or a palette shows it: its header keeps its look and nothing else is laid out.
 
 Navigation follows the window's width class (P7.13). Its labels always show (P9.2, P7.7):
 
@@ -522,23 +527,23 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
 | Medium and expanded | A rail at the side, icon above label | The same |
 | Large and up, from 1200 px | A list at the side, icon beside label | The same |
 
-- **A page that is saved as a whole keeps its Save in view.** Its form's actions are `<div class="ds-form__actions ds-page__bar">`, the last thing in the form. While the form is longer than the window the bar stays above the status line, with a rule over it, and it lets go where the form ends. A page that saves by itself needs no bar (P2.9).
-- **The page's heading and its own actions** share `ds-page__header`: the heading, or the form that holds a title field, then `ds-page__actions`. On a narrow page the actions go under the heading.
-- **A section of a page** is `ds-page__section` inside `ds-page`: its heading, then its content, close together. Sections sit further apart than a heading sits from its content, so each heading reads with what it heads (P7.1, P7.2).
-- **A section's own action,** such as Create, goes at the end of its heading's line: wrap the heading and the action in `ds-page__section-header` (P7.3). Every section then has the same two edges, and the page is one row shorter for each section.
+- **A page that is saved as a whole keeps its Save in view.** Its form's actions are `<div class="sticky">`, the last thing in the form. While the form is longer than the window the bar stays above the status line, with a rule over it, and it lets go where the form ends. A page that saves by itself needs no bar (P2.9).
+- **The page's heading and its own actions** share the page's `header`: the heading, or the form that holds a title field, then a `div` of actions. On a narrow page the actions go under the heading.
+- **A section of a page** is a `section` in the page: its heading, then its content, close together. Sections sit further apart than a heading sits from its content, so each heading reads with what it heads (P7.1, P7.2).
+- **A section's own action,** such as Create, goes at the end of its heading's line: wrap the heading and the action in the section's `header` (P7.3). Every section then has the same two edges, and the page is one row shorter for each section.
 - **A page of several sections sits on one grid** (P7.16). See it in the [page screen](../docs/examples/page.html).
-  - `ds-page__split` holds `ds-page__main`, the column of wide content such as tables, and `ds-page__aside`, a column of short lists or other secondary sections.
+  - `<div class="split">` holds the column of wide content such as tables, in a `div`, and `aside` elements, each a column of short lists or other secondary sections. An aside is a complementary landmark, so it is named by its heading with `aria-labelledby`.
   - Up to the extra-large width class the parts follow each other in the order of the markup. From 1600 px the asides make a side column at the fixed pane width, on the trailing side (P7.8, P7.15).
   - An aside before the main in the markup takes the top of the side column. An aside after it goes under that one. So what comes first in one column is also in the first window when the page is wide.
   - Each column is its own stack: a short section leaves no hole beside a long one, and a section stays in its column as its content grows (P6.4).
-  - `ds-page__split--even` is for two parts of equal weight, such as two sections of text: side by side from 1600 px, one column below that.
-  - `ds-page__split--form` is for a page of forms, such as settings: the main column is as wide as a form, and the side column sits beside it instead of across the window (P7.1).
+  - `class="split even"` is for two parts of equal weight, such as two sections of text: side by side from 1600 px, one column below that.
+  - `class="split form"` is for a page of forms, such as settings: the main column is as wide as a form, and the side column sits beside it instead of across the window (P7.1).
   - Forms stay in one column (P10.1).
-- **`ds-caption`** is secondary text in the caption size: a note under a table, the legal lines at the foot of a page.
-- **`ds-scroll`** is a region for content wider than the page, such as a map or a diagram. Draw it at its own size, so its labels keep theirs (P8.5), and let the region scroll. Give it `role="region"`, a name and `tabindex="0"`, as a table’s region has, so the keyboard can scroll it (P1.4, P1.6).
+- **`small`** is secondary text in the caption size: a note under a table, the legal lines at the foot of a page.
+- **A region for content wider than the page,** such as a map or a diagram, is a `div` with `role="region"`, a name and `tabindex="0"`, as a table’s region is, so the keyboard can scroll it (P1.4, P1.6). Draw the content at its own size, so its labels keep theirs (P8.5), and let the region scroll.
 - **The navigation is optional.** A shell without it, such as a sign-in page, is the header, the content and the status line.
 - **The header is the app's mark:** a band of ink with the app's name in the heading face, in the light theme and the dark one (P12.2, P13.15). It takes the dark theme's tokens, so a button, a link or an icon button placed in it is the dark theme's own and keeps its contrast. It holds the app's name and the actions that belong to the whole app, and nothing of the page's.
-- **A page's content goes in `ds-page`:** one column, with the page heading and each block a group gap apart. Put it on the main element, `<main class="ds-shell__main ds-page">`, or on a block inside it. The base stylesheet gives headings and paragraphs no margins, so a container always sets the space between blocks (P7.1, P12.7).
+- **A page's content is the page shell's `main`:** one column, with the page heading and each block a group gap apart. Elsewhere, such as in a pane, `class="page"` on a block lays it out the same way. A page that is one form, such as a record saved as a whole, is `<form class="page">`: laid out as a page, not as a form. The base stylesheet gives headings and paragraphs no margins, so a container always sets the space between blocks (P7.1, P12.7).
 - **A tool keeps its navigation at the side at every width.** Its parts collapse and stay in place (P7.13, P6.4).
 - **Up to five destinations.** The bar has no room for more, and there is no "More" menu yet.
 - **`aria-current="page"`** marks where the user is, with a tint and a darker, heavier label (P8.3). The tint differs from the navigation's grey in lightness, so the mark doesn't rest on hue, and no line goes with it (P13.13). An item is a rounded shape set in from the navigation's edges: a pill in the side list, a rounded block in the rail and the bottom bar (P13.4).
@@ -552,7 +557,7 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
 <!-- example: breadcrumb -->
 
 ```html
-<nav class="ds-breadcrumb" aria-label="Breadcrumb">
+<nav aria-label="Breadcrumb">
   <ol>
     <li><a href="/c/7">Winter campaign</a></li>
     <li><a href="/c/7/tables">Tables</a></li>
@@ -574,11 +579,11 @@ Where the page sits, as links back up. It goes first in the page's content, abov
 <!-- example: sheet -->
 
 ```html
-<div class="ds-sheet">
-  <section class="ds-sheet__row" aria-labelledby="pad">
-    <div class="ds-sheet__label"><h3 id="pad">Glass pad</h3><p class="ds-caption">8 voices</p></div>
-    <div class="ds-sheet__body">
-      <dl class="ds-terms">
+<div class="sheet">
+  <section aria-labelledby="pad">
+    <div><h3 id="pad">Glass pad</h3><small>8 voices</small></div>
+    <div>
+      <dl>
         <dt>Waveform</dt><dd>Sine and triangle</dd>
         <dt>Used in</dt><dd><ul><li><a href="/songs/1">Night drive</a></li></ul></dd>
       </dl>
@@ -589,11 +594,11 @@ Where the page sits, as links back up. It goes first in the page's content, abov
 
 For text to read and look things up in: a rule book's entries, a record's facts, settings with their explanations.
 
-- **A sheet is rows under rules.** Each row's name sits in a narrow column and its content beside it, so the names make one edge to scan down and every content starts at another (P7.2, P13.1). No row is a box (P13.14).
+- **A sheet is rows under rules:** each row a `section`, its name first and its content in a `div` after it. Each row's name sits in a narrow column and its content beside it, so the names make one edge to scan down and every content starts at another (P7.2, P13.1). No row is a box (P13.14).
 - **The name goes above its content** when the sheet is narrower than 600 px, wherever the sheet sits: a page, a pane or half a page.
 - **The content keeps the measure** (P8.6).
-- **`ds-terms`** is a description list with each term beside what it describes. The term is muted, so the description leads. A list inside a description is plain lines.
-- **Two sheets side by side** go in `ds-page__split--even`.
+- **Terms** are a `dl`, anywhere: each term beside what it describes. The term is muted, so the description leads. A list inside a description is plain lines.
+- **Two sheets side by side** go in a `split even`.
 
 The layout is a convention from reference books and settings pages. [hornof-2001] supports labelled groups, and no source in the research map tests this layout.
 
@@ -604,22 +609,23 @@ See it running in the [layout screen](../docs/examples/layout.html): panes side 
 All content is in a pane, and panes sit side by side (P7.14):
 
 ```html
-<div class="ds-panes">
-  <section class="ds-pane" aria-labelledby="samples-title">
-    <header class="ds-pane__header">
-      <h1 class="ds-pane__title" id="samples-title">Samples</h1>
-      <button type="button" class="ds-button">Upload</button>
+<div class="panes">
+  <section aria-labelledby="samples-title">
+    <header>
+      <h1 id="samples-title">Samples</h1>
+      <button type="button">Upload</button>
     </header>
-    <div class="ds-pane__body">…</div>
+    <div>…</div>
   </section>
 </div>
 ```
 
+- **A pane is a child of `panes`:** a `section`, or an `aside` for a supporting pane, holding a `header` and a `div` for its body.
 - **Every pane has a visible heading** (P7.2) and is named by it, so it is a landmark. The heading's level follows the page's outline. Its size is the same in every pane.
 - **On a page, the page's own heading can head the main pane.** The header sits above the panes, and the main pane is named by it with `aria-labelledby`. The pane beside it still has its own heading.
 - **A pane is not a card** (P13.14). It has no border, no corner radius and no background of its own. Space, a divider and its heading set it apart.
-- **Panes are `--ds-layout-spacer` apart with a divider between them,** and `--ds-layout-margin` around them. `ds-panes--flush` runs them edge to edge, for compact apps and tools.
-- **`ds-pane--fixed`** is `--ds-pane-width-fixed` wide. The pane beside it takes the rest.
+- **Panes are `--ds-layout-spacer` apart with a divider between them,** and `--ds-layout-margin` around them. `class="panes flush"` runs them edge to edge, for compact apps and tools.
+- **`class="fixed"`** on a pane makes it `--ds-pane-width-fixed` wide, as an `aside` is. The pane beside it takes the rest.
 - **Two panes from the expanded width, three only from extra-large** (P7.13).
 - A pane is a container: what's inside can lay itself out by the pane's width with a container query. Write those widths in `rem`. An `em` there follows the pane's text size, not the user's default.
 
@@ -628,10 +634,10 @@ All content is in a pane, and panes sit side by side (P7.14):
 See it running in the [layout screen](../docs/examples/layout.html): the splitter between the list and the detail.
 
 ```html
-<section class="ds-pane ds-pane--fixed" id="songs" data-ds-key="songs">…</section>
-<div class="ds-splitter" role="separator" tabindex="0" aria-orientation="vertical"
+<section class="fixed" id="songs" data-ds-key="songs">…</section>
+<div role="separator" tabindex="0" aria-orientation="vertical"
      aria-label="Resize the song list" aria-controls="songs" data-ds-splitter></div>
-<section class="ds-pane">…</section>
+<section>…</section>
 ```
 
 The ARIA Authoring Practices window splitter [aria-apg-2026], between two panes. `aria-controls` names the pane it resizes, right before or right after it.
@@ -654,7 +660,7 @@ The ARIA Authoring Practices window splitter [aria-apg-2026], between two panes.
 A button can show and hide a pane. It is remembered the same way:
 
 ```html
-<button type="button" class="ds-button" aria-expanded="true" aria-controls="properties" data-ds-pane-toggle>Properties</button>
+<button type="button" aria-expanded="true" aria-controls="properties" data-ds-pane-toggle>Properties</button>
 ```
 
 ## List-detail
@@ -662,31 +668,31 @@ A button can show and hide a pane. It is remembered the same way:
 See it running in the [layout screen](../docs/examples/layout.html): list-detail on the Songs screen.
 
 ```html
-<div class="ds-panes ds-list-detail" data-ds-view="detail">
-  <section class="ds-pane ds-list-detail__list" id="songs" aria-labelledby="songs-title" data-ds-key="songs">
-    <header class="ds-pane__header"><h1 class="ds-pane__title" id="songs-title">Songs</h1></header>
-    <div class="ds-pane__body">
-      <ul class="ds-list">
-        <li><a class="ds-list__item" href="/songs/3" aria-current="true">
-          <span>Paper planes</span><span class="ds-list__meta">164 BPM, 114 patterns</span></a></li>
+<div class="panes" data-ds-view="detail">
+  <section id="songs" aria-labelledby="songs-title" data-ds-key="songs">
+    <header><h1 id="songs-title">Songs</h1></header>
+    <div>
+      <ul class="list">
+        <li><a href="/songs/3" aria-current="true">
+          <span>Paper planes</span><small>164 BPM, 114 patterns</small></a></li>
         …
       </ul>
     </div>
   </section>
-  <div class="ds-splitter" role="separator" tabindex="0" aria-orientation="vertical"
+  <div role="separator" tabindex="0" aria-orientation="vertical"
        aria-label="Resize the song list" aria-controls="songs" data-ds-splitter></div>
-  <section class="ds-pane ds-list-detail__detail" aria-labelledby="song-title">
-    <header class="ds-pane__header">
-      <a class="ds-button ds-list-detail__back" href="/songs">
-        <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#arrow-left"/></svg>Songs</a>
-      <h2 class="ds-pane__title" id="song-title">Paper planes</h2>
+  <section aria-labelledby="song-title">
+    <header>
+      <a class="button" href="/songs">
+        <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#arrow-left"/></svg>Songs</a>
+      <h2 id="song-title">Paper planes</h2>
     </header>
-    <div class="ds-pane__body">…</div>
+    <div>…</div>
   </section>
 </div>
 ```
 
-The behaviour is the same in every app (P7.15), and it is all CSS:
+The first pane is the list and the second the detail, not counting the splitter. A supporting pane may follow them. The behaviour is the same in every app (P7.15), and it is all CSS:
 
 | | Below expanded, under 840 px | Expanded and up |
 |---|---|---|
@@ -697,12 +703,13 @@ The behaviour is the same in every app (P7.15), and it is all CSS:
 
 - **The server sets `data-ds-view`** from the address: `detail` when an item is open, `list` otherwise. With several items selected, show the list.
 - **A list is also for other rows of things,** outside list-detail:
-  - `ds-list__row` holds a row and one action of its own, such as an icon button that removes it. Where the row is not the way to open the thing, its `ds-list__item` is a `span` with an ordinary link inside, which looks like a link.
-  - A row that does something instead of leading somewhere is a `button class="ds-list__item"`.
+  - A row is an `li` of `ul class="list"`. Its first child is the item: a link, a button, or a `span`. A `small` inside the item is its second line.
+  - A row may hold one action of its own after the item, such as an icon button that removes it. Where the row is not the way to open the thing, the item is a `span` with an ordinary link inside, which looks like a link.
+  - A row that does something instead of leading somewhere has a `button` as its item.
   - On a page, outside any pane, a list is at most as wide as a fixed pane, so a row's action stays near its name (P7.1). Use it for a few records with one action each, where a table's action column would not fit a phone.
-  - `ds-list__label` names a group of rows: a heading, at the level that fits the page, before that group's own list.
-- **The back button is a link to the list,** labelled with the list's name.
-- **The empty state** is `<div class="ds-empty"><p>No song selected</p></div>` in the detail pane's body. An icon for the kind of thing that would be there may go before the words, at `ds-icon--lg`: it takes the complement.
+  - A heading right before a list names that group of rows, at the level that fits the page. A section's own heading, its first child, stays a section heading when a list follows it.
+- **The back button is a link to the list,** labelled with the list's name: `a class="button"`, first in the detail's header.
+- **The empty state** is `<div class="empty"><p>No song selected</p></div>` in the detail pane's body. An icon for the kind of thing that would be there may go before the words, at `class="icon large"`: it takes the complement.
 - **Changing the window's width loses nothing** (P2.8): the selection is in the markup. In a tool the hidden pane keeps its box, so its scroll position is still there.
 - With htmx, a row can swap the detail pane instead of loading a page. Set `data-ds-view="detail"` on the swap, and move focus to the detail's heading.
 
@@ -711,19 +718,19 @@ The behaviour is the same in every app (P7.15), and it is all CSS:
 See it running in the [layout screen](../docs/examples/layout.html): the supporting pane on the Samples screen.
 
 ```html
-<div class="ds-panes">
-  <section class="ds-pane" aria-labelledby="samples-title">…</section>
-  <div class="ds-splitter" role="separator" tabindex="0" aria-orientation="vertical"
+<div class="panes">
+  <section aria-labelledby="samples-title">…</section>
+  <div role="separator" tabindex="0" aria-orientation="vertical"
        aria-label="Resize properties" aria-controls="properties" data-ds-splitter></div>
-  <aside class="ds-pane ds-pane--supporting" id="properties" aria-labelledby="properties-title" data-ds-key="properties">…</aside>
+  <aside id="properties" aria-labelledby="properties-title" data-ds-key="properties">…</aside>
 </div>
 ```
 
 An inspector, properties or comments, beside the content it belongs to and never over it (P7.14, P7.15).
 
-- **With 840 px of room** it sits on the trailing side at the fixed pane width (P7.8). **With less,** it goes under the content and its splitter disappears. It keeps the fixed pane width there, so a row's action stays near its name (P7.1). Edge to edge (`ds-panes--flush`) it fills the width.
+- **With 840 px of room** it sits on the trailing side at the fixed pane width (P7.8). **With less,** it goes under the content and its splitter disappears. It keeps the fixed pane width there, so a row's action stays near its name (P7.1). Edge to edge (`panes flush`) it fills the width.
 - **"Room" is the width of the page or pane the set sits in,** not of the window. Next to a rail, that is a window of about 912 px.
-- **Dense fields fit here:** `ds-field--inline` puts labels beside controls (P10.8).
+- **Dense fields fit here:** `class="inline"` on a field puts its label beside the control (P10.8).
 - A bottom sheet for compact windows is not built yet.
 
 ## Shortcuts and the shortcut overlay
@@ -731,9 +738,9 @@ An inspector, properties or comments, beside the content it belongs to and never
 <!-- example: shortcuts -->
 
 ```html
-<button type="button" class="ds-icon-button" aria-label="Save" data-ds-tooltip data-ds-shortcut="Mod+S">…</button>
-<button type="button" class="ds-menu__item" role="menuitem" data-ds-shortcut="Mod+D">Duplicate <kbd>Ctrl+D</kbd></button>
-<button type="button" class="ds-icon-button" aria-label="Keyboard shortcuts" data-ds-tooltip data-ds-shortcuts-open data-ds-shortcut="Mod+/">…</button>
+<button type="button" aria-label="Save" data-ds-tooltip data-ds-shortcut="Mod+S">…</button>
+<button type="button" role="menuitem" data-ds-shortcut="Mod+D">Duplicate <kbd>Ctrl+D</kbd></button>
+<button type="button" aria-label="Keyboard shortcuts" data-ds-tooltip data-ds-shortcuts-open data-ds-shortcut="Mod+/">…</button>
 ```
 
 One attribute declares a command's shortcut, and `keys.js` does the rest (P6.1):
@@ -763,16 +770,16 @@ Not built: showing the bindings on the controls while the modifier is held (P6.2
 <!-- example: menu -->
 
 ```html
-<button type="button" class="ds-button" aria-haspopup="menu" aria-controls="song-menu" popovertarget="song-menu">
-  Song <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#chevron-down"/></svg>
+<button type="button" aria-haspopup="menu" aria-controls="song-menu" popovertarget="song-menu">
+  Song <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#chevron-down"/></svg>
 </button>
-<div class="ds-menu" id="song-menu" role="menu" aria-label="Song" popover="manual">
-  <button type="button" class="ds-menu__item" role="menuitem" data-ds-shortcut="Mod+D">Duplicate <kbd>Ctrl+D</kbd></button>
-  <a class="ds-menu__item" role="menuitem" href="/songs/3/export">Export as a file</a>
-  <button type="button" class="ds-menu__item" role="menuitem" aria-disabled="true">Replace the file</button>
-  <hr class="ds-menu__separator">
-  <button type="button" class="ds-menu__item" role="menuitemcheckbox" aria-checked="true">
-    <svg class="ds-icon ds-menu__check" aria-hidden="true"><use href="/dist/icons.svg#check"/></svg>Show sizes
+<div id="song-menu" role="menu" aria-label="Song" popover="manual">
+  <button type="button" role="menuitem" data-ds-shortcut="Mod+D">Duplicate <kbd>Ctrl+D</kbd></button>
+  <a role="menuitem" href="/songs/3/export">Export as a file</a>
+  <button type="button" role="menuitem" aria-disabled="true">Replace the file</button>
+  <hr>
+  <button type="button" role="menuitemcheckbox" aria-checked="true">
+    <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#check"/></svg>Show sizes
   </button>
 </div>
 
@@ -794,7 +801,7 @@ The ARIA Authoring Practices menu button [aria-apg-2026]. A context menu is the 
 | Shift with a right-click | Leaves the browser's own menu |
 
 - **The button works before the script loads.** `popovertarget` opens and closes the menu by itself. The script adds the keys and the focus handling.
-- **An item that sends a form** is a submit button of a form that sits outside the menu: `<button type="submit" form="logout" class="ds-menu__item" role="menuitem">Log out</button>`, with `<form id="logout" method="post" action="/logout" hidden></form>` beside the menu. A form inside the menu would come between the menu and its items.
+- **An item that sends a form** is a submit button of a form that sits outside the menu: `<button type="submit" form="logout" role="menuitem">Log out</button>`, with `<form id="logout" method="post" action="/logout" hidden></form>` beside the menu. A form inside the menu would come between the menu and its items.
 - **Items never reorder** by recency or frequency (P6.4). An item that can't be used now stays in its place with `aria-disabled="true"`: it can be focused, so its name can be read, and it does nothing.
 - **Every item with a shortcut shows it** (P6.1), at the end of the row.
 - **A context menu never holds the only route to a command** (P6.6). Give each row a visible button that opens the same menu.
@@ -814,13 +821,13 @@ Not built: submenus. P5.6 allows one level, opened by a press.
 <!-- example: toolbar -->
 
 ```html
-<div class="ds-toolbar" role="toolbar" aria-label="Edit" aria-controls="pattern-editor">
-  <button type="button" class="ds-icon-button" aria-label="Undo" data-ds-tooltip data-ds-shortcut="Mod+Z">…</button>
-  <button type="button" class="ds-icon-button" aria-label="Redo" data-ds-tooltip data-ds-shortcut="Mod+Shift+Z">…</button>
-  <span class="ds-toolbar__separator" role="separator" aria-orientation="vertical"></span>
-  <button type="button" class="ds-button" aria-pressed="false">Snap to grid</button>
-  <span class="ds-toolbar__spacer"></span>
-  <button type="button" class="ds-button" aria-haspopup="menu" aria-controls="view-menu">View</button>
+<div role="toolbar" aria-label="Edit" aria-controls="pattern-editor">
+  <button type="button" aria-label="Undo" data-ds-tooltip data-ds-shortcut="Mod+Z">…</button>
+  <button type="button" aria-label="Redo" data-ds-tooltip data-ds-shortcut="Mod+Shift+Z">…</button>
+  <span role="separator" aria-orientation="vertical"></span>
+  <button type="button" aria-pressed="false">Snap to grid</button>
+  <span class="spacer"></span>
+  <button type="button" aria-haspopup="menu" aria-controls="view-menu">View</button>
 </div>
 ```
 
@@ -834,7 +841,7 @@ The ARIA Authoring Practices toolbar [aria-apg-2026]: one stop in the Tab order.
 
 - **Commands keep their place** in every view and release. One that can't be used now is unavailable, not removed (P6.4).
 - **Icon-only buttons are for frequent, learned commands,** and always have a name and a tooltip with the shortcut (P6.9, P6.1). Others get a label.
-- **A separator sets groups apart** (P7.1). `ds-toolbar__spacer` pushes what follows to the far end.
+- **A separator sets groups apart** (P7.1). `<span class="spacer"></span>` pushes what follows to the far end.
 - **A toolbar too wide for its place scrolls sideways.** Its commands keep their order and size. Better: move the least used commands into a menu at its end.
 - `aria-orientation="vertical"` stacks it. Up and Down then move.
 - Inside a text field the arrow keys keep their own meaning.
@@ -845,20 +852,20 @@ The ARIA Authoring Practices toolbar [aria-apg-2026]: one stop in the Tab order.
 <!-- example: dialog -->
 
 ```html
-<a class="ds-button ds-button--destructive" href="/projects/7/delete" data-ds-dialog="delete-project">Delete project</a>
+<a class="button destructive" href="/projects/7/delete" data-ds-dialog="delete-project">Delete project</a>
 
-<dialog class="ds-dialog" id="delete-project" aria-labelledby="delete-project-title">
-  <h2 class="ds-dialog__title" id="delete-project-title">Delete the project Harbour sessions?</h2>
+<dialog id="delete-project" aria-labelledby="delete-project-title">
+  <h2 id="delete-project-title">Delete the project Harbour sessions?</h2>
   <p>Its 12 songs and 214 samples are deleted for good. This can't be undone.</p>
-  <form class="ds-form" method="post" action="/projects/7/delete">
-    <div class="ds-field">
-      <label class="ds-field__label" for="confirm-name">Type the project's name to delete it</label>
-      <input class="ds-input" id="confirm-name" name="confirm" autocomplete="off"
+  <form method="post" action="/projects/7/delete">
+    <div>
+      <label for="confirm-name">Type the project's name to delete it</label>
+      <input id="confirm-name" name="confirm" autocomplete="off"
              data-ds-confirm-match="Harbour sessions" data-ds-error="Type Harbour sessions to delete the project">
     </div>
-    <div class="ds-form__actions">
-      <button type="submit" class="ds-button ds-button--destructive">Delete project</button>
-      <button type="button" class="ds-button" data-ds-dialog-close autofocus>Keep project</button>
+    <div>
+      <button type="submit" class="destructive">Delete project</button>
+      <button type="button" data-ds-dialog-close autofocus>Keep project</button>
     </div>
   </form>
 </dialog>
@@ -876,18 +883,18 @@ The native `dialog` element, opened as a modal. It moves focus inside, keeps Tab
 - **A press on the backdrop does nothing.** A decision is answered, not dismissed by a stray press.
 - **The opener is a link to a page that asks the same question,** so the flow works without JavaScript. With it, `data-ds-dialog` opens the dialog instead.
 - From script, `await confirmDialog({ title, body, confirm, cancel, destructive, match })` builds the same dialog and resolves to true or false.
-- `ds-dialog--wide` is for a list, such as the shortcut overlay.
+- `class="wide"` is for a list, such as the shortcut overlay.
 
 ## Command palette
 
 <!-- example: palette -->
 
 ```html
-<button type="button" class="ds-button" data-ds-palette-open data-ds-shortcut="Mod+K">
-  <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#search"/></svg> Commands <kbd>Ctrl+K</kbd>
+<button type="button" data-ds-palette-open data-ds-shortcut="Mod+K">
+  <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#search"/></svg> Commands <kbd>Ctrl+K</kbd>
 </button>
 
-<button type="button" class="ds-menu__item" role="menuitem"
+<button type="button" role="menuitem"
         data-ds-command="Duplicate the samples" data-ds-keywords="copy clone" data-ds-shortcut="Mod+D">Duplicate</button>
 ```
 
@@ -920,28 +927,28 @@ The matching rules and their order are mine. P6.7 asks for prefix and near-miss 
 <!-- example: table -->
 
 ```html
-<div class="ds-table-bar">
-  <p class="ds-table-bar__filters">Showing 6 of 14 samples: type is Drum. <a href="/samples">Show all</a></p>
-  <p class="ds-table-bar__selection" data-ds-selection-summary="samples"
+<div>
+  <p>Showing 6 of 14 samples: type is Drum. <a href="/samples">Show all</a></p>
+  <p data-ds-selection-summary="samples"
      data-ds-one="{n} sample selected" data-ds-many="{n} samples selected"></p>
 </div>
-<div class="ds-table-scroll" role="region" aria-labelledby="samples-title" tabindex="0">
-  <table class="ds-table" data-ds-table data-ds-key="samples" data-ds-row-click="select">
+<div role="region" aria-labelledby="samples-title" tabindex="0">
+  <table data-ds-table data-ds-key="samples" data-ds-row-click="select">
     <thead>
       <tr>
-        <th class="ds-table__select"><label class="ds-choice"><input type="checkbox" aria-label="Select all samples" data-ds-select-all></label></th>
+        <th><label><input type="checkbox" aria-label="Select all samples" data-ds-select-all></label></th>
         <th scope="col" aria-sort="ascending" data-ds-col="name">
-          <a class="ds-table__sort" href="?sort=-name">Name <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#arrow-up"/></svg></a></th>
-        <th scope="col" class="ds-table__num" data-ds-col="size"><a class="ds-table__sort" href="?sort=size">Size</a></th>
-        <th scope="col" class="ds-table__actions"><span class="ds-visually-hidden">Actions</span></th>
+          <a href="?sort=-name">Name <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#arrow-up"/></svg></a></th>
+        <th scope="col" class="num" data-ds-col="size"><a href="?sort=size">Size</a></th>
+        <th scope="col"><span class="visually-hidden">Actions</span></th>
       </tr>
     </thead>
     <tbody>
       <tr data-ds-context-menu="sample-menu">
-        <td class="ds-table__select"><label class="ds-choice"><input type="checkbox" name="sample" value="12" aria-label="Select Kick 808"></label></td>
+        <td><label><input type="checkbox" name="sample" value="12" aria-label="Select Kick 808"></label></td>
         <th scope="row">Kick 808</th>
-        <td class="ds-table__num">48 kB</td>
-        <td class="ds-table__actions"><button type="button" class="ds-icon-button" aria-label="Actions for Kick 808" aria-haspopup="menu" aria-controls="sample-menu">…</button></td>
+        <td class="num">48 kB</td>
+        <td><button type="button" aria-label="Actions for Kick 808" aria-haspopup="menu" aria-controls="sample-menu">…</button></td>
       </tr>
     </tbody>
   </table>
@@ -954,26 +961,26 @@ Designed around four tasks: find, compare, open or edit one row, and act on reco
 - **The header stays in view** (P7.5). In a tool the scrolling region fills the rest of its pane. On a page, give the region a block size.
 - **A filter that hides rows says so** above the table, with the way to clear it beside it (P7.10).
 - **Sorting, filtering and paging belong to whoever holds the data:** the server, or the app's own state. The header's link or button asks for the order, and `aria-sort` with an arrow shows it.
-- **Numbers end at the same edge, in tabular figures** (`ds-table__num`), so digits line up for comparing.
+- **Numbers end at the same edge, in tabular figures** (`class="num"` on the cell), so digits line up for comparing.
 - **A table fills its pane.** In a tool's pane the name sits at the start, the numbers at the end, and the row rules tie them.
-- **Tables one under another on a page share one grid** (`ds-table--lead`, P7.16):
+- **Tables one under another on a page share one grid** (`class="lead"`, P7.16):
   - Each table fills its column, so all of them start and end at the same two edges.
   - The first column, the row's name, has the same width in every table. The other columns are as wide as their content, so the data stays close to the names (P7.1).
   - The row rules run on to the table's edge.
-  - In `ds-page__aside` the name takes the room and wraps when it has to. Beside the content, from 1600 px, that holds for a table of two columns as well, so a long second column never pushes the table past the window (P1.6). Under the content such a table keeps the shared name width.
-- **A table of one column is a list** (`ds-table--list`): its section's heading names it, so the column's header is kept for screen readers and hidden from view (P9.14).
-- **`ds-table--fit`** makes a single table of a few short columns as wide as they need. Use it for a table that stands alone in running text. Tables that follow each other take `ds-table--lead`: tables of different widths give a page a ragged edge.
-- **A row is one line.** A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). `ds-table--wrap` is for tables of longer text: its cells wrap and align to the top. `ds-table--flush` drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.
+  - In a split's `aside` the name takes the room and wraps when it has to. Beside the content, from 1600 px, that holds for a table of two columns as well, so a long second column never pushes the table past the window (P1.6). Under the content such a table keeps the shared name width.
+- **A table of one column is a list** (`class="list"`): its section's heading names it, so the column's header is kept for screen readers and hidden from view (P9.14).
+- **`class="fit"`** makes a single table of a few short columns as wide as they need. Use it for a table that stands alone in running text. Tables that follow each other take `lead`: tables of different widths give a page a ragged edge.
+- **A row is one line.** A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). `class="wrap"` is for tables of longer text: its cells wrap and align to the top. `class="flush"` drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.
 - **Selection** (`table.js`):
   - A checkbox in each row selects it. Shift and a press selects a range. The header's checkbox selects every row, and shows a dash when only some are.
   - With `data-ds-row-click="select"` a press anywhere on a row, away from its controls, selects that row alone. Mod adds or removes a row and Shift selects a range, as in a file manager.
   - The count stays visible and is announced (P7.5). Controls with `data-ds-needs-selection` are unavailable while nothing is selected.
   - A selected row has a tint over its whole width and no bar (P7.4, P13.13). The tint differs from the page in lightness, and a row with a tick box shows its tick as well (P8.3). A row with `aria-current="true"` looks the same: the one row the page is about, such as the current session.
 - **Columns** keep their order (P6.4). A `menuitemcheckbox` with `data-ds-col-toggle="samples:size"` shows and hides one, and the choice is remembered (P2.8). Rows that arrive later are covered too.
-- **A setting for each row,** such as a list of things to turn on and off, is a tick box with its label in the row's first cell: `<th scope="row"><label class="ds-choice">…</label></th>`. The row keeps its height.
-- **A row that matters less now,** such as an archived record, is `ds-table__row--muted`. Say why in a cell or in the name too (P8.3).
-- **A row that belongs to the row above it** is `ds-table__row--child`: its first cell starts one step in.
-- **Editing in place:** put an `input` with class `ds-table__input` and its own `aria-label` in the cell. It fills the cell, keeps the row's height and covers no other row (P7.10). Saving is the app's.
+- **A setting for each row,** such as a list of things to turn on and off, is a tick box with its label in the row's first cell: `<th scope="row"><label>…</label></th>`. The row keeps its height.
+- **A row that matters less now,** such as an archived record, is `tr class="muted"`. Say why in a cell or in the name too (P8.3).
+- **A row that belongs to the row above it** is `tr class="child"`: its first cell starts one step in.
+- **Editing in place:** put an `input` with its own `aria-label` in the cell. It fills the cell, keeps the row's height and covers no other row (P7.10). Saving is the app's.
 - **A table is rows and rules, never a box:** no outer border, no radius, no zebra stripes (P13.14).
 
 Row-click selection and one line per row are conventions from desktop tools. No source in the research map tests them.
@@ -985,17 +992,17 @@ Not built: reordering columns (P7.10), resizing them, and moving between cells w
 <!-- example: panel -->
 
 ```html
-<section class="ds-panel" aria-labelledby="p-file">
-  <h3 class="ds-panel__title" id="p-file">File</h3>
-  <div class="ds-panel__body">…</div>
+<section aria-labelledby="p-file">
+  <h3 id="p-file">File</h3>
+  <div>…</div>
 </section>
 
-<details class="ds-panel" open data-ds-key="envelope">
-  <summary class="ds-panel__summary">
-    <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#chevron-right"/></svg>
-    <h3 class="ds-panel__title">Envelope</h3>
+<details open data-ds-key="envelope">
+  <summary>
+    <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#chevron-right"/></svg>
+    <h3>Envelope</h3>
   </summary>
-  <div class="ds-panel__body">…</div>
+  <div>…</div>
 </details>
 ```
 
@@ -1012,10 +1019,10 @@ A named group of controls inside a pane, such as one part of a property inspecto
 <!-- example: progress -->
 
 ```html
-<div class="ds-progress">
-  <label class="ds-progress__label" for="upload">Uploading night-drive.wav</label>
+<div>
+  <label for="upload">Uploading night-drive.wav</label>
   <progress id="upload" value="42" max="96" aria-describedby="upload-value"></progress>
-  <p class="ds-progress__value" id="upload-value">42 of 96 MB</p>
+  <p id="upload-value">42 of 96 MB</p>
 </div>
 ```
 
@@ -1025,16 +1032,16 @@ A native `progress` element, for an operation over about 10 seconds or of a leng
 - **It never runs backwards, and doesn't stall near the end** (P4.3). That is the app's to keep.
 - **Without a `value` the length is unknown:** a block travels along the bar. Only this state animates (P13.12). Under reduced motion it is a still pattern.
 - **The end is announced in the status region,** and focus never moves (P11.2).
-- **`ds-progress--inline`** puts the label, the bar and the amount on one line. Its place is the end of the App shell's status line, where a background job shows without moving anything else (P6.4).
+- **In the App shell's status line** the label, the bar and the amount stand on one line. That is its place for a background job, where a background job shows without moving anything else (P6.4).
 - The bar has an edge all the way round. The edge has the contrast that the empty part alone would lack (P8.2).
 
 ## What has been checked
 
-Automated, in Chrome on macOS. `node scripts/test-components.mjs` runs every self-test below in headless Chrome, in real time: 39 runs, 2,025 checks.
+Automated, in Chrome on macOS. `node scripts/test-components.mjs` runs every self-test below in headless Chrome, in real time: 89 runs, 3,304 checks.
 
-- **The build** (`node scripts/build-components.mjs --check`): every token exists, there are no colour values, properties are logical, classes are `ds-*` and all rules are layered. Ten planted faults were all reported.
+- **The build** (`node scripts/build-components.mjs --check`): every token exists, there are no colour values, properties are logical, classes are plain words, element rules carry no weight outside `:where()`, every rule lets a `data-ds-off` region keep the browser's look, and all rules are layered. Ten planted faults were all reported.
 - **Contrast:** every colour pair the components use is in [`tokens/contrast.json`](../tokens/contrast.json), and passes in both themes with every accent.
-- **Behaviour** ([`docs/index.html?test=1`](../docs/index.html), 158 checks, in both themes and densities):
+- **Behaviour** ([`docs/index.html?test=1`](../docs/index.html), 176 checks, in both themes and densities):
   - names, minimum sizes in both densities, icon size and stroke
   - tooltip timing, placement, flipping, hovering, Escape, press, touch, keyboard focus and scrolling
   - status and alert messages, the event route, focus, clearing
@@ -1046,12 +1053,12 @@ Automated, in Chrome on macOS. `node scripts/test-components.mjs` runs every sel
   - live validation: nothing on focus or while typing, the error on leaving, clearing on the fixing keystroke without moving the field, and its room given back on leaving
   - validate on submit: the summary takes focus, repeats each message, links to each field, and answers are kept
   - one submit at a time
-- **Layout** ([`docs/examples/layout.html?test=1`](../docs/examples/layout.html), 18 to 36 checks a run, in 30 runs: windows 500, 700, 900, 1300 and 1700 px wide, as a page and as a tool, on three screens):
+- **Layout** ([`docs/examples/layout.html?test=1`](../docs/examples/layout.html), 23 to 41 checks a run, in 30 runs: windows 500, 700, 900, 1300 and 1700 px wide, as a page and as a tool, on three screens):
   - shell: landmarks, the skip link, one `h1`, where the navigation is and how its items are laid out, the status line, no sideways overflow, a tool not scrolling the window
   - list-detail: one pane or two, the back button, the selected row, the empty state, pane widths and spacing, a hidden pane keeping its scroll position
   - splitter: its role and values, the arrow keys, Shift, Home, End, Enter, dragging, double click, the remembered size
   - supporting pane: beside or under by the room it has, its splitter on the trailing side, the toggle and its memory
-- **Tools** ([`docs/examples/tools.html?test=1`](../docs/examples/tools.html), 147 checks a run, in 7 runs: windows from 500 to 1700 px wide and 460 to 900 px high, in both themes and densities):
+- **Tools** ([`docs/examples/tools.html?test=1`](../docs/examples/tools.html), 158 checks a run, in 7 runs: windows from 500 to 1700 px wide and 460 to 900 px high, in both themes and densities):
   - toolbar: one Tab stop, the arrow keys, Home, End, skipping unavailable controls, minimum sizes, names
   - menu: opening by press and by arrow key, placement, the arrow keys, letters, Escape, Tab, a press outside, radio and checkbox items, an unavailable item, the context menu at the pointer, one menu for every row
   - shortcuts: the platform's notation, running a command in a closed menu, text fields, unavailable commands, modal dialogs, the overlay's rows and groups

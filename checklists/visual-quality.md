@@ -52,7 +52,7 @@ B3  tools screen, dark, 1300 px
 ## A. Scripts first
 
 - [ ] **A1 Script.** The token build passes: `node scripts/build-tokens.mjs --check`. It covers contrast on every colour pair, line heights on the 4 px grid, corner radii and breakpoint widths.
-- [ ] **A2 Script.** The component build passes: `node scripts/build-components.mjs --check`. It rejects colour values, left and right properties, unknown tokens and unprefixed classes in component CSS.
+- [ ] **A2 Script.** The component build passes: `node scripts/build-components.mjs --check`. It rejects colour values, left and right properties, unknown tokens, classes that aren't plain words, element rules that carry weight outside `:where()`, and rules that a `data-ds-off` region doesn't escape.
 - [ ] **A3 Script.** Every box sits on a whole pixel down the page: `offGrid()` from [`audit/audit.js`](../audit/audit.js) returns an empty list (P13.1). Run it on the page itself, in each density.
 - [ ] **A4 Script.** No box inside a box, no row of identical boxes and no line on one edge of a rounded shape: `restraint()` from [`audit/audit.js`](../audit/audit.js) returns three empty lists (P13.13, P13.14). Run it again with each menu, dialog and overlay open.
 - [ ] **A5 Script.** The copy passes: `node scripts/check-copy.mjs <file.html>` (P9.13, P9.15, P13.6).
@@ -78,7 +78,7 @@ P13.1: alignment to one grid, and a clear reading sequence.
 - [ ] **B12 Measure.** Table rows are one height, with or without a button, a checkbox or an editor in them.
 - [ ] **B13 Measure.** A rule, a border or a divider is one whole pixel wide or two, and sharp. A soft or doubled line means a box at a fraction of a pixel (A3) or two borders stacked (G5).
 - [ ] **B14 Measure.** Rules end where the content ends, or run the full width of the pane. A rule that stops a few pixels short of its neighbour is a fault.
-- [ ] **B16 Script.** Tables that follow each other down a page start and end at the same edges, and their first column is one width (`ds-table--lead`, P7.16). The audit reports tables that end at different edges.
+- [ ] **B16 Script.** Tables that follow each other down a page start and end at the same edges, and their first column is one width (`table.lead`, P7.16). The audit reports tables that end at different edges.
 - [ ] **B17 Look.** A handle or a label drawn on a track or a chart stays inside it at every width, the two ends included.
 - [ ] **B15 Look.** The reading order is clear without thought: title, then the main content, then actions. Nothing pulls the eye first that should be read last.
 
@@ -186,7 +186,7 @@ P13.3, P9.1, P9.4, and [`icons/README.md`](../icons/README.md).
 - [ ] **I4 Measure.** An icon in a line of text sits a whole number of pixels below the baseline and does not make its line taller.
 - [ ] **I5 Measure.** One concept has one icon across the app, and one icon has one meaning.
 - [ ] **I7 Script.** Every select shows the set's arrow, so it never reads as a text box. `audit/audit.js` reports one without.
-- [ ] **I6 Measure.** An icon takes the text colour of its label. A coloured icon carries a status, with one exception: the icon for a kind of record beside the record's name takes the complement, on a tile in its tint (`ds-icon--kind`). Every kind takes the same complement (P13.5).
+- [ ] **I6 Measure.** An icon takes the text colour of its label. A coloured icon carries a status, with one exception: the icon for a kind of record beside the record's name takes the complement, on a tile in its tint (`icon kind`). Every kind takes the same complement (P13.5).
 
 ## J. States
 
@@ -224,7 +224,7 @@ Repeat B, C, F and J on each capture from “How to use it”. These checks are 
 - [ ] **L3 Measure.** Compact density stays on the grid: A3 passes, B5 holds for the 24 px control, and every target is still at least 24 px (P5.1).
 - [ ] **L4 Measure.** The layout changes only at the breakpoints: 600, 840, 1200 and 1600 px (P7.13). Resize slowly between them and nothing jumps anywhere else.
 - [ ] **L5 Measure.** Nothing overflows the window sideways at any width, and no text is cut by a pane's edge.
-- [ ] **L6 Look.** At each width class the screen looks designed for that width: no stretched form on a wide window, no squeezed table on a narrow one. A table's columns sit beside the names (`ds-table--lead`, or `ds-table--fit` for a table alone in text), not stretched until the cells of a row drift apart.
+- [ ] **L6 Look.** At each width class the screen looks designed for that width: no stretched form on a wide window, no squeezed table on a narrow one. A table's columns sit beside the names (`table.lead`, or `table.fit` for a table alone in text), not stretched until the cells of a row drift apart.
 - [ ] **L7 Measure.** Under a coarse pointer, targets are at least 44 px (P5.2) and nothing that relied on hover is unreachable.
 - [ ] **L10 Look.** On a phone no action waits off screen in a table that scrolls sideways. A few records with one action each are a list, with the action at the row's end.
 - [ ] **L8 Look.** With the longest real content, nothing breaks: names wrap or shorten as intended, numbers keep their column, buttons keep their height.

@@ -70,10 +70,8 @@ export function confirmDialog({ title, body = "", confirm, cancel, destructive =
   if (!supported) return Promise.resolve(false);
   const id = `ds-confirm-${Math.random().toString(36).slice(2, 8)}`;
   const dialog = document.createElement("dialog");
-  dialog.className = "ds-dialog";
   dialog.setAttribute("aria-labelledby", `${id}-title`);
   const heading = document.createElement("h2");
-  heading.className = "ds-dialog__title";
   heading.id = `${id}-title`;
   heading.textContent = title;
   dialog.append(heading);
@@ -85,18 +83,14 @@ export function confirmDialog({ title, body = "", confirm, cancel, destructive =
     dialog.append(p);
   }
   const form = document.createElement("form");
-  form.className = "ds-form";
   form.method = "dialog";
   form.noValidate = true;
   if (match) {
     const field = document.createElement("div");
-    field.className = "ds-field";
     const label = document.createElement("label");
-    label.className = "ds-field__label";
     label.htmlFor = `${id}-match`;
     label.textContent = matchLabel || `Type ${match} to go on`;
     const input = document.createElement("input");
-    input.className = "ds-input";
     input.id = `${id}-match`;
     input.autocomplete = "off";
     input.spellcheck = false;
@@ -105,15 +99,13 @@ export function confirmDialog({ title, body = "", confirm, cancel, destructive =
     form.append(field);
   }
   const actions = document.createElement("div");
-  actions.className = "ds-form__actions";
   const yes = document.createElement("button");
   yes.type = "submit";
   yes.value = "confirm";
-  yes.className = destructive ? "ds-button ds-button--destructive" : "ds-button ds-button--primary";
+  yes.className = destructive ? "destructive" : "primary";
   yes.textContent = confirm;
   const no = document.createElement("button");
   no.type = "button";
-  no.className = "ds-button";
   no.autofocus = true;
   no.setAttribute("data-ds-dialog-close", "");
   no.textContent = cancel;

@@ -22,7 +22,7 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const icon = (name) => `<svg class="ds-icon" aria-hidden="true"><use href="${ICONS}#${name}"/></svg>`;
+const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="${ICONS}#${name}"/></svg>`;
 const getJson = async (url) => { const r = await fetch(url, { cache: "no-store" }); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); };
 
 const state = {
@@ -158,18 +158,18 @@ function strip(ramp, mini = false) {
 function renderLists() {
   const current = state.route;
   $("#accent-list").innerHTML = Object.keys(state.config.accents).map((name) => `
-    <li><a class="ds-list__item" href="#palette/accent/${esc(name)}" data-route="accent/${esc(name)}"${current.kind === "accent" && current.name === name ? ' aria-current="true"' : ""}>
-      <span>${esc(cap(name))}</span><span class="ds-list__meta" data-meta></span><span data-mini></span></a></li>`).join("");
+    <li><a href="#palette/accent/${esc(name)}" data-route="accent/${esc(name)}"${current.kind === "accent" && current.name === name ? ' aria-current="true"' : ""}>
+      <span>${esc(cap(name))}</span><small data-meta></small><span data-mini></span></a></li>`).join("");
   $("#status-list").innerHTML = Object.keys(state.config.status).map((name) => `
-    <li><a class="ds-list__item" href="#palette/status/${esc(name)}" data-route="status/${esc(name)}"${current.kind === "status" && current.name === name ? ' aria-current="true"' : ""}>
-      <span>${esc(cap(name))}</span><span class="ds-list__meta" data-meta></span><span data-mini></span></a></li>`).join("");
+    <li><a href="#palette/status/${esc(name)}" data-route="status/${esc(name)}"${current.kind === "status" && current.name === name ? ' aria-current="true"' : ""}>
+      <span>${esc(cap(name))}</span><small data-meta></small><span data-mini></span></a></li>`).join("");
   const advanced = $('[data-route="advanced"]');
   if (current.kind === "advanced") advanced.setAttribute("aria-current", "true");
   else advanced.removeAttribute("aria-current");
 }
 
 function refreshLists() {
-  for (const item of $$("#accent-list .ds-list__item, #status-list .ds-list__item")) {
+  for (const item of $$("#accent-list > li > a, #status-list > li > a")) {
     const [kind, name] = item.dataset.route.split("/");
     const problems = problemsFor({ kind, name }).length;
     const ramp = kind === "accent" ? state.config.accents[name] : state.config.status[name];
@@ -195,11 +195,11 @@ const RANGES = {
 function range(id, label, path, kind, { scale = false, disabled = false } = {}) {
   const r = RANGES[kind];
   const value = getPath(state.config, path) ?? 0;
-  return `<div class="ds-field">
-    <label class="ds-field__label" for="${id}">${label}</label>
-    <div class="ds-field__row">
-      <input class="ds-range" type="range" id="${id}" min="${r.min}" max="${r.max}" step="${r.step}" value="${value}" data-path="${esc(path)}" data-kind="${kind}"${scale ? ` style="--range-scale: ${hueScale()}"` : ""}${disabled ? " disabled" : ""}>
-      <output class="ds-range__value" for="${id}">${r.format(Number(value))}</output>
+  return `<div>
+    <label for="${id}">${label}</label>
+    <div>
+      <input type="range" id="${id}" min="${r.min}" max="${r.max}" step="${r.step}" value="${value}" data-path="${esc(path)}" data-kind="${kind}"${scale ? ` style="--range-scale: ${hueScale()}"` : ""}${disabled ? " disabled" : ""}>
+      <output for="${id}">${r.format(Number(value))}</output>
     </div>
   </div>`;
 }
@@ -207,25 +207,25 @@ function range(id, label, path, kind, { scale = false, disabled = false } = {}) 
 function stepsTable(id, label, source, rampPath) {
   const editable = Boolean(rampPath);
   const steps = Object.keys(source === "neutral" ? state.config.lightness.neutral : state.config.lightness.chromatic);
-  const num = (cell, input) => `<td class="ds-table__num"${input ? "" : ` data-cell="${cell}"`}>${input ?? ""}</td>`;
-  const field = (step, kind, name) => `<input class="ds-table__input" inputmode="decimal" autocomplete="off" size="6" aria-label="${name} of ${label} step ${step}" data-nudge="${kind}" data-ramp="${esc(rampPath)}" data-step="${step}">`;
-  return `<details class="ds-panel" data-ds-key="palette-editor-steps-${source}">
-    <summary class="ds-panel__summary">${icon("chevron-right")}<h3 class="ds-panel__title">Steps of the ${label}</h3></summary>
-    <div class="ds-panel__body">
-      <div class="ds-table-scroll" role="region" aria-labelledby="${id}-caption" tabindex="0">
-        <table class="ds-table ds-table--fit" data-source="${source}">
-          <caption class="ds-visually-hidden" id="${id}-caption">Steps of the ${label}</caption>
+  const num = (cell, input) => `<td class="num"${input ? "" : ` data-cell="${cell}"`}>${input ?? ""}</td>`;
+  const field = (step, kind, name) => `<input inputmode="decimal" autocomplete="off" size="6" aria-label="${name} of ${label} step ${step}" data-nudge="${kind}" data-ramp="${esc(rampPath)}" data-step="${step}">`;
+  return `<details data-ds-key="palette-editor-steps-${source}">
+    <summary>${icon("chevron-right")}<h3>Steps of the ${label}</h3></summary>
+    <div>
+      <div role="region" aria-labelledby="${id}-caption" tabindex="0">
+        <table class="fit" data-source="${source}">
+          <caption class="visually-hidden" id="${id}-caption">Steps of the ${label}</caption>
           <thead><tr>
-            <th scope="col">Step</th><th scope="col">Colour</th><th scope="col" class="ds-table__num">Lightness</th>
-            <th scope="col" class="ds-table__num">Chroma</th><th scope="col" class="ds-table__num">Hue</th><th scope="col">Hex</th>
-            <th scope="col" class="ds-table__num">On white</th><th scope="col" class="ds-table__num">On black</th><th scope="col">Note</th>
-            ${editable ? '<th scope="col" class="ds-table__actions"><span class="ds-visually-hidden">Actions</span></th>' : ""}
+            <th scope="col">Step</th><th scope="col">Colour</th><th scope="col" class="num">Lightness</th>
+            <th scope="col" class="num">Chroma</th><th scope="col" class="num">Hue</th><th scope="col">Hex</th>
+            <th scope="col" class="num">On white</th><th scope="col" class="num">On black</th><th scope="col">Note</th>
+            ${editable ? '<th scope="col"><span class="visually-hidden">Actions</span></th>' : ""}
           </tr></thead>
           <tbody>${steps.map((step) => `<tr data-step="${step}">
             <th scope="row">${step}</th><td><span class="pe-chip" data-cell="chip"></span></td>${num("l")}
             ${editable ? num(null, field(step, "chroma", "Chroma")) + num(null, field(step, "hue", "Hue")) : num("c") + num("h")}
             <td data-cell="hex"></td>${num("white")}${num("black")}<td data-cell="note"></td>
-            ${editable ? '<td class="ds-table__actions" data-cell="actions"></td>' : ""}</tr>`).join("")}
+            ${editable ? '<td data-cell="actions"></td>' : ""}</tr>`).join("")}
           </tbody>
         </table>
       </div>
@@ -234,16 +234,16 @@ function stepsTable(id, label, source, rampPath) {
 }
 
 function rampSection(id, title, base, { suggest = false } = {}) {
-  return `<section class="ds-panel" aria-labelledby="${id}-title">
-    <h3 class="ds-panel__title" id="${id}-title">${title}</h3>
-    <div class="ds-panel__body pe-stack">
+  return `<section aria-labelledby="${id}-title">
+    <h3 id="${id}-title">${title}</h3>
+    <div>
       <div class="pe-fields">
         ${range(`${id}-hue`, "Hue", `${base}.hue`, "hue", { scale: true })}
         ${range(`${id}-peak`, "Peak chroma", `${base}.peak`, "peak")}
         ${range(`${id}-drift-light`, "Hue turn at the lightest step", `${base}.drift.0`, "drift")}
         ${range(`${id}-drift-dark`, "Hue turn at the darkest step", `${base}.drift.1`, "drift")}
       </div>
-      ${suggest ? `<p class="pe-row"><button type="button" class="ds-button" id="suggest">Suggest a complement</button></p>` : ""}
+      ${suggest ? `<p class="pe-row"><button type="button" id="suggest">Suggest a complement</button></p>` : ""}
       <div data-strip="${id}"></div>
     </div>
   </section>
@@ -253,9 +253,9 @@ function rampSection(id, title, base, { suggest = false } = {}) {
 // The checks come last in a detail, after every control, so a result that comes and goes as a slider
 // moves never pushes the slider (P6.11). The status line says when the count changes.
 function checksSection() {
-  return `<section class="ds-panel" aria-labelledby="checks-title">
-    <h3 class="ds-panel__title" id="checks-title">Checks</h3>
-    <div class="ds-panel__body"><div data-problems></div></div>
+  return `<section aria-labelledby="checks-title">
+    <h3 id="checks-title">Checks</h3>
+    <div><div data-problems></div></div>
   </section>`;
 }
 
@@ -267,20 +267,20 @@ function renderDetail() {
     const base = `accents.${name}`;
     const own = getPath(state.config, `${base}.neutral.hue`) !== undefined;
     title.textContent = cap(name);
-    if (name !== DEFAULT_ACCENT) actions.innerHTML = `<button type="button" class="ds-button" id="remove-accent">Remove accent</button>`;
-    body.innerHTML = `<div class="pe-stack">
-      <div class="ds-field">
-        <label class="ds-field__label" for="accent-name">Name</label>
-        <p class="ds-field__hint" id="accent-name-hint">${name === DEFAULT_ACCENT ? "The default accent keeps its name: the build writes it into tokens.css" : "It names the accent’s stylesheet, as in dist/accents/" + esc(name) + ".css"}</p>
-        <p class="ds-field__error" id="accent-name-error" hidden>${icon("alert-circle")}<span></span></p>
-        <input class="ds-input ds-input--chars-20" id="accent-name" value="${esc(name)}" autocomplete="off" aria-describedby="accent-name-hint accent-name-error"${name === DEFAULT_ACCENT ? " readonly" : ""}>
+    if (name !== DEFAULT_ACCENT) actions.innerHTML = `<button type="button" id="remove-accent">Remove accent</button>`;
+    body.innerHTML = `
+      <div>
+        <label for="accent-name">Name</label>
+        <small id="accent-name-hint">${name === DEFAULT_ACCENT ? "The default accent keeps its name: the build writes it into tokens.css" : "It names the accent’s stylesheet, as in dist/accents/" + esc(name) + ".css"}</small>
+        <strong id="accent-name-error" hidden>${icon("alert-circle")}<span></span></strong>
+        <input id="accent-name" size="20" value="${esc(name)}" autocomplete="off" aria-describedby="accent-name-hint accent-name-error"${name === DEFAULT_ACCENT ? " readonly" : ""}>
       </div>
       ${rampSection("accent", "Accent", base)}
       ${rampSection("complement", "Complement", `${base}.complement`, { suggest: true })}
-      <section class="ds-panel" aria-labelledby="neutral-title">
-        <h3 class="ds-panel__title" id="neutral-title">Neutrals</h3>
-        <div class="ds-panel__body pe-stack">
-          <label class="ds-choice"><input type="checkbox" id="own-neutral-hue"${own ? " checked" : ""}><span>Give the neutrals a hue of their own</span></label>
+      <section aria-labelledby="neutral-title">
+        <h3 id="neutral-title">Neutrals</h3>
+        <div>
+          <label><input type="checkbox" id="own-neutral-hue"${own ? " checked" : ""}><span>Give the neutrals a hue of their own</span></label>
           <div class="pe-fields">
             ${range("neutral-hue", "Hue of the neutrals", `${base}.neutral.hue`, "hue", { scale: true, disabled: !own })}
             ${range("neutral-strength", "Strength of the tint", `${base}.neutral.strength`, "strength")}
@@ -289,63 +289,60 @@ function renderDetail() {
         </div>
       </section>
       ${stepsTable("neutral", "neutrals", "neutral", null)}
-      ${checksSection()}
-    </div>`;
+      ${checksSection()}`;
     if (!own) $("#neutral-hue").value = getPath(state.config, `${base}.hue`);
     if (getPath(state.config, `${base}.neutral.strength`) === undefined) { $("#neutral-strength").value = 1; $("#neutral-strength").nextElementSibling.textContent = "1.00"; }
   } else if (kind === "status") {
     title.textContent = cap(name);
-    body.innerHTML = `<div class="pe-stack">
-      <p class="ds-prose">Status colours are the same in every app, so a change here shows in all of them.</p>
+    body.innerHTML = `
+      <p class="prose">Status colours are the same in every app, so a change here shows in all of them.</p>
       ${rampSection("status", cap(name), `status.${name}`)}
-      ${checksSection()}
-    </div>`;
+      ${checksSection()}`;
   } else {
     title.textContent = "Steps and chroma";
     const c = state.config;
-    const cell = (path, label) => `<input class="ds-table__input" inputmode="decimal" autocomplete="off" size="6" aria-label="${label}" data-path="${path}" data-number value="${getPath(c, path)}">`;
-    body.innerHTML = `<div class="pe-stack">
-      <p class="ds-prose">These apply to every ramp. A step’s lightness sets its contrast in every hue, so a change here moves every check.</p>
-      <section class="ds-panel" aria-labelledby="chromatic-title">
-        <h3 class="ds-panel__title" id="chromatic-title">Colour steps</h3>
-        <div class="ds-panel__body">
-          <div class="ds-table-scroll" role="region" aria-labelledby="chromatic-title" tabindex="0">
-            <table class="ds-table ds-table--fit">
-              <thead><tr><th scope="col">Step</th><th scope="col" class="ds-table__num">Lightness</th><th scope="col" class="ds-table__num">Chroma curve</th></tr></thead>
+    const cell = (path, label) => `<input inputmode="decimal" autocomplete="off" size="6" aria-label="${label}" data-path="${path}" data-number value="${getPath(c, path)}">`;
+    body.innerHTML = `
+      <p class="prose">These apply to every ramp. A step’s lightness sets its contrast in every hue, so a change here moves every check.</p>
+      <section aria-labelledby="chromatic-title">
+        <h3 id="chromatic-title">Colour steps</h3>
+        <div>
+          <div role="region" aria-labelledby="chromatic-title" tabindex="0">
+            <table class="fit">
+              <thead><tr><th scope="col">Step</th><th scope="col" class="num">Lightness</th><th scope="col" class="num">Chroma curve</th></tr></thead>
               <tbody>${Object.keys(c.lightness.chromatic).map((s) => `<tr><th scope="row">${s}</th>
-                <td class="ds-table__num">${cell(`lightness.chromatic.${s}`, `Lightness of step ${s}`)}</td>
-                <td class="ds-table__num">${cell(`chromaCurve.${s}`, `Chroma curve at step ${s}`)}</td></tr>`).join("")}</tbody>
+                <td class="num">${cell(`lightness.chromatic.${s}`, `Lightness of step ${s}`)}</td>
+                <td class="num">${cell(`chromaCurve.${s}`, `Chroma curve at step ${s}`)}</td></tr>`).join("")}</tbody>
             </table>
           </div>
         </div>
       </section>
-      <section class="ds-panel" aria-labelledby="neutral-steps-title">
-        <h3 class="ds-panel__title" id="neutral-steps-title">Neutral steps</h3>
-        <div class="ds-panel__body">
-          <div class="ds-table-scroll" role="region" aria-labelledby="neutral-steps-title" tabindex="0">
-            <table class="ds-table ds-table--fit">
-              <thead><tr><th scope="col">Step</th><th scope="col" class="ds-table__num">Lightness</th></tr></thead>
+      <section aria-labelledby="neutral-steps-title">
+        <h3 id="neutral-steps-title">Neutral steps</h3>
+        <div>
+          <div role="region" aria-labelledby="neutral-steps-title" tabindex="0">
+            <table class="fit">
+              <thead><tr><th scope="col">Step</th><th scope="col" class="num">Lightness</th></tr></thead>
               <tbody>${Object.keys(c.lightness.neutral).map((s) => `<tr><th scope="row">${s}</th>
-                <td class="ds-table__num">${cell(`lightness.neutral.${s}`, `Lightness of neutral step ${s}`)}</td></tr>`).join("")}</tbody>
+                <td class="num">${cell(`lightness.neutral.${s}`, `Lightness of neutral step ${s}`)}</td></tr>`).join("")}</tbody>
             </table>
           </div>
         </div>
       </section>
-      <section class="ds-panel" aria-labelledby="tint-title">
-        <h3 class="ds-panel__title" id="tint-title">Neutral tint and gamut</h3>
-        <div class="ds-panel__body pe-fields">
+      <section aria-labelledby="tint-title">
+        <h3 id="tint-title">Neutral tint and gamut</h3>
+        <div class="pe-fields">
           ${[["neutralChroma.min", "Least tint of the neutrals", "Chroma at the lightest and darkest steps"],
              ["neutralChroma.max", "Most tint of the neutrals", "Chroma at the middle steps"],
              ["gamutHeadroom", "Share of the gamut used", "0.5 to 1. Chroma stops this far inside what sRGB can show"]].map(([path, label, hint], i) => `
-            <div class="ds-field">
-              <label class="ds-field__label" for="adv-${i}">${label}</label>
-              <p class="ds-field__hint" id="adv-${i}-hint">${hint}</p>
-              <input class="ds-input ds-input--chars-5" id="adv-${i}" inputmode="decimal" autocomplete="off" data-path="${path}" data-number value="${getPath(c, path)}" aria-describedby="adv-${i}-hint">
+            <div>
+              <label for="adv-${i}">${label}</label>
+              <small id="adv-${i}-hint">${hint}</small>
+              <input id="adv-${i}" size="5" inputmode="decimal" autocomplete="off" data-path="${path}" data-number value="${getPath(c, path)}" aria-describedby="adv-${i}-hint">
             </div>`).join("")}
         </div>
       </section>
-      ${checksSection()}
-    </div>`;
+      ${checksSection()}`;
   }
   refresh();
 }
@@ -360,7 +357,7 @@ function refreshDetail() {
     const value = getPath(state.config, control.dataset.path);
     if (value === undefined) continue;
     control.value = value;
-    if (control.matches(".ds-range")) control.nextElementSibling.textContent = RANGES[control.dataset.kind].format(Number(value));
+    if (control.matches("input[type=range]")) control.nextElementSibling.textContent = RANGES[control.dataset.kind].format(Number(value));
   }
   const own = $("#own-neutral-hue");
   if (own && own !== document.activeElement) {
@@ -379,7 +376,7 @@ function refreshDetail() {
     // control here has focus, the list keeps the tallest height it had, until focus leaves the detail.
     if (body.contains(document.activeElement)) box.style.minBlockSize = `${Math.max(box.offsetHeight, parseFloat(box.style.minBlockSize) || 0)}px`;
     const shown = problems.slice(0, 12);
-    box.innerHTML = problems.length ? `<div class="ds-note" data-tone="danger">${icon("alert-circle")}<div class="ds-note__body">
+    box.innerHTML = problems.length ? `<div role="note" data-tone="danger">${icon("alert-circle")}<div>
       <p>${state.checks.shape.length ? "The palette can’t be drawn until these are fixed:" : `${plural(problems.length, "check fails", "checks fail")} here. The build refuses the palette until each passes.`}</p>
       <ul>${shown.map((p) => `<li class="pe-problem">${clash(p)}<span>${esc(describe(p))}</span></li>`).join("")}${problems.length > shown.length ? `<li class="pe-problem"><span class="pe-clash"></span><span>And ${problems.length - shown.length} more</span></li>` : ""}</ul></div></div>` : `<p>Every check passes in both themes.</p>`;
   }
@@ -415,7 +412,7 @@ function fillTable(table, ramp) {
     const actions = cell("actions");
     if (actions && actions.dataset.nudged !== String(s.nudged)) {
       actions.dataset.nudged = String(s.nudged);
-      actions.innerHTML = s.nudged ? `<button type="button" class="ds-button" data-reset-step="${row.dataset.step}" aria-label="Reset step ${row.dataset.step}">Reset</button>` : "";
+      actions.innerHTML = s.nudged ? `<button type="button" data-reset-step="${row.dataset.step}" aria-label="Reset step ${row.dataset.step}">Reset</button>` : "";
     }
   }
 }
@@ -452,7 +449,7 @@ function announceChecks() {
 
 function onInput(event) {
   const control = event.target;
-  if (control.matches(".ds-range[data-path]")) {
+  if (control.matches("input[type=range][data-path]")) {
     setPath(state.config, control.dataset.path, Number(control.value));
     control.nextElementSibling.textContent = RANGES[control.dataset.kind].format(Number(control.value));
     recompute();
@@ -462,7 +459,7 @@ function onInput(event) {
 
 function onChange(event) {
   const control = event.target;
-  if (control.matches(".ds-range[data-path]")) return commit();
+  if (control.matches("input[type=range][data-path]")) return commit();
   if (control.matches("[data-path][data-number]")) {
     const value = Number(control.value.replace(",", ".").trim());
     if (control.value.trim() === "" || !Number.isFinite(value)) {
@@ -668,14 +665,14 @@ function conflict(answer) {
 
 function renderFileNote() {
   const holder = $("#file-note");
-  const note = (tone, iconName, html) => `<div class="ds-note" data-tone="${tone}">${icon(iconName)}<div class="ds-note__body">${html}</div></div>`;
+  const note = (tone, iconName, html) => `<div role="note" data-tone="${tone}">${icon(iconName)}<div>${html}</div></div>`;
   if (state.build && !state.build.ok) {
     const errors = state.build.errors.slice(0, 3);
     holder.innerHTML = note("danger", "alert-circle", `<p>The last save’s build found ${plural(state.build.errors.length, "problem", "problems")}, so the stylesheets in dist/ weren’t rebuilt. The palette file has your changes. Fix the problems and save again.</p>
       <ul>${errors.map((e) => `<li>${esc(e)}</li>`).join("")}${state.build.errors.length > errors.length ? `<li>And ${state.build.errors.length - errors.length} more</li>` : ""}</ul>`);
   } else if (state.draft) {
     holder.innerHTML = note("info", "info-circle", `<p>Changes from your last visit weren’t saved. They are kept on this device.</p>
-      <p class="pe-row"><button type="button" class="ds-button" id="restore-draft">Restore them</button><button type="button" class="ds-button" id="discard-draft">Discard them</button></p>`);
+      <p class="pe-row"><button type="button" id="restore-draft">Restore them</button><button type="button" id="discard-draft">Discard them</button></p>`);
   } else if (!state.writable) {
     holder.innerHTML = note("info", "info-circle", `<p id="read-only">This page can only read the palette. To save, start the editor with <code>node scripts/palette-editor.mjs</code>.</p>`);
   } else holder.innerHTML = "";
@@ -706,7 +703,7 @@ function renderFrames() {
   const themesShown = theme === "both" ? ["light", "dark"] : [theme];
   frames.classList.toggle("pe-frames--pair", themesShown.length === 2);
   frames.innerHTML = themesShown.map((t) => `<div class="pe-frame">
-    <p class="ds-caption" id="frame-${t}">${cap(t)} theme</p>
+    <small id="frame-${t}">${cap(t)} theme</small>
     <iframe src="${SCREENS[screen](t, density)}" title="${cap(screen === "components" ? "the components" : $("#preview-screen").selectedOptions[0].text.toLowerCase())} in the ${t} theme" data-theme="${t}"></iframe>
   </div>`).join("");
   for (const frame of $$("iframe", frames)) frame.addEventListener("load", () => inject(frame));
@@ -767,7 +764,7 @@ function route({ focus = false } = {}) {
   const preview = view === "preview";
   $("#palette-view").hidden = preview;
   $("#preview-view").hidden = !preview;
-  for (const item of $$(".ds-nav__item")) {
+  for (const item of $$("nav > ul > li > a[data-view]")) {
     if (item.dataset.view === (preview ? "preview" : "palette")) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
   }
@@ -866,6 +863,11 @@ start().then(() => { if (TEST) runTests(); }).catch((error) => {
 
 // ---------------------------------------------------------------- self-test
 
+
+// The preview pane's body gives its frames the rest of the pane's height. The design system has no pane body
+// that fills with one frame yet, so the editor sets the body's rows itself.
+const AUDIT_ALLOW = [{ check: "tokens", message: ".pe-preview:", reason: "the preview's frames take the rest of the pane, which no pane body does yet" }];
+
 async function runTests() {
   const { audit, report: auditReport, restraint, offGrid, describe: describeGrid } = await import("../audit/audit.js");
   const results = [];
@@ -924,7 +926,7 @@ async function runTests() {
       const top = strength.getBoundingClientRect().top, listed = () => $("#detail-body [data-problems]").getBoundingClientRect().height;
       const passing = listed();
       set(strength, 0, ["input"]);
-      check("a slider that makes checks fail stays where it is, and the checks list where (P6.11)", problemsFor(state.route).length > 0 && strength.getBoundingClientRect().top === top && $("[data-problems] .ds-note"), `${problemsFor(state.route).length} problems, ${top} then ${strength.getBoundingClientRect().top}`);
+      check("a slider that makes checks fail stays where it is, and the checks list where (P6.11)", problemsFor(state.route).length > 0 && strength.getBoundingClientRect().top === top && $("[data-problems] [role=note]"), `${problemsFor(state.route).length} problems, ${top} then ${strength.getBoundingClientRect().top}`);
       const failing = listed();
       {
         const failure = problemsFor(state.route).find((p) => p.colors?.text), sample = $("[data-problems] .pe-clash--text");
@@ -983,7 +985,7 @@ async function runTests() {
     const step = $('[data-path="lightness.chromatic.300"]');
     set(step, "0.6", ["change"]);
     await wait(10);
-    check("a darker step 300 fails the checks, and the list says where", (state.checks.shape.length > 0 || problemCount() > baseline) && /problem/.test($("#advanced-meta").textContent) && $("[data-problems] .ds-note"), problemCount());
+    check("a darker step 300 fails the checks, and the list says where", (state.checks.shape.length > 0 || problemCount() > baseline) && /problem/.test($("#advanced-meta").textContent) && $("[data-problems] [role=note]"), problemCount());
     $("#undo").click();
     check("undo brings the checks back to where they were", problemCount() === baseline, `${problemCount()}, was ${baseline}`);
 
@@ -1001,7 +1003,7 @@ async function runTests() {
     await go("#preview");
     await wait(50);
     check("and follows an edit without a reload", frameToken(frame) === state.palette.accents.azure.accent["600"].hex && frameToken(frame) !== generatePalette(JSON.parse(original)).accents.azure.accent["600"].hex, frameToken(frame));
-    const previewAudit = audit();
+    const previewAudit = audit({ allow: AUDIT_ALLOW });
     check("the audit finds nothing on the preview view", previewAudit.ok, auditReport(previewAudit, 4));
     await go(`#palette/accent/${DEFAULT_ACCENT}`);
     $("#undo").click();
@@ -1014,7 +1016,7 @@ async function runTests() {
     check("no line on one edge of a rounded shape", found.fingernails.length === 0, found.fingernails.slice(0, 4).join(", "));
     const offPixel = offGrid();
     check("every box sits on whole pixels down the page (P13.1)", offPixel.length === 0, `${offPixel.length}: ${describeGrid(offPixel)}`);
-    const audited = audit();
+    const audited = audit({ allow: AUDIT_ALLOW });
     check("the audit finds nothing on the palette view", audited.ok, auditReport(audited, 4));
     check("the test leaves the palette as the file has it", state.committed === original && !dirty());
   } catch (error) {

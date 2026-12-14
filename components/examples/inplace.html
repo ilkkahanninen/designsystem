@@ -1,29 +1,29 @@
 <div class="example">
   <p class="caption">Press Edit, or the text itself, to change it. Leave the box and the formatted text comes back. Type <kbd>[[</kbd> in the box for a list of pages to link to.</p>
-  <form class="ds-form" id="x-inplace" novalidate>
-    <div class="ds-field ds-inplace" data-ds-inplace>
-      <label class="ds-field__label" for="x-inplace-notes">Notes</label>
-      <div class="ds-inplace__view ds-prose" data-ds-inplace-view id="x-inplace-view"><p>A dead station. The <strong>Hound</strong> waits by <a href="#edit-in-place-and-completion">Silvia</a>.</p></div>
-      <textarea class="ds-input ds-input--grow" id="x-inplace-notes" name="notes" hidden
+  <form id="x-inplace" novalidate>
+    <div data-ds-inplace>
+      <label for="x-inplace-notes">Notes</label>
+      <div class="prose" data-ds-inplace-view id="x-inplace-view"><p>A dead station. The <strong>Hound</strong> waits by <a href="#edit-in-place-and-completion">Silvia</a>.</p></div>
+      <textarea id="x-inplace-notes" name="notes" hidden
                 data-ds-complete="[[" data-ds-complete-source="examples/complete-pages.html?q={q}" data-ds-complete-label="Pages">A dead station. The **Hound** waits by [[Silvia]].</textarea>
-      <div class="ds-inplace__actions">
-        <button type="button" class="ds-button" data-ds-inplace-edit>Edit<span class="ds-visually-hidden"> notes</span></button>
+      <div>
+        <button type="button" data-ds-inplace-edit>Edit<span class="visually-hidden"> notes</span></button>
       </div>
     </div>
-    <fieldset class="ds-fieldset ds-fieldset--row">
-      <legend class="ds-fieldset__legend">Beat 1</legend>
-      <div class="ds-field">
-        <span class="ds-select ds-select--auto"><select name="kind" aria-label="Kind"><option>Minor</option><option>Major</option><option>Zenith</option></select><svg class="ds-icon" aria-hidden="true"><use href="../dist/icons.svg#selector"/></svg></span>
+    <fieldset class="row">
+      <legend>Beat 1</legend>
+      <div>
+        <select name="kind" aria-label="Kind" class="fit"><option>Minor</option><option>Major</option><option>Zenith</option></select>
       </div>
-      <div class="ds-field">
-        <textarea class="ds-input ds-input--line ds-input--full" id="x-inplace-beat" name="beat" rows="1" aria-label="Beat">Take a resource from a place the Hound has marked as its own</textarea>
+      <div>
+        <textarea class="full" id="x-inplace-beat" name="beat" rows="1" aria-label="Beat">Take a resource from a place the Hound has marked as its own</textarea>
       </div>
     </fieldset>
-    <div class="ds-field">
-      <label class="ds-field__label" for="x-inplace-name">Name</label>
-      <div class="ds-field__row">
-        <input class="ds-input ds-input--chars-20" id="x-inplace-name" name="name" value="Silvia" autocomplete="off">
-        <button type="button" class="ds-button" id="x-inplace-random">Random</button>
+    <div>
+      <label for="x-inplace-name">Name</label>
+      <div>
+        <input id="x-inplace-name" name="name" value="Silvia" autocomplete="off" size="20">
+        <button type="button" id="x-inplace-random">Random</button>
       </div>
     </div>
   </form>

@@ -65,8 +65,9 @@
   /* Form controls take the page's type instead of the browser's. */
   button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
 
-  /* Numbers in columns line up: Fira Sans figures are proportional by default (tokens/typefaces.md). */
-  table, .ds-numeric { font-variant-numeric: tabular-nums; }
+  /* Numbers in columns line up: Fira Sans figures are proportional by default (tokens/typefaces.md).
+     A value the page computes or a reader compares (output, data, time) lines up too. */
+  table, output, data, time { font-variant-numeric: tabular-nums; }
 
   /* A little smaller than the text around it, and never under the caption size (P8.5). */
   code, kbd, samp, pre { font-family: var(--ds-font-family-mono); font-size: max(0.9375em, var(--ds-text-size-caption)); }
@@ -81,29 +82,35 @@
     white-space: nowrap;
   }
 
+  /* Hidden means hidden, in opted-out regions too. */
   [hidden]:not([hidden="until-found"]) { display: none !important; }
 
-  /* Running text: the prose size, line height and measure (P8.4–P8.6), with space between blocks. */
-  .ds-prose {
+  /* Running text: the prose size, line height and measure (P8.4–P8.6), with space between blocks.
+     HTML has no element for "a passage of running text", so it is a class: <div class="prose">. */
+  .prose {
     font-family: var(--ds-font-family-prose);
     font-size: var(--ds-text-size-prose);
     line-height: var(--ds-text-line-prose);
     max-inline-size: var(--ds-text-measure-prose);
   }
-  .ds-prose > * + * { margin-block-start: var(--ds-gap-group); }
-  .ds-prose > :is(h1, h2, h3) + * { margin-block-start: var(--ds-gap-related); }
+  .prose > * + * { margin-block-start: var(--ds-gap-group); }
+  .prose > :is(h1, h2, h3) + * { margin-block-start: var(--ds-gap-related); }
 
-  /* Secondary text in the caption size: a note under a table, the legal lines at the foot of a page. */
-  .ds-caption {
+  /* Secondary text in the caption size: a note under a table, the legal lines at the foot of a page. A table's
+     own caption keeps the table's size: it is the table's name.
+     <small> is HTML's side comment and small print. In a grid or a flex container it is a block of its own;
+     inside a sentence it stays a run of smaller text. */
+  small, figcaption {
     color: var(--ds-color-fg-muted);
     font-size: var(--ds-text-size-caption);
     line-height: var(--ds-text-line-caption);
     font-weight: var(--ds-text-weight-caption);
     max-inline-size: var(--ds-text-measure-max);
+    text-wrap: pretty;
   }
 
   /* Present for assistive technology, absent on screen. */
-  .ds-visually-hidden {
+  .visually-hidden {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -115,6 +122,7 @@
   /* Safety net for P1.7: the motion tokens are already zero under reduced motion; this also stops
      any animation or transition that doesn't use them. */
   @media (prefers-reduced-motion: reduce) {
+    /* A user's wish for less motion holds in opted-out regions too. */
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;

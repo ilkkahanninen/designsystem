@@ -1,19 +1,19 @@
 <div class="example">
   <p class="caption">A confirmation for what can’t be undone. Focus starts on the safe choice, Escape closes, and focus returns to the button.</p>
-  <div class="row">
-    <a class="ds-button ds-button--destructive" href="#dialog-and-confirm-dialog" data-ds-dialog="x-delete-project" id="x-delete-button">Delete project</a>
+  <div class="ref-row">
+    <a class="button destructive" href="#dialog-and-confirm-dialog" data-ds-dialog="x-delete-project" id="x-delete-button">Delete project</a>
   </div>
-  <dialog class="ds-dialog" id="x-delete-project" aria-labelledby="x-delete-project-title">
-    <h2 class="ds-dialog__title" id="x-delete-project-title">Delete the project Harbour sessions?</h2>
+  <dialog id="x-delete-project" aria-labelledby="x-delete-project-title">
+    <h2 id="x-delete-project-title">Delete the project Harbour sessions?</h2>
     <p>Its 12 songs and all of its samples are deleted for good. This can’t be undone.</p>
-    <form class="ds-form" method="dialog" novalidate id="x-delete-project-form">
-      <div class="ds-field">
-        <label class="ds-field__label" for="x-confirm-name">Type the project’s name to delete it</label>
-        <input class="ds-input ds-input--full" id="x-confirm-name" name="confirm" autocomplete="off" spellcheck="false" data-ds-confirm-match="Harbour sessions" data-ds-error="Type Harbour sessions to delete the project">
+    <form method="dialog" novalidate id="x-delete-project-form">
+      <div>
+        <label for="x-confirm-name">Type the project’s name to delete it</label>
+        <input class="full" id="x-confirm-name" name="confirm" autocomplete="off" spellcheck="false" data-ds-confirm-match="Harbour sessions" data-ds-error="Type Harbour sessions to delete the project">
       </div>
-      <div class="ds-form__actions">
-        <button type="submit" class="ds-button ds-button--destructive" value="delete">Delete project</button>
-        <button type="button" class="ds-button" data-ds-dialog-close autofocus>Keep project</button>
+      <div>
+        <button type="submit" class="destructive" value="delete">Delete project</button>
+        <button type="button" data-ds-dialog-close autofocus>Keep project</button>
       </div>
     </form>
   </dialog>

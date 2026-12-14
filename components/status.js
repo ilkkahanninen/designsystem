@@ -24,7 +24,7 @@ function region() {
   // its first message. This fallback keeps announce() from failing silently.
   console.warn("status.js: no [data-ds-status] element in the page; add the status region to the base layout (P1.5).");
   el = document.createElement("div");
-  el.className = "ds-status ds-visually-hidden";
+  el.className = "visually-hidden";
   el.setAttribute("data-ds-status", "");
   el.innerHTML = '<p role="status"></p><p role="alert"></p>';
   document.body.append(el);

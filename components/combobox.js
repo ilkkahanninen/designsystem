@@ -3,10 +3,11 @@
 // Enhances a native select. The select stays in the form and carries the value, so the server
 // sees the same field with or without this script:
 //
-//   <span class="ds-select" data-ds-combobox>
-//     <select id="country" name="country">…</select>
-//     <svg class="ds-icon" aria-hidden="true"><use href="/dist/icons.svg#selector"/></svg>
-//   </span>
+//   <select id="country" name="country" data-ds-combobox>…</select>
+//
+// The script hides the select and puts a text box with role="combobox" before it, and the list, in a
+// popover, after it. The tick on the current value is drawn from the page's icon sprite: the one the
+// first svg.icon on the page uses.
 //
 // Keys (the ARIA Authoring Practices combobox with a list popup):
 //   typing        filters the list and moves to the best match
@@ -24,20 +25,21 @@ const GAP = 4; // px between the box and the list
 const EDGE = 8; // px kept free at the viewport's edge
 const MAX_HEIGHT = 320; // px
 let count = 0;
+// The boxes and lists this script added, by the select they enhance. They are the select's siblings,
+// so when a framework or a swap removes the select, they are removed with it.
+const added = new Map();
 
 const fold = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 const textOf = (option) => (option.label || option.textContent || "").trim();
 
-function upgrade(wrapper) {
-  const select = wrapper.querySelector("select");
-  if (!select || select.multiple || wrapper.dataset.dsCombobox === "ready") return;
-  wrapper.dataset.dsCombobox = "ready";
+function upgrade(select) {
+  if (!(select instanceof HTMLSelectElement) || select.multiple || select.dataset.dsCombobox === "ready") return;
+  select.dataset.dsCombobox = "ready";
   const id = select.id || `ds-combobox-${++count}`;
   const listId = `${id}-list`;
 
   // The input takes the select's id, so the label and the error summary's link reach it.
   const input = document.createElement("input");
-  input.className = "ds-input";
   input.type = "text";
   select.id = `${id}-select`;
   input.id = id;
@@ -54,22 +56,18 @@ function upgrade(wrapper) {
   input.disabled = select.disabled;
 
   const popup = document.createElement("div");
-  popup.className = "ds-combobox__popup";
   popup.popover = "manual";
   const list = document.createElement("ul");
-  list.className = "ds-combobox__list";
   list.id = listId;
   list.setAttribute("role", "listbox");
   const note = document.createElement("p");
-  note.className = "ds-combobox__note";
   popup.append(list, note);
 
-  const sprite = wrapper.querySelector("use")?.getAttribute("href")?.split("#")[0];
-  wrapper.classList.remove("ds-select");
-  wrapper.classList.add("ds-combobox");
+  const sprite = document.querySelector("svg.icon > use")?.getAttribute("href")?.split("#")[0];
   select.hidden = true;
-  wrapper.prepend(input);
-  wrapper.append(popup);
+  select.before(input);
+  select.after(popup);
+  added.set(select, [input, popup]);
   const label = input.labels?.[0];
   list.setAttribute("aria-label", input.getAttribute("aria-label") || label?.textContent.trim() || "");
 
@@ -99,7 +97,6 @@ function upgrade(wrapper) {
   function draw() {
     const items = matches.slice(0, LIMIT).map((option, i) => {
       const li = document.createElement("li");
-      li.className = "ds-combobox__option";
       li.id = `${listId}-${i}`;
       li.setAttribute("role", "option");
       li.setAttribute("aria-selected", "false");
@@ -107,7 +104,7 @@ function upgrade(wrapper) {
       li.append(textOf(option));
       if (option === current() && sprite !== undefined) {
         const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svg.setAttribute("class", "ds-icon");
+        svg.setAttribute("class", "icon");
         svg.setAttribute("aria-hidden", "true");
         const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
         use.setAttribute("href", `${sprite}#check`);
@@ -257,7 +254,7 @@ function upgrade(wrapper) {
 
   popup.addEventListener("pointerdown", (event) => event.preventDefault()); // keep focus in the box
   popup.addEventListener("click", (event) => {
-    const item = event.target.closest(".ds-combobox__option");
+    const item = event.target.closest('[role="option"]');
     if (item) choose(Number(item.dataset.index));
   });
 
@@ -292,8 +289,8 @@ function upgrade(wrapper) {
 /** Upgrades every select marked data-ds-combobox inside root. Safe to call again after a swap. */
 export function initComboboxes(root = document) {
   if (typeof HTMLElement === "undefined" || !("popover" in HTMLElement.prototype)) return; // the select stays
-  if (root.matches?.("[data-ds-combobox]")) upgrade(root);
-  for (const wrapper of root.querySelectorAll?.("[data-ds-combobox]") ?? []) upgrade(wrapper);
+  if (root.matches?.("select[data-ds-combobox]")) upgrade(root);
+  for (const select of root.querySelectorAll?.("select[data-ds-combobox]") ?? []) upgrade(select);
 }
 
 if (typeof document !== "undefined") {
@@ -302,6 +299,12 @@ if (typeof document !== "undefined") {
     // Markup swapped in later (htmx, a framework) is upgraded as it arrives.
     new MutationObserver((records) => {
       for (const record of records) for (const node of record.addedNodes) if (node.nodeType === 1) initComboboxes(node);
+      if (!records.some((record) => record.removedNodes.length)) return;
+      for (const [select, nodes] of added) {
+        if (select.isConnected) continue;
+        for (const node of nodes) node.remove();
+        added.delete(select);
+      }
     }).observe(document.documentElement, { childList: true, subtree: true });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

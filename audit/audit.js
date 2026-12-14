@@ -132,6 +132,8 @@ export function offGrid(root = document.body) {
   for (const el of root.querySelectorAll("*")) {
     if (el.closest("svg") && el.tagName.toLowerCase() !== "svg") continue; // an icon's own shapes
     if (el.closest("[data-grid-skip]") || skipped(el)) continue;
+    // Inside a region that keeps the browser's look the system promises nothing. The region itself is measured.
+    if (el.parentElement?.closest("[data-ds-off]")) continue;
     if (!shown(el)) continue;
     const display = getComputedStyle(el).display;
     if (display === "inline" || display === "contents") continue; // an inline box is as tall as its font, not its line
@@ -200,7 +202,7 @@ function isFingernail(el) {
 // tint (P13.13, owner decision 2026-12-13). A bar is a line on some edges and not on all four, which
 // the same thing does not have when it is not selected. An edge all the way round is a control that
 // is on, and a rule that every row has is the row's own.
-const SELECTED = '[aria-current]:not([aria-current="false"]), [aria-selected="true"], tr:has(> .ds-table__select input:checked)';
+const SELECTED = '[aria-current]:not([aria-current="false"]), [aria-selected="true"], tr:has(> :first-child > label > input[type="checkbox"]:checked)';
 function hasSelectionBar(el) {
   const row = el.tagName === "TR";
   const twin = [...(el.parentElement?.children ?? [])].find((o) => o !== el && o.tagName === el.tagName && !o.matches(SELECTED));
@@ -252,13 +254,13 @@ const LITERAL_TEXT = "code, pre, kbd, samp, script, style, noscript, template, t
 function checkLoaded(root, add) {
   const style = getComputedStyle(document.documentElement);
   if (!style.getPropertyValue("--ds-color-bg-canvas").trim()) add("loaded", "A7", "P12.5", document.documentElement, "the design system's tokens are not loaded: no --ds-color-bg-canvas on the page");
-  const probe = Object.assign(document.createElement("button"), { className: "ds-button", hidden: false });
+  const probe = Object.assign(document.createElement("button"), { type: "button", hidden: false });
   probe.style.cssText = "position:absolute;visibility:hidden";
   document.body.append(probe);
   // An unstyled button has no padding token and the browser's own border.
   const styled = getComputedStyle(probe).borderRadius !== "0px";
   probe.remove();
-  if (!styled) add("loaded", "A7", "P12.5", document.documentElement, "the component stylesheet is not loaded: a .ds-button has no styles");
+  if (!styled) add("loaded", "A7", "P12.5", document.documentElement, "the component stylesheet is not loaded: a button has no styles");
 }
 
 function checkGrid(root, add) {
@@ -359,7 +361,7 @@ function declarationFaults(property, value) {
 }
 
 // The subjects of a selector list: the last compound of each selector, which is what its rule styles.
-// `.app .ds-button` has the subject `.ds-button`. Commas and spaces inside :is() or :not() don't split.
+// `.app .primary` has the subject `.primary`. Commas and spaces inside :is() or :not() don't split.
 function subjectsOf(selectorText) {
   const subjects = [];
   let depth = 0, start = 0, last = 0;
@@ -392,9 +394,14 @@ function checkTokens(root, add) {
       if (rule instanceof CSSStyleRule) {
         if (!inDs) {
           const where = `${sheet} ${rule.selectorText}`;
+          // The system's class names are reserved: a page's rule on one reaches every element with that name,
+          // since the page's rules sit outside the layers and win (P12.8).
+          const named = [...rule.selectorText.matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1]).find((name) => reservedClasses().has(name));
           // A page places components and gives them room. Anything else on a component is a restyle.
-          const restyles = [...rule.style].filter((p) => !p.startsWith("--") && !PLACEMENT.test(p));
-          if (restyles.length && subjectsOf(rule.selectorText).some((s) => /\.ds-[\w-]+/.test(s))) report(where, "H10", "P12.2", `sets ${restyles.slice(0, 3).join(", ")} on a design system component. Change the component in the design system, or style an element of the page's own.`);
+          // Hiding an element (display: none) places it, as far as its look goes.
+      const restyles = [...rule.style].filter((p) => !p.startsWith("--") && !PLACEMENT.test(p) && !(p === "display" && rule.style.getPropertyValue("display") === "none"));
+          if (named && restyles.length) report(where, "H10", "P12.8", `names .${named}, a class the design system uses. Give the page's element a class of its own.`);
+          else if (restyles.length && restylesSystem(rule.selectorText)) report(where, "H10", "P12.2", `sets ${restyles.slice(0, 3).join(", ")} on a design system component. Change the component in the design system, or style an element of the page's own.`);
           // One finding for each kind of fault in a rule: a shorthand such as padding is four declarations.
           const kinds = new Map();
           for (const property of rule.style) for (const [id, r, message] of declarationFaults(property, rule.style.getPropertyValue(property))) {
@@ -420,27 +427,97 @@ function checkTokens(root, add) {
 }
 
 const CONTROLS = "button, input:not([type=hidden]), select, textarea, table, dialog, progress, meter, summary, [role=button], [role=menu], [role=listbox], [role=tablist], [role=toolbar]";
-const fromSystem = (el) => [...el.classList].some((c) => c.startsWith("ds-")) || (el.parentElement && [...el.parentElement.classList].some((c) => c.startsWith("ds-")));
+
+// The system styles plain HTML: an element is a design system component when a rule of the component layer
+// matches it. A rule that needs a state (:hover, :checked) doesn't match at rest, but every component has a rule
+// that does. Inside [data-ds-off] nothing matches, which is the opt-out working.
+let componentRules = null;
+function systemSelectors() {
+  if (componentRules) return componentRules;
+  componentRules = [];
+  const walk = (rules, inComponents) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSLayerBlockRule) walk(rule.cssRules, inComponents || rule.name === "ds.components" || rule.name === "components");
+      else if (rule instanceof CSSStyleRule) {
+        if (inComponents) for (const part of splitSelector(rule.selectorText)) if (!onlyPlaces(part, rule.style)) componentRules.push(part);
+        if (rule.cssRules?.length) walk(rule.cssRules, inComponents);
+      }
+      else if (rule.cssRules) walk(rule.cssRules, inComponents);
+    }
+  };
+  for (const sheet of document.styleSheets) { try { walk(sheet.cssRules, false); } catch { /* another origin */ } }
+  return componentRules;
+}
+// A list of selectors, split at its own commas and not at those inside :is(), :where() or :has().
+function splitSelector(text) {
+  const parts = [];
+  let depth = 0, start = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "(") depth++;
+    else if (text[i] === ")") depth--;
+    else if (text[i] === "," && depth === 0) { parts.push(text.slice(start, i).trim()); start = i + 1; }
+  }
+  parts.push(text.slice(start).trim());
+  return parts;
+}
+// A rule for every child of something, such as "a panel's body keeps its children inside it", that only places
+// or sizes them. It doesn't make each child a part of the system: the page's own element in a panel is still
+// the page's own.
+function onlyPlaces(selector, style) {
+  const subject = selector.split(/\s*[>+~]\s*|\s+(?![^()]*\))/).pop();
+  if (!/^(\*|\*?:where\(:not\(\[data-ds-off\][^]*\)\))$/.test(subject)) return false;
+  return [...style].every((p) => p === "box-sizing" || PLACEMENT.test(p));
+}
+// The classes the component rules use. They are reserved: dist/classes.json lists the same names for tools
+// outside a page.
+let reserved = null;
+function reservedClasses() {
+  if (reserved) return reserved;
+  reserved = new Set();
+  for (const selector of systemSelectors()) for (const m of selector.matchAll(/\.([a-z][a-z-]*)/g)) if (m[1] !== "htmx-request") reserved.add(m[1]);
+  return reserved;
+}
+const fromSystem = (el) => systemSelectors().some((selector) => { try { return el.matches(selector); } catch { return false; } });
+// Whether an app's rule reaches an element on this page that the system styles.
+function restylesSystem(selectorText) {
+  let found;
+  try { found = document.querySelectorAll(selectorText.replace(/::?(before|after|placeholder|marker|backdrop|selection|file-selector-button|-webkit-[\w-]+|-moz-[\w-]+)/g, "")); } catch { return false; }
+  for (const el of found) if (fromSystem(el)) return true;
+  return false;
+}
 
 function checkComponents(root, add) {
   for (const el of root.querySelectorAll(CONTROLS)) {
     if (skipped(el) || !shown(el)) continue;
-    if (!fromSystem(el)) add("components", "A7", "P12.5", el, "not a design system component: no ds- class on it or on its wrapper");
+    if (el.closest("[data-ds-off]")) continue; // reported once for the region, below
+    if (!fromSystem(el)) add("components", "A7", "P12.5", el, el.matches("[role=button]") ? "an element acting as a button: use a <button>, which the design system styles" : "not a design system component: no rule of the component stylesheet styles it");
   }
-  // A select without the arrow that says it opens. The native arrow is taken away by the component's styles,
-  // so the wrapper has to hold the set's own. Found on the second app, where a page left the icon out and the
-  // box read as a text box.
-  for (const select of root.querySelectorAll(".ds-select > select")) {
-    if (skipped(select) || !shown(select)) continue;
-    const arrow = select.parentElement.querySelector(":scope > svg.ds-icon");
-    if (!arrow || !shown(arrow)) add("components", "I7", "P12.1", select, "a select with no arrow: put the selector icon after it inside ds-select, or it reads as a text box");
+  // A region that opted out keeps the browser's look. Reported once, on the outermost such region with controls in it.
+  for (const region of root.querySelectorAll("[data-ds-off]")) {
+    if (skipped(region) || region.parentElement?.closest("[data-ds-off]") || !region.querySelector(CONTROLS)) continue;
+    add("components", "A7", "P12.5", region, "a region opted out of the design system (data-ds-off): its controls keep the browser's look");
+  }
+  // A button named by aria-label is drawn as an icon button. One with words of its own as well loses its edge, and
+  // what a screen reader says may differ from what is shown (WCAG 2.5.3). More words go in visually hidden text.
+  for (const button of root.querySelectorAll("button[aria-label]:not([role]), a.button[aria-label]")) {
+    if (skipped(button) || !shown(button) || button.closest("[data-ds-off], thead, .list")) continue;
+    const copy = button.cloneNode(true);
+    copy.querySelectorAll("svg, .visually-hidden").forEach((node) => node.remove());
+    if (copy.textContent.trim()) add("components", "A7", "P12.8", button, "a button with visible text and an aria-label is drawn as an icon button: give the extra words as visually hidden text inside it");
+  }
+  // A select without the arrow that says it opens. The native arrow is taken away by the component's styles, and
+  // the set's own is drawn as the select's background. Found on the second app, where a page left the icon out and
+  // the box read as a text box: the arrow was a separate element then.
+  for (const select of root.querySelectorAll("select:not([multiple], [size])")) {
+    if (skipped(select) || !shown(select) || select.closest("[data-ds-off]") || !fromSystem(select)) continue;
+    if (!getComputedStyle(select).backgroundImage.includes("url(")) add("components", "I7", "P12.1", select, "a select with no arrow: something took away its background, or it reads as a text box");
   }
   // A form that saves by itself, with no way to send it when scripts are off. Found on the first app, whose
   // autosave forms had no button at all.
   for (const form of root.querySelectorAll("form[data-ds-autosave]")) {
     if (skipped(form)) continue;
     const submits = [...form.elements].some((el) => el.matches("button:not([type=button], [type=reset]), input[type=submit]"));
-    if (!submits) add("components", "M4", "P12.5", form, "an autosave form with no submit button: with scripts off it can't be saved. Add a ds-autosave__save button");
+    if (!submits) add("components", "M4", "P12.5", form, "an autosave form with no submit button: with scripts off it can't be saved. Add a button with data-ds-autosave-save");
   }
 }
 
@@ -634,7 +711,7 @@ function checkSpacing(root, add) {
   const px = (v) => parseFloat(v) || 0;
   const alphaOf = (css) => rgba(css)[3];
   const KEY = "h1, h2, h3, h4, h5, h6, form, table, fieldset";
-  const FIELD = ".ds-field, fieldset";
+  const FIELD = "div:has(> label[for]), fieldset";
   // A rule on the touching side alone is a divider, and a divider separates. A border all round is a box.
   const divider = (s, side) => px(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== "none" && alphaOf(s[`border${side}Color`]) > 0 &&
     px(s.borderLeftWidth) === 0 && px(s.borderRightWidth) === 0;
@@ -731,7 +808,7 @@ function checkBalance(root, add) {
     const range = document.createRange();
     for (let node = walker.nextNode(); node && end < right - 1; node = walker.nextNode()) {
       if (node.nodeType === Node.TEXT_NODE) {
-        if (!node.data.trim() || !shown(node.parentElement) || skipped(node.parentElement) || node.parentElement.closest(".ds-visually-hidden, [hidden]")) continue;
+        if (!node.data.trim() || !shown(node.parentElement) || skipped(node.parentElement) || node.parentElement.closest(".visually-hidden, [hidden]")) continue;
         range.selectNodeContents(node);
         for (const r of range.getClientRects()) reach(r);
         continue;
@@ -855,7 +932,7 @@ function checkLayers(root, add) {
 // names with `views`, such as each example on a page of examples or each pane of a tool.
 function checkHierarchy(root, add, { views = "" } = {}) {
   const seen = new Map();
-  for (const el of root.querySelectorAll(".ds-button--primary")) {
+  for (const el of root.querySelectorAll(":is(button, a, input).primary")) {
     if (skipped(el) || !shown(el)) continue;
     const view = el.closest([":popover-open", "dialog", views].filter(Boolean).join(", ")) ?? root;
     if (seen.has(view)) add("hierarchy", "D4", "P13.5", el, `a second primary button in one view, after ${nameOf(seen.get(view))}: one action leads, the others are plain buttons`);
@@ -870,6 +947,8 @@ const RUN = { edges: checkEdges, balance: checkBalance, layers: checkLayers, ico
  * and again for each state worth checking: a menu open, a form with errors, a narrow window.
  */
 export function audit({ root = document.body, checks = {}, allow = [], views = "" } = {}) {
+  componentRules = null; // the stylesheets may have changed since the last run
+  reserved = null;
   const findings = [];
   const allowed = [];
   const make = (check, id, rule, element, message) => {

@@ -203,6 +203,24 @@ The app took the system's first identity on 2026-12-13, and its accent changed f
 
 On 2026-12-14 the system's palette was remade and each accent gained a complement. Green stayed. The app's kind icons moved from `ds-icon--accent` to `ds-icon--kind`, which takes the complement, a yellower green. The old class still works, and the change was one line.
 
+### After the integration: plain markup
+
+On 2026-12-14 the system moved to plain HTML (P12.8): an element or role is the component, and the old `ds-` classes were retired. The app moved in the same work, with no change to how it looks: 33 templates, the app's stylesheet and its tests.
+
+| Finding | Kind | What happened |
+|---|---|---|
+| A supporting pane under the content kept its side width as its height | Fixed in the design system | Every node page at 500 and 900 px. A short side pane left 180 px of empty space, and a tall one ran over what followed. The rule for a pane of a set width outweighed the rule for a set in a column, which the old classes had ordered the other way |
+| A page that is a form was laid out as a form | Fixed in the design system | The table page is one form. Its header shrank to its content and Delete table wrapped under the title. A form that is the page is now laid out as a page |
+| A split column that is itself a section took the split's gap | Fixed in the design system | Inspiration's two sections are the columns of an even split. Their headings stood a section gap from their lists |
+| A field in a row under one legend lost the layout of a control with a button | Fixed in the design system | A beat's text, named by `aria-label` beside its kind, shrank to its words. The rule now covers a field in `fieldset.row` too |
+| A table's caption took the size of small print | Fixed in the design system | The delve's Connects table. The caption keeps the table's size, as it did |
+| The notes box had asked to fill its row and never did | Changed in the app | The old class for a full-width box lost to the text area's measure. With the new markup it would have won, so the template drops it and the box keeps its width |
+| Groups of links became a heading and a list each | Changed in the app | A linked page's groups are `div`s, each with a heading and a list it names. As sections, the heading touched its list |
+| Tick boxes in a list of separate forms lost their row | Changed in the app | A checklist item is a form of its own, so its box can't sit straight in a `fieldset class="row"`. The app lays them out in a grid of its own |
+| The styles test reads the reserved names | Changed in the app | It refuses a class from the system's `dist/classes.json` and a rule that restyles an element the system styles. A plant of each failed it |
+| A page's first section after a note sits a section gap below it | Settled by the system | The saved and refused states of the campaign's name. A split always did this, and a single column now does the same |
+| The same pixels | Checked | Every screen was compared with a picture taken before the move. Apart from the line above, the differences are the select's arrow, drawn by the stylesheet now, and the map, which lays its places out from page ids that change on every import |
+
 ## What the design system gained
 
 From the seven slices, by kind. The findings above say where each came from.

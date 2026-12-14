@@ -11,16 +11,24 @@
 //    field, so the box being typed in doesn't jump up under the caret (P6.11). The messages are
 //    yours, in data attributes:
 //
-//      <input class="ds-input ds-input--chars-4" id="tempo" name="tempo" inputmode="numeric"
+//      <input id="tempo" name="tempo" size="4" inputmode="numeric"
 //             required pattern="[0-9]+" min="40" max="300" data-ds-validate
 //             data-ds-error-range="Tempo must be between 40 and 300"
 //             data-ds-error="Enter the tempo as a number, like 120">
 //
 //    Give the form `novalidate`, so the browser's own bubbles stay out of the way.
 // 3. One submit at a time (P10.9). A native submit marks its button busy and ignores a second
-//    submit until the page changes. Forms that a script submits (htmx, fetch) are left alone.
+//    submit until the page changes. Forms that a script submits (htmx, fetch) are left alone, and so
+//    are a form that opens elsewhere (target) and one whose answer is a download (data-ds-download),
+//    since the page never changes after either.
+//
+// A field is a div whose label points at its control, or a fieldset (components/field.css). Nothing here
+// touches a form inside [data-ds-off].
 
 import { announce } from "./status.js";
+
+const FIELD = "div:has(> label[for]), fieldset";
+const off = (el) => !!el.closest?.("[data-ds-off]");
 
 const MESSAGE_KEYS = [
   ["valueMissing", "dsErrorRequired"],
@@ -37,7 +45,10 @@ const MESSAGE_KEYS = [
 // ---------- 1. error summary
 
 function focusSummary(root) {
-  const summary = root.matches?.("[data-ds-error-summary]") ? root : root.querySelector?.("[data-ds-error-summary]");
+  // A summary in an inert region is a sample, as in a gallery of components: it keeps its look and
+  // leaves the focus where it is.
+  const found = root.matches?.("[data-ds-error-summary]") ? [root] : [...(root.querySelectorAll?.("[data-ds-error-summary]") ?? [])];
+  const summary = found.find((s) => !s.closest("[inert]"));
   if (!summary) return;
   if (!summary.hasAttribute("tabindex")) summary.tabIndex = -1;
   summary.focus();
@@ -52,7 +63,7 @@ function followSummaryLink(event) {
   if (!target.matches("input, select, textarea, button")) target = target.querySelector("input, select, textarea, button") ?? target;
   event.preventDefault();
   // Bring the label and the message into view with the control, then focus it.
-  (target.closest(".ds-field, .ds-fieldset") ?? target).scrollIntoView({ block: "nearest" });
+  (target.closest(FIELD) ?? target).scrollIntoView({ block: "nearest" });
   target.focus({ preventScroll: true });
 }
 
@@ -76,18 +87,18 @@ function rangeMessage(control) {
 }
 
 function errorElement(control, create) {
-  const field = control.closest(".ds-field, .ds-fieldset");
-  let el = field?.querySelector(".ds-field__error");
+  if (off(control)) return null;
+  const field = control.closest(FIELD);
+  let el = field?.querySelector(":scope > strong");
   if (!el && create && field) {
-    el = document.createElement("p");
-    el.className = "ds-field__error";
+    el = document.createElement("strong");
     el.id = `${control.id || control.name}-error`;
     // The same icon as a server-rendered message, so the error never rests on colour alone (P8.3).
     // The sprite's address is read from an icon already on the page.
-    const sprite = document.querySelector("svg.ds-icon > use")?.getAttribute("href")?.split("#")[0];
+    const sprite = document.querySelector("svg.icon > use")?.getAttribute("href")?.split("#")[0];
     if (sprite !== undefined) {
       const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      icon.setAttribute("class", "ds-icon");
+      icon.setAttribute("class", "icon");
       icon.setAttribute("aria-hidden", "true");
       const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
       use.setAttribute("href", `${sprite}#alert-circle`);
@@ -95,8 +106,11 @@ function errorElement(control, create) {
       el.append(icon);
     }
     el.append(document.createElement("span"));
-    // The order in a field is label, hint, error, control (P10.1).
-    (control.closest(".ds-select, .ds-combobox, .ds-choices") ?? control).before(el);
+    // The order in a field is label, hint, error, control (P10.1): the error goes after the last of the label
+    // (in a fieldset, the legend) and the hint.
+    const heads = [...field.children].filter((c) => c.matches(field.localName === "fieldset" ? "legend, small" : "label, small"));
+    if (heads.length) heads.at(-1).after(el);
+    else field.prepend(el);
   }
   return el;
 }
@@ -107,7 +121,7 @@ export function showError(control, message) {
   if (!el) return;
   const text = el.querySelector(":scope > span") ?? el;
   const prefix = document.createElement("span");
-  prefix.className = "ds-visually-hidden";
+  prefix.className = "visually-hidden";
   prefix.textContent = document.documentElement.dataset.dsErrorPrefix ?? "Error: ";
   text.replaceChildren(prefix, message);
   el.hidden = false;
@@ -161,7 +175,7 @@ function onType(event) {
 function onSubmit(event) {
   if (event.defaultPrevented) return; // a script is handling this form
   const form = event.target;
-  if (!form.matches?.(".ds-form")) return;
+  if (!(form instanceof HTMLFormElement) || off(form) || form.hasAttribute("data-ds-download") || (form.target && form.target !== "_self")) return;
   if (form.method === "dialog" || event.submitter?.formMethod === "dialog") return; // it closes a dialog: nothing is in flight
   if ("dsSubmitting" in form.dataset) return void event.preventDefault();
   form.dataset.dsSubmitting = "";
@@ -189,14 +203,14 @@ export function initForms() {
   }).observe(document.documentElement, { childList: true, subtree: true });
 }
 
-// ---------- Text areas that grow (ds-input--grow, ds-input--line)
-const GROW = "textarea.ds-input--grow, textarea.ds-input--line";
+// ---------- Text areas that grow: one without rows, and one with rows="1", which is one line that wraps
+const GROW = "textarea:not([rows]), textarea[rows='1']";
 
 // One line that wraps holds one value: Enter sends the form, as in a text box, and a pasted line break
 // becomes a space.
 function onLineKey(event) {
   const area = event.target;
-  if (!(area instanceof HTMLTextAreaElement) || !area.matches("textarea.ds-input--line")) return;
+  if (!(area instanceof HTMLTextAreaElement) || !area.matches("textarea[rows='1']") || off(area)) return;
   if (event.type === "keydown" && event.key === "Enter" && !event.isComposing && !event.defaultPrevented) {
     event.preventDefault();
     area.form?.requestSubmit();
@@ -210,7 +224,7 @@ function onLineKey(event) {
 // Where the browser has no field-sizing, the height is set from the text. A hidden one can't be
 // measured, so it is measured when it shows.
 function grow(area) {
-  if (!area.offsetParent) return;
+  if (!area.offsetParent || off(area)) return;
   area.style.blockSize = "auto";
   area.style.blockSize = `${area.scrollHeight + area.offsetHeight - area.clientHeight}px`;
 }

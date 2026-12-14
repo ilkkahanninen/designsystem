@@ -1,25 +1,25 @@
 <div class="example">
   <p class="caption">Press a row to select it. The count shows above the table, and the header row stays in view when the table scrolls.</p>
-  <div class="ds-table-bar">
-    <p class="ds-table-bar__filters">Showing 4 of 14 samples: type is Drum. <a href="#data-table">Show all</a></p>
-    <p class="ds-table-bar__selection" data-ds-selection-summary="x-samples" data-ds-one="{n} sample selected" data-ds-many="{n} samples selected"></p>
+  <div>
+    <p>Showing 4 of 14 samples: type is Drum. <a href="#data-table">Show all</a></p>
+    <p data-ds-selection-summary="x-samples" data-ds-one="{n} sample selected" data-ds-many="{n} samples selected"></p>
   </div>
-  <div class="ds-table-scroll" role="region" aria-label="Samples" tabindex="0">
-    <table class="ds-table" id="x-samples-table" data-ds-table data-ds-key="x-samples" data-ds-row-click="select">
+  <div role="region" aria-label="Samples" tabindex="0">
+    <table id="x-samples-table" data-ds-table data-ds-key="x-samples" data-ds-row-click="select">
       <thead>
         <tr>
-          <th class="ds-table__select"><label class="ds-choice"><input type="checkbox" aria-label="Select all samples" data-ds-select-all></label></th>
+          <th><label><input type="checkbox" aria-label="Select all samples" data-ds-select-all></label></th>
           <th scope="col" aria-sort="ascending">Name</th>
           <th scope="col">Type</th>
-          <th scope="col" class="ds-table__num">Size</th>
-          <th scope="col" class="ds-table__num">Length</th>
+          <th scope="col" class="num">Size</th>
+          <th scope="col" class="num">Length</th>
         </tr>
       </thead>
       <tbody>
-        <tr><td class="ds-table__select"><label class="ds-choice"><input type="checkbox" name="x-sample" value="1" aria-label="Select Clap room"></label></td><th scope="row">Clap room</th><td>Drum</td><td class="ds-table__num">55 kB</td><td class="ds-table__num">0.48 s</td></tr>
-        <tr><td class="ds-table__select"><label class="ds-choice"><input type="checkbox" name="x-sample" value="2" aria-label="Select Closed hat"></label></td><th scope="row">Closed hat</th><td>Drum</td><td class="ds-table__num">12 kB</td><td class="ds-table__num">0.08 s</td></tr>
-        <tr><td class="ds-table__select"><label class="ds-choice"><input type="checkbox" name="x-sample" value="3" aria-label="Select Kick 808"></label></td><th scope="row">Kick 808</th><td>Drum</td><td class="ds-table__num">48 kB</td><td class="ds-table__num">0.42 s</td></tr>
-        <tr><td class="ds-table__select"><label class="ds-choice"><input type="checkbox" name="x-sample" value="4" aria-label="Select Snare tight"></label></td><th scope="row">Snare tight</th><td>Drum</td><td class="ds-table__num">61 kB</td><td class="ds-table__num">0.31 s</td></tr>
+        <tr><td><label><input type="checkbox" name="x-sample" value="1" aria-label="Select Clap room"></label></td><th scope="row">Clap room</th><td>Drum</td><td class="num">55 kB</td><td class="num">0.48 s</td></tr>
+        <tr><td><label><input type="checkbox" name="x-sample" value="2" aria-label="Select Closed hat"></label></td><th scope="row">Closed hat</th><td>Drum</td><td class="num">12 kB</td><td class="num">0.08 s</td></tr>
+        <tr><td><label><input type="checkbox" name="x-sample" value="3" aria-label="Select Kick 808"></label></td><th scope="row">Kick 808</th><td>Drum</td><td class="num">48 kB</td><td class="num">0.42 s</td></tr>
+        <tr><td><label><input type="checkbox" name="x-sample" value="4" aria-label="Select Snare tight"></label></td><th scope="row">Snare tight</th><td>Drum</td><td class="num">61 kB</td><td class="num">0.31 s</td></tr>
       </tbody>
     </table>
   </div>

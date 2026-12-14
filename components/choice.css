@@ -1,32 +1,21 @@
-/* Radio group and Checkbox. Native inputs, drawn with tokens.
-
-   <fieldset class="ds-fieldset">
-     <legend class="ds-fieldset__legend">Export format</legend>
-     <div class="ds-choices">
-       <label class="ds-choice"><input type="radio" name="format" value="wav" checked><span>WAV</span></label>
-       <label class="ds-choice"><input type="radio" name="format" value="mp3"><span>MP3</span></label>
-     </div>
+/* Radio group and Checkbox. Native inputs, drawn with tokens. A choice is a label that holds its input.
+   <fieldset>
+     <legend>Export format</legend>
+     <label><input type="radio" name="format" value="wav" checked> WAV</label>
+     <label><input type="radio" name="format" value="mp3"> MP3</label>
    </fieldset>
-
-   <label class="ds-choice"><input type="checkbox" name="loop"><span>Loop the song</span></label>
-
+   <label><input type="checkbox" name="loop"> Loop the song</label>
+   A few short options on one line are chips: <fieldset class="row">.
    A short single-choice list is a Radio group, never a select: options hidden in a select are chosen
    less often (P10.6). The whole row is the hit area (P5.3). */
 
 @layer ds.components {
-  .ds-choices {
-    display: grid;
-    justify-items: start;
-  }
-  /* A few short options on one line are chips: each is a pill that holds its tick box or radio button, so
-     what is on reads at a glance, and the box still says whether one or several can be chosen (P8.3, P13.4). */
-  .ds-choices--row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ds-gap-related);
-  }
+  /* A group of choices: each is a control's height already, so they stand with no space between them.
+     The hint and the error keep theirs. */
+  fieldset:not(.row):has(> label > input:is([type="checkbox"], [type="radio"])) { row-gap: 0; }
+  fieldset:not(.row):has(> label > input:is([type="checkbox"], [type="radio"])) > :is(small, strong) { margin-block-end: var(--ds-space-4); }
 
-  .ds-choice {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) {
     display: inline-flex;
     align-items: center;
     gap: var(--ds-gap-related);
@@ -34,7 +23,7 @@
     cursor: pointer;
   }
 
-  .ds-choice > input {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input {
     appearance: none;
     flex: none;
     display: inline-grid;
@@ -53,13 +42,13 @@
       background-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard),
       border-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard);
   }
-  .ds-choice > input[type="radio"] { border-radius: 50%; }
-  .ds-choice > input[type="checkbox"] { border-radius: var(--ds-radius-sm); }
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="radio"] { border-radius: 50%; }
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="checkbox"] { border-radius: var(--ds-radius-sm); }
 
   /* The mark: a dot or a tick, drawn in the text colour set above. */
   /* The mark. Sizes come from the control's size and land on whole pixels, so the dot and the tick
      are sharp and centred: a 6 px dot and a 14 px tick in a 16 px control. */
-  .ds-choice > input::before {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input::before {
     content: "";
     inline-size: calc(var(--ds-icon-size) * 0.375);
     block-size: calc(var(--ds-icon-size) * 0.375);
@@ -69,56 +58,56 @@
     background-color: currentColor;
     scale: 0;
   }
-  .ds-choice > input[type="radio"]::before { border-radius: 50%; }
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="radio"]::before { border-radius: 50%; }
   /* The tick and the dash are the icon set's own check and minus, drawn heavier to read on the fill (P13.3). */
-  .ds-choice > input[type="checkbox"]::before {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="checkbox"]::before {
     inline-size: calc(var(--ds-icon-size) - 2 * var(--ds-border-width-thin));
     block-size: calc(var(--ds-icon-size) - 2 * var(--ds-border-width-thin));
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E") center / contain no-repeat;
   }
 
-  .ds-choice > input:checked {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input:checked {
     border-color: var(--ds-color-accent-solid);
     background-color: var(--ds-color-accent-solid);
     box-shadow: none;
   }
-  .ds-choice > input:checked::before { scale: 1; }
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input:checked::before { scale: 1; }
 
   /* The mark arrives with a little life, and leaves at once (P4.10).
      A radio's dot springs out from its centre. */
-  .ds-choice > input[type="radio"]:checked::before {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="radio"]:checked::before {
     transition: scale var(--ds-motion-duration-settle) var(--ds-motion-easing-settle);
   }
   /* A checkbox's tick is drawn in the direction a hand would draw it, from its short stroke to its long one. */
-  .ds-choice > input[type="checkbox"]::before { clip-path: inset(0 100% 0 0); }
-  .ds-choice > input[type="checkbox"]:is(:checked, :indeterminate)::before {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="checkbox"]::before { clip-path: inset(0 100% 0 0); }
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="checkbox"]:is(:checked, :indeterminate)::before {
     clip-path: inset(0);
     transition: clip-path var(--ds-motion-duration-settle) var(--ds-motion-easing-enter);
   }
 
   /* Partly selected, for a "select all" checkbox: a bar. */
-  .ds-choice > input[type="checkbox"]:indeterminate {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="checkbox"]:indeterminate {
     border-color: var(--ds-color-accent-solid);
     background-color: var(--ds-color-accent-solid);
     box-shadow: none;
   }
-  .ds-choice > input[type="checkbox"]:indeterminate::before {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="checkbox"]:indeterminate::before {
     scale: 1;
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E");
   }
 
   /* A group shows its error on every box. No attribute is needed: the message being there says it. */
-  .ds-choice > input[aria-invalid="true"],
-  .ds-fieldset:has(> .ds-field__error:not([hidden])) .ds-choice > input:not(:checked) {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[aria-invalid="true"],
+  fieldset:has(> strong:not([hidden])) :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input:not(:checked) {
     border-color: var(--ds-color-danger-border);
     box-shadow: inset 0 0 0 var(--ds-border-width-thin) var(--ds-color-danger-border), var(--ds-shadow-control);
   }
 
-  .ds-choice:has(> input:disabled) {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:disabled) {
     color: var(--ds-color-fg-disabled);
     cursor: not-allowed;
   }
-  .ds-choice > input:disabled {
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input:disabled {
     border-color: var(--ds-color-border-divider);
     background-color: var(--ds-color-bg-sunken);
     color: var(--ds-color-fg-disabled);
@@ -127,14 +116,16 @@
 
   /* Forced colours: hand the drawing back to the browser, which knows the user's palette. */
   @media (forced-colors: active) {
-    .ds-choice > input { appearance: auto; }
-    .ds-choice > input::before { content: none; }
+    :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input { appearance: auto; }
+    :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input::before { content: none; }
   }
 
-  /* A chip is pressed like a button, so it is lifted like one, with its sheen and shadow. One that is on is
+  /* A few short options on one line are chips: each is a pill that holds its tick box or radio button, so
+     what is on reads at a glance, and the box still says whether one or several can be chosen (P8.3, P13.4).
+     A chip is pressed like a button, so it is lifted like one, with its sheen and shadow. One that is on is
      set down, flat, with a tint and an edge in the accent all the way round, as a toggle button that is on
      (P13.11). */
-  .ds-choices--row > .ds-choice {
+  fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))) {
     box-sizing: border-box;
     padding-inline: var(--ds-space-8) var(--ds-control-pad-inline);
     border: var(--ds-border-width-thin) solid var(--ds-color-border-button);
@@ -146,28 +137,28 @@
       background-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard),
       border-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard);
   }
-  .ds-choices--row > .ds-choice > input { box-shadow: none; } /* the chip is what is lifted */
+  fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input { box-shadow: none; } /* the chip is what is lifted */
   @media (hover: hover) {
-    .ds-choices--row > .ds-choice:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)), linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); }
+    fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)), linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); }
   }
-  .ds-choices--row > .ds-choice:has(> input:checked) {
+  fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:checked) {
     border-color: var(--ds-color-selected-indicator);
     background-color: var(--ds-color-selected-bg);
     background-image: none;
     box-shadow: none;
   }
-  .ds-choices--row > .ds-choice:has(> input:disabled) {
+  fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:disabled) {
     background-image: none;
     box-shadow: none;
     cursor: default;
   }
   /* The ring goes round the whole chip. */
-  .ds-choices--row > .ds-choice:has(> input:focus-visible) {
+  fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:focus-visible) {
     outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);
     outline-offset: var(--ds-focus-ring-offset);
   }
-  .ds-choices--row > .ds-choice > input:focus-visible { outline: none; }
+  fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input:focus-visible { outline: none; }
   @media (prefers-contrast: more) {
-    .ds-choices--row > .ds-choice { border-color: var(--ds-color-border-control); }
+    fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))) { border-color: var(--ds-color-border-control); }
   }
 }

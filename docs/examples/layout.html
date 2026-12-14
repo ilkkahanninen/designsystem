@@ -23,29 +23,29 @@
   })();
 </script>
 </head>
-<body class="ds-shell">
-<script>document.body.classList.toggle("ds-shell--tool", window.demoSettings.shell === "tool");</script>
-<a class="ds-skip-link" href="#main">Skip to content</a>
-<header class="ds-shell__header">
-  <a class="ds-shell__title" href="layout.html"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="../../dist/icons.svg#waveform"/></svg>Tracker</a>
-  <div class="ds-shell__actions">
-    <a class="ds-button" href="../index.html">Reference</a>
+<body class="shell">
+<script>document.body.classList.toggle("tool", window.demoSettings.shell === "tool");</script>
+<a href="#main">Skip to content</a>
+<header>
+  <a href="layout.html"><svg class="icon large" aria-hidden="true"><use href="../../dist/icons.svg#waveform"/></svg>Tracker</a>
+  <div>
+    <a class="button" href="../index.html">Reference</a>
   </div>
 </header>
-<nav class="ds-nav" aria-label="Main">
-  <ul class="ds-nav__list">
-    <li><a class="ds-nav__item" href="?section=songs" data-section="songs"><svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#playlist"/></svg><span>Songs</span></a></li>
-    <li><a class="ds-nav__item" href="?section=samples" data-section="samples"><svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#waveform"/></svg><span>Samples</span></a></li>
-    <li><a class="ds-nav__item" href="?section=settings" data-section="settings"><svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#settings"/></svg><span>Settings</span></a></li>
+<nav aria-label="Main">
+  <ul>
+    <li><a href="?section=songs" data-section="songs"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#playlist"/></svg><span>Songs</span></a></li>
+    <li><a href="?section=samples" data-section="samples"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#waveform"/></svg><span>Samples</span></a></li>
+    <li><a href="?section=settings" data-section="settings"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#settings"/></svg><span>Settings</span></a></li>
   </ul>
 </nav>
-<main class="ds-shell__main" id="main" tabindex="-1"></main>
-<div class="ds-shell__status">
-  <div class="ds-status" data-ds-status>
-    <svg class="ds-icon" data-tone="info" aria-hidden="true"><use href="../../dist/icons.svg#info-circle"/></svg>
-    <svg class="ds-icon" data-tone="success" aria-hidden="true"><use href="../../dist/icons.svg#circle-check"/></svg>
-    <svg class="ds-icon" data-tone="warning" aria-hidden="true"><use href="../../dist/icons.svg#alert-triangle"/></svg>
-    <svg class="ds-icon" data-tone="danger" aria-hidden="true"><use href="../../dist/icons.svg#alert-circle"/></svg>
+<main id="main" tabindex="-1"></main>
+<div>
+  <div data-ds-status>
+    <svg class="icon" data-tone="info" aria-hidden="true"><use href="../../dist/icons.svg#info-circle"/></svg>
+    <svg class="icon" data-tone="success" aria-hidden="true"><use href="../../dist/icons.svg#circle-check"/></svg>
+    <svg class="icon" data-tone="warning" aria-hidden="true"><use href="../../dist/icons.svg#alert-triangle"/></svg>
+    <svg class="icon" data-tone="danger" aria-hidden="true"><use href="../../dist/icons.svg#alert-circle"/></svg>
     <p role="status"></p>
     <p role="alert"></p>
   </div>
@@ -65,13 +65,13 @@ const settings = window.demoSettings;
 const section = ["songs", "samples", "settings"].includes(params.get("section")) ? params.get("section") : "songs";
 const tool = settings.shell === "tool";
 const main = document.getElementById("main");
-const icon = (name) => `<svg class="ds-icon" aria-hidden="true"><use href="../../dist/icons.svg#${name}"/></svg>`;
-const flush = tool ? " ds-panes--flush" : ""; // a tool runs its panes edge to edge (P7.14)
+const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#${name}"/></svg>`;
+const flush = tool ? " flush" : ""; // a tool runs its panes edge to edge (P7.14)
 // Links keep the settings that came in the address.
 const carry = ["theme", "density", "shell"].filter((k) => params.get(k)).map((k) => `&${k}=${params.get(k)}`).join("");
 const link = (query) => `?${query}${carry}`;
 
-for (const a of document.querySelectorAll(".ds-nav__item")) {
+for (const a of document.querySelectorAll(".shell > nav a")) {
   a.href = link(`section=${a.dataset.section}`);
   if (a.dataset.section === section) a.setAttribute("aria-current", "page");
 }
@@ -83,32 +83,32 @@ const SAMPLES = [["Kick 01", "0.42 s", "44 100 Hz"], ["Snare tight", "0.31 s", "
 function songs() {
   const song = SONGS.find((s) => String(s.id) === params.get("song"));
   document.title = song ? `${song.name}, Songs` : "Songs";
-  const rows = SONGS.map((s) => `<li><a class="ds-list__item" href="${link(`section=songs&song=${s.id}`)}"${s === song ? ' aria-current="true"' : ""}><span>${s.name}</span><span class="ds-list__meta">${s.tempo} BPM, ${s.patterns} patterns</span></a></li>`).join("");
+  const rows = SONGS.map((s) => `<li><a href="${link(`section=songs&song=${s.id}`)}"${s === song ? ' aria-current="true"' : ""}><span>${s.name}</span><small>${s.tempo} BPM, ${s.patterns} patterns</small></a></li>`).join("");
   const detail = song ? `
-      <header class="ds-pane__header">
-        <a class="ds-button ds-list-detail__back" href="${link("section=songs")}">${icon("arrow-left")}Songs</a>
-        <h2 class="ds-pane__title" id="song-title">${song.name}</h2>
+      <header>
+        <a class="button" href="${link("section=songs")}">${icon("arrow-left")}Songs</a>
+        <h2 id="song-title">${song.name}</h2>
       </header>
-      <div class="ds-pane__body">
-        <form class="ds-form" id="song-form" method="post" novalidate>
-          <div class="ds-field"><label class="ds-field__label" for="song-name">Song name</label>
-            <input class="ds-input" id="song-name" name="name" value="${song.name}" autocomplete="off"></div>
-          <div class="ds-field"><label class="ds-field__label" for="song-tempo">Tempo</label>
-            <p class="ds-field__hint" id="song-tempo-hint">40 to 300 beats a minute</p>
-            <input class="ds-input ds-input--chars-4" id="song-tempo" name="tempo" inputmode="numeric" value="${song.tempo}" aria-describedby="song-tempo-hint" autocomplete="off"></div>
-          <div class="ds-field"><label class="ds-field__label" for="song-notes">Notes <span class="ds-field__mark">(optional)</span></label>
-            <textarea class="ds-input" id="song-notes" name="notes" rows="6"></textarea></div>
-          <div class="ds-form__actions"><button type="submit" class="ds-button ds-button--primary">Save song</button></div>
+      <div>
+        <form id="song-form" method="post" novalidate>
+          <div><label for="song-name">Song name</label>
+            <input id="song-name" name="name" value="${song.name}" autocomplete="off"></div>
+          <div><label for="song-tempo">Tempo</label>
+            <small id="song-tempo-hint">40 to 300 beats a minute</small>
+            <input id="song-tempo" name="tempo" size="4" inputmode="numeric" value="${song.tempo}" aria-describedby="song-tempo-hint" autocomplete="off"></div>
+          <div><label for="song-notes">Notes <small>(optional)</small></label>
+            <textarea id="song-notes" name="notes" rows="6"></textarea></div>
+          <div><button type="submit" class="primary">Save song</button></div>
         </form>
-      </div>` : `<div class="ds-pane__body"><div class="ds-empty"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="../../dist/icons.svg#playlist"/></svg><p>No song selected</p></div></div>`;
+      </div>` : `<div><div class="empty"><svg class="icon large" aria-hidden="true"><use href="../../dist/icons.svg#playlist"/></svg><p>No song selected</p></div></div>`;
   main.innerHTML = `
-    <div class="ds-panes ds-list-detail${flush}" data-ds-view="${song ? "detail" : "list"}">
-      <section class="ds-pane ds-list-detail__list" id="songs" aria-labelledby="songs-title" data-ds-key="demo-songs">
-        <header class="ds-pane__header"><h1 class="ds-pane__title" id="songs-title">Songs</h1></header>
-        <div class="ds-pane__body"><ul class="ds-list">${rows}</ul></div>
+    <div class="panes${flush}" data-ds-view="${song ? "detail" : "list"}">
+      <section id="songs" aria-labelledby="songs-title" data-ds-key="demo-songs">
+        <header><h1 id="songs-title">Songs</h1></header>
+        <div><ul class="list">${rows}</ul></div>
       </section>
-      <div class="ds-splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize the song list" aria-controls="songs" data-ds-splitter></div>
-      <section class="ds-pane ds-list-detail__detail" ${song ? 'aria-labelledby="song-title"' : 'aria-label="Song"'}>${detail}</section>
+      <div role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize the song list" aria-controls="songs" data-ds-splitter></div>
+      <section ${song ? 'aria-labelledby="song-title"' : 'aria-label="Song"'}>${detail}</section>
     </div>`;
   document.getElementById("song-form")?.addEventListener("submit", (e) => { e.preventDefault(); announce("Song saved", { tone: "success" }); });
 }
@@ -116,34 +116,33 @@ function songs() {
 function samples() {
   document.title = "Samples";
   main.innerHTML = `
-    <div class="ds-panes${flush}">
-      <section class="ds-pane" id="samples" aria-labelledby="samples-title">
-        <header class="ds-pane__header">
-          <h1 class="ds-pane__title" id="samples-title">Samples</h1>
-          <button type="button" class="ds-button" aria-expanded="true" aria-controls="properties" data-ds-pane-toggle>Properties</button>
+    <div class="panes${flush}">
+      <section id="samples" aria-labelledby="samples-title">
+        <header>
+          <h1 id="samples-title">Samples</h1>
+          <button type="button" aria-expanded="true" aria-controls="properties" data-ds-pane-toggle>Properties</button>
         </header>
-        <div class="ds-pane__body">
-          <table class="ds-table">
-            <thead><tr><th scope="col">Name</th><th scope="col" class="ds-table__num">Length</th><th scope="col" class="ds-table__num">Rate</th></tr></thead>
-            <tbody>${SAMPLES.map(([n, l, r]) => `<tr><th scope="row">${n}</th><td class="ds-table__num">${l}</td><td class="ds-table__num">${r}</td></tr>`).join("")}</tbody>
+        <div>
+          <table>
+            <thead><tr><th scope="col">Name</th><th scope="col" class="num">Length</th><th scope="col" class="num">Rate</th></tr></thead>
+            <tbody>${SAMPLES.map(([n, l, r]) => `<tr><th scope="row">${n}</th><td class="num">${l}</td><td class="num">${r}</td></tr>`).join("")}</tbody>
           </table>
         </div>
       </section>
-      <div class="ds-splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize properties" aria-controls="properties" data-ds-splitter></div>
-      <aside class="ds-pane ds-pane--supporting" id="properties" aria-labelledby="properties-title" data-ds-key="demo-properties">
-        <header class="ds-pane__header"><h2 class="ds-pane__title" id="properties-title">Properties</h2></header>
-        <div class="ds-pane__body">
-          <div class="ds-form">
-            <div class="ds-field ds-field--inline"><label class="ds-field__label" for="p-name">Name</label><input class="ds-input ds-input--full" id="p-name" value="Kick 01" autocomplete="off"></div>
-            <div class="ds-field ds-field--inline"><label class="ds-field__label" for="p-volume">Volume</label><input class="ds-input ds-input--chars-4" id="p-volume" inputmode="numeric" value="64" autocomplete="off"></div>
-            <div class="ds-field ds-field--inline"><label class="ds-field__label" for="p-tune">Fine tune</label><input class="ds-input ds-input--chars-4" id="p-tune" inputmode="numeric" value="0" autocomplete="off"></div>
-            <fieldset class="ds-fieldset"><legend class="ds-fieldset__legend">Loop</legend>
-              <div class="ds-choices ds-choices--row">
-                <label class="ds-choice"><input type="radio" name="p-loop" value="off" checked><span>Off</span></label>
-                <label class="ds-choice"><input type="radio" name="p-loop" value="forward"><span>Forward</span></label>
-                <label class="ds-choice"><input type="radio" name="p-loop" value="ping"><span>Back and forth</span></label>
-              </div></fieldset>
-          </div>
+      <div role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize properties" aria-controls="properties" data-ds-splitter></div>
+      <aside id="properties" aria-labelledby="properties-title" data-ds-key="demo-properties">
+        <header><h2 id="properties-title">Properties</h2></header>
+        <div>
+          <form>
+            <div class="inline"><label for="p-name">Name</label><input class="full" id="p-name" value="Kick 01" autocomplete="off"></div>
+            <div class="inline"><label for="p-volume">Volume</label><input id="p-volume" size="4" inputmode="numeric" value="64" autocomplete="off"></div>
+            <div class="inline"><label for="p-tune">Fine tune</label><input id="p-tune" size="4" inputmode="numeric" value="0" autocomplete="off"></div>
+            <fieldset class="row"><legend>Loop</legend>
+              <label><input type="radio" name="p-loop" value="off" checked><span>Off</span></label>
+              <label><input type="radio" name="p-loop" value="forward"><span>Forward</span></label>
+              <label><input type="radio" name="p-loop" value="ping"><span>Back and forth</span></label>
+            </fieldset>
+          </form>
         </div>
       </aside>
     </div>`;
@@ -151,13 +150,13 @@ function samples() {
 
 function settingsPage() {
   document.title = "Settings";
-  const group = (name, legend, options) => `<fieldset class="ds-fieldset"><legend class="ds-fieldset__legend">${legend}</legend><div class="ds-choices">${options.map(([v, l]) => `<label class="ds-choice"><input type="radio" name="${name}" value="${v}"${settings[name] === v ? " checked" : ""}><span>${l}</span></label>`).join("")}</div></fieldset>`;
+  const group = (name, legend, options) => `<fieldset><legend>${legend}</legend>${options.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}"${settings[name] === v ? " checked" : ""}><span>${l}</span></label>`).join("")}</div></fieldset>`;
   main.innerHTML = `
-    <div class="ds-panes${flush}">
-      <section class="ds-pane" aria-labelledby="settings-title">
-        <header class="ds-pane__header"><h1 class="ds-pane__title" id="settings-title">Settings</h1></header>
-        <div class="ds-pane__body">
-          <form class="ds-form" id="settings-form">
+    <div class="panes${flush}">
+      <section aria-labelledby="settings-title">
+        <header><h1 id="settings-title">Settings</h1></header>
+        <div>
+          <form id="settings-form">
             ${group("theme", "Theme", [["light", "Light"], ["dark", "Dark"]])}
             ${group("density", "Density", [["comfortable", "Comfortable"], ["compact", "Compact"]])}
             ${group("shell", "Window", [["page", "Page. The window scrolls."], ["tool", "Tool. Each pane scrolls."]])}
@@ -196,12 +195,12 @@ async function runTests() {
   const W = innerWidth;
   const widthClass = W < 600 ? "compact" : W < 840 ? "medium" : W < 1200 ? "expanded" : W < 1600 ? "large" : "extra-large";
   for (const k of ["demo-songs", "demo-properties"]) localStorage.removeItem("ds-pane:" + k);
-  for (const p of document.querySelectorAll(".ds-pane")) { p.style.removeProperty("--_pane-size"); p.hidden = false; }
+  for (const p of document.querySelectorAll(".panes > :not([role=separator])")) { p.style.removeProperty("--_pane-size"); p.hidden = false; }
   initPanes();
   await wait(50);
 
   // ---------- shell (P7.11, P7.13)
-  const nav = $(".ds-nav"), header = $(".ds-shell__header"), status = $(".ds-shell__status"), skip = $(".ds-skip-link");
+  const nav = $(".shell > nav"), header = $(".shell > header"), status = $(".shell > div:has(> [data-ds-status])"), skip = $(".shell > a");
   check("the shell has one header, one named navigation and one main", document.querySelectorAll("header").length >= 1 && document.querySelectorAll("main").length === 1 && nav.getAttribute("aria-label"));
   check("the page has one h1", document.querySelectorAll("h1").length === 1, document.querySelectorAll("h1").length);
   check("the skip link is the first thing Tab reaches and points at main", document.querySelector("a[href], button, input, select, textarea, [tabindex]") === skip && skip.getAttribute("href") === "#main" && main.tabIndex === -1);
@@ -210,20 +209,20 @@ async function runTests() {
   check("the skip link shows only when focused", hiddenBox.width <= 1 && box(skip).width > 40 && box(skip).top >= 0, `${hiddenBox.width} then ${Math.round(box(skip).width)} px wide`);
   skip.blur();
   const current = [...nav.querySelectorAll("[aria-current='page']")];
-  const other = nav.querySelector(".ds-nav__item:not([aria-current])");
+  const other = nav.querySelector("li > a:not([aria-current])");
   check("navigation marks the current section, and only it", current.length === 1 && current[0].dataset.section === section && getComputedStyle(current[0]).backgroundColor !== getComputedStyle(other).backgroundColor);
   {
     // The mark is a tint and a heavier label, with no line on any edge (P8.3, P13.13).
     const cs = getComputedStyle(current[0]), lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
     const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
-    const band = getComputedStyle(current[0].closest(".ds-nav")).backgroundColor;
+    const band = getComputedStyle(current[0].closest("nav")).backgroundColor;
     check("the mark has no line on any edge", ["Top", "Right", "Bottom", "Left"].every((e) => parseFloat(cs[`border${e}Width`]) === 0) && cs.boxShadow === "none");
     check("its tint stands out from the navigation's grey by lightness, not by hue alone (P8.3)", ratio(cs.backgroundColor, band) >= 1.15, ratio(cs.backgroundColor, band).toFixed(2));
     check("its label is darker and heavier than the others", Number(cs.fontWeight) > Number(getComputedStyle(other).fontWeight) && lum(cs.color) !== lum(getComputedStyle(other).color), `${cs.fontWeight} against ${getComputedStyle(other).fontWeight}`);
-    check("an item is a rounded shape set in from the navigation's edges (P13.4)", parseFloat(cs.borderTopLeftRadius) >= 12 && box(current[0]).left - box(current[0].closest(".ds-nav")).left >= 4 && box(current[0].closest(".ds-nav")).right - box(current[0]).right >= 4, `${cs.borderTopLeftRadius}`);
+    check("an item is a rounded shape set in from the navigation's edges (P13.4)", parseFloat(cs.borderTopLeftRadius) >= 12 && box(current[0]).left - box(current[0].closest("nav")).left >= 4 && box(current[0].closest("nav")).right - box(current[0]).right >= 4, `${cs.borderTopLeftRadius}`);
   }
-  const items = [...nav.querySelectorAll(".ds-nav__item")];
-  const iconBox = box(items[0].querySelector(".ds-icon")), labelBox = box(items[0].querySelector("span"));
+  const items = [...nav.querySelectorAll("li > a")];
+  const iconBox = box(items[0].querySelector(".icon")), labelBox = box(items[0].querySelector("span"));
   const bar = !tool && widthClass === "compact";
   if (bar) {
     check("compact page: navigation is a bar at the bottom of the window", near(box(nav).bottom, innerHeight) && near(box(nav).width, W) && box(nav).top >= box(main).top && near(box(items[0]).top, box(items[1]).top), `bottom ${Math.round(box(nav).bottom)} of ${innerHeight}`);
@@ -243,16 +242,16 @@ async function runTests() {
 
   // ---------- list-detail (P7.15)
   if (section === "songs") {
-    const ld = $(".ds-list-detail"), list = $(".ds-list-detail__list"), detail = $(".ds-list-detail__detail"), split = $("[data-ds-splitter]"), back = $(".ds-list-detail__back");
-    const two = W >= 840, selected = $(".ds-list__item[aria-current]");
+    const ld = $(".panes[data-ds-view]"), list = ld.firstElementChild, detail = ld.lastElementChild, split = $("[data-ds-splitter]"), back = detail.querySelector(":scope > header > a.button:first-child");
+    const two = W >= 840, selected = $(".list > li > [aria-current]");
     if (two) {
       check("expanded and up: list and detail show side by side", shown(list) && shown(detail) && box(list).right <= box(detail).left + 1 && near(box(list).top, box(detail).top));
       check("the list is the fixed pane width", near(box(list).width, fixed), `${Math.round(box(list).width)} vs ${fixed}`);
       check("there is no back button with two panes", !shown(back));
-      if (selected) check("the selected row is marked with a tint and no bar (P13.13)", getComputedStyle(selected).backgroundColor !== getComputedStyle($(".ds-list__item:not([aria-current])")).backgroundColor && ["Top", "Right", "Bottom", "Left"].every((e) => parseFloat(getComputedStyle(selected)[`border${e}Width`]) === 0) && getComputedStyle(selected).boxShadow === "none" && parseFloat(getComputedStyle(selected).borderTopLeftRadius) >= 12);
-      else check("with nothing selected the detail pane says so", shown(detail.querySelector(".ds-empty")) && detail.querySelector(".ds-empty").textContent.trim() === "No song selected");
+      if (selected) check("the selected row is marked with a tint and no bar (P13.13)", getComputedStyle(selected).backgroundColor !== getComputedStyle($(".list > li > :first-child:not([aria-current])")).backgroundColor && ["Top", "Right", "Bottom", "Left"].every((e) => parseFloat(getComputedStyle(selected)[`border${e}Width`]) === 0) && getComputedStyle(selected).boxShadow === "none" && parseFloat(getComputedStyle(selected).borderTopLeftRadius) >= 12);
+      else check("with nothing selected the detail pane says so", shown(detail.querySelector(".empty")) && detail.querySelector(".empty").textContent.trim() === "No song selected");
       const gap = box(detail).left - box(list).right;
-      check(tool ? "edge to edge: the panes are a line apart, and the rules under their headers meet it" : "the panes are the layout spacer apart", tool ? near(gap, 1) && (!detail.querySelector(".ds-pane__header") || near(box(list.querySelector(".ds-pane__header")).bottom, box(detail.querySelector(".ds-pane__header")).bottom)) : near(gap, 24), `${gap} px`);
+      check(tool ? "edge to edge: the panes are a line apart, and the rules under their headers meet it" : "the panes are the layout spacer apart", tool ? near(gap, 1) && (!detail.querySelector(":scope > header") || near(box(list.querySelector(":scope > header")).bottom, box(detail.querySelector(":scope > header")).bottom)) : near(gap, 24), `${gap} px`);
 
       // Splitter (P7.14, P1.4, P5.3)
       check("the splitter is a focusable vertical separator that names its pane", split.getAttribute("role") === "separator" && split.tabIndex === 0 && split.getAttribute("aria-orientation") === "vertical" && split.getAttribute("aria-controls") === "songs" && split.getAttribute("aria-label"));
@@ -300,7 +299,7 @@ async function runTests() {
       if (tool) {
         check("a tool keeps the hidden pane's box", getComputedStyle(not).visibility === "hidden" && not.offsetHeight > 0);
         ld.dataset.dsView = "list";
-        const body = list.querySelector(".ds-pane__body");
+        const body = list.querySelector(":scope > div");
         body.scrollTop = 150;
         ld.dataset.dsView = "detail";
         await wait(30);
@@ -310,14 +309,14 @@ async function runTests() {
       }
     }
     if (tool && shown(list)) {
-      const body = list.querySelector(".ds-pane__body");
+      const body = list.querySelector(":scope > div");
       check("in a tool the pane scrolls, not the window", body.scrollHeight > body.clientHeight && getComputedStyle(body).overflowY === "auto");
     }
   }
 
   // ---------- supporting pane (P7.15)
   if (section === "samples") {
-    const set = $(".ds-panes"), mainPane = $("#samples"), pane = $("#properties"), split = $("[data-ds-splitter]"), toggle = $("[data-ds-pane-toggle]");
+    const set = $(".panes"), mainPane = $("#samples"), pane = $("#properties"), split = $("[data-ds-splitter]"), toggle = $("[data-ds-pane-toggle]");
     const room = main.clientWidth - parseFloat(getComputedStyle(main).paddingLeft) - parseFloat(getComputedStyle(main).paddingRight);
     const beside = room >= 840;
     if (beside) {
@@ -335,7 +334,7 @@ async function runTests() {
     } else {
       check("with less room the supporting pane goes under the content", box(pane).top >= box(mainPane).bottom && near(box(pane).left, box(mainPane).left) &&
         // Edge to edge it fills the width. Otherwise it keeps the fixed pane width, or the room there is.
-        near(box(pane).width, pane.parentElement.classList.contains("ds-panes--flush") ? box(mainPane).width : Math.min(box(mainPane).width, parseFloat(getComputedStyle(pane).maxInlineSize))), `room ${Math.round(room)}, ${Math.round(box(pane).width)} wide`);
+        near(box(pane).width, pane.parentElement.classList.contains("flush") ? box(mainPane).width : Math.min(box(mainPane).width, parseFloat(getComputedStyle(pane).maxInlineSize))), `room ${Math.round(room)}, ${Math.round(box(pane).width)} wide`);
       check("and its splitter is gone", !shown(split));
     }
     const wide = box(mainPane).width, tall = box(mainPane).height;
