@@ -48,7 +48,7 @@ Taken by the owner on 2026-12-14.
 ### Slices
 
 1. **Wiring, visual tests, the accent list, and the smallest forms:** sign in, register, reset the password.
-2. **The shell:** the header with the logo, the account menu, the navigation with groups and a phone menu, messages after an action, the profile page with the theme switch.
+2. **The shell:** the header with the logo, the account menu, the navigation with groups and a phone menu, messages after an action, the profile page with the theme switch, and the error pages.
 3. **The public pages:** the info page, compos, schedule, results, the list of one's entries, registering a vote key.
 4. **Entries and voting:** submitting and editing an entry with its file, previews and the preview dialog, the voting page.
 5. **Admin forms:** settings, the setup wizard, party templates, users, vote keys, assets, sync and reconciliation, tasks, the error log.
@@ -135,6 +135,7 @@ Found while building the fixture. They are the app's, not the design system's, a
 - "My entries" shows a compo's id instead of its name for compos closed to submissions, and lists entries in no set order.
 - At 500 px the admin's entry list hides every preview, so none can be opened on a phone.
 - A new slide has no required field, so an empty one is added without a word.
+- A post the form reader can't read (found by sending the sign-in form url-encoded, not as the multipart form it is) answers 400 with the old error page, headed "FormError": a name from the code (P9.12). The error pages move with the shell.
 
 ## What the design system gained
 
