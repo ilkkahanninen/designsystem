@@ -571,7 +571,8 @@
     "playlist": {
       "icon": "playlist",
       "usedBy": [
-        "retrotracker"
+        "retrotracker",
+        "partyboi"
       ],
       "lucide": "list-music"
     },
@@ -749,7 +750,8 @@
       "icon": "hourglass",
       "usedBy": [
         "tablekeeper",
-        "a private game"
+        "a private game",
+        "partyboi"
       ],
       "lucide": "hourglass"
     },
@@ -799,7 +801,8 @@
     "megaphone": {
       "icon": "speakerphone",
       "usedBy": [
-        "a private game"
+        "a private game",
+        "partyboi"
       ],
       "lucide": "megaphone"
     },
@@ -928,6 +931,18 @@
     },
     "error-log": {
       "icon": "bug",
+      "usedBy": [
+        "partyboi"
+      ]
+    },
+    "text": {
+      "icon": "article",
+      "usedBy": [
+        "partyboi"
+      ]
+    },
+    "qr-code": {
+      "icon": "qrcode",
       "usedBy": [
         "partyboi"
       ]

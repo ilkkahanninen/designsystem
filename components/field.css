@@ -28,6 +28,9 @@
     gap: var(--ds-gap-group);
     justify-items: start;
   }
+  /* A form that only lends its name to controls elsewhere, through their form attribute, shows nothing of its
+     own: it takes no room, so a row of them leaves no gaps in the page (P7.1). */
+  form:not(:has(> :not(input[type="hidden"]))) { display: none; }
   /* Light, so a field's own width or the sticky bar's can say otherwise. */
   form:where(:has(> div > label[for], > fieldset)) > * { min-inline-size: 0; max-inline-size: 100%; }
   /* The actions: the div of buttons at the end of a form. */
@@ -125,6 +128,9 @@
     inline-size: 100%;
     max-inline-size: calc(var(--_chars) * 1ch + 2 * var(--ds-control-pad-inline) + 2 * var(--ds-border-width-thin));
   }
+  /* A date or a time is as wide as its format, which the browser lays out in the user's own language: 14:30
+     or 2:30 PM, with the picker's button. */
+  input:is([type="date"], [type="time"]) { inline-size: auto; max-inline-size: 100%; }
   input[size="2"] { --_chars: 2; }
   input[size="3"] { --_chars: 3; }
   input[size="4"] { --_chars: 4; }

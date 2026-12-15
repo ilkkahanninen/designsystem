@@ -17,6 +17,9 @@ Taken by the owner on 2026-12-14.
 | Where the work lands | A branch, `design-system`, with a pull request. A push to main deploys |
 | Stays out | The info screen at `/screen`, the vote key print sheet, emails, and the pages hosted entries serve from their own files |
 | This log | Names the app |
+| Times (2026-12-15) | The browser's own time box, in this app and every other |
+| An event's row (2026-12-15) | Times, name and Shown in the row, the rest in its menu |
+| The info screen's views (2026-12-15) | A group in the side navigation, with each slide set, the compo slides and the timer |
 
 ## Plan
 
@@ -259,6 +262,32 @@ The owner's review of the slice found five things:
 | Compo | A breadcrumb of one item, Compos, repeated the navigation beside it. | Owner's review | `breadcrumb.css`: a breadcrumb of one item is left out where the navigation shows every destination. It shows below 840 px in a navigation of groups, whose later groups are in its menu then. README and a test in the layout example's 42 runs |
 | Entries | Qualified and Entrant can edit sat at the start of wide columns, far from the middle of their headers. No study in the research covers it. | Owner decision | A column of lone tick boxes is as narrow as its header, with the boxes and the header centred, as in spreadsheets and desktop table views. The header is found by the first row. In a table that wraps, a row's text comes down to its controls' middle. The no-script Save moved from the tick box's cell to the row's actions. README and two tests |
 
+
+### Slice 7: the schedule, the info screen, the timer and the compo run pages
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| Schedule | Times were typed in a third-party picker that the design system can't style. Our research has no study on date or time entry. | Owner decision | **Dates and times** (README): the browser's own time box, `input type="time"`, in every app. Typed hour and minute parts, the phone's own wheel, and the user's own clock format. As wide as its format, in a form and in a cell. Tests |
+| Schedule | An event's row had seven controls: earlier, later, shown, shift this and later events, triggers, delete, and the boxes. | Owner decision | Times, name and Shown in the row. A menu holds Triggers, Delete and Shift, which asks how many minutes and which way |
+| Schedule | A long event name was cut off in its cell editor. | Gap | A cell editor that may hold a long value is a `textarea rows="1"`: one line that wraps, so the whole value shows, and Enter sends it as in a text box. Its row grows with it, in a table of longer text. README and 3 tests |
+| Schedule | Deleting an event said its triggers went too, and they only stop running. Shift said every later event moves, and it stops at the first gap of three hours. | Fault in the copy | Both say what happens |
+| Info screen | Six views (four slide sets, compo slides and the timer) were links under the page's heading, and organisers add sets. | Owner decision | An Info screen group in the side navigation, with each set in it, so any view is one click away. A set added later shows up there |
+| Slide set | During auto run the list refreshes every few seconds. A refresh would close a row's open menu under the user's hands. | Gap | `refresh.js` waits while a menu in the region is open, as it does for a dialog. Two tests. The test first passed for the wrong reason: a refresh with nothing new swaps nothing, so it now gets a changed region from the server |
+| Info screen, timer, compo run | The screen's preview was an iframe scaled by the app's own script. | Gap | **Scaled frame** (`frame.js`, `frame.css`): `iframe[data-ds-scale]` with the page's own width and height, scaled to fit its column. README, an example and tests |
+| Timer | The countdown was the app's own script. | Gap | **Countdown** (`countdown.js`, `countdown.css`): `time[data-ds-countdown]` counts down from the server's time to the end, and says `data-ds-countdown-said` in the status line when it ends. `time.large` for a big one. README, an example and tests |
+| Slide set | The tint of the row on screen stopped short of the table's edge. In a `lead` table each row ends with an empty cell, and the tint, the hover's too, coloured only the real cells. | Fault | `table.css`: the tint and the hover cover the empty cell. A test of the tint (a script can't hover) |
+| Slide set | About 300 px of empty page above Images per round. Each form that only lends its name to a row's fields took a gap in the page's grid. | Fault | `field.css`: a form with nothing of its own to show takes no room. Two tests |
+| Compo run pages | The steps' names broke after nearly every word. A `lead` table gave its width to a row's name that wasn't last, and the empty cell after a last one squeezed it. The audit found nothing. | Fault, and one in the audit | `table.css`: a name in the last cell has the width too. A test. The audit reports a table's column squeezed under 8 em with text in three lines or more (L6), planted on the faults page. Partyboi's step tables are plain `wrap` tables, as each page has one |
+| Slide set at 500 px | The row's Show and Delete buttons were past the edge of a table that scrolls sideways. L10 was a look item, so no script caught it. The design system's own tools example had the same fault at 500 px. | Gap, and one in the audit | A row's actions go in one menu in its last cell, and `table.css` keeps that cell and its header at the region's edge while the other columns pass under it. The audit reports a row's button past the edge at any width (L10), planted. A cell editor may wait there, as a table edited cell by cell scrolls to it: the palette editor's hue boxes are |
+| Entries, an entry's files, a compo's entries and results | With L10 checked, the cross-app check found 7 tables of earlier slices with a row's Delete, Download or Open past the edge at 500 px. Each was an icon button. | Gap | `table.css`: a last cell of icon buttons stays at the edge too, as a menu does. One Delete stays one tap away instead of moving into a menu. A cell with a text button doesn't, as it would cover too much. Two tests |
+| Every screen | The owner's own instance showed the screen preview at full size, and 36 screens of the cross-app check lost the design system's styles. Both came from one build: started from the IDE in the middle of the check, it built Partyboi against its pin, which has no scaled frame yet, and rewrote the build folder the check was serving. | Trap | A check run in an app's folder must not overlap a build there. The pin moves when the slice is committed |
+| Timer, finished | The screen showed 0:01 and Pause: the visual test's clock stands still, so the timer never ended. | Fault in the test | A screen may move the server's clock on for its setup and back after it |
+| Slides | Adding or saving a slide said nothing. | Fault | “Lost and found added” and “… saved” |
+| New QR code slide | The address came filled in with the project's own repository. | Fault | Empty and required, labelled Address with a hint |
+| Image slide | Its title read `sponsors / byte-bakery.png` and its choices `sponsors/byte-bakery.png`. | Fault | One display name |
+| Result steps | The notes showed the slide's Markdown list markers. | Fault | Plain lines |
+| Info screen, timer, compo run | Every command was a JSON call from the app's script. | App decision | Forms answered as in slice 5, so each works without scripts. The info screen's API routes are gone |
+| Icons | Text and QR code slides had no icon of their kind. | Gap | `article` (text) and `qrcode` (QR code) in the icon set |
 
 ### The pace of the work
 

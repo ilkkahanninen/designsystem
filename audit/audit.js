@@ -28,7 +28,7 @@ export const CHECKS = {
   tokens: "the page's own CSS takes colours, type, radii and spacing from tokens, and restyles no component",
   components: "every control and table is a design system component",
   targets: "every target is at least 24 by 24 px",
-  overflow: "nothing overflows the window sideways, no text is clipped, and no word is broken in the middle",
+  overflow: "nothing overflows the window sideways, no text is clipped, no word is broken in the middle, no table's column is squeezed to a word a line, and no row's action waits past the edge of a table that scrolls",
   names: "controls have names, fields have labels, headings don't skip a level, ids are unique",
   type: "no capitals for multi-word text, nothing smaller than the caption size, prose within its measure",
   effects: "nothing moves at rest, and no gradient decorates",
@@ -528,7 +528,7 @@ function checkComponents(root, add) {
   }
   // A cell editor that is empty and has no placeholder shows nothing: its box shows only under the pointer, so an
   // empty cell can't be told from a cell that can't be edited. Found on the third app's entry lengths.
-  for (const input of root.querySelectorAll("tbody td > :is(input:not([type]), input:is([type=text], [type=number], [type=email], [type=url], [type=tel], [type=search]))")) {
+  for (const input of root.querySelectorAll("tbody :is(td, th) > :is(input:not([type]), input:is([type=text], [type=number], [type=email], [type=url], [type=tel], [type=search]))")) {
     if (skipped(input) || !shown(input) || input.closest("[data-ds-off]") || input.value || input.placeholder || input === document.activeElement) continue;
     add("components", "J10", "P8.3", input, "an empty cell editor shows nothing at rest: give it placeholder=\"–\", the dash a table shows for a missing value");
   }
@@ -621,6 +621,18 @@ function checkOverflow(root, add) {
     if (el.tabIndex >= 0 || el.querySelector("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])")) continue;
     add("overflow", "L5", "P1.4", el, `scrolls sideways by ${el.scrollWidth - el.clientWidth} px and the keyboard can't reach it: give it tabindex="0", a role and a name`);
   }
+  // A table that scrolls sideways with its rows' actions past the edge: the user doesn't know they are there
+  // (L10). A cell editor may wait there: a table edited cell by cell scrolls to the cell (P6.4).
+  for (const el of root.querySelectorAll("*")) {
+    if (el === page || el === document.body || skipped(el) || !shown(el)) continue;
+    if (el.scrollWidth <= el.clientWidth + 1 || !/auto|scroll/.test(getComputedStyle(el).overflowX)) continue;
+    const edge = el.getBoundingClientRect().right;
+    // Buttons, and links drawn as buttons: a link in a cell's text is read with the text, by scrolling to it
+    const out = [...el.querySelectorAll("tbody :is(button, a.button, [role=button])")].filter((c) => shown(c) && !c.closest("[popover]") && c.getBoundingClientRect().left >= edge - 1);
+    if (!out.length) continue;
+    const rows = new Set(out.map((c) => c.closest("tr"))).size;
+    add("overflow", "L10", "P1.6", el, `${out.length} actions in ${rows} rows are past the edge until the table is scrolled sideways, such as ${nameOf(out[0])}. Put a row's actions in one menu in its last cell, which stays in view, or show fewer columns at this width`);
+  }
   // A text box narrower than what is in it: the value is cut off until the user scrolls inside the box.
   for (const el of root.querySelectorAll("input")) {
     if (!/^(text|search|url|tel|email|)$/.test(el.getAttribute("type") ?? "") || skipped(el) || !shown(el) || el === document.activeElement) continue;
@@ -661,6 +673,39 @@ function checkOverflow(root, add) {
         }
       }
     }
+  }
+  // A column squeezed until its text breaks after a word or two, such as a row's name pressed by the columns
+  // beside it: the eye reads down instead of across (L6). Narrower than 8 em, where three lines of text hold a
+  // dozen letters each. Once a table, with how many of its cells are squeezed.
+  for (const table of root.querySelectorAll("table")) {
+    if (skipped(table) || !shown(table)) continue;
+    const squeezed = [];
+    for (const cell of table.querySelectorAll(":scope > tbody > tr > :is(th, td)")) {
+      if (!shown(cell)) continue;
+      const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const words = node.data.trim().split(/\s+/).filter(Boolean);
+        const parent = node.parentElement;
+        if (words.length < 3 || parent.closest(".visually-hidden, [hidden], svg") || !shown(parent)) continue;
+        // The text wraps within its block: the cell, or a block inside it
+        let block = parent;
+        while (block !== cell && getComputedStyle(block).display === "inline") block = block.parentElement;
+        const s = getComputedStyle(block);
+        const room = block.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+        if (room >= 8 * parseFloat(getComputedStyle(parent).fontSize)) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+        if (lines >= 3) {
+          squeezed.push({ cell, text: node.data.trim().replace(/\s+/g, " "), lines, room });
+          break;
+        }
+      }
+    }
+    if (!squeezed.length) continue;
+    const [first] = squeezed;
+    const more = squeezed.length > 1 ? `, and so are ${squeezed.length - 1} more cells of this table` : "";
+    add("overflow", "L6", "P8.6", first.cell, `the column is squeezed to ${Math.round(first.room)} px: "${first.text.slice(0, 40)}" breaks into ${first.lines} lines of a word or two${more}. Give the column room, or let the columns beside it wrap`);
   }
 }
 

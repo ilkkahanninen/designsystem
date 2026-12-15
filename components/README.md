@@ -188,6 +188,7 @@ States:
 - **Width is an instruction** (P10.4). A text box is 30 characters wide. HTML's own `size` gives a shorter one: `size="2"`, `"3"`, `"4"`, `"5"`, `"10"` and `"20"` are matched, value by value. `class="full"` fills the row. `class="fit"` makes a select as wide as its longest option, for a short choice in a row of controls.
 - **Required or optional is said in words** (P10.5). Mark the smaller group: `<small>(optional)</small>` in the label when most fields are required.
 - **Numbers** use `inputmode="numeric"` on a text box, not `type="number"`. In some browsers a number box changes its value when the user scrolls over it, and it reports nothing at all when the text isn't a number.
+- **Dates and times** use the browser's own boxes, `type="date"` and `type="time"`. A phone opens its own calendar or wheel, the parts are typed from the keyboard, and the format is the user's own: 14:30, or 2:30 PM. The box is as wide as its format. A date and a time that belong together, such as when an event starts, are one question: a `fieldset class="row"` with a legend, the day as a select when the choices are few, such as the days of a party, and the time beside it. In a table a time or a date is edited in place like text, and an empty one shows the browser's own mark, such as --:--.
 - **Give `autocomplete`** its real value on personal data (P10, WCAG 1.3.5), and `off` elsewhere.
 - **`novalidate` on the form.** The browser's own error bubbles disappear on their own and can't be styled or listed.
 - **Submit stays enabled** (P10.9). `forms.js` marks the button busy for a native submit and ignores a second one. With htmx, add `hx-disabled-elt="find button[type=submit]"` and `hx-indicator` on the same button.
@@ -287,7 +288,7 @@ For a part of a page that the server changes while it is open: entries opening f
   - a region that is the same as before isn't touched
   - the control in focus, or else the first one in view, stays where it was on the screen
   - focus stays on the same control, found by its id, or by its name and value
-  - the swap waits while a save in the region is on its way (`aria-busy="true"`), a dialog in it is open, or a pointer is pressed
+  - the swap waits while a save in the region is on its way (`aria-busy="true"`), a dialog or a menu in it is open, or a pointer is pressed
 - **What the user hasn't saved is kept** (P2.1). A field whose value isn't its default keeps the user's value. Autosave makes a saved value the default.
 - **`data-ds-refresh-said`** is what the status line says when the region's text changed (P1.5). Without it the change is silent, which suits a region that only corrects itself.
 - **The design system's components listen on the document,** so they work in the new content as in the old. An app's own script that sets things up once on load has to do so again after a swap.
@@ -1077,6 +1078,43 @@ A small picture of a thing that opens it larger: a picture, a video or a sound. 
 - **Put it after the columns that say the most,** such as the place, the name and the points. On a phone those are what fits, and the picture is a swipe away.
 - From script, `openPreview(link)` opens a preview link's file.
 
+## Scaled frame
+
+<!-- example: frame -->
+
+```html
+<iframe src="/screen" width="1920" height="1080" title="The big screen" data-ds-scale></iframe>
+```
+
+A page made for one size, shown whole in the room there is. Found in Partyboi, whose admin pages show the big screen as the audience sees it.
+
+- **`width` and `height` are the size the page is made for,** not the size it is shown at. The frame is laid out at that size and scaled to its container's width, so the page inside places its words as on the real screen, only smaller.
+- **Never larger than that size:** past it the picture only blurs.
+- **`title` names what the frame shows** (WCAG 4.1.2). A screen reader user who enters it reads the page inside.
+- **Edged as a preview is,** with a box's corners and a hairline, on the sunken colour while it loads.
+- **Its height is a whole number of pixels,** so what follows it stays on the pixel grid (P13.1). Its width may then be a pixel or so short of the column.
+- **Without `frame.js`** the frame fills its container's width at 16:9, and the page inside lays itself out for that smaller size (P12.5).
+- **Keep it outside a region that refreshes.** A refresh replaces the region, and the page in the frame would load again each time.
+
+## Countdown
+
+<!-- example: countdown -->
+
+```html
+<time class="large" datetime="PT12M"
+      data-ds-countdown="2026-12-15T18:30:00Z" data-ds-now="2026-12-15T18:18:00Z">12:00</time>
+```
+
+The time left until a moment, ticking once a second. Found in Partyboi's timer, which counts down to a competition on the big screen.
+
+- **`data-ds-countdown` is the moment it counts to,** and **`data-ds-now` the server's time when it wrote the page.** A device's clock can be minutes off, and the count follows the server's.
+- **The server writes the time left as the text,** so the page says it without the script too (P12.5). `datetime` holds it as a duration.
+- **Paused is the same element without `data-ds-countdown`:** it says the time left and stands still.
+- **4:05 under an hour, 1:04:05 from an hour up,** in figures of one width, so the count doesn't shake as it changes.
+- **It isn't read out as it ticks,** which would be an announcement a second (P1.5). A screen reader reads it when the user comes to it.
+- **At zero it stops at 0:00,** says `data-ds-countdown-said` in the status line if it has one, and fires `ds-countdown-end`. What happens then is the server's to say, as a refresh of the page.
+- **`class="large"`** is for the count a page is about: as large as the page's title, in the text's own face.
+
 ## Command palette
 
 <!-- example: palette -->
@@ -1164,17 +1202,17 @@ Designed around four tasks: find, compare, open or edit one row, and act on reco
   - In a split's `aside` the name takes the room and wraps when it has to. Beside the content, from 1600 px, that holds for a table of two columns as well, so a long second column never pushes the table past the window (P1.6). Under the content such a table keeps the shared name width.
 - **A table of one column is a list** (`class="list"`): its section's heading names it, so the column's header is kept for screen readers and hidden from view (P9.14).
 - **`class="fit"`** makes a single table of a few short columns as wide as they need. Use it for a table that stands alone in running text. Tables that follow each other take `lead`: tables of different widths give a page a ragged edge.
-- **A row is one line.** A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). `class="wrap"` is for tables of longer text: the row's name wraps, the other cells keep one line, and the cells align to the top. In it a `small` in a cell is a line of its own, such as an author under a title. A table of many columns that stands alone takes `wrap` without `lead`: its name takes what the other columns leave, down to 12rem, so the table fits its pane before it scrolls, and a column at the end, such as the row's actions, stays in view. `class="flush"` drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.
+- **A row is one line.** A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). `class="wrap"` is for tables of longer text: the row's name wraps, the other cells keep one line, and the cells align to the top. In it a `small` in a cell is a line of its own, such as an author under a title. A table of many columns that stands alone takes `wrap` without `lead`: its name takes what the other columns leave, down to 12rem, so the table fits its pane before it scrolls, and a column at the end, such as the row's actions, stays in view. **A row's actions go in its last cell, as icon buttons or one menu** (a button with `aria-haspopup="menu"`, for more than two actions or any with words): when the table scrolls sideways, as on a phone, that cell and its header stay at the region's edge and the other columns pass under them, so no action waits out of sight (P1.6). A cell with a text button stays in its place, as it would cover too much. The audit reports a row's button past the edge. A name in the last cell of a `lead` table takes the name's width too. `class="flush"` drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.
 - **Selection** (`table.js`):
   - A checkbox in each row selects it. Shift and a press selects a range. The header's checkbox selects every row, and shows a dash when only some are.
   - With `data-ds-row-click="select"` a press anywhere on a row, away from its controls, selects that row alone. Mod adds or removes a row and Shift selects a range, as in a file manager.
   - The count stays visible and is announced (P7.5). Controls with `data-ds-needs-selection` are unavailable while nothing is selected.
-  - A selected row has a tint over its whole width and no bar (P7.4, P13.13). The tint differs from the page in lightness, and a row with a tick box shows its tick as well (P8.3). A row with `aria-current="true"` looks the same: the one row the page is about, such as the current session.
+  - A selected row has a tint over its whole width and no bar (P7.4, P13.13). The tint differs from the page in lightness, and a row with a tick box shows its tick as well (P8.3). A row with `aria-current` looks the same: the one row the page is about, such as the current session (`true`), or the step a process is at (`step`), such as the slide on a screen.
 - **Columns** keep their order (P6.4). A `menuitemcheckbox` with `data-ds-col-toggle="samples:size"` shows and hides one, and the choice is remembered (P2.8). Rows that arrive later are covered too.
 - **A setting for each row,** such as a list of things to turn on and off, is a tick box with its label in the row's first cell: `<th scope="row"><label>…</label></th>`. The row keeps its height.
 - **A row that matters less now,** such as an archived record, is `tr class="muted"`. Say why in a cell or in the name too (P8.3).
 - **A row that belongs to the row above it** is `tr class="child"`: its first cell starts one step in.
-- **Editing in place:** put an `input` with its own `aria-label` in the cell. It fills the cell's width and covers no other row (P7.10). Its box shows under the pointer and with the focus, and always on a touch screen, which has no hover (P9.2). A cell that may be empty takes `placeholder="–"`: it shows a dash, as a table shows a missing value. Saving is the app's.
+- **Editing in place:** put an `input` with its own `aria-label` in the cell. A name that is edited stays the row's name: its input goes in the row's header cell, which takes the width a name has. A value that may be long, such as a name, is a `textarea rows="1"`: one line that wraps, so the whole value shows, and Enter sends it as in a text box. Its row grows with it, so put it in a table of longer text (`class="wrap"`). It fills the cell's width and covers no other row (P7.10). Its box shows under the pointer and with the focus, and always on a touch screen, which has no hover (P9.2). A cell that may be empty takes `placeholder="–"`: it shows a dash, as a table shows a missing value. Saving is the app's.
 - **A control in a cell keeps the cell's padding** above and below it, so its edge never meets the rules between rows. A table with a control in any row has every row that tall, so its rows stay one height. A tick box or radio button adds none: only its small box shows, and it is clear of the rules by itself. In a table that wraps, whose cells align to the top, each row's text comes down to the controls' middle.
 - **A column of tick boxes,** each alone in its cell and named by `aria-label` or by hidden text, is as narrow as its header. The boxes and the header are centred in it, so a small box reads as under its header. Nothing else goes in such a cell: a Save button for when scripts are off goes with the row's other actions.
 - **A table is rows and rules, never a box:** no outer border, no radius, no zebra stripes (P13.14).

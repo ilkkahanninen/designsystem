@@ -120,7 +120,7 @@ The "Lucide name before" column is for migrating a private game, retrotracker an
 | file-new | `file-plus` | yes | retrotracker | `file-plus` |
 | file-audio | `volume` |  | retrotracker | `file-volume` |
 | lightbulb | `bulb` | yes | retrotracker | `lightbulb` |
-| playlist | `playlist` | yes | retrotracker | `list-music` |
+| playlist | `playlist` | yes | retrotracker, partyboi | `list-music` |
 | locate | `current-location` | yes | retrotracker | `locate-fixed` |
 | play | `player-play` | yes | retrotracker, a private game | `play` |
 | power | `power` |  | retrotracker | `power` |
@@ -145,14 +145,14 @@ The "Lucide name before" column is for migrating a private game, retrotracker an
 | skull | `skull` | yes | tablekeeper, a private game | `skull` |
 | door-open | `door` |  | tablekeeper | `door-open` |
 | ghost | `ghost` | yes | tablekeeper | `ghost` |
-| hourglass | `hourglass` | yes | tablekeeper, a private game | `hourglass` |
+| hourglass | `hourglass` | yes | tablekeeper, a private game, partyboi | `hourglass` |
 | dice | `dice` | yes | tablekeeper, a private game | `dices` |
 | swords | `swords` |  | tablekeeper | `swords` |
 | circle | `circle` | yes | tablekeeper | `circle` |
 | wrench | `tool` | yes | a private game | `wrench` |
 | siren | `urgent` |  | a private game | `siren` |
 | rocket | `rocket` |  | a private game | `rocket` |
-| megaphone | `speakerphone` |  | a private game | `megaphone` |
+| megaphone | `speakerphone` |  | a private game, partyboi | `megaphone` |
 | package-open | `box` | yes | a private game | `package-open` |
 | orbit | `orbit` |  | a private game | `orbit` |
 | landmark | `building-bank` |  | a private game | `landmark` |
@@ -173,4 +173,6 @@ The "Lucide name before" column is for migrating a private game, retrotracker an
 | sync | `arrows-exchange` |  | partyboi | `undefined` |
 | tasks | `list-check` |  | partyboi | `undefined` |
 | error-log | `bug` |  | partyboi | `undefined` |
+| text | `article` |  | partyboi | `undefined` |
+| qr-code | `qrcode` |  | partyboi | `undefined` |
 <!-- concepts:end -->

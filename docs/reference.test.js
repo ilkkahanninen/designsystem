@@ -751,7 +751,59 @@ export async function runTests({ state, $ }) {
     region.dispatchEvent(new CustomEvent("ds:refresh", { bubbles: true }));
     await wait(600);
     check("a region that is the same as before isn’t touched", region.querySelector("ul") === list && status() === "", status());
+    // A menu open in the region, such as a row's reorder menu while the slides advance: the swap would close it.
+    // The server has changed the region meanwhile.
+    region.setAttribute("data-ds-refresh-from", "media/refresh-later.html");
+    const menu = document.createElement("div");
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("popover", "manual");
+    menu.textContent = "Move up";
+    region.append(menu);
+    menu.showPopover();
+    region.dispatchEvent(new CustomEvent("ds:refresh", { bubbles: true }));
+    await wait(700);
+    check("a refresh waits while a menu in the region is open", menu.isConnected && menu.matches(":popover-open") && region.querySelector("ul") === list);
+    menu.hidePopover();
+    await wait(700);
+    check("and swaps the region once the menu closes", !menu.isConnected && region.querySelectorAll("li").length === 3, region.querySelectorAll("li").length);
+    region.setAttribute("data-ds-refresh-from", "media/refresh.html");
+    announce("");
     now.blur();
+  }
+
+  // A current row of a table of longer text, and forms that only lend their name (P7.1, P8.3)
+  {
+    const row = $("x-song-b");
+    row.setAttribute("aria-current", "step");
+    const cell = getComputedStyle(row.querySelector("th")).backgroundColor;
+    const end = getComputedStyle(row, "::after");
+    check("a current step’s tint reaches the table’s edge, through the empty cell that ends the row", end.display === "table-cell" && end.backgroundColor === cell && cell !== "rgba(0, 0, 0, 0)", `${end.backgroundColor} ${cell}`);
+    row.removeAttribute("aria-current");
+    const host = document.createElement("div");
+    host.className = "page";
+    host.innerHTML = '<form id="x-lent-a"></form><form id="x-lent-b"><input type="hidden" name="back" value="/"></form><form id="x-lent-c"><button type="submit">Save</button></form>';
+    $("x-reorder-table").after(host);
+    check("a form that only lends its name to controls elsewhere takes no room", getComputedStyle($("x-lent-a")).display === "none" && getComputedStyle($("x-lent-b")).display === "none");
+    check("and a form with something to show keeps its place", getComputedStyle($("x-lent-c")).display !== "none");
+    host.remove();
+    // A row's name in the last cell, after its place: it keeps the name's width, and the empty cell after it doesn't squeeze it
+    const steps = document.createElement("table");
+    steps.className = "lead";
+    steps.innerHTML = '<thead><tr><th scope="col" class="num">Step</th><th scope="col">Slide</th></tr></thead><tbody><tr><td class="num">1</td><th scope="row">Combined intro compo starts soon</th></tr></tbody>';
+    $("x-reorder-table").after(steps);
+    const named = steps.querySelector("tbody th");
+    check("a name in a lead table’s last cell keeps the name’s width", named.getBoundingClientRect().width >= 14 * parseFloat(getComputedStyle(document.documentElement).fontSize) - 1, named.getBoundingClientRect().width);
+    steps.querySelector("tbody tr").insertAdjacentHTML("beforeend", '<td><button type="button" aria-label="More for the slide" aria-haspopup="menu">…</button></td>');
+    steps.querySelector("thead tr").insertAdjacentHTML("beforeend", '<th scope="col"><span class="visually-hidden">Actions</span></th>');
+    const menuCell = steps.querySelector("tbody td:last-child");
+    check("a row’s menu in its last cell stays at the edge of a table that scrolls, with its header", getComputedStyle(menuCell).position === "sticky" && getComputedStyle(steps.querySelector("thead th:last-child")).position === "sticky");
+    steps.querySelector("tbody tr").setAttribute("aria-current", "step");
+    check("and a current row’s tint covers it", getComputedStyle(menuCell).backgroundColor === getComputedStyle(named).backgroundColor, `${getComputedStyle(menuCell).backgroundColor} ${getComputedStyle(named).backgroundColor}`);
+    menuCell.innerHTML = '<a class="button" href="#" aria-label="Download the slide">↓</a> <a class="button" href="#" aria-label="Delete the slide">×</a>';
+    check("so do a row’s icon buttons", getComputedStyle(menuCell).position === "sticky");
+    menuCell.insertAdjacentHTML("beforeend", ' <button type="button">Move</button>');
+    check("but not a cell with a text button, which would cover too much", getComputedStyle(menuCell).position !== "sticky");
+    steps.remove();
   }
 
   // Reorder (P1.4, P1.5, P4.10)
@@ -880,6 +932,69 @@ export async function runTests({ state, $ }) {
 
     const large = $("x-preview-large").getBoundingClientRect(), pane = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ds-pane-width-fixed")) * (getComputedStyle(document.documentElement).getPropertyValue("--ds-pane-width-fixed").includes("rem") ? rem : 1);
     check("a large preview is as wide as its column, up to a pane's width", Math.abs(large.width - Math.min(pane, $("x-preview-large").parentElement.getBoundingClientRect().width)) <= 1, `${large.width} ${pane}`);
+
+    // Scaled frame: a page made for 1920 × 1080, laid out at that size and scaled to its column
+    const frame = $("x-frame-screen"), frameBox = $("x-frame");
+    if (frame) {
+      if (!frame.contentDocument || frame.contentDocument.readyState !== "complete") await new Promise((r) => { frame.addEventListener("load", r, { once: true }); setTimeout(r, 2000); });
+      const shown = frame.getBoundingClientRect(), room = frameBox.getBoundingClientRect();
+      check("a scaled frame is as wide as its column, at the proportions it is made for", frame.hasAttribute("data-ds-scaled") && room.width - shown.width >= 0 && room.width - shown.width < 2 && Math.abs(shown.width / shown.height - 1920 / 1080) < 0.001, `${shown.width} × ${shown.height} in ${room.width}`);
+      check("its height is a whole number of pixels, so what follows stays on the grid", Math.abs(shown.height - Math.round(shown.height)) < 0.01, shown.height);
+      check("the page inside lays itself out at the size it is made for", frame.contentWindow?.innerWidth === 1920 && frame.contentWindow?.innerHeight === 1080, `${frame.contentWindow?.innerWidth} × ${frame.contentWindow?.innerHeight}`);
+      check("the frame takes the room of its scaled picture, so what follows comes right after it", Math.abs(room.height - shown.height) <= 1, `column ${room.height}, picture ${shown.height}`);
+      const thumbCorner = parseFloat(getComputedStyle(document.querySelector("#x-previews img")).borderTopLeftRadius);
+      check("its corners on the page are a preview's corners", Math.abs(parseFloat(getComputedStyle(frame).borderTopLeftRadius) * shown.width / 1920 - thumbCorner) <= 0.5, `${getComputedStyle(frame).borderTopLeftRadius} scaled, preview ${thumbCorner}px`);
+      frame.removeAttribute("data-ds-scaled");
+      const plainFrame = frame.getBoundingClientRect();
+      check("without the script it fills its column at the same proportions", Math.abs(plainFrame.width - room.width) <= 1 && Math.abs(plainFrame.height - room.width * 9 / 16) <= 1, `${plainFrame.width} × ${plainFrame.height}`);
+      frame.setAttribute("data-ds-scaled", "");
+    }
+
+    // Dates and times: the browser's own boxes, as wide as their format
+    const timeBox = $("f-when-time"), dayBox = $("f-when-day"), cellTime = $("f-schedule-start");
+    if (timeBox) {
+      check("a time box is as wide as its format, not a text box's 30 characters", timeBox.getBoundingClientRect().width < 10 * parseFloat(getComputedStyle(timeBox).fontSize), timeBox.getBoundingClientRect().width);
+      check("a day and its time sit side by side under one legend", Math.abs(dayBox.getBoundingClientRect().top - timeBox.getBoundingClientRect().top) <= 1 && $("f-when").querySelector("legend").textContent === "Starts");
+      check("a time in a table is edited in place: no box at rest under a pointer", !matchMedia("(hover: hover)").matches || getComputedStyle(cellTime).borderTopColor === "rgba(0, 0, 0, 0)" || getComputedStyle(cellTime).borderTopColor === "transparent", getComputedStyle(cellTime).borderTopColor);
+      const textRow = $("f-schedule").querySelector("tbody tr"), cells = [...textRow.cells].map((c) => Math.round(c.getBoundingClientRect().height));
+      check("a time cell keeps the row's height", new Set(cells).size === 1, cells.join());
+      const nameCell = textRow.cells[2].querySelector("textarea"), startText = (el) => el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingInlineStart) + parseFloat(getComputedStyle(el).borderInlineStartWidth);
+      check("a time starts at its header's edge, as text in a cell does", Math.abs(startText(cellTime) - (textRow.closest("table").tHead.rows[0].cells[0].getBoundingClientRect().left + parseFloat(getComputedStyle(textRow.closest("table").tHead.rows[0].cells[0]).paddingInlineStart))) <= 1 && Math.abs(startText(nameCell) - (textRow.closest("table").tHead.rows[0].cells[2].getBoundingClientRect().left + parseFloat(getComputedStyle(textRow.closest("table").tHead.rows[0].cells[2]).paddingInlineStart))) <= 1);
+    }
+
+    // A long name in a cell wraps, and its first line keeps the middle of the times beside it
+    const longName = $("f-schedule-name");
+    if (longName) {
+      const lineMiddle = (el) => { const r = el.getBoundingClientRect(); return r.top + parseFloat(getComputedStyle(el).borderTopWidth) + parseFloat(getComputedStyle(el).paddingTop) + parseFloat(getComputedStyle(el).lineHeight) / 2; };
+      const control = parseFloat(getComputedStyle(cellTime).minHeight);
+      check("a long name in a cell wraps onto more lines, and shows whole", longName.getBoundingClientRect().height > control + 1 && longName.scrollHeight <= longName.clientHeight + 1, `${longName.getBoundingClientRect().height} px, scroll ${longName.scrollHeight} of ${longName.clientHeight}`);
+      check("its first line is level with the times beside it", Math.abs(lineMiddle(longName) - (cellTime.getBoundingClientRect().top + cellTime.getBoundingClientRect().height / 2)) <= 1, `${lineMiddle(longName)} and ${cellTime.getBoundingClientRect().top + cellTime.getBoundingClientRect().height / 2}`);
+      check("at rest it reads as text, as the other cell editors do", !matchMedia("(hover: hover)").matches || getComputedStyle(longName).borderTopColor === getComputedStyle(cellTime).borderTopColor);
+    }
+
+    // Countdown: ticks from the server's time, stands still when paused, stops at zero
+    const count = $("x-countdown"), paused = $("x-countdown-paused");
+    if (count) {
+      const { formatRemaining } = await import("../components/countdown.js");
+      check("the time left reads 0:00, 1:05 and 1:02:05", formatRemaining(0) === "0:00" && formatRemaining(65000) === "1:05" && formatRemaining(3725000) === "1:02:05", [0, 65000, 3725000].map(formatRemaining).join());
+      const before = count.textContent;
+      await wait(1100);
+      const secs = (t) => t.split(":").reduce((sum, part) => sum * 60 + Number(part), 0);
+      // Five minutes from the moment the page opened, by the server's time the page carries
+      check("a countdown counts down from the server's time, by the clock", [1, 2].includes(secs(before) - secs(count.textContent)) && Math.abs(300 - secs(count.textContent) - performance.now() / 1000) <= 2, `${before} then ${count.textContent}, ${Math.round(performance.now() / 1000)} s after the page opened`);
+      const dt = count.getAttribute("datetime").match(/^PT(?:(\d+)M)?(\d+)S$/);
+      check("its datetime is the time left as a duration", dt && Number(dt[1] ?? 0) * 60 + Number(dt[2]) === secs(count.textContent), count.getAttribute("datetime"));
+      check("its figures keep one width", getComputedStyle(count).fontVariantNumeric.includes("tabular-nums"));
+      check("a paused countdown stands still", paused.textContent === "4:30" && paused.getAttribute("datetime") === "PT4M30S");
+      check("a large countdown is as large as a page title", getComputedStyle(count).fontSize === getComputedStyle(document.querySelector("h1")).fontSize, getComputedStyle(count).fontSize);
+      let ended = 0;
+      count.addEventListener("ds-countdown-end", () => ended++);
+      count.setAttribute("data-ds-countdown-said", "Time is up.");
+      count.setAttribute("data-ds-countdown", "2026-01-01T12:00:01Z");
+      await wait(1300); await settle();
+      check("at zero it stops at 0:00, says so in the status line and fires once", count.textContent === "0:00" && count.hasAttribute("data-ds-ended") && ended === 1 && document.querySelector("[data-ds-status] [role=status]")?.textContent.includes("Time is up."), `${count.textContent} ended ${ended}`);
+      count.removeAttribute("data-ds-countdown-said");
+    }
 
     // Results: a place and a picture before the name, in tables one under another (P7.16)
     const [first, second] = [...document.querySelectorAll("#x-results table")];

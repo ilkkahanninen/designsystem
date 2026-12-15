@@ -1,0 +1,37 @@
+/* Scaled frame: an iframe of a page made for one size, such as a big screen's 1920 × 1080, shown whole in the
+   room there is (frame.js).
+
+   <iframe src="/screen" width="1920" height="1080" title="The big screen" data-ds-scale></iframe>
+
+   Laid out at the size it is made for and scaled to its container's width, so the page inside is the real
+   screen made smaller. Without the script it fills the width at 16:9. */
+
+@layer ds.components {
+  iframe[data-ds-scale] {
+    display: block;
+    box-sizing: content-box;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: var(--ds-radius-box);
+    /* A screen is a picture, edged as a preview's is: rounded, with a hairline, on the sunken colour while it
+       loads. The hairline is a ring outside the frame, so the page inside keeps its whole size. */
+    box-shadow: 0 0 0 var(--ds-border-width-thin) var(--ds-color-border-divider);
+    background-color: var(--ds-color-bg-sunken);
+  }
+  /* With the script: the size the page is made for, scaled down. The margins give back the room the scale
+     takes away, so the frame takes the room of its scaled picture in the layout. */
+  iframe[data-ds-scale][data-ds-scaled] {
+    inline-size: var(--_width);
+    max-inline-size: none;
+    block-size: var(--_height);
+    aspect-ratio: auto;
+    transform: scale(var(--_scale));
+    margin-block-end: calc(var(--_height) * (var(--_scale) - 1));
+    margin-inline-end: calc(var(--_width) * (var(--_scale) - 1));
+    /* The corners and the hairline are scaled too: drawn at the full size, they keep their size on the page. */
+    border-radius: calc(var(--ds-radius-box) / var(--_scale));
+    box-shadow: 0 0 0 calc(var(--ds-border-width-thin) / var(--_scale)) var(--ds-color-border-divider);
+  }
+}

@@ -56,3 +56,40 @@
     </div>
   </form>
 </div>
+<div class="example">
+  <p class="caption">A day and a time that belong together are one question. In a schedule the times are edited in place.</p>
+  <form>
+    <fieldset class="row" id="f-when">
+      <legend>Starts</legend>
+      <div>
+        <label for="f-when-day">Day</label>
+        <select id="f-when-day" name="day"><option>Friday</option><option selected>Saturday</option><option>Sunday</option></select>
+      </div>
+      <div>
+        <label for="f-when-time">Time</label>
+        <input type="time" id="f-when-time" name="time" value="18:30">
+      </div>
+    </fieldset>
+  </form>
+  <div role="region" aria-label="Saturday’s schedule" tabindex="0">
+  <table class="lead wrap" id="f-schedule">
+    <thead>
+      <tr><th scope="col">Starts</th><th scope="col">Ends</th><th scope="col">Event</th><th scope="col">Shown</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><input type="time" value="18:00" aria-label="Start of Pixel graphics" id="f-schedule-start"></td>
+        <td><input type="time" aria-label="End of Pixel graphics" id="f-schedule-end"></td>
+        <th scope="row"><textarea rows="1" aria-label="Name of the event at 18:00" id="f-schedule-name">Seminar: sizecoding on the Commodore 64 in 256 bytes or less</textarea></th>
+        <td><label><input type="checkbox" checked><span class="visually-hidden">Show the seminar</span></label></td>
+      </tr>
+      <tr>
+        <td><input type="time" value="20:15" aria-label="Start of Tracked music"></td>
+        <td><input type="time" value="21:00" aria-label="End of Tracked music"></td>
+        <th scope="row"><textarea rows="1" aria-label="Name of the event at 20:15">Tracked music</textarea></th>
+        <td><label><input type="checkbox"><span class="visually-hidden">Show Tracked music</span></label></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</div>

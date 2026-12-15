@@ -74,6 +74,8 @@
 <li><a href="#toolbar">Toolbar</a></li>
 <li><a href="#dialog-and-confirm-dialog">Dialog and Confirm dialog</a></li>
 <li><a href="#preview">Preview</a></li>
+<li><a href="#scaled-frame">Scaled frame</a></li>
+<li><a href="#countdown">Countdown</a></li>
 <li><a href="#command-palette">Command palette</a></li>
 <li><a href="#data-table">Data table</a></li>
 <li><a href="#reorder">Reorder</a></li>
@@ -455,7 +457,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td>file-new</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#file-plus"/></svg><code>file-plus</code></span></td><td>yes</td><td>retrotracker</td><td><code>file-plus</code></td></tr>
 <tr><td>file-audio</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#volume"/></svg><code>volume</code></span></td><td></td><td>retrotracker</td><td><code>file-volume</code></td></tr>
 <tr><td>lightbulb</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#bulb"/></svg><code>bulb</code></span></td><td>yes</td><td>retrotracker</td><td><code>lightbulb</code></td></tr>
-<tr><td>playlist</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#playlist"/></svg><code>playlist</code></span></td><td>yes</td><td>retrotracker</td><td><code>list-music</code></td></tr>
+<tr><td>playlist</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#playlist"/></svg><code>playlist</code></span></td><td>yes</td><td>retrotracker, partyboi</td><td><code>list-music</code></td></tr>
 <tr><td>locate</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#current-location"/></svg><code>current-location</code></span></td><td>yes</td><td>retrotracker</td><td><code>locate-fixed</code></td></tr>
 <tr><td>play</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#player-play"/></svg><code>player-play</code></span></td><td>yes</td><td>retrotracker, a private game</td><td><code>play</code></td></tr>
 <tr><td>power</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#power"/></svg><code>power</code></span></td><td></td><td>retrotracker</td><td><code>power</code></td></tr>
@@ -480,14 +482,14 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td>skull</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#skull"/></svg><code>skull</code></span></td><td>yes</td><td>tablekeeper, a private game</td><td><code>skull</code></td></tr>
 <tr><td>door-open</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#door"/></svg><code>door</code></span></td><td></td><td>tablekeeper</td><td><code>door-open</code></td></tr>
 <tr><td>ghost</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#ghost"/></svg><code>ghost</code></span></td><td>yes</td><td>tablekeeper</td><td><code>ghost</code></td></tr>
-<tr><td>hourglass</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#hourglass"/></svg><code>hourglass</code></span></td><td>yes</td><td>tablekeeper, a private game</td><td><code>hourglass</code></td></tr>
+<tr><td>hourglass</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#hourglass"/></svg><code>hourglass</code></span></td><td>yes</td><td>tablekeeper, a private game, partyboi</td><td><code>hourglass</code></td></tr>
 <tr><td>dice</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#dice"/></svg><code>dice</code></span></td><td>yes</td><td>tablekeeper, a private game</td><td><code>dices</code></td></tr>
 <tr><td>swords</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#swords"/></svg><code>swords</code></span></td><td></td><td>tablekeeper</td><td><code>swords</code></td></tr>
 <tr><td>circle</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#circle"/></svg><code>circle</code></span></td><td>yes</td><td>tablekeeper</td><td><code>circle</code></td></tr>
 <tr><td>wrench</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#tool"/></svg><code>tool</code></span></td><td>yes</td><td>a private game</td><td><code>wrench</code></td></tr>
 <tr><td>siren</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#urgent"/></svg><code>urgent</code></span></td><td></td><td>a private game</td><td><code>siren</code></td></tr>
 <tr><td>rocket</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#rocket"/></svg><code>rocket</code></span></td><td></td><td>a private game</td><td><code>rocket</code></td></tr>
-<tr><td>megaphone</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#speakerphone"/></svg><code>speakerphone</code></span></td><td></td><td>a private game</td><td><code>megaphone</code></td></tr>
+<tr><td>megaphone</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#speakerphone"/></svg><code>speakerphone</code></span></td><td></td><td>a private game, partyboi</td><td><code>megaphone</code></td></tr>
 <tr><td>package-open</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#box"/></svg><code>box</code></span></td><td>yes</td><td>a private game</td><td><code>package-open</code></td></tr>
 <tr><td>orbit</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#orbit"/></svg><code>orbit</code></span></td><td></td><td>a private game</td><td><code>orbit</code></td></tr>
 <tr><td>landmark</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#building-bank"/></svg><code>building-bank</code></span></td><td></td><td>a private game</td><td><code>landmark</code></td></tr>
@@ -508,6 +510,8 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td>sync</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#arrows-exchange"/></svg><code>arrows-exchange</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
 <tr><td>tasks</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#list-check"/></svg><code>list-check</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
 <tr><td>error-log</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#bug"/></svg><code>bug</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
+<tr><td>text</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#article"/></svg><code>article</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
+<tr><td>qr-code</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#qrcode"/></svg><code>qrcode</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
 </tbody></table></div>
 </section>
 <section class="ref-part" aria-labelledby="components">
@@ -807,6 +811,43 @@ node scripts/build-tokens.mjs --check</code></pre>
     </div>
   </form>
 </div>
+<div class="example">
+  <p class="caption">A day and a time that belong together are one question. In a schedule the times are edited in place.</p>
+  <form>
+    <fieldset class="row" id="f-when">
+      <legend>Starts</legend>
+      <div>
+        <label for="f-when-day">Day</label>
+        <select id="f-when-day" name="day"><option>Friday</option><option selected>Saturday</option><option>Sunday</option></select>
+      </div>
+      <div>
+        <label for="f-when-time">Time</label>
+        <input type="time" id="f-when-time" name="time" value="18:30">
+      </div>
+    </fieldset>
+  </form>
+  <div role="region" aria-label="Saturday’s schedule" tabindex="0">
+  <table class="lead wrap" id="f-schedule">
+    <thead>
+      <tr><th scope="col">Starts</th><th scope="col">Ends</th><th scope="col">Event</th><th scope="col">Shown</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><input type="time" value="18:00" aria-label="Start of Pixel graphics" id="f-schedule-start"></td>
+        <td><input type="time" aria-label="End of Pixel graphics" id="f-schedule-end"></td>
+        <th scope="row"><textarea rows="1" aria-label="Name of the event at 18:00" id="f-schedule-name">Seminar: sizecoding on the Commodore 64 in 256 bytes or less</textarea></th>
+        <td><label><input type="checkbox" checked><span class="visually-hidden">Show the seminar</span></label></td>
+      </tr>
+      <tr>
+        <td><input type="time" value="20:15" aria-label="Start of Tracked music"></td>
+        <td><input type="time" value="21:00" aria-label="End of Tracked music"></td>
+        <th scope="row"><textarea rows="1" aria-label="Name of the event at 20:15">Tracked music</textarea></th>
+        <td><label><input type="checkbox"><span class="visually-hidden">Show Tracked music</span></label></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</div>
 </div>
 <pre class="ref-code" data-language="html" tabindex="0"><code>&lt;form method="post" novalidate&gt;
   &lt;div&gt;
@@ -831,6 +872,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong>Width is an instruction</strong> (P10.4). A text box is 30 characters wide. HTML’s own <code>size</code> gives a shorter one: <code>size="2"</code>, <code>"3"</code>, <code>"4"</code>, <code>"5"</code>, <code>"10"</code> and <code>"20"</code> are matched, value by value. <code>class="full"</code> fills the row. <code>class="fit"</code> makes a select as wide as its longest option, for a short choice in a row of controls.</li>
 <li><strong>Required or optional is said in words</strong> (P10.5). Mark the smaller group: <code>&lt;small&gt;(optional)&lt;/small&gt;</code> in the label when most fields are required.</li>
 <li><strong>Numbers</strong> use <code>inputmode="numeric"</code> on a text box, not <code>type="number"</code>. In some browsers a number box changes its value when the user scrolls over it, and it reports nothing at all when the text isn’t a number.</li>
+<li><strong>Dates and times</strong> use the browser’s own boxes, <code>type="date"</code> and <code>type="time"</code>. A phone opens its own calendar or wheel, the parts are typed from the keyboard, and the format is the user’s own: 14:30, or 2:30 PM. The box is as wide as its format. A date and a time that belong together, such as when an event starts, are one question: a <code>fieldset class="row"</code> with a legend, the day as a select when the choices are few, such as the days of a party, and the time beside it. In a table a time or a date is edited in place like text, and an empty one shows the browser’s own mark, such as --:--.</li>
 <li><strong>Give <code>autocomplete</code></strong> its real value on personal data (P10, WCAG 1.3.5), and <code>off</code> elsewhere.</li>
 <li><strong><code>novalidate</code> on the form.</strong> The browser’s own error bubbles disappear on their own and can’t be styled or listed.</li>
 <li><strong>Submit stays enabled</strong> (P10.9). <code>forms.js</code> marks the button busy for a native submit and ignores a second one. With htmx, add <code>hx-disabled-elt="find button[type=submit]"</code> and <code>hx-indicator</code> on the same button.</li>
@@ -980,7 +1022,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li>a region that is the same as before isn’t touched</li>
 <li>the control in focus, or else the first one in view, stays where it was on the screen</li>
 <li>focus stays on the same control, found by its id, or by its name and value</li>
-<li>the swap waits while a save in the region is on its way (<code>aria-busy="true"</code>), a dialog in it is open, or a pointer is pressed</li>
+<li>the swap waits while a save in the region is on its way (<code>aria-busy="true"</code>), a dialog or a menu in it is open, or a pointer is pressed</li>
 </ul></li>
 <li><strong>What the user hasn’t saved is kept</strong> (P2.1). A field whose value isn’t its default keeps the user’s value. Autosave makes a saved value the default.</li>
 <li><strong><code>data-ds-refresh-said</code></strong> is what the status line says when the region’s text changed (P1.5). Without it the change is silent, which suits a region that only corrects itself.</li>
@@ -2052,6 +2094,48 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong>Put it after the columns that say the most,</strong> such as the place, the name and the points. On a phone those are what fits, and the picture is a swipe away.</li>
 <li>From script, <code>openPreview(link)</code> opens a preview link’s file.</li>
 </ul>
+<h3 id="scaled-frame">Scaled frame</h3>
+<div class="ref-example" data-example="frame">
+<div class="example">
+  <p class="caption">A page made for a 1920 × 1080 screen, shown whole in a column a third as wide. It lays itself out as on the screen.</p>
+  <div id="x-frame" style="max-inline-size: 40rem">
+    <iframe src="media/screen.html" width="1920" height="1080" title="The big screen" data-ds-scale id="x-frame-screen"></iframe>
+  </div>
+</div>
+</div>
+<pre class="ref-code" data-language="html" tabindex="0"><code>&lt;iframe src="/screen" width="1920" height="1080" title="The big screen" data-ds-scale&gt;&lt;/iframe&gt;</code></pre>
+<p>A page made for one size, shown whole in the room there is. Found in Partyboi, whose admin pages show the big screen as the audience sees it.</p>
+<ul>
+<li><strong><code>width</code> and <code>height</code> are the size the page is made for,</strong> not the size it is shown at. The frame is laid out at that size and scaled to its container’s width, so the page inside places its words as on the real screen, only smaller.</li>
+<li><strong>Never larger than that size:</strong> past it the picture only blurs.</li>
+<li><strong><code>title</code> names what the frame shows</strong> (WCAG 4.1.2). A screen reader user who enters it reads the page inside.</li>
+<li><strong>Edged as a preview is,</strong> with a box’s corners and a hairline, on the sunken colour while it loads.</li>
+<li><strong>Its height is a whole number of pixels,</strong> so what follows it stays on the pixel grid (P13.1). Its width may then be a pixel or so short of the column.</li>
+<li><strong>Without <code>frame.js</code></strong> the frame fills its container’s width at 16:9, and the page inside lays itself out for that smaller size (P12.5).</li>
+<li><strong>Keep it outside a region that refreshes.</strong> A refresh replaces the region, and the page in the frame would load again each time.</li>
+</ul>
+<h3 id="countdown">Countdown</h3>
+<div class="ref-example" data-example="countdown">
+<div class="example">
+  <p class="caption">A timer five minutes from when the page was written, and one that is paused.</p>
+  <div id="x-countdowns">
+    <time class="large" datetime="PT5M" data-ds-countdown="2026-01-01T12:05:00Z" data-ds-now="2026-01-01T12:00:00Z" id="x-countdown">5:00</time>
+    <p>Paused at <time datetime="PT4M30S" id="x-countdown-paused">4:30</time></p>
+  </div>
+</div>
+</div>
+<pre class="ref-code" data-language="html" tabindex="0"><code>&lt;time class="large" datetime="PT12M"
+      data-ds-countdown="2026-12-15T18:30:00Z" data-ds-now="2026-12-15T18:18:00Z"&gt;12:00&lt;/time&gt;</code></pre>
+<p>The time left until a moment, ticking once a second. Found in Partyboi’s timer, which counts down to a competition on the big screen.</p>
+<ul>
+<li><strong><code>data-ds-countdown</code> is the moment it counts to,</strong> and <strong><code>data-ds-now</code> the server’s time when it wrote the page.</strong> A device’s clock can be minutes off, and the count follows the server’s.</li>
+<li><strong>The server writes the time left as the text,</strong> so the page says it without the script too (P12.5). <code>datetime</code> holds it as a duration.</li>
+<li><strong>Paused is the same element without <code>data-ds-countdown</code>:</strong> it says the time left and stands still.</li>
+<li><strong>4:05 under an hour, 1:04:05 from an hour up,</strong> in figures of one width, so the count doesn’t shake as it changes.</li>
+<li><strong>It isn’t read out as it ticks,</strong> which would be an announcement a second (P1.5). A screen reader reads it when the user comes to it.</li>
+<li><strong>At zero it stops at 0:00,</strong> says <code>data-ds-countdown-said</code> in the status line if it has one, and fires <code>ds-countdown-end</code>. What happens then is the server’s to say, as a refresh of the page.</li>
+<li><strong><code>class="large"</code></strong> is for the count a page is about: as large as the page’s title, in the text’s own face.</li>
+</ul>
 <h3 id="command-palette">Command palette</h3>
 <div class="ref-example" data-example="palette">
 <div class="example">
@@ -2169,19 +2253,19 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 </ul></li>
 <li><strong>A table of one column is a list</strong> (<code>class="list"</code>): its section’s heading names it, so the column’s header is kept for screen readers and hidden from view (P9.14).</li>
 <li><strong><code>class="fit"</code></strong> makes a single table of a few short columns as wide as they need. Use it for a table that stands alone in running text. Tables that follow each other take <code>lead</code>: tables of different widths give a page a ragged edge.</li>
-<li><strong>A row is one line.</strong> A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). <code>class="wrap"</code> is for tables of longer text: the row’s name wraps, the other cells keep one line, and the cells align to the top. In it a <code>small</code> in a cell is a line of its own, such as an author under a title. A table of many columns that stands alone takes <code>wrap</code> without <code>lead</code>: its name takes what the other columns leave, down to 12rem, so the table fits its pane before it scrolls, and a column at the end, such as the row’s actions, stays in view. <code>class="flush"</code> drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.</li>
+<li><strong>A row is one line.</strong> A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). <code>class="wrap"</code> is for tables of longer text: the row’s name wraps, the other cells keep one line, and the cells align to the top. In it a <code>small</code> in a cell is a line of its own, such as an author under a title. A table of many columns that stands alone takes <code>wrap</code> without <code>lead</code>: its name takes what the other columns leave, down to 12rem, so the table fits its pane before it scrolls, and a column at the end, such as the row’s actions, stays in view. <strong>A row’s actions go in its last cell, as icon buttons or one menu</strong> (a button with <code>aria-haspopup="menu"</code>, for more than two actions or any with words): when the table scrolls sideways, as on a phone, that cell and its header stay at the region’s edge and the other columns pass under them, so no action waits out of sight (P1.6). A cell with a text button stays in its place, as it would cover too much. The audit reports a row’s button past the edge. A name in the last cell of a <code>lead</code> table takes the name’s width too. <code>class="flush"</code> drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.</li>
 <li><strong>Selection</strong> (<code>table.js</code>):
 <ul>
 <li>A checkbox in each row selects it. Shift and a press selects a range. The header’s checkbox selects every row, and shows a dash when only some are.</li>
 <li>With <code>data-ds-row-click="select"</code> a press anywhere on a row, away from its controls, selects that row alone. Mod adds or removes a row and Shift selects a range, as in a file manager.</li>
 <li>The count stays visible and is announced (P7.5). Controls with <code>data-ds-needs-selection</code> are unavailable while nothing is selected.</li>
-<li>A selected row has a tint over its whole width and no bar (P7.4, P13.13). The tint differs from the page in lightness, and a row with a tick box shows its tick as well (P8.3). A row with <code>aria-current="true"</code> looks the same: the one row the page is about, such as the current session.</li>
+<li>A selected row has a tint over its whole width and no bar (P7.4, P13.13). The tint differs from the page in lightness, and a row with a tick box shows its tick as well (P8.3). A row with <code>aria-current</code> looks the same: the one row the page is about, such as the current session (<code>true</code>), or the step a process is at (<code>step</code>), such as the slide on a screen.</li>
 </ul></li>
 <li><strong>Columns</strong> keep their order (P6.4). A <code>menuitemcheckbox</code> with <code>data-ds-col-toggle="samples:size"</code> shows and hides one, and the choice is remembered (P2.8). Rows that arrive later are covered too.</li>
 <li><strong>A setting for each row,</strong> such as a list of things to turn on and off, is a tick box with its label in the row’s first cell: <code>&lt;th scope="row"&gt;&lt;label&gt;…&lt;/label&gt;&lt;/th&gt;</code>. The row keeps its height.</li>
 <li><strong>A row that matters less now,</strong> such as an archived record, is <code>tr class="muted"</code>. Say why in a cell or in the name too (P8.3).</li>
 <li><strong>A row that belongs to the row above it</strong> is <code>tr class="child"</code>: its first cell starts one step in.</li>
-<li><strong>Editing in place:</strong> put an <code>input</code> with its own <code>aria-label</code> in the cell. It fills the cell’s width and covers no other row (P7.10). Its box shows under the pointer and with the focus, and always on a touch screen, which has no hover (P9.2). A cell that may be empty takes <code>placeholder="–"</code>: it shows a dash, as a table shows a missing value. Saving is the app’s.</li>
+<li><strong>Editing in place:</strong> put an <code>input</code> with its own <code>aria-label</code> in the cell. A name that is edited stays the row’s name: its input goes in the row’s header cell, which takes the width a name has. A value that may be long, such as a name, is a <code>textarea rows="1"</code>: one line that wraps, so the whole value shows, and Enter sends it as in a text box. Its row grows with it, so put it in a table of longer text (<code>class="wrap"</code>). It fills the cell’s width and covers no other row (P7.10). Its box shows under the pointer and with the focus, and always on a touch screen, which has no hover (P9.2). A cell that may be empty takes <code>placeholder="–"</code>: it shows a dash, as a table shows a missing value. Saving is the app’s.</li>
 <li><strong>A control in a cell keeps the cell’s padding</strong> above and below it, so its edge never meets the rules between rows. A table with a control in any row has every row that tall, so its rows stay one height. A tick box or radio button adds none: only its small box shows, and it is clear of the rules by itself. In a table that wraps, whose cells align to the top, each row’s text comes down to the controls’ middle.</li>
 <li><strong>A column of tick boxes,</strong> each alone in its cell and named by <code>aria-label</code> or by hidden text, is as narrow as its header. The boxes and the header are centred in it, so a small box reads as under its header. Nothing else goes in such a cell: a Save button for when scripts are off goes with the row’s other actions.</li>
 <li><strong>A table is rows and rules, never a box:</strong> no outer border, no radius, no zebra stripes (P13.14).</li>

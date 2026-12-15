@@ -38,7 +38,8 @@
    Rules: the header stays in view (P7.5); a filter that hides rows says so above the table, with a
    way to clear it (P7.10); columns keep their order (P6.4); numbers are right-aligned in tabular
    figures, so digits line up for comparing; a row is one line, and a table too wide for its pane
-   scrolls sideways (P6.4); the count of selected rows stays visible (P7.5);
+   scrolls sideways (P6.4), with a row's actions in its last cell (icon buttons or one menu) kept in view at the edge;
+   the count of selected rows stays visible (P7.5);
    a cell editor is the size of its cell and covers no other row (P7.10). It is a native table: no
    grid role, and the Tab key moves through its links and controls (P1.3, P1.9).
 
@@ -87,10 +88,10 @@
   /* In a table that holds controls, their middle is each row's first line: text comes down by half of what a control
      is taller than a line, and a tick box or radio button keeps the cell's padding as the controls do. A picture keeps the top.
      The lone tick box's selector is repeated so that this rule outranks its own. */
-  table.wrap:has(> tbody > tr > * > :is(select, button, a.button, input:not([type="checkbox"], [type="radio"], [type="hidden"]))) > tbody > tr > :not(:has(> :is(select, button, a.button, input:not([type="checkbox"], [type="radio"], [type="hidden"])), > label, > a[data-ds-preview])) {
+  table.wrap:has(> tbody > tr > * > :is(select, textarea, button, a.button, input:not([type="checkbox"], [type="radio"], [type="hidden"]))) > tbody > tr > :not(:has(> :is(select, textarea, button, a.button, input:not([type="checkbox"], [type="radio"], [type="hidden"])), > label, > a[data-ds-preview])) {
     padding-block-start: calc(var(--ds-pad-cell-block) + (var(--ds-control-height) - var(--ds-text-line-ui)) / 2);
   }
-  table.wrap:has(> tbody > tr > * > :is(select, button, a.button, input:not([type="checkbox"], [type="radio"], [type="hidden"]))) > tbody > tr > :has(> label > input:is([type="checkbox"], [type="radio"]), > label:only-child > :is(input[type="checkbox"][aria-label], input[type="checkbox"] + .visually-hidden:last-child)) { padding-block-start: var(--ds-pad-cell-block); }
+  table.wrap:has(> tbody > tr > * > :is(select, textarea, button, a.button, input:not([type="checkbox"], [type="radio"], [type="hidden"]))) > tbody > tr > :has(> label > input:is([type="checkbox"], [type="radio"]), > label:only-child > :is(input[type="checkbox"][aria-label], input[type="checkbox"] + .visually-hidden:last-child)) { padding-block-start: var(--ds-pad-cell-block); }
   table.wrap > tbody > tr > th[scope="row"] { white-space: normal; }
   /* No narrower than a few words a line: past that the region scrolls, as it does for any row of one line. */
   table.wrap:not(.lead) > tbody > tr > th[scope="row"] { min-inline-size: 12rem; }
@@ -115,8 +116,9 @@
      row's name, has one width in all of them, and the other columns are as wide as their content, so the data
      stays close to the names. An empty cell after the last column takes what is left and carries the row's rule
      to the table's edge (P7.16). The width goes to the row's name wherever it sits, so a place or a picture may
-     come before it: a column takes the width of its widest cell, the header's included. */
-  table.lead > tbody > tr:not(tr.child) > th[scope="row"]:not(:last-child) {
+     come before it: a column takes the width of its widest cell, the header's included. A name in the last
+     cell has the width too, or the empty cell after it would squeeze it until it breaks after every word. */
+  table.lead > tbody > tr:not(tr.child) > th[scope="row"]:is(:not(:last-child), :not(:first-child)) {
     inline-size: 14rem;
     min-inline-size: 14rem;
   }
@@ -137,7 +139,7 @@
     border-block-end-color: var(--ds-color-border-control);
   }
   @media (min-width: 75em) {
-    table.lead > tbody > tr:not(tr.child) > th[scope="row"]:not(:last-child) {
+    table.lead > tbody > tr:not(tr.child) > th[scope="row"]:is(:not(:last-child), :not(:first-child)) {
       inline-size: 19rem;
       min-inline-size: 19rem;
     }
@@ -155,7 +157,7 @@
      width too, or a long second column pushes it past the window (P1.6). Under the content, in a
      narrower window, it keeps that width like the tables above it (P7.16). */
   @media (min-width: 100em) {
-    .split > aside table.lead > tbody > tr:not(tr.child) > th[scope="row"]:not(:last-child) {
+    .split > aside table.lead > tbody > tr:not(tr.child) > th[scope="row"]:is(:not(:last-child), :not(:first-child)) {
       inline-size: 100%;
       min-inline-size: 0;
     }
@@ -240,13 +242,13 @@
   /* A control in a cell keeps the cell's padding above and below it, so its edge never meets a row's rule.
      No space is kept under it for descenders. A table with a control in any row has every row that tall, so its
      rows stay one height whether or not a row holds one. A list's first row carries two rules. */
-  table:has(> tbody > tr > * > :is(select, button, a.button, input:not([type="checkbox"], [type="radio"], [type="hidden"]))) > tbody > tr > :is(th, td) {
+  table:has(> tbody > tr > * > :is(select, textarea, button, a.button, input:not([type="checkbox"], [type="radio"], [type="hidden"]))) > tbody > tr > :is(th, td) {
     block-size: calc(var(--ds-control-height) + 2 * var(--ds-pad-cell-block) + var(--ds-border-width-thin));
   }
-  table.list:has(> tbody > tr > * > :is(select, button, a.button, input:not([type="checkbox"], [type="radio"], [type="hidden"]))) > tbody > tr:first-child > :is(th, td) {
+  table.list:has(> tbody > tr > * > :is(select, textarea, button, a.button, input:not([type="checkbox"], [type="radio"], [type="hidden"]))) > tbody > tr:first-child > :is(th, td) {
     block-size: calc(var(--ds-control-height) + 2 * var(--ds-pad-cell-block) + 2 * var(--ds-border-width-thin));
   }
-  table :is(th, td) > :is(label:has(> input), button, a.button, :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"]))),
+  table :is(th, td) > :is(label:has(> input), button, a.button, :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"], [type="time"], [type="date"]), textarea[rows="1"])),
   thead th > :is(a, button:not([aria-label])) { vertical-align: top; }
   thead th:has(> a) { padding-block: 0; }
 
@@ -275,24 +277,39 @@
     thead th > :is(a, button:not([aria-label])):hover { text-decoration: underline; }
   }
 
-  /* Rows: a hover tint for following a row across a wide table. */
+  /* Rows: a hover tint for following a row across a wide table, to its edge. */
   @media (hover: hover) {
-    table > tbody > tr:not(:has(> :first-child > label > input[type="checkbox"][aria-label]:checked)):hover > * {
+    table > tbody > tr:not(:has(> :first-child > label > input[type="checkbox"][aria-label]:checked)):hover > *,
+    table > tbody > tr:not(:has(> :first-child > label > input[type="checkbox"][aria-label]:checked)):hover::after {
       background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover));
     }
   }
+  /* A row's actions at its end, as icon buttons or one menu, stay at the region's edge while the columns before
+     them scroll under it, so a phone shows them without a sideways scroll (P1.6, L10). A cell with a text button
+     doesn't: it would cover too much of what scrolls. The Save a row shows only with scripts off may be there.
+     Its header cell goes with it. Opaque, so what scrolls under it doesn't show through; light, so a tinted row
+     tints it as well (below). */
+  table > tbody > tr > td:last-child:where(:has(> :is(button, a.button)[aria-label]):not(:has(> :is(button, a.button):not([aria-label], [data-ds-autosave-save])))),
+  table:where(:has(> tbody > tr > td:last-child > :is(button, a.button)[aria-label])) > thead > tr > th:last-child {
+    position: sticky;
+    inset-inline-end: 0;
+    background-color: var(--_bg);
+  }
   /* Selected rows: a tint over the whole row, which differs from the page in lightness. No bar goes
-     with it, and a row that is ticked has its tick as well (P7.4, P8.3, P13.13). */
+     with it, and a row that is ticked has its tick as well (P7.4, P8.3, P13.13). The empty cell a table of
+     longer text ends each row with is tinted too, so the tint reaches the table's edge. */
   table > tbody > tr:has(> :first-child > label > input[type="checkbox"][aria-label]:checked) > *,
-  table > tbody > tr:is([aria-selected="true"], [aria-current="true"]) > * { background-color: var(--ds-color-selected-bg); }
+  table > tbody > tr:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > *,
+  table > tbody > tr:has(> :first-child > label > input[type="checkbox"][aria-label]:checked)::after,
+  table > tbody > tr:is([aria-selected="true"], [aria-current]:not([aria-current="false"]))::after { background-color: var(--ds-color-selected-bg); }
 
   /* A cell that is edited in place: the editor fills the cell and keeps the row's height (P7.10).
      It reads as text until the pointer or the focus is on it, and as a dash while it is empty. */
-  table tbody td:has(> :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"]))) { padding-inline: 0; }
+  table tbody :is(td, th):has(> :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"], [type="time"], [type="date"]), textarea[rows="1"])) { padding-inline: 0; }
   /* A select in a cell is as wide as its longest option. The cell is as wide as its content, so a width in
      per cent would leave the select room for its arrow alone. */
-  table tbody td > select { inline-size: auto; }
-  table tbody td > :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"])) {
+  table tbody :is(td, th) > select { inline-size: auto; }
+  table tbody :is(td, th) > :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"], [type="time"], [type="date"]), textarea[rows="1"]) {
     box-sizing: border-box;
     /* As wide as its cell, and no wider: the column's width comes from its header, not from the
        browser's default width for a text box. */
@@ -315,18 +332,34 @@
     box-shadow: none;
     outline-offset: calc(-1 * var(--ds-focus-ring-width));
   }
+  /* A value that may be long, such as a name, is one line that wraps (textarea rows="1"): the row grows with it,
+     and its first line keeps the middle of a one-line box, as the cells beside it do in a table of longer text. */
+  table tbody :is(td, th) > textarea[rows="1"] {
+    display: block;
+    padding-block: calc((var(--ds-control-height) - var(--ds-text-line-ui)) / 2 - var(--ds-border-width-thin));
+    line-height: var(--ds-text-line-ui);
+  }
+  /* A time or a date is as wide as its format, which the browser lays out in the user's own language. Its
+     picker's button shows with the box, under the pointer and with the focus. An empty one shows the browser's own
+     mark for a missing value, such as --:--. */
+  table tbody :is(td, th) > input:is([type="time"], [type="date"]) { inline-size: auto; }
+  table tbody :is(td, th) > input:is([type="time"], [type="date"])::-webkit-calendar-picker-indicator { opacity: 0; }
+  table tbody :is(td, th) > input:is([type="time"], [type="date"]):is(:focus, :hover)::-webkit-calendar-picker-indicator { opacity: 1; }
+  @media (hover: none) {
+    table tbody :is(td, th) > input:is([type="time"], [type="date"])::-webkit-calendar-picker-indicator { opacity: 1; }
+  }
   /* An empty cell shows its placeholder, a dash, as a table shows a missing value. */
-  table tbody td > :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"]))::placeholder { color: var(--ds-color-fg-muted); opacity: 1; }
+  table tbody :is(td, th) > :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"], [type="time"], [type="date"]), textarea[rows="1"])::placeholder { color: var(--ds-color-fg-muted); opacity: 1; }
   /* With no hover to show it, the box shows at rest: nothing else says the cell can be edited (P9.2). */
   @media (hover: none) {
-    table tbody td > :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"])) { border-color: var(--ds-color-border-control); }
+    table tbody :is(td, th) > :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"], [type="time"], [type="date"]), textarea[rows="1"]) { border-color: var(--ds-color-border-control); }
   }
-  table tbody td > :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"])):focus {
+  table tbody :is(td, th) > :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"], [type="time"], [type="date"]), textarea[rows="1"]):focus {
     border-color: var(--ds-color-border-control);
     background-color: var(--ds-color-bg-input);
   }
   @media (hover: hover) {
-    table tbody td > :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"])):hover { border-color: var(--ds-color-border-control); }
+    table tbody :is(td, th) > :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"], [type="time"], [type="date"]), textarea[rows="1"]):hover { border-color: var(--ds-color-border-control); }
   }
 
   /* Above the table: what is filtered, what is selected, and the actions on the selection.

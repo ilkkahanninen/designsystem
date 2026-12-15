@@ -19,6 +19,8 @@ import "./menu.js";
 import "./toolbar.js";
 import "./dialog.js";
 import "./preview.js";
+import "./frame.js";
+import "./countdown.js";
 import "./palette.js";
 import "./table.js";
 import "./reorder.js";

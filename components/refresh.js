@@ -18,8 +18,8 @@
 //     autosave.js makes a saved value the default.
 //   - focus stays on the same control, found by its id, or by its name and value
 //   - the control in focus, or else the first one in view, stays where it was on the screen (P6.4)
-//   - it waits while a save in the region is on its way (aria-busy="true"), a dialog in it is open, or a
-//     pointer is pressed on it
+//   - it waits while a save in the region is on its way (aria-busy="true"), a dialog or a menu in it is open,
+//     or a pointer is pressed on it
 //   - data-ds-refresh-said: the words the status line says when the region's text changed (P1.5)
 //
 // Components that listen on the document, as the design system's do, work in the new content as they
@@ -90,7 +90,8 @@ function anchorIn(region) {
 }
 
 const pressed = () => pressedAt > 0 && Date.now() - pressedAt < PRESS_HOLD;
-const busy = (region) => pressed() || region.querySelector('[aria-busy="true"], dialog[open]') !== null || region.matches('[aria-busy="true"]');
+// A menu is a popover: the swap would close it under the user's hands
+const busy = (region) => pressed() || region.querySelector('[aria-busy="true"], dialog[open], [popover]:popover-open') !== null || region.matches('[aria-busy="true"]');
 
 async function quiet(region) {
   while (busy(region)) await sleep(WAIT_STEP);

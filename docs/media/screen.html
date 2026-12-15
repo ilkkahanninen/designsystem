@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The big screen</title>
+<style>
+  /* A stand-in for a page made for a 1920 × 1080 screen, for the Scaled frame example. It lays itself out in
+     pixels of that screen, so it shows whether the frame keeps the size it is made for. */
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: grid;
+    place-content: center;
+    gap: 40px;
+    background: #10141c;
+    color: #f2f4f8;
+    font: 400 64px/1.2 system-ui, sans-serif;
+    text-align: center;
+  }
+  h1 { margin: 0; font-size: 140px; font-weight: 700; }
+  p { margin: 0; }
+  #corner { position: fixed; inset-block-end: 40px; inset-inline-end: 60px; font-size: 48px; }
+</style>
+</head>
+<body>
+  <h1>Pixel graphics</h1>
+  <p>Starts at 18:00</p>
+  <p id="corner">Harbour Lights 2026</p>
+</body>
+</html>
