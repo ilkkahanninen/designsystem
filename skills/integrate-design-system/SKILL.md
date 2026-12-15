@@ -67,6 +67,7 @@ For each slice, the loop:
 
 - **Build the screens from components only.** Write no rule in the app for what a component should do.
 - **Where the system lacks or gets something wrong, stop and fix it there,** with its rules, an example on the reference page and tests. Then use it in the app.
+- **When the design system part of the slice is done, start `node scripts/check-apps.mjs` in the background** and carry on with the screens, the pictures and the log. A rule made for this app can be wrong for another, and narrowing it can change this app's screens, so hear it before those screens are reviewed. The run uses a copy of the design system, so you can keep changing it. Don't run an app's own checks in its folder while the run is there: they share the build folder, the port and the database.
 - **Run the audit until the slice's screens are clean, then enforce them.**
 - **Look at every screenshot,** as `references/eye-review.md` says. A clean audit is not a good page, and a sample of the pictures is not a review. Every earlier slice had one to three faults that only an eye caught.
 - **A fault the eye finds becomes an audit check,** with the fault planted on `audit/faults.html`. If the check would fire on screens that are right as they are, it becomes a line in the checklist instead.
@@ -77,13 +78,13 @@ For each slice, the loop:
 When a slice's checks pass, commit it without asking, in this order. The order exists because the app must never be committed against design system files that no commit holds:
 
 1. Run the design system's own checks: the four builds with `--check`, the citation check, the copy check and `node scripts/test-components.mjs`.
-2. In the design system: `node scripts/check-apps.mjs`. A change made for this app reaches the others too. Fix what it breaks, or note for that app what it rightly found.
+2. In the design system: `node scripts/check-apps.mjs --if-changed`. It returns at once when the background run covered the working copy as it is now, and otherwise runs the apps it doesn't cover. A change made for this app reaches the others too. Fix what it breaks, or note for that app what it rightly found.
 3. Commit the design system locally.
 4. Point the app's pin at that commit, fetching it from the local working copy.
-5. `node scripts/check-apps.mjs --checked <app>`. If it says the pinned app is what step 2 checked, go on. Otherwise run the app's whole check against the pinned copy.
+5. `node scripts/check-apps.mjs --checked <app>`. If it says the pinned app is what step 2 checked, go on, and don't run it again. Otherwise run the app's whole check against the pinned copy.
 6. Commit the app to its local branch.
 
-Run this round once a slice, after gathering the fixes. While working, run only what a change touches: one example page's tests, the planted faults for an audit change, the slice's own screens. A full round takes a quarter of an hour, and running it after every fix is where most of an early slice's time went.
+Run this round once a slice, after gathering the fixes. While working, run only what a change touches: one example page's tests, the planted faults for an audit change, the slice's own screens. Running the full round after every fix is where most of an early slice's time went.
 
 Then carry on with the next slice. `references/working-rules.md` says what needs the owner's word first: every push, every merge into a branch that deploys, every deploy.
 

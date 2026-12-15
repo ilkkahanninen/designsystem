@@ -8,6 +8,8 @@
 //   node scripts/check-apps.mjs --serial       one app at a time
 //   node scripts/check-apps.mjs --all-screens  the visual tests' report-only screens too
 //   node scripts/check-apps.mjs --list         what would run
+//   node scripts/check-apps.mjs --if-changed   only the apps the last passing run doesn't cover:
+//       a run started in the background earlier in the slice usually covers them all already
 //   node scripts/check-apps.mjs --checked [name]
 //       whether each app's last commit, with the design system commit it pins, is exactly what a
 //       passing run here checked. If so, the app needs no second run against its pinned copy.
@@ -25,9 +27,13 @@
 // choosing and uses a database of its own. An app whose checks can't share the machine with another
 // says "serial": true in apps.local.json and runs after the others.
 //
+// The apps run against a copy of the design system taken when the run starts, so the work here can
+// go on while they run (integrations/README.md, step 6). An app's own folder is not copied: its files
+// are read again when it ends, and an app whose files changed while it ran is not recorded as checked.
+//
 // After a run, .check-apps.json (not committed) records what passed: the design system's working
 // copy and each app's files, by their content. --checked compares an app's last commit against it.
-// The design system's markdown is not part of it: no app's check reads a log or a rule.
+// The design system's markdown is not part of it, nor this script: no app's check reads them.
 
 import { spawn, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -80,10 +86,11 @@ function workingIndex(dir, fn) {
 
 // Files by content, as git would commit them now (working) or as a commit holds them (committed).
 // An app's submodules are left out: the design system it pins is compared on its own. The design
-// system's markdown is left out too: no app's check reads it, and a log is often written while the
-// apps run.
+// system's markdown is left out too, and this script: no app's check reads them, a log is often
+// written while the apps run, and a change to the script needn't run every app again.
 const digest = (entries) => createHash("sha256").update(entries.sort().join("\n")).digest("hex").slice(0, 16);
-const keepEntry = (mode, path, skipMarkdown) => mode !== "160000" && !(skipMarkdown && path.endsWith(".md"));
+const keepEntry = (mode, path, skipMarkdown) => mode !== "160000"
+  && !(skipMarkdown && (path.endsWith(".md") || path === "scripts/check-apps.mjs"));
 const working = (dir, skipMarkdown = false) => workingIndex(dir, (env) => digest(git(dir, ["ls-files", "-s"], env).split("\n").filter(Boolean)
   .map((l) => { const [meta, path] = l.split("\t"); const [mode, sha] = meta.split(" "); return [mode, sha, path]; })
   .filter(([mode, , path]) => keepEntry(mode, path, skipMarkdown)).map((e) => e.join(" "))));
@@ -93,6 +100,13 @@ const committed = (dir, commit, skipMarkdown = false) => digest(git(dir, ["ls-tr
 
 /** The design system's working copy by content, leaving out markdown. */
 export const designSystemFiles = () => working(ROOT, true);
+
+/** A copy of the design system's working files, as git would commit them now, in a folder of its own. */
+function snapshot() {
+  const into = mkdtempSync(join(tmpdir(), "ds-snapshot-"));
+  workingIndex(ROOT, (env) => git(ROOT, ["checkout-index", "-a", `--prefix=${into}/`], env));
+  return into;
+}
 
 /** The design system commit an app's last commit pins, if one of its submodules is a commit of this repository. */
 function pinnedCommit(dir) {
@@ -108,12 +122,12 @@ function pinnedCommit(dir) {
   return null;
 }
 
-function run(app, logFile, allScreens) {
+function run(app, logFile, allScreens, ds) {
   const dir = dirOf(app);
   if (!existsSync(dir)) return Promise.resolve({ ok: false, why: `no folder at ${dir}` });
-  const command = app.run.replaceAll("{ds}", ROOT);
+  const command = app.run.replaceAll("{ds}", ds);
   const limit = (app.timeoutMinutes ?? 20) * 60_000;
-  const env = { ...process.env, DESIGN_SYSTEM: ROOT };
+  const env = { ...process.env, DESIGN_SYSTEM: ds };
   if (allScreens) delete env.DS_SCREENS;
   else env.DS_SCREENS = "enforced";
   return new Promise((done) => {
@@ -165,6 +179,7 @@ function checked(apps) {
     const dir = dirOf(app);
     const seen = record.apps?.[app.name];
     const why = (() => {
+      if (seen?.changedWhileRunning) return "its files changed while the recorded run was under way";
       if (!seen?.ok) return "it didn't pass in the recorded run";
       const commit = pinnedCommit(dir);
       if (!commit) return "its last commit pins no design system commit this working copy has";
@@ -173,7 +188,7 @@ function checked(apps) {
       return "";
     })();
     if (why) missing++;
-    console.log(`${app.name}: ${why ? `run its checks against the pin: ${why}` : `checked in the run of ${record.at}, so no second run is needed`}`);
+    console.log(`${app.name}: ${why ? `run its checks against the pin: ${why}` : `checked in the run of ${seen.at ?? record.at}, so no second run is needed`}`);
   }
   return missing ? 1 : 0;
 }
@@ -202,21 +217,37 @@ async function main() {
   }
   if (flag("--checked")) return checked(apps);
   if (flag("--list")) {
-    for (const app of apps) console.log(`${app.name}: in ${app.dir}, ${app.serial ? "on its own, " : ""}${app.run.replaceAll("{ds}", ROOT)}`);
+    for (const app of apps) console.log(`${app.name}: in ${app.dir}, ${app.serial ? "on its own, " : ""}${app.run.replaceAll("{ds}", "<a copy of the design system>")}`);
     return 0;
   }
   const allScreens = flag("--all-screens");
-  // What is checked, taken before anything runs: a change made while the apps run is not covered.
+  // What is checked, taken before anything runs. The design system is copied, so a change made here
+  // while the apps run is not seen by them. An app's files are read again when it ends.
   const designSystem = designSystemFiles();
   const files = Object.fromEntries(apps.filter((a) => existsSync(dirOf(a))).map((a) => [a.name, working(dirOf(a))]));
+  const previous = readRecord();
+  const covered = (app) => previous?.designSystem === designSystem && previous.apps?.[app.name]?.ok
+    && !previous.apps[app.name].changedWhileRunning && previous.apps[app.name].files === files[app.name];
+  const toRun = flag("--if-changed") ? apps.filter((a) => !covered(a)) : apps;
+  for (const app of apps.filter((a) => !toRun.includes(a))) console.log(`${app.name} … already checked in the run of ${previous.apps[app.name].at ?? previous.at}`);
+  if (!toRun.length) {
+    console.log(`All ${apps.length} apps were checked against this working copy.`);
+    return 0;
+  }
+  const ds = snapshot();
   const logs = mkdtempSync(join(tmpdir(), "ds-apps-"));
   const results = {};
+  const changed = new Set();
   const one = async (app) => {
     const logFile = join(logs, `${app.name.replace(/[^\w.-]+/g, "_")}.log`);
     const started = Date.now();
-    const result = await run(app, logFile, allScreens);
+    const result = await run(app, logFile, allScreens, ds);
     const took = `${Math.round((Date.now() - started) / 1000)} s`;
     results[app.name] = result;
+    if (files[app.name] && working(dirOf(app)) !== files[app.name]) {
+      changed.add(app.name);
+      console.log(`${app.name}: its files changed while it ran, so this run doesn't count for them. Run it again before committing.`);
+    }
     if (result.ok) console.log(`${app.name} … ok (${took})`);
     else {
       console.log(`${app.name} … FAIL (${result.why}, ${took})\n  log: ${logFile}`);
@@ -225,23 +256,33 @@ async function main() {
     }
   };
   const serial = flag("--serial");
-  const together = serial ? [] : apps.filter((a) => !a.serial);
-  const apart = serial ? apps : apps.filter((a) => a.serial);
+  const together = serial ? [] : toRun.filter((a) => !a.serial);
+  const apart = serial ? toRun : toRun.filter((a) => a.serial);
   console.log(`${allScreens ? "Every screen" : "Enforced screens only"}, ${together.length > 1 ? `${together.length} apps side by side` : "one app at a time"}.`);
-  await Promise.all(together.map(one));
-  for (const app of apart) await one(app);
-  const failed = apps.filter((a) => !results[a.name]?.ok).length;
+  try {
+    await Promise.all(together.map(one));
+    for (const app of apart) await one(app);
+  } finally {
+    rmSync(ds, { recursive: true, force: true });
+  }
+  const failed = toRun.filter((a) => !results[a.name]?.ok).length;
   // A run of some apps keeps what an earlier run found for the others, as long as the design system is the same.
-  const previous = readRecord();
-  const kept = previous?.designSystem === designSystem ? previous.apps ?? {} : {};
+  const kept = previous?.designSystem === designSystem
+    ? Object.fromEntries(Object.entries(previous.apps ?? {}).map(([name, seen]) => [name, { at: previous.at, ...seen }])) : {};
+  const at = new Date().toISOString();
   writeFileSync(RECORD, JSON.stringify({
     about: "What scripts/check-apps.mjs last checked. Not committed. See --checked.",
-    at: new Date().toISOString(),
+    at,
     designSystem,
-    apps: { ...kept, ...Object.fromEntries(apps.map((a) => [a.name, { ok: Boolean(results[a.name]?.ok), files: files[a.name] ?? null }])) },
+    apps: { ...kept, ...Object.fromEntries(toRun.map((a) => [a.name, {
+      at, ok: Boolean(results[a.name]?.ok), files: files[a.name] ?? null, ...(changed.has(a.name) ? { changedWhileRunning: true } : {}),
+    }])) },
   }, null, 2) + "\n");
-  console.log(failed ? `${failed} of ${apps.length} apps fail against this working copy.` : `All ${apps.length} apps pass against this working copy.`);
-  return failed ? 1 : 0;
+  const apps_ = (n) => (n === 1 ? "1 app" : `${n} apps`);
+  if (failed) console.log(`${failed} of ${apps_(toRun.length)} fail against this working copy.`);
+  else if (changed.size) console.log(`Every app passed, but ${[...changed].join(" and ")} changed while running.`);
+  else console.log(toRun.length === 1 ? `${toRun[0].name} passes against this working copy.` : `All ${toRun.length} apps pass against this working copy.`);
+  return failed || changed.size ? 1 : 0;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(await main());
