@@ -289,6 +289,17 @@ The owner's review of the slice found five things:
 | Info screen, timer, compo run | Every command was a JSON call from the app's script. | App decision | Forms answered as in slice 5, so each works without scripts. The info screen's API routes are gone |
 | Icons | Text and QR code slides had no icon of their kind. | Gap | `article` (text) and `qrcode` (QR code) in the icon set |
 
+### Slice 8: the clean-up
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| Every page | Pico (20 colour schemes), Font Awesome with its fonts, the old stylesheet and script, flatpickr and a drag library were still served, about 7 MB, though no page loaded them. | Clean-up | Deleted, with the old page template, its navigation, its form helpers and 13 old components. The app's own stylesheet holds no rule: every page is the design system's |
+| Vote key print sheet | The one page still on the old template. It stays out of the design system, as paper has its own typography. | App decision | A page of its own with its own small stylesheet: a heading and a way back on screen, four tickets to a row, and only the tickets in print. 72 fit one page. A test |
+| Visual tests | The suite ran only by hand, so nothing would catch a page that broke a rule after this branch. | Gap | Every screen is enforced, so it is part of `check` and runs in CI after the unit tests, with the report kept for 14 days |
+| Slide sets | Each set still stores a Font Awesome icon name, which nothing shows: the navigation gives every set the system's own icon. | Left open | Sync copies whole rows between instances, so dropping the column could break a sync between two versions during a rollout. The app can drop it once every instance runs this version |
+| Entry rows | Entrant can edit always failed: the update asks the database for a row back, which a plain update refuses. Logged in slice 1 for the owner, and still there. | Fault | The update no longer asks for a row back. A test turns it on and off |
+| Notes | The app's notes for developers described the old inline save of a slide set's images per round. | Fault in the docs | `CLAUDE.md` describes the pages and the design system, and the README clones with the submodule |
+
 ### The pace of the work
 
 The first slice took a few hours for four pages. Most of it was waiting and tooling, not the pages:
@@ -302,4 +313,22 @@ The first slice took a few hours for four pages. Most of it was waiting and tool
 
 ## What the design system gained
 
+From the eight slices, by kind. The findings above say where each came from.
+
+- **New components:** Preview (a picture that opens its image, audio or video in a dialog), Refresh (a region that updates when the server signals), Reorder (a handle with a menu of moves, keys and dragging), Local navigation, a scaled frame for a page made for another screen, a countdown, and a theme switch.
+- **The shell:** navigation in groups, with a menu on a phone for more than five destinations, a picture file as the app's mark, a task page centred across, error pages on the shell, and a status line that shows only while it says something.
+- **Accents read at run time:** `dist/accents.json` lists every accent with its label and colours, so an app can offer them and a new one appears without a change in the app.
+- **Forms:** a choice's hint, a row of actions anywhere, one message for one action, a script answer and a plain answer from one form, a form that leaves a download alone, and the browser's own boxes for dates and times in every app.
+- **Tables:** the row's name taking the width in `lead` and in `wrap`, controls in cells that keep the cell's padding, a dash for an empty cell editor, a one-line text area for long values, centred tick box columns, rows of one height with pictures, tints that reach the table's edge, a current step, and a row's actions kept at the edge of a table that scrolls.
+- **Rules:** a breadcrumb of one item is left out where the navigation shows every destination, a sheet that opens a page has no rule over its first row, and a word longer than its line breaks.
+- **Icons:** eleven for the shell and the admin side, `article` and `qrcode` for kinds of slides.
+- **Audit checks,** each with a planted fault: a select narrower than its option (E11), an empty cell editor without a placeholder (J10), a table column squeezed to a word a line (L6), and a row's button past the edge of a table that scrolls (L10).
+- **Audit faults fixed:** the overflow and balance checks measured against the page, not the window, so a phone screen's overflow could pass, and a heading inside an error summary counted as a column's first heading.
+- **Process:** the cross-app check runs in the background against a copy of the design system, proves an app as it would be committed, and tells which app needs no second run. Findings carry their measurements.
+
 ## Left open
+
+- **Slide set icons** are still stored as Font Awesome names and shown nowhere. Drop the column once every synced instance runs this version.
+- **App faults from slice 1:** an empty text slide can still be added, under the name "Slide", and a post the form reader can't read still names a field from the code ("Invalid input: name"). The other four are fixed.
+- **Not built, as no page needed it:** tabs inside a page (the compo's views are local navigation between pages), moving between table cells with the arrow keys (Tab moves between cell editors), and a grid of pictures to pick from (the image picker is a list of choices with thumbnails).
+- **An intermittent finding:** once in four runs the audit read a compo's rules as black on the dark page (slice 3). It has not come back.

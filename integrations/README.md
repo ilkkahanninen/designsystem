@@ -131,7 +131,9 @@ Between the first and the last of these, the app as it normally runs serves the 
 ### 7. Clean up
 
 - Delete the old layout, stylesheet, script and icons. Search for what still names them: tests, notes, the licence text.
-- Name the design system's icons where the app's own data names icons. Tell whoever still uses an old name what the new one is.
+- Name the design system's icons where the app's own data names icons. Tell whoever still uses an old name what the new one is. Data an app copies between its instances, such as Partyboi's sync, may meet an older version during a rollout: leave a column it no longer reads until every instance runs the new version, and list it under Left open.
+- Make the visual suite part of the app's check and its CI once every screen is enforced. Until then nothing stops a later change from breaking a moved page. Keep the report as a CI artifact, so a failure can be read without running it.
+- Go through the faults the log left for the app's owner. Fix those in the pages that moved, with a test, and list the rest under Left open. Check each one again in the code: two of Partyboi's six were still there at the end, though the pages around them had moved.
 - Rewrite the app's own UI rules to point at the design system. The rules that remain there are the app's alone: which route answers what, which partial to use.
 - Bring the app's user documentation up to date. Labels and menus have moved.
 
