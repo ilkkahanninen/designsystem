@@ -236,10 +236,11 @@ P13.7: every surface the user can reach carries the system's type, spacing and c
 
 - [ ] **M1 Look.** The empty state and the first-run state are designed, not a blank pane.
 - [ ] **M2 Look.** The loading state keeps the layout it will have when loaded.
-- [ ] **M3 Look.** Server error and maintenance pages use the system's styles.
+- [ ] **M3 Look.** Server error, not-found, not-allowed and maintenance pages use the system's styles: the shell with its navigation, a heading that says what happened, what to do and a way on (`components/README.md`, App shell). An address no page answers gets one too.
 - [ ] **M4 Look.** The page before JavaScript loads, and with JavaScript off, is styled and in the same layout.
 - [ ] **M5 Look.** Emails and printed or exported pages use the same type and colour.
 - [ ] **M6 Look.** The sign-in, sign-up and settings screens are as finished as the main screens.
+- [ ] **M7 Look.** Every class from the system's list does something where it is used. `muted` mutes a table row and nothing else, so `p class="muted"` shows at full strength: small print is `<small>`. Partyboi's error id showed the fault, and the audit doesn't catch it yet.
 
 ## N. Ask people
 

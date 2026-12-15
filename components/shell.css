@@ -59,6 +59,8 @@
   /* The shell lays the page out around its main. A shell without one is the app's chrome alone, as a
      preview of a theme or a palette shows it: its header keeps its look, and nothing is laid out. */
   .shell {
+    /* the header's height, as its rules below make it: a control, space round it and its rule, below a notch */
+    --_header-size: calc(var(--ds-control-height) + 2 * var(--ds-space-8) + var(--ds-border-width-thin) + env(safe-area-inset-top, 0px));
     --_bar-size: 3.5rem;
     --_rail-size: 4.5rem;
     --_rail-max: 6.5rem;
@@ -97,7 +99,7 @@
     background: var(--ds-color-bg-surface);
     color: var(--ds-color-fg-default);
   }
-  .shell > header > a:first-child {
+  .shell > header > a:first-of-type {
     display: inline-flex;
     align-items: center;
     gap: var(--ds-gap-related);
@@ -113,7 +115,7 @@
   }
   /* The app's icon before its name: the one mark of colour in the ink band, in the complement, since it says
      which app this is, not what can be done (owner decision 2026-12-14; P12.2, P13.5). */
-  .shell > header > a:first-child > .icon {
+  .shell > header > a:first-of-type > .icon {
     color: var(--ds-color-complement-fg);
   }
   .shell > header > div {
@@ -415,6 +417,112 @@
     .shell:not(.tool):has(> nav) > div:has(> [data-ds-status]) {
       inset-block-end: calc(var(--_bar-size) + env(safe-area-inset-bottom, 0px));
       padding-block-end: 0;
+    }
+  }
+
+  /* ---------- more than five destinations: groups, and a menu below 840 px
+     The first list is the app's own destinations, up to five. Each further list is a group with a heading
+     that names it, such as Admin. The navigation is then a popover (popover, with an id), and the header's
+     menu button opens it (popovertarget). From 840 px it is a side list with every group, and the menu
+     button is not shown (P7.7). Below that the bar or the rail keeps the first list, and the menu opens the
+     whole navigation as a panel under the header (owner decision 2026-12-14). A popover needs no script:
+     Escape, a tap outside and the menu button close it, and a link opens its page.
+       <header><button type="button" popovertarget="nav" aria-label="Menu">…menu-2…</button><a href="/">App</a>…</header>
+       <nav id="nav" aria-label="Main" popover>
+         <ul>…</ul>
+         <h2 id="nav-admin">Admin</h2><ul aria-labelledby="nav-admin">…</ul>
+       </nav> */
+  .shell > nav[popover] {
+    /* Shown in its place, unlike a closed popover, and without a popover's own frame. */
+    display: block;
+    inset: auto;
+    inset-block-start: 0;
+    margin: 0;
+    border: 0;
+    border-inline-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+    color: inherit;
+  }
+  .shell > nav > h2 {
+    margin: var(--ds-space-16) 0 var(--ds-space-4);
+    padding-inline: var(--ds-layout-margin) var(--ds-space-8);
+    color: var(--ds-color-fg-muted);
+    font-family: var(--ds-font-family-ui);
+    font-size: var(--ds-text-size-caption);
+    line-height: var(--ds-text-line-caption);
+    font-weight: var(--ds-font-weight-semibold);
+    letter-spacing: normal;
+  }
+  .shell > header > button[popovertarget] { margin-inline-start: calc(-1 * var(--ds-space-8)); } /* optical: the drawing lines up with the page */
+  /* While the panel is open the menu button is tinted, as a toggle that is on (P8.3). */
+  .shell:has(> nav[popover]:popover-open) > header > button[popovertarget] { --_bg: var(--ds-color-selected-bg); }
+  @media not (min-width: 52.5em) {
+    /* Closed, it is the bar or the rail with the first list. */
+    .shell > nav[popover]:not(:popover-open) > :not(ul:first-of-type) { display: none; }
+    /* Open, it is a panel of the whole navigation under the header, over the page. */
+    .shell > nav[popover]:popover-open {
+      position: fixed;
+      inset-block: var(--_header-size) 0;
+      inset-inline-start: 0;
+      align-self: stretch; /* to the window's bottom: the navigation's own start would fit it to its content */
+      inline-size: min(var(--ds-pane-width-fixed), 100% - var(--ds-target-min));
+      max-inline-size: none;
+      block-size: auto;
+      max-block-size: none;
+      padding: var(--ds-space-8) 0 calc(var(--ds-space-8) + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      border-inline-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+      box-shadow: var(--ds-shadow-overlay);
+    }
+    .shell > nav[popover]:popover-open::backdrop {
+      inset-block-start: var(--_header-size); /* the header and its menu button stay in reach */
+      background: var(--ds-color-scrim);
+    }
+    .shell > nav[popover]:popover-open > ul { flex-direction: column; gap: var(--ds-space-4); }
+    .shell > nav[popover]:popover-open > ul > li { flex: none; }
+    .shell > nav[popover]:popover-open > ul > li > a {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: var(--ds-gap-related);
+      min-block-size: var(--ds-control-height);
+      /* The icon lines up with the title in the header above it. */
+      padding-block: var(--ds-space-4);
+      margin-inline: var(--ds-space-8);
+      padding-inline: calc(var(--ds-layout-margin) - var(--ds-space-8)) var(--ds-space-8);
+      font-size: var(--ds-text-size-ui);
+      line-height: var(--ds-text-line-ui);
+      text-align: start;
+      margin-block: 0;
+    }
+    .shell > nav[popover]:popover-open > ul > li > a > .icon {
+      flex: none;
+      inline-size: var(--ds-icon-size);
+      block-size: var(--ds-icon-size);
+      /* optical: the drawing, not its box, lines up with the header's title (see Button) */
+      margin-inline: calc(-1 * var(--ds-space-2));
+    }
+  }
+  @media (min-width: 52.5em) {
+    .shell > header > button[popovertarget] { display: none; }
+    .shell > nav[popover] { inline-size: var(--_side-size); max-inline-size: none; }
+    .shell > nav[popover] > ul > li > a {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: var(--ds-gap-related);
+      min-block-size: var(--ds-control-height);
+      /* The icon lines up with the title in the header above it. */
+      padding-block: var(--ds-space-4);
+      margin-inline: var(--ds-space-8);
+      padding-inline: calc(var(--ds-layout-margin) - var(--ds-space-8)) var(--ds-space-8);
+      font-size: var(--ds-text-size-ui);
+      line-height: var(--ds-text-line-ui);
+      text-align: start;
+    }
+    .shell > nav[popover] > ul > li > a > .icon {
+      flex: none;
+      inline-size: var(--ds-icon-size);
+      block-size: var(--ds-icon-size);
+      /* optical: the drawing, not its box, lines up with the header's title (see Button) */
+      margin-inline: calc(-1 * var(--ds-space-2));
     }
   }
 

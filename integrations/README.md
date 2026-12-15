@@ -80,13 +80,17 @@ Taking the screenshots has these traps:
 - Fix everything that differs between runs or machines, not only the clock. Partyboi formatted file sizes in the machine's locale ("52,0 kB" on a Finnish machine) and printed ids, a random token and its own port. Run the server in one locale and time zone, and swap such values for fixed text in the picture after the audit has read the page.
 - The app's own limits count the suite's tries. Partyboi allows 10 sign-ins in 5 minutes from one address, and a run with many refused logins gets the limit's page instead.
 - A page that long-polls never lets the network go idle. Wait for the page's load, its fonts and two frames, as the runner does.
+- A tap leaves `:active` on what was tapped for a moment in Chrome, so the press still shows when the audit reads the page: an icon button's drawing was off the pixel grid at 88 % of its size. `audit/runner.mjs` waits for it to clear after a tap. An app's own suite must wait too.
 - A setup that submits a form leaves the page. Wait for something only the next page has: a POST keeps the old page on screen until the answer comes.
 - Run the suite with reduced motion on, as the runner does, and measure only after a frame. The safety net turns every style change into a 0.01 ms transition, so a value set and read in the same task is the old one. The audit's own measuring probe read the caption size this way in Partyboi's suite, until it turned transitions off for itself.
 
 ### 4. Choose the order of the slices
 
 1. **The smallest real forms,** such as signing in. They prove the wiring, the error summary and a plain server post, at little cost.
-2. **The shell:** header, navigation, search, the menus every page shares. Every later page sits in it.
+2. **The shell:** header, navigation, search, the menus every page shares, the theme switch and the error pages. Every later page sits in it.
+   - An app with more than five destinations needs the navigation's groups (`components/README.md`, App shell). Partyboi's admins have fifteen.
+   - Answer an address with no page where no route answered, such as Ktor's `unhandled` hook, not where every 404 passes. There a route's own not-found page is answered a second time, which stalled Partyboi's server while the in-process tests passed.
+   - An app's own error pages are the shell with its navigation, so the user has a way on (P13.7).
 3. **The pages that list things.** Tables, filters, the first autosave.
 4. **The busiest page.** It holds most of the gaps. By now the system has what the simpler pages needed.
 5. **The rest,** the app's own drawings included.

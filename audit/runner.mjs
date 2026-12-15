@@ -190,6 +190,8 @@ export function pageFor(send) {
       if (page.touch) {
         await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] });
         await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        // After a tap Chrome keeps :active for a moment, so the press shows. The audit reads the page after it.
+        await page.wait(`!document.querySelector(":active")`, 1500).catch(() => {});
       } else {
         await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
         await send("Input.dispatchMouseEvent", { type: "mousePressed", ...at, button: "left", clickCount: 1 });

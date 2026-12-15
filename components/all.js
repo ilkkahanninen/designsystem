@@ -8,6 +8,7 @@ import "./status.js";
 import "./tooltip.js";
 import "./forms.js";
 import "./autosave.js";
+import "./theme.js";
 import "./inplace.js";
 import "./complete.js";
 import "./combobox.js";

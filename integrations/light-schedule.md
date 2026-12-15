@@ -144,3 +144,4 @@ On 2026-12-14 the system moved to plain HTML (P12.8): an element or role is the 
 - **A status message with an action.** Undo after an action lives in the row it belongs to, because the status line holds words only.
 - **A date field.** The app uses the browser's own date box at a width of its own. The system has no rule for dates yet.
 - **Touch on a device.** The emulation measures sizes. It does not show a stuck hover or an on-screen keyboard.
+- **The theme switch.** The app keeps the choice in the browser's storage, written before the system had `components/theme.js` (2026-12-15). Moving to its `ds-theme` cookie would make the switch the system's own, read the same way in every app.

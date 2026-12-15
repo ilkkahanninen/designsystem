@@ -136,13 +136,31 @@ Found while building the fixture. They are the app's, not the design system's, a
 - "My entries" shows a compo's id instead of its name for compos closed to submissions, and lists entries in no set order.
 - At 500 px the admin's entry list hides every preview, so none can be opened on a phone.
 - A new slide has no required field, so an empty one is added without a word.
-- A post the form reader can't read (found by sending the sign-in form url-encoded, not as the multipart form it is) answers 400 with the old error page, headed "FormError": a name from the code (P9.12). The error pages move with the shell.
+- A post the form reader can't read (found by sending the sign-in form url-encoded, not as the multipart form it is) answers 400 with the old error page, headed "FormError": a name from the code (P9.12). Since slice 2 it answers "That couldn’t be done" on the new layout, but the message under it is still the code's, such as "Invalid input: name".
 
 ### The owner's look at slice 1
 
 | Screen | Finding | Kind | Settled by |
 |---|---|---|---|
 | Log in, register, reset password, set a new password | The owner found the pages lopsided: a small form in the top corner of an empty window. Tablekeeper had the same. The audit's balance check covered long pages only. | Gap | `<main class="task">` centres a page of one short task across, a fixed distance below the header. It is not centred down the window: that put every line on half pixels at most heights (A3), and the form would move up while the user retries, when an error summary appears above it (P6.4). The balance check (D2) now also reports a short page with no navigation beside it whose content sits in the start corner. `DsPage` takes `task = true` |
+
+### Slice 2: the shell, the profile and the error pages
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| Every page, admin | An admin has 15 destinations in three groups. The shell allowed five, with no groups and no "More". | Gap | Decided on 2026-12-14: groups in the side list from 840 px, and below that a menu button in the header that opens the whole navigation as a panel. The navigation is a popover, so it needs no script. A group's heading names its list. `components/README.md`, the layout screen with `nav=groups`, 9 self-tests at 5 widths |
+| Navigation | Partyboi's destinations had no icons, and the sprite had none for a compo, results, entries, voting, vote keys, users, the big screen, images, sync, tasks or the error log. | Gap | Eleven Tabler icons in `icons/concepts.json`, with the concepts they stand for |
+| Navigation, bar | "Register vote key" doesn't fit a fifth of a phone's width. | App decision | One destination, Voting. Until the user can vote it opens the page that registers a vote key |
+| Profile | The theme follows the device, and the owner's decision put a switch on the profile page. The light schedule app had written its own, in the browser's storage, which a page sent from the server can't read before it is drawn. | Gap | `components/theme.js` with a Theme switch section: a radio group that applies the theme at once and keeps it in a cookie, `ds-theme`, which the server reads to send the page in its theme. With scripting off a Save button posts it |
+| Profile | The profile and the admin's view of a user were one template, and the admin's rights switches run on the old script, which pages on the new layout don't load. | App decision | The user's own profile moved, `ProfilePage`. The admin's view of a user moves with the admin forms in slice 5. An admin's own voting and admin rights are switched from Users, as for anyone |
+| Profile | Opened, the profile validated the stored values, so a stored address the form refuses showed "Your profile wasn’t saved" before anything was sent. Found by eye: the fixture's admin has such an address. | App fault | A fresh form on load. A stored value it refuses shows its error when the user saves |
+| Profile, saved | Saving went to the front page, with the message there. | App decision | The profile stays, with "Profile saved" in the status line |
+| Profile, email hint | The hint for parties that give vote keys by email address had an em dash and "automatically". | Copy | Reworded, and the three tests that quote it |
+| Error pages | An error page was the old layout, headed by the class name ("NotFound", "FormError"). An address no route answers gave an empty page. Tablekeeper answers its errors in plain text, so no app had one. | Gap | `components/README.md`, App shell: an error page is the shell with `<main class="task">`, a heading that says what happened, what to do, a link onward, and an error id as small print. `ErrorPage` gives one for not found, not allowed, a refusal and a server error |
+| Error pages | The first not-found handler was a Ktor status handler. It also runs for a route's own 404 page, while that is being sent, and answering again from there stalled the real server: the browser waited 15 s. The in-process test engine showed nothing, apart from the security headers sent twice. | Trap | Ktor's `unhandled` hook, which runs only when no route answered |
+| Not allowed | A signed-in visitor without admin rights was sent to the login page, signed out as far as the page showed. | App decision | "This page isn’t open to you" with 403, drawn for the signed-in user. The session challenge's argument is the validated principal, always null there, so the check reads the session itself. Ten tests of the admin pages expected the login page, and now expect this one |
+| Error id | Written as `p class="muted"`, which styles only a table row, so it showed at full strength. Found by eye. | App fault | `<p><small>`, HTML's small print, which the system mutes |
+| Menu button at 500 px | The audit found the menu icon off the pixel grid, at 88 % of its size: Chrome keeps `:active` for a moment after a tap, so the press still showed. | Test fault | `audit/runner.mjs` and the app's suite wait for `:active` to clear after a tap |
 
 ### The pace of the work
 

@@ -4,7 +4,7 @@ Four small screens built only from the components. Each runs in a frame here and
 
 ## Layout screen
 
-The app shell, panes, a splitter, list-detail and a supporting pane, as a page or as a tool.
+The app shell, panes, a splitter, list-detail and a supporting pane, as a page or as a tool. [With more than five destinations](examples/layout.html?nav=groups&section=samples) the navigation has groups, and a narrow window opens them from the header's menu button.
 
 <!-- screen: layout -->
 

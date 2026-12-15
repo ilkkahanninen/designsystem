@@ -221,6 +221,30 @@ A form that saves by itself shows no Save button, so `autosave.js` shows how eac
 - **A title edited in place** is a text box in the heading's type, inside the page's `h1`: `<h1><input aria-label="Song name" value="Night drive"></h1>`. It has no box, so it reads as the page's heading. A rule under it, with a control's contrast, says it can be edited (P8.1). The rule is as long as the title where the browser can size a field by its content, and the focus ring takes its place while the title is edited.
 - **Not for a form with a Save button,** and not for an action that can't be undone.
 
+## Theme switch
+
+<!-- example: theme -->
+
+```html
+<form method="post" action="/theme" data-ds-theme>
+  <fieldset class="row">
+    <legend>Theme</legend>
+    <label><input type="radio" name="theme" value="device" checked><span>Same as the device</span></label>
+    <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+    <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+  </fieldset>
+  <button type="submit" data-ds-theme-save>Save</button>
+</form>
+```
+
+An app whose theme follows the device lets the user fix one in its settings, and remembers it (P8.4). `theme.js` applies a theme the moment it is picked.
+
+- **The choice is kept on the device,** in a cookie named `ds-theme`, for a year. A phone in a dark hall and a laptop at a desk can differ. "Same as the device" removes the cookie.
+- **A page rendered on the server reads the cookie** and writes `data-theme` into its `html` element, so the page never flashes the other theme. A value other than `light` or `dark` means the device's.
+- **A page made in the browser reads it before anything is drawn,** in a script in its head: `{ const t = document.cookie.match(/(?:^|; )ds-theme=(light|dark)/); if (t) document.documentElement.dataset.theme = t[1]; }`. `savedTheme()` and `setTheme()` are exported for an app that builds its own control.
+- **With scripting off the Save button shows,** and the form posts as any form does. The app sets the same cookie and answers with the page (P12.5).
+- **Nothing is announced.** The page changing is the answer.
+
 ## Edit in place and Completion
 
 <!-- example: inplace -->
@@ -544,10 +568,28 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
 - **A region for content wider than the page,** such as a map or a diagram, is a `div` with `role="region"`, a name and `tabindex="0"`, as a table’s region is, so the keyboard can scroll it (P1.4, P1.6). Draw the content at its own size, so its labels keep theirs (P8.5), and let the region scroll.
 - **A page of one short task,** such as signing in, registering or setting a new password, is `<main class="task">`. Its column is as wide as a fixed pane and sits in the middle of the window, so a small form doesn't sit in the top corner of an empty window (P13.1). Balance and symmetry about the vertical axis raise how attractive and orderly a screen looks [seckler-2015] [altaboli-2011]. Its text boxes fill the column unless their `size` says otherwise. From the medium width class the column starts a fixed distance below the header. It is not centred down the window: the free space would put it on half pixels, and the form would move up while the user retries, when an error summary appears above it (P6.4). A page with more than one task, or with a table, uses the width instead (P7.16). A short page beside the navigation keeps to the start: the navigation holds that edge.
 - **The navigation is optional.** A shell without it, such as a sign-in page, is the header, the content and the status line.
+- **An error page** (not found, not allowed, a server error) is the shell with its navigation and `<main class="task">`: an `h1` that says what happened in plain words, a paragraph that says what to do, and a link onward, such as to the front page. The status code is the HTTP answer's, not the page's words. An id for the error log, where there is one, goes last as small print, `<p><small>`, for the person to quote (P9.7, P13.7).
 - **The header is the app's mark:** a band of ink with the app's name in the heading face, in the light theme and the dark one (P12.2, P13.15). It takes the dark theme's tokens, so a button, a link or an icon button placed in it is the dark theme's own and keeps its contrast. It holds the app's name and the actions that belong to the whole app, and nothing of the page's.
 - **A page's content is the page shell's `main`:** one column, with the page heading and each block a group gap apart. Elsewhere, such as in a pane, `class="page"` on a block lays it out the same way. A page that is one form, such as a record saved as a whole, is `<form class="page">`: laid out as a page, not as a form. The base stylesheet gives headings and paragraphs no margins, so a container always sets the space between blocks (P7.1, P12.7).
 - **A tool keeps its navigation at the side at every width.** Its parts collapse and stay in place (P7.13, P6.4).
-- **Up to five destinations.** The bar has no room for more, and there is no "More" menu yet.
+- **Up to five destinations in the navigation's first list.** The bar has no room for more.
+- **More than five go into groups:** each further `ul` after a heading that names it, such as Admin. The navigation is then a popover, `<nav id="nav" aria-label="Main" popover>`, and the header's first child is its menu button, `<button type="button" popovertarget="nav" aria-label="Menu">` with the `menu-2` icon. See it in the [layout screen with groups](../docs/examples/layout.html?nav=groups&section=samples). Decided on 2026-12-14.
+  - From the expanded width class, 840 px, every group shows in a side list with the label beside the icon, and the menu button doesn't. Primary navigation stays in view on desktop (P7.7) [pernice-2016].
+  - Below that, the bar or the rail holds the first list, and the menu button opens the whole navigation as a panel under the header, over the page. On a phone the top destinations stay in view and only the rest is hidden (P7.7).
+  - The popover needs no script. Escape, a tap outside and the menu button close it, and a link opens its page. The menu button is tinted while the panel is open.
+  - A group's heading is an `h2` with an `id`, and its list names itself with `aria-labelledby`, so a screen reader says the group's name with its links.
+```html
+<header>
+  <button type="button" popovertarget="nav" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="/icons.svg#menu-2"/></svg></button>
+  <a href="/">Partyboi</a>
+  <div>…</div>
+</header>
+<nav id="nav" aria-label="Main" popover>
+  <ul>…the app's own destinations, up to five…</ul>
+  <h2 id="nav-admin">Admin</h2>
+  <ul aria-labelledby="nav-admin">…</ul>
+</nav>
+```
 - **`aria-current="page"`** marks where the user is, with a tint and a darker, heavier label (P8.3). The tint differs from the navigation's grey in lightness, so the mark doesn't rest on hue, and no line goes with it (P13.13). An item is a rounded shape set in from the navigation's edges: a pill in the side list, a rounded block in the rail and the bottom bar (P13.4).
 - **The skip link is the first element in the body** (WCAG 2.4.1). It shows only when focused.
 - **The status line stays in view** at the bottom of the window while it says something (P1.5, P11.8). Empty, it takes no room and draws no rule. On a compact page it sits above the navigation bar.

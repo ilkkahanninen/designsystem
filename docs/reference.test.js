@@ -540,6 +540,19 @@ export async function runTests({ state, $ }) {
     announce("");
   }
 
+  // Theme switch
+  {
+    const form = document.getElementById("x-theme"), root = document.documentElement, before = root.dataset.theme;
+    const pick = (value) => { const r = form.querySelector(`input[value="${value}"]`); r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); };
+    check("a theme switch's Save button is hidden while scripts run", getComputedStyle(form.querySelector("[data-ds-theme-save]")).display === "none");
+    pick("dark");
+    check("picking Dark sets the page's theme and keeps it in the ds-theme cookie", root.dataset.theme === "dark" && /(?:^|; )ds-theme=dark/.test(document.cookie), `${root.dataset.theme}, ${document.cookie}`);
+    pick("device");
+    check("Same as the device follows the device and removes the cookie", root.dataset.theme === "device" && !/ds-theme=/.test(document.cookie), `${root.dataset.theme}, ${document.cookie}`);
+    root.dataset.theme = before;
+    form.querySelector('input[value="device"]').checked = true;
+  }
+
   // The command palette asks the server while the user types
   {
     const opener = document.getElementById("x-palette-button");

@@ -62,7 +62,7 @@ The "Lucide name before" column is for migrating a private game, retrotracker an
 | search | `search` | yes | components, tablekeeper, a private game | `search` |
 | more-horizontal | `dots` | yes | components, tablekeeper | `ellipsis` |
 | more-vertical | `dots-vertical` | yes | components | `ellipsis-vertical` |
-| menu | `menu-2` | yes | components | `menu` |
+| menu | `menu-2` | yes | components, partyboi | `menu` |
 | info | `info-circle` | yes | components, retrotracker | `info` |
 | error | `alert-circle` | yes | components | `circle-alert` |
 | warning | `alert-triangle` | yes | components | `triangle-alert` |
@@ -71,13 +71,13 @@ The "Lucide name before" column is for migrating a private game, retrotracker an
 | external-link | `external-link` | yes | components | `external-link` |
 | show | `eye` | yes | components | `eye` |
 | hide | `eye-off` |  | components | `eye-off` |
-| calendar | `calendar` | yes | components, tablekeeper | `calendar` |
+| calendar | `calendar` | yes | components, tablekeeper, partyboi | `calendar` |
 | clock | `clock` | yes | components | `clock` |
 | filter | `filter` | yes | tablekeeper | `filter` |
 | sort | `arrows-sort` |  | components | `arrow-up-down` |
 | drag-handle | `grip-vertical` |  | components | `grip-vertical` |
 | spinner | `loader-2` |  | components | `loader-circle` |
-| settings | `settings` | yes | components, retrotracker | `settings` |
+| settings | `settings` | yes | components, retrotracker, partyboi | `settings` |
 | undo | `arrow-back-up` |  | components, retrotracker | `undo-2` |
 | redo | `arrow-forward-up` |  | components, retrotracker | `redo-2` |
 | copy | `copy` | yes | components, retrotracker | `copy` |
@@ -86,9 +86,9 @@ The "Lucide name before" column is for migrating a private game, retrotracker an
 | upload | `upload` |  | components, retrotracker | `upload` |
 | download | `download` | yes | components | `download` |
 | lock | `lock` | yes | components, a private game | `lock` |
-| user | `user` | yes | components, retrotracker, tablekeeper | `user` |
+| user | `user` | yes | components, retrotracker, tablekeeper, partyboi | `user` |
 | sign-in | `login` |  | components, retrotracker | `log-in` |
-| sign-out | `logout` |  | components, retrotracker | `log-out` |
+| sign-out | `logout` |  | components, retrotracker, partyboi | `log-out` |
 | sidebar | `layout-sidebar` | yes | components | `panel-left` |
 | maximize | `maximize` |  | components, retrotracker | `maximize` |
 | minimize | `minimize` |  | components, retrotracker | `minimize` |
@@ -101,7 +101,7 @@ The "Lucide name before" column is for migrating a private game, retrotracker an
 | star | `star` | yes | components | `star` |
 | pin | `pin` | yes | components | `pin` |
 | bell | `bell` | yes | components | `bell` |
-| home | `home` | yes | components, a private game | `house` |
+| home | `home` | yes | components, a private game, partyboi | `house` |
 | columns | `columns-3` | yes | components | `columns-3` |
 | keyboard | `keyboard` | yes | components | `keyboard` |
 | light-theme | `sun` | yes | components | `sun` |
@@ -162,4 +162,15 @@ The "Lucide name before" column is for migrating a private game, retrotracker an
 | remote-control | `device-remote` | yes | a private app | `null` |
 | sunrise | `sunrise` | yes | a private app | `null` |
 | sunset | `sunset` | yes | a private app | `null` |
+| competition | `trophy` |  | partyboi | `undefined` |
+| results | `list-numbers` |  | partyboi | `undefined` |
+| entries | `files` |  | partyboi | `undefined` |
+| vote | `checkbox` |  | partyboi | `undefined` |
+| vote-key | `key` |  | partyboi | `undefined` |
+| users | `users` |  | partyboi | `undefined` |
+| big-screen | `device-tv` |  | partyboi | `undefined` |
+| images | `photo` |  | partyboi | `undefined` |
+| sync | `arrows-exchange` |  | partyboi | `undefined` |
+| tasks | `list-check` |  | partyboi | `undefined` |
+| error-log | `bug` |  | partyboi | `undefined` |
 <!-- concepts:end -->

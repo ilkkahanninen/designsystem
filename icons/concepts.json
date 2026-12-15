@@ -134,7 +134,8 @@
     "menu": {
       "icon": "menu-2",
       "usedBy": [
-        "components"
+        "components",
+        "partyboi"
       ],
       "lucide": "menu"
     },
@@ -200,7 +201,8 @@
       "icon": "calendar",
       "usedBy": [
         "components",
-        "tablekeeper"
+        "tablekeeper",
+        "partyboi"
       ],
       "lucide": "calendar"
     },
@@ -243,7 +245,8 @@
       "icon": "settings",
       "usedBy": [
         "components",
-        "retrotracker"
+        "retrotracker",
+        "partyboi"
       ],
       "lucide": "settings"
     },
@@ -314,7 +317,8 @@
       "usedBy": [
         "components",
         "retrotracker",
-        "tablekeeper"
+        "tablekeeper",
+        "partyboi"
       ],
       "lucide": "user"
     },
@@ -330,7 +334,8 @@
       "icon": "logout",
       "usedBy": [
         "components",
-        "retrotracker"
+        "retrotracker",
+        "partyboi"
       ],
       "lucide": "log-out"
     },
@@ -428,7 +433,8 @@
       "icon": "home",
       "usedBy": [
         "components",
-        "a private game"
+        "a private game",
+        "partyboi"
       ],
       "lucide": "house"
     },
@@ -857,6 +863,72 @@
         "a private app"
       ],
       "lucide": null
+    },
+    "competition": {
+      "icon": "trophy",
+      "usedBy": [
+        "partyboi"
+      ]
+    },
+    "results": {
+      "icon": "list-numbers",
+      "usedBy": [
+        "partyboi"
+      ]
+    },
+    "entries": {
+      "icon": "files",
+      "usedBy": [
+        "partyboi"
+      ]
+    },
+    "vote": {
+      "icon": "checkbox",
+      "usedBy": [
+        "partyboi"
+      ]
+    },
+    "vote-key": {
+      "icon": "key",
+      "usedBy": [
+        "partyboi"
+      ]
+    },
+    "users": {
+      "icon": "users",
+      "usedBy": [
+        "partyboi"
+      ]
+    },
+    "big-screen": {
+      "icon": "device-tv",
+      "usedBy": [
+        "partyboi"
+      ]
+    },
+    "images": {
+      "icon": "photo",
+      "usedBy": [
+        "partyboi"
+      ]
+    },
+    "sync": {
+      "icon": "arrows-exchange",
+      "usedBy": [
+        "partyboi"
+      ]
+    },
+    "tasks": {
+      "icon": "list-check",
+      "usedBy": [
+        "partyboi"
+      ]
+    },
+    "error-log": {
+      "icon": "bug",
+      "usedBy": [
+        "partyboi"
+      ]
     }
   }
 }

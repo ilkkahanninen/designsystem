@@ -39,6 +39,21 @@
     <li><a href="?section=settings" data-section="settings"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#settings"/></svg><span>Settings</span></a></li>
   </ul>
 </nav>
+<script>
+  // nav=groups: more than five destinations, in groups. The navigation becomes a popover that the header's
+  // menu button opens below 840 px. An app writes this markup itself.
+  if (new URLSearchParams(location.search).get("nav") === "groups") {
+    const nav = document.querySelector("body > nav");
+    const item = (icon, label) => `<li><a href="../index.html#app-shell"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#${icon}"/></svg><span>${label}</span></a></li>`;
+    nav.id = "nav";
+    nav.setAttribute("popover", "");
+    nav.insertAdjacentHTML("beforeend",
+      `<h2 id="nav-library">Library</h2><ul aria-labelledby="nav-library">${item("file-music", "Instruments")}${item("star", "Presets")}</ul>` +
+      `<h2 id="nav-admin">Admin</h2><ul aria-labelledby="nav-admin">${item("users", "Users")}${item("cloud-upload", "Backups")}${item("bug", "Error log")}</ul>`);
+    document.querySelector("body > header").insertAdjacentHTML("afterbegin",
+      `<button type="button" popovertarget="nav" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#menu-2"/></svg></button>`);
+  }
+</script>
 <main id="main" tabindex="-1"></main>
 <div>
   <div data-ds-status>
@@ -64,14 +79,15 @@ const params = new URLSearchParams(location.search);
 const settings = window.demoSettings;
 const section = ["songs", "samples", "settings"].includes(params.get("section")) ? params.get("section") : "songs";
 const tool = settings.shell === "tool";
+const groups = params.get("nav") === "groups";
 const main = document.getElementById("main");
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#${name}"/></svg>`;
 const flush = tool ? " flush" : ""; // a tool runs its panes edge to edge (P7.14)
 // Links keep the settings that came in the address.
-const carry = ["theme", "density", "shell"].filter((k) => params.get(k)).map((k) => `&${k}=${params.get(k)}`).join("");
+const carry = ["theme", "density", "shell", "nav"].filter((k) => params.get(k)).map((k) => `&${k}=${params.get(k)}`).join("");
 const link = (query) => `?${query}${carry}`;
 
-for (const a of document.querySelectorAll(".shell > nav a")) {
+for (const a of document.querySelectorAll(".shell > nav a[data-section]")) {
   a.href = link(`section=${a.dataset.section}`);
   if (a.dataset.section === section) a.setAttribute("aria-current", "page");
 }
@@ -182,7 +198,7 @@ if (params.has("test")) runTests().catch((e) => { document.getElementById("json"
 async function runTests() {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const results = [];
-  const where = `${innerWidth} px, ${tool ? "tool" : "page"}, ${section}${params.get("song") ? " with a song" : ""}`;
+  const where = `${innerWidth} px, ${tool ? "tool" : "page"}${groups ? " with groups" : ""}, ${section}${params.get("song") ? " with a song" : ""}`;
   const report = () => { document.getElementById("json").textContent = JSON.stringify({ where, passed: results.filter((r) => r.pass).length, failed: results.filter((r) => !r.pass).length, results }); };
   const check = (name, pass, detail = "") => { results.push({ name, pass: Boolean(pass), detail: String(detail) }); report(); };
   const $ = (sel) => document.querySelector(sel);
@@ -221,7 +237,7 @@ async function runTests() {
     check("its label is darker and heavier than the others", Number(cs.fontWeight) > Number(getComputedStyle(other).fontWeight) && lum(cs.color) !== lum(getComputedStyle(other).color), `${cs.fontWeight} against ${getComputedStyle(other).fontWeight}`);
     check("an item is a rounded shape set in from the navigation's edges (P13.4)", parseFloat(cs.borderTopLeftRadius) >= 12 && box(current[0]).left - box(current[0].closest("nav")).left >= 4 && box(current[0].closest("nav")).right - box(current[0]).right >= 4, `${cs.borderTopLeftRadius}`);
   }
-  const items = [...nav.querySelectorAll("li > a")];
+  const items = [...nav.querySelectorAll(":scope > ul:first-of-type > li > a")];
   const iconBox = box(items[0].querySelector(".icon")), labelBox = box(items[0].querySelector("span"));
   const bar = !tool && widthClass === "compact";
   if (bar) {
@@ -229,7 +245,7 @@ async function runTests() {
     check("bar items are at least 44 px tall and share the width", Math.min(...items.map((i) => box(i).height)) >= 44 && near(box(items[0]).width, box(items[1]).width, 2), Math.min(...items.map((i) => box(i).height)));
     check("the status line sits above the bar", box(status).bottom <= box(nav).top + 1 && box(status).bottom > innerHeight - 200, `${Math.round(box(status).bottom)} vs ${Math.round(box(nav).top)}`);
   } else {
-    const side = W >= 1200;
+    const side = W >= (groups ? 840 : 1200);
     check(`${widthClass}: navigation is at the side, ${side ? "14 rem" : "4.5 rem"} wide`, box(nav).right <= box(main).left + 1 && near(box(nav).width, (side ? 14 : 4.5) * rem) && box(items[1]).top > box(items[0]).top, `${Math.round(box(nav).width)} px`);
     check("the status line is at the bottom of the window", near(box(status).bottom, innerHeight), Math.round(box(status).bottom));
     check(side ? "the label sits beside the icon" : "the label sits under the icon", side ? labelBox.left >= iconBox.right && labelBox.top < iconBox.bottom : labelBox.top >= iconBox.bottom - 1);
@@ -239,6 +255,36 @@ async function runTests() {
   if (tool) check("a tool doesn't scroll the window", document.documentElement.scrollHeight <= innerHeight && near(box(document.body).height, innerHeight), `${document.documentElement.scrollHeight} of ${innerHeight}`);
   else check("a page is at least as tall as the window", box(document.body).height >= innerHeight - 1);
   check("header, content and status line don't overlap", box(header).bottom <= box(main).top + 1 && box(main).left >= 0 && box(main).right <= W + 1);
+
+  // ---------- more than five destinations, in groups (P7.7)
+  if (groups) {
+    const menu = $(".shell > header > button[popovertarget]");
+    const heads = [...nav.querySelectorAll(":scope > h2")], rest = [...nav.querySelectorAll(":scope > ul ~ ul")];
+    const all = () => rest.every((ul) => [...ul.querySelectorAll("li > a")].every((a) => shown(a) && shown(a.querySelector("span"))));
+    check("groups: the navigation is a popover that the header's named menu button opens", nav.hasAttribute("popover") && menu?.getAttribute("popovertarget") === nav.id && menu.getAttribute("aria-label"));
+    check("groups: each group's list is named by its heading", rest.length === 2 && rest.every((ul) => document.getElementById(ul.getAttribute("aria-labelledby"))?.tagName === "H2"));
+    check("the app's name is still the header's first link, in the heading face", getComputedStyle(header.querySelector(":scope > a")).fontFamily === getComputedStyle(document.documentElement).getPropertyValue("--ds-font-family-heading").trim() || getComputedStyle(header.querySelector(":scope > a")).fontFamily.includes("Barlow"), getComputedStyle(header.querySelector(":scope > a")).fontFamily);
+    if (W >= 840) {
+      const h = getComputedStyle(heads[0]), label = rest[0].querySelector("span");
+      check("from 840 px: every group shows with its heading, and the menu button doesn't", !shown(menu) && heads.every(shown) && all());
+      check("a group's heading is a small muted label in the body face, not capitals (E6)", parseFloat(h.fontSize) < parseFloat(getComputedStyle(items[0]).fontSize) && h.textTransform === "none" && h.fontFamily === getComputedStyle(items[0]).fontFamily, `${h.fontSize}, ${h.fontFamily}`);
+      check("a group's heading starts where the labels' icons start", near(box(heads[0]).left + parseFloat(h.paddingLeft), box(rest[0].querySelector(".icon")).left, 2.5), `${Math.round(box(heads[0]).left + parseFloat(h.paddingLeft))} vs ${Math.round(box(rest[0].querySelector(".icon")).left)}`);
+      check("a heading is further from the list above it than from its own (P7.2)", box(heads[0]).top - box(nav.querySelector(":scope > ul")).bottom > box(rest[0]).top - box(heads[0]).bottom, `${Math.round(box(heads[0]).top - box(nav.querySelector(":scope > ul")).bottom)} above, ${Math.round(box(rest[0]).top - box(heads[0]).bottom)} below`);
+      check("labels in a group sit beside their icons", box(label).left >= box(rest[0].querySelector(".icon")).right);
+    } else {
+      check("below 840 px: the bar or the rail keeps the first list, and the menu button shows", shown(menu) && heads.every((x) => !shown(x)) && rest.every((ul) => !shown(ul)) && items.every(shown));
+      check("the menu button sits in the header, before the app's name", box(menu).top >= box(header).top && box(menu).bottom <= box(header).bottom + 1 && box(menu).right <= box(header.querySelector(":scope > a")).left, `${Math.round(box(menu).right)} vs ${Math.round(box(header.querySelector(":scope > a")).left)}`);
+      menu.click();
+      await wait(50);
+      check("the menu button opens the whole navigation", nav.matches(":popover-open") && heads.every(shown) && items.every(shown) && all());
+      check("it opens as a panel under the header, from the start edge to the window's bottom", near(box(nav).top, box(header).bottom) && near(box(nav).left, 0) && near(box(nav).bottom, innerHeight) && box(nav).width <= fixed + 1 && box(nav).width < W, `top ${Math.round(box(nav).top)} under ${Math.round(box(header).bottom)}, ${Math.round(box(nav).width)} px wide, bottom ${Math.round(box(nav).bottom)}`);
+      check("in the panel a label sits beside its icon", box(items[0].querySelector("span")).left >= box(items[0].querySelector(".icon")).right && box(rest[0].querySelector("span")).left >= box(rest[0].querySelector(".icon")).right);
+      check("the header stays clear of the panel's scrim, so the menu button can close it", document.elementFromPoint(box(menu).left + box(menu).width / 2, box(menu).top + box(menu).height / 2)?.closest("button") === menu);
+      nav.hidePopover();
+      await wait(50);
+      check("closed again, it is the bar or the rail with the first list", !nav.matches(":popover-open") && rest.every((ul) => !shown(ul)) && items.every(shown) && (bar ? near(box(nav).bottom, innerHeight) : box(nav).right <= box(main).left + 1));
+    }
+  }
 
   // ---------- list-detail (P7.15)
   if (section === "songs") {

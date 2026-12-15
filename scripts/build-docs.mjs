@@ -65,7 +65,9 @@ function renderPart(part) {
     },
     link(href) {
       if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return href;
-      const [path, fragment = ""] = href.split("#");
+      const [address, fragment = ""] = href.split("#");
+      // A query, such as a screen's settings, is kept on the link. The file is what must exist.
+      const [path, query = ""] = address.split("?");
       const target = path ? posix.normalize(posix.join(dir, path)) : part.file;
       if (partOf.has(target)) {
         // A link into one of the files on this page becomes a link within the page.
@@ -79,7 +81,7 @@ function renderPart(part) {
         return "#" + (fragment || "top");
       }
       if (!existsSync(join(ROOT, target))) errors.push(`${part.file}: link to ${href}, but ${target} doesn't exist`);
-      return posix.relative("docs", target) + (fragment ? "#" + fragment : "");
+      return posix.relative("docs", target) + (query ? "?" + query : "") + (fragment ? "#" + fragment : "");
     },
     comment(text) {
       let m;

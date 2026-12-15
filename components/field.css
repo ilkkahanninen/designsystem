@@ -320,6 +320,8 @@
      A browser that doesn't know the question shows the button, which still works. */
   @media (scripting: enabled) {
     [data-ds-autosave] [data-ds-autosave-save] { display: none; }
+    /* A theme switch applies the theme when it is picked (theme.js). */
+    [data-ds-theme] [data-ds-theme-save] { display: none; }
   }
   /* A change that was not saved: marked as an error is, until a later save succeeds (P2.9). The status
      line says why, with its icon, so the mark doesn't rest on colour (P8.3). */

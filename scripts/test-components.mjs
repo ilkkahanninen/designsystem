@@ -36,6 +36,9 @@ const RUNS = [
       ["section=songs", "section=songs&song=3", "section=samples"].map((screen) => [`examples/layout.html?test=1&shell=${shell}&${screen}`, width, 800]),
     ),
   ),
+  // More than five destinations, in groups: the bar or the rail with a menu below 840 px, a side list above.
+  ...[500, 700, 900, 1300].map((width) => [`examples/layout.html?test=1&shell=page&nav=groups&section=samples`, width, 800]),
+  ["examples/layout.html?test=1&shell=tool&nav=groups&section=samples", 700, 800],
   ...[500, 900, 1300, 1700].flatMap((width) => ["overview", "sheet"].map((view) => [`examples/page.html?test=1&view=${view}`, width, 800])),
   ["examples/page.html?test=1&view=overview&theme=dark&density=compact", 1700, 800],
   ...[500, 1300].map((width) => ["examples/page.html?test=1&view=mix", width, 700]),
@@ -93,6 +96,7 @@ const TOUCH = [
   ...["page", "tool"].flatMap((shell) =>
     ["section=songs", "section=songs&song=3", "section=samples"].map((screen, i) => ({ name: `layout-${shell}-${i}`, path: `/docs/examples/layout.html?shell=${shell}&${screen}`, enforced: true })),
   ),
+  { name: "layout-groups", path: "/docs/examples/layout.html?shell=page&nav=groups&section=samples", enforced: true },
   { name: "tools", path: "/docs/examples/tools.html", enforced: true },
   { name: "plain", path: "/docs/examples/plain.html", enforced: true },
   // The preview pane's body gives its frames the rest of the pane, which no pane body does yet: the same
