@@ -599,18 +599,63 @@ export async function runTests({ state, $ }) {
   // A text box in a cell: its box shows at rest where nothing else says the cell can be edited
   {
     const host = document.createElement("div");
-    host.innerHTML = `<table><tbody><tr><th scope="row">Kick 808</th><td><input aria-label="Length of Kick 808" value="3:05"></td><td><input aria-label="Length of Snare" value=""></td></tr></tbody></table>`;
+    host.innerHTML = `<table><thead><tr><th>Name</th><th>Length</th><th>Snare</th><th>Phase</th><th>Delete</th><th>Entrant can edit</th></tr></thead><tbody><tr><th scope="row">Kick 808</th><td><input aria-label="Length of Kick 808" value="3:05"></td><td><input aria-label="Length of Snare" value="" placeholder="–"></td>
+      <td><select aria-label="Phase of Kick 808"><option>Voting</option></select></td><td><button type="button" aria-label="Delete Kick 808">×</button></td>
+      <td><label><input type="checkbox"><span class="visually-hidden">Kick 808 qualified</span></label></td></tr></tbody></table>`;
     document.querySelector("main").prepend(host);
-    const [filled, empty] = host.querySelectorAll("input");
-    const probe = document.createElement("span");
-    probe.style.color = "var(--ds-color-border-control)";
-    host.append(probe);
-    const want = getComputedStyle(probe).color;
+    const [filled, empty] = host.querySelectorAll("input:not([type=checkbox])");
+    const colourOf = (value) => { const probe = document.createElement("span"); probe.style.color = value; host.append(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; };
+    const control = colourOf("var(--ds-color-border-control)"), muted = colourOf("var(--ds-color-fg-muted)");
     const hoverless = matchMedia("(hover: none)").matches;
-    const ok = getComputedStyle(empty).borderTopColor === want && (getComputedStyle(filled).borderTopColor === want) === hoverless;
-    const detail = `${getComputedStyle(empty).borderTopColor} / ${getComputedStyle(filled).borderTopColor} / ${want}`;
+    const boxes = [filled, empty].map((el) => getComputedStyle(el).borderTopColor === control);
+    check("a cell editor’s box shows at rest only where there is no hover", boxes.every((shown) => shown === hoverless), `${boxes} on a screen ${hoverless ? "without" : "with"} hover`);
+    check("an empty cell editor shows its dash in the muted colour", getComputedStyle(empty, "::placeholder").color === muted, getComputedStyle(empty, "::placeholder").color);
+    check("a cell editor is as round as the other controls", getComputedStyle(filled).borderTopLeftRadius === getComputedStyle(host.querySelector("select")).borderTopLeftRadius, getComputedStyle(filled).borderTopLeftRadius);
+    const pad = parseFloat(getComputedStyle(host.querySelector("td")).paddingTop);
+    const clear = ["input", "select", "button", "input[type=checkbox]"].map((sel) => {
+      const el = host.querySelector(sel), cell = el.closest("td").getBoundingClientRect(), r = el.getBoundingClientRect();
+      const rule = parseFloat(getComputedStyle(el.closest("td")).borderBottomWidth);
+      return [sel, Math.round((r.top - cell.top) * 10) / 10, Math.round((cell.bottom - rule - r.bottom) * 10) / 10];
+    });
+    check("a control in a cell keeps the cell’s padding above and below, clear of the rules", pad > 0 && clear.every(([, above, below]) => above >= pad - 0.5 && below >= pad - 0.5), JSON.stringify(clear));
+    const tick = host.querySelector("input[type=checkbox]").getBoundingClientRect(), head = host.querySelector("thead th:last-child");
+    const headText = document.createRange();
+    headText.selectNodeContents(head);
+    const mid = (r) => (r.left + r.right) / 2, text = headText.getBoundingClientRect(), column = head.getBoundingClientRect();
+    {
+      // A tick box with its label in the row's first cell, a setting for each row: the row keeps the height of a row of text
+      const t = document.createElement("table");
+      t.innerHTML = `<tbody><tr><th scope="row"><label><input type="checkbox"><span>Christmas Eve</span></label></th><td>24.12.</td></tr><tr><th scope="row">New Year’s Day</th><td>1.1.</td></tr></tbody>`;
+      host.append(t);
+      const [withBox, plain] = t.rows;
+      check("a row with a tick box and its label is as tall as a row of text", Math.abs(withBox.getBoundingClientRect().height - plain.getBoundingClientRect().height) < 0.5, `${withBox.getBoundingClientRect().height} vs ${plain.getBoundingClientRect().height}`);
+    }
+    {
+      // A table where only some rows hold a control: every row is as tall as a row of controls (B12)
+      const t = document.createElement("table");
+      t.innerHTML = `<tbody><tr><th scope="row">Upload</th><td>Failed</td><td><button type="button">Retry</button></td></tr><tr><th scope="row">Render</th><td>Done</td><td></td></tr></tbody>`;
+      host.append(t);
+      const [withButton, without] = [...t.rows].map((row) => row.getBoundingClientRect().height);
+      check("a table’s rows are one height whether or not a row holds a control", Math.abs(withButton - without) < 0.5 && withButton > 0, `${withButton} vs ${without}`);
+    }
+    check("a column of tick boxes is as narrow as its header, with the box and the header centred in it", Math.abs(mid(tick) - mid(column)) <= 1 && Math.abs(mid(text) - mid(column)) <= 1 && column.width - text.width <= 2 * parseFloat(getComputedStyle(head).paddingLeft) + 1, `box ${Math.round(mid(tick))}, header ${Math.round(mid(text))}, column ${Math.round(mid(column))}, ${Math.round(column.width)} wide for ${Math.round(text.width)} of text`);
     host.remove();
-    check("an empty cell editor shows its box, and a filled one only on hover where there is hover", ok, detail);
+  }
+  {
+    // In a table whose cells align to the top, a row of controls has one middle: the name's first line, a select, a tick box
+    const host = document.createElement("div");
+    host.innerHTML = `<table class="wrap"><thead><tr><th>Entry</th><th>Phase</th><th>Qualified</th><th>Note</th></tr></thead><tbody><tr>
+      <th scope="row">A name long enough to wrap onto a second line in this narrow table</th><td><select aria-label="Phase"><option>Voting</option></select></td>
+      <td><label><input type="checkbox"><span class="visually-hidden">Qualified</span></label></td><td>Short</td></tr></tbody></table>`;
+    host.style.inlineSize = "560px";
+    document.querySelector("main").prepend(host);
+    const middle = (r) => (r.top + r.bottom) / 2;
+    const line = (el) => { const range = document.createRange(); range.selectNodeContents(el); return middle(range.getClientRects()[0]); };
+    const [name, , , note] = host.querySelectorAll("tbody tr > *");
+    const marks = { name: line(name), note: line(note), select: middle(host.querySelector("select").getBoundingClientRect()), tick: middle(host.querySelector("input[type=checkbox]").getBoundingClientRect()) };
+    const spread = Math.max(...Object.values(marks)) - Math.min(...Object.values(marks));
+    host.remove();
+    check("in a row of controls of a table that wraps, the first line of text, a select and a tick box share one middle", spread <= 1, JSON.stringify(marks, (k, v) => typeof v === "number" ? Math.round(v * 10) / 10 : v));
   }
 
 // A table of many columns that stands alone: the name takes what the other columns leave
@@ -769,6 +814,21 @@ export async function runTests({ state, $ }) {
     pointer("pointerup", b, 0);
     await wait(400);
     check("Escape while dragging puts the item back", order() === "cdab" && !$("x-song-b").hasAttribute("data-ds-dragging"), order());
+    {
+      // A third of the next item's height moves it one place, wherever on the item the handle is pressed
+      const a = handle("a"), next = $("x-song-b").getBoundingClientRect().height, at = a.getBoundingClientRect().top + 2;
+      pointer("pointerdown", a, at);
+      pointer("pointermove", a, at + next * 0.25);
+      const before = order();
+      pointer("pointermove", a, at + next * 0.4);
+      const after = order();
+      pointer("pointermove", a, at + next * 0.25);
+      const back = order();
+      document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      pointer("pointerup", a, 0);
+      await wait(400);
+      check("a drag of a third of the next item’s height moves the item, and back as far moves it back", before === "cdab" && after === "cdba" && back === "cdab" && order() === "cdab", `${before} ${after} ${back} ${order()}`);
+    }
     // A refusal
     $("x-reorder-down").click();
     const sentBefore = sent.length;

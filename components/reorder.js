@@ -39,6 +39,9 @@ import { announce } from "./status.js";
 import { closeMenu } from "./menu.js";
 
 const START = 4; // px the pointer moves before a press becomes a drag
+// A third of the next item's height moves the item one place: the item steps as soon as the pointer is clearly
+// headed past its neighbour, the same distance up as down, wherever on the item the handle sits.
+const STEP = 1 / 3;
 const EDGE = 48; // px from the window's edge where a drag scrolls it
 const MOVES = new Set(["up", "down", "first", "last"]);
 
@@ -54,12 +57,6 @@ const motion = () => {
   const ms = value.endsWith("ms") ? parseFloat(value) : parseFloat(value) * 1000 || 0;
   return { ms: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms, easing: root.getPropertyValue("--ds-motion-easing-standard").trim() || "ease" };
 };
-
-// The items' places without their transforms, in the window's coordinates.
-function layoutTop(el) {
-  const parent = el.offsetParent;
-  return (parent ? parent.getBoundingClientRect().top + parent.clientTop : 0) + el.offsetTop;
-}
 
 /** Puts item at index `to` among its siblings, moving the others around it. */
 function place(container, item, to) {
@@ -206,12 +203,18 @@ function onPointerdown(event) {
   const container = containerOf(handle);
   if (!container || container.closest("[data-ds-off]")) return;
   const item = itemOf(container, handle);
-  press = { handle, container, item, from: itemsOf(container).indexOf(item), y: event.clientY, dragging: false, scroll: 0 };
+  press = { handle, container, item, from: itemsOf(container).indexOf(item), y: event.clientY, scrollY, dragging: false, scroll: 0 };
 }
 
-function slotAt(container, item, y) {
-  const others = itemsOf(container).filter((el) => el !== item);
-  return others.filter((el) => layoutTop(el) + el.offsetHeight / 2 < y).length;
+// The place the item takes for how far the pointer has moved since the drag began, the page's scrolling
+// included. The heights are the items' at the start, so a step back is at the same distance as the step there.
+function slotAt(y) {
+  const { from, heights } = press;
+  const moved = y - press.y + (scrollY - press.scrollY);
+  let slot = from;
+  for (let i = from + 1, past = 0; moved > 0 && i < heights.length && moved > past + heights[i] * STEP; past += heights[i], i++) slot = i;
+  for (let i = from - 1, past = 0; moved < 0 && i >= 0 && -moved > past + heights[i] * STEP; past += heights[i], i--) slot = i;
+  return slot;
 }
 
 function scrollStep() {
@@ -227,8 +230,7 @@ function scrollStep() {
 
 function follow(y) {
   const { container, item } = press;
-  const to = slotAt(container, item, y);
-  place(container, item, to);
+  place(container, item, slotAt(y));
 }
 
 function onPointermove(event) {
@@ -237,6 +239,7 @@ function onPointermove(event) {
   if (!press.dragging) {
     if (Math.abs(event.clientY - press.y) < START) return;
     press.dragging = true;
+    press.heights = itemsOf(press.container).map((el) => el.offsetHeight);
     remember(press.container);
     closeMenu({ restoreFocus: false });
     press.item.setAttribute("data-ds-dragging", "");

@@ -688,6 +688,7 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
 
 Where the page sits, as links back up. It goes first in the page's content, above the heading.
 
+- **A breadcrumb of one item** names a destination of the navigation. Where the navigation shows every destination it only repeats it, so it shows only below 840 px in a navigation of groups, whose later groups are then in the menu. A page whose way up isn't a destination of the navigation gives its breadcrumb two items or more.
 - **A secondary aid.** The navigation and the page's own links are the main routes (P7.7). In the one recent test, 2 of 19 people used the breadcrumb [falcone-2024]. Never make it the only way up a level.
 - **The last item is the page itself,** as text with `aria-current="page"`. Leave it out when the page heading right under it says the same words.
 - **Leave out the app's own name.** The shell's title already leads home.
@@ -1173,7 +1174,9 @@ Designed around four tasks: find, compare, open or edit one row, and act on reco
 - **A setting for each row,** such as a list of things to turn on and off, is a tick box with its label in the row's first cell: `<th scope="row"><label>…</label></th>`. The row keeps its height.
 - **A row that matters less now,** such as an archived record, is `tr class="muted"`. Say why in a cell or in the name too (P8.3).
 - **A row that belongs to the row above it** is `tr class="child"`: its first cell starts one step in.
-- **Editing in place:** put an `input` with its own `aria-label` in the cell. It fills the cell, keeps the row's height and covers no other row (P7.10). Its box shows under the pointer and with the focus, and at rest where nothing else says the cell can be edited: when it has no value, and on a touch screen, which has no hover (P9.2). Saving is the app's.
+- **Editing in place:** put an `input` with its own `aria-label` in the cell. It fills the cell's width and covers no other row (P7.10). Its box shows under the pointer and with the focus, and always on a touch screen, which has no hover (P9.2). A cell that may be empty takes `placeholder="–"`: it shows a dash, as a table shows a missing value. Saving is the app's.
+- **A control in a cell keeps the cell's padding** above and below it, so its edge never meets the rules between rows. A table with a control in any row has every row that tall, so its rows stay one height. A tick box or radio button adds none: only its small box shows, and it is clear of the rules by itself. In a table that wraps, whose cells align to the top, each row's text comes down to the controls' middle.
+- **A column of tick boxes,** each alone in its cell and named by `aria-label` or by hidden text, is as narrow as its header. The boxes and the header are centred in it, so a small box reads as under its header. Nothing else goes in such a cell: a Save button for when scripts are off goes with the row's other actions.
 - **A table is rows and rules, never a box:** no outer border, no radius, no zebra stripes (P13.14).
 
 Row-click selection and one line per row are conventions from desktop tools. No source in the research map tests them.
@@ -1221,7 +1224,7 @@ A list or a table's rows that the user puts in order, such as a compo's running 
 | A press on the handle | Opens a menu: Move up, Move down, Move to the top, Move to the bottom |
 | Alt with Up or Down on the handle | Moves the item one place. Focus stays on it [apg-listbox-rearrangeable-2026]. |
 | Alt with Home or End on the handle | Moves it to the top or the bottom |
-| Dragging the handle | Moves the item where the pointer takes it. The window scrolls near its edge. |
+| Dragging the handle | Moves the item where the pointer takes it: a third of the next item's height moves it one place, up or down alike. The window scrolls near its edge. |
 | Escape while dragging | Puts the item back where it was |
 
 - **Each move is said** in the status region with the item's new place, such as "Moved to place 3 of 8." (P1.5). The handle's name says which item it moves.

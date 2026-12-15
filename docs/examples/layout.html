@@ -256,6 +256,17 @@ async function runTests() {
   else check("a page is at least as tall as the window", box(document.body).height >= innerHeight - 1);
   check("header, content and status line don't overlap", box(header).bottom <= box(main).top + 1 && box(main).left >= 0 && box(main).right <= W + 1);
 
+  // ---------- a breadcrumb of one item repeats the navigation where the navigation shows every destination
+  {
+    const crumbs = document.createElement("div");
+    crumbs.innerHTML = `<nav aria-label="Breadcrumb"><ol><li><a href="#">Songs</a></li></ol></nav><nav aria-label="Breadcrumb"><ol><li><a href="#">Songs</a></li><li><a href="#">Night drive</a></li></ol></nav>`;
+    main.prepend(crumbs);
+    const [one, two] = crumbs.children;
+    const hidden = !groups || W >= 840;
+    check(`a breadcrumb of one item ${hidden ? "is left out beside a navigation that shows every destination" : "shows while the navigation keeps groups in its menu"}`, shown(one) !== hidden && shown(two), `one ${shown(one)}, two ${shown(two)}`);
+    crumbs.remove();
+  }
+
   // ---------- more than five destinations, in groups (P7.7)
   if (groups) {
     const menu = $(".shell > header > button[popovertarget]");

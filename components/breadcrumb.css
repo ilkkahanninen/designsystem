@@ -30,6 +30,13 @@
     gap: var(--ds-gap-related);
     min-inline-size: 0;
   }
+  /* A breadcrumb of one item names a destination of the navigation, which shows it and marks where the page
+     belongs. Where the navigation shows every destination the breadcrumb only repeats it: it shows below 840 px
+     in a navigation of groups, whose later groups are then in its menu. */
+  .shell:has(> nav:not([popover])) > main nav:has(> ol > li:only-child) { display: none; }
+  @media (min-width: 52.5em) {
+    .shell > main nav:has(> ol > li:only-child) { display: none; }
+  }
   /* A slash between two levels. It leans the other way in right-to-left text by itself. */
   nav > ol > li + li::before {
     content: "/";

@@ -526,6 +526,12 @@ function checkComponents(root, add) {
     const image = getComputedStyle(select).backgroundImage;
     if (!image.includes("url(")) add("components", "I7", "P12.1", select, `a select with no arrow: something took away its background, or it reads as a text box (background-image: ${image.slice(0, 60)})`);
   }
+  // A cell editor that is empty and has no placeholder shows nothing: its box shows only under the pointer, so an
+  // empty cell can't be told from a cell that can't be edited. Found on the third app's entry lengths.
+  for (const input of root.querySelectorAll("tbody td > :is(input:not([type]), input:is([type=text], [type=number], [type=email], [type=url], [type=tel], [type=search]))")) {
+    if (skipped(input) || !shown(input) || input.closest("[data-ds-off]") || input.value || input.placeholder || input === document.activeElement) continue;
+    add("components", "J10", "P8.3", input, "an empty cell editor shows nothing at rest: give it placeholder=\"–\", the dash a table shows for a missing value");
+  }
   // A form that saves by itself, with no way to send it when scripts are off. Found on the first app, whose
   // autosave forms had no button at all.
   for (const form of root.querySelectorAll("form[data-ds-autosave]")) {

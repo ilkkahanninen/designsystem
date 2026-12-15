@@ -175,6 +175,14 @@
   <div><label for="planted-select">Key</label><select id="planted-select" class="planted-flat"><option>C major</option></select></div>
 </section>
 
+<section data-expect="components J10">
+  <h2>An empty cell editor with no dash</h2>
+  <table>
+    <thead><tr><th>Entry</th><th>Length</th></tr></thead>
+    <tbody><tr><th scope="row">Night drive</th><td><input aria-label="Length of Night drive" size="5" value=""></td></tr></tbody>
+  </table>
+</section>
+
 <section data-expect="components A7 acting as a button">
   <h2>A div acting as a button</h2>
   <div class="planted-pad" role="button" tabindex="0">Not a button element</div>

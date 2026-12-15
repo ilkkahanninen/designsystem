@@ -73,7 +73,7 @@ P13.1: alignment to one grid, and a clear reading sequence.
 - [ ] **B7 Measure.** Icons are centred in their control to the pixel, both ways.
 - [ ] **B8 Look.** An icon beside a label looks evenly placed. The space before the icon looks equal to the space after the label. A Tabler icon's drawing stops 2 px inside its box, so the box alone misleads.
 - [ ] **B9 Measure.** Numbers in a column align right and use tabular figures. Their units align too.
-- [ ] **B10 Measure.** Text in a column aligns to the start. Centred text is only for a single short line in an empty state or under an icon.
+- [ ] **B10 Measure.** Text in a column aligns to the start. Centred text is only for a single short line in an empty state or under an icon. A column of lone tick boxes is centred, its header too.
 - [ ] **B11 Measure.** A label column is one width down a form, and narrow enough that each label stays near its control (P7.3).
 - [ ] **B12 Measure.** Table rows are one height, with or without a button, a checkbox or an editor in them.
 - [ ] **B13 Measure.** A rule, a border or a divider is one whole pixel wide or two, and sharp. A soft or doubled line means a box at a fraction of a pixel (A3) or two borders stacked (G5).
@@ -201,6 +201,7 @@ Each state of a control should look deliberate, and none should move the layout 
 - [ ] **J7 Look.** A menu, a tooltip or a list that opens is placed against its control with one consistent gap, stays inside the window and does not cover the control it belongs to.
 - [ ] **J8 Look.** A selected row in a list or table spans the full width of its container or stops at one clear edge. Its text does not shift when it is selected.
 - [ ] **J9 Measure.** Motion on a state change stays inside its limits (P4.10). The new state shows from the first frame, the motion lasts 200 ms at most, it stays on the control that was acted on, and leaving a state is at once. Menus, tooltips and dialogs open with no animation. With reduced motion set, nothing moves.
+- [ ] **J10 Script.** An editable cell that is empty shows a dash, the table's mark for a missing value: `placeholder="–"`. An empty editor with no placeholder shows nothing at rest, and can't be told from a cell that can't be edited. `audit/audit.js` reports one.
 
 ## K. Copy as it appears
 

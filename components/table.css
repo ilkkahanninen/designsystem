@@ -84,6 +84,13 @@
      Alone on its page, the name takes what the other columns leave, so a table of many columns fits its pane
      before it scrolls. */
   table.wrap :is(th, td) { vertical-align: top; }
+  /* In a table that holds controls, their middle is each row's first line: text comes down by half of what a control
+     is taller than a line, and a tick box or radio button keeps the cell's padding as the controls do. A picture keeps the top.
+     The lone tick box's selector is repeated so that this rule outranks its own. */
+  table.wrap:has(> tbody > tr > * > :is(select, button, a.button, input:not([type="checkbox"], [type="radio"], [type="hidden"]))) > tbody > tr > :not(:has(> :is(select, button, a.button, input:not([type="checkbox"], [type="radio"], [type="hidden"])), > label, > a[data-ds-preview])) {
+    padding-block-start: calc(var(--ds-pad-cell-block) + (var(--ds-control-height) - var(--ds-text-line-ui)) / 2);
+  }
+  table.wrap:has(> tbody > tr > * > :is(select, button, a.button, input:not([type="checkbox"], [type="radio"], [type="hidden"]))) > tbody > tr > :has(> label > input:is([type="checkbox"], [type="radio"]), > label:only-child > :is(input[type="checkbox"][aria-label], input[type="checkbox"] + .visually-hidden:last-child)) { padding-block-start: var(--ds-pad-cell-block); }
   table.wrap > tbody > tr > th[scope="row"] { white-space: normal; }
   /* No narrower than a few words a line: past that the region scrolls, as it does for any row of one line. */
   table.wrap:not(.lead) > tbody > tr > th[scope="row"] { min-inline-size: 12rem; }
@@ -204,19 +211,46 @@
 
   /* Numbers: at the end of the cell, so digits of the same place line up. */
   table :is(th, td).num { text-align: end; }
-  table :is(th, td):has(> label > input[type="checkbox"][aria-label]),
   table tbody :is(th, td):has(> :is(button, a.button)) {
     inline-size: 1%; /* as narrow as the content */
-    padding-block: 0;
     white-space: nowrap;
   }
-  /* A control in a cell fills the row's height and adds nothing to it: no space is kept under it for descenders. */
+  /* A tick box or radio button keeps clear of the rules by itself: its label is a target of a control's height,
+     but only its 16 px box shows. The cell adds no padding, so a row of text with one stays a row of text. */
+  table :is(th, td):has(> label > input:is([type="checkbox"], [type="radio"])) { padding-block: 0; }
+  /* A lone tick box, named by aria-label or by hidden text: its column is as narrow as its header, and the boxes
+     and the header are centred in it, so a small box reads as under its header. */
+  table :is(th, td):has(> label:only-child > :is(input[type="checkbox"][aria-label], input[type="checkbox"] + .visually-hidden:last-child)) {
+    inline-size: 1%;
+    text-align: center;
+    white-space: nowrap;
+  }
+  /* The header of a column of tick boxes, found by the first row. Ten columns are enough for a table of tick
+     boxes: CSS has no way to ask what a column holds. */
+  table:has(> tbody > tr:first-child > :nth-child(1) > label:only-child > :is(input[type="checkbox"][aria-label], input[type="checkbox"] + .visually-hidden:last-child)) > thead > tr > :nth-child(1),
+  table:has(> tbody > tr:first-child > :nth-child(2) > label:only-child > :is(input[type="checkbox"][aria-label], input[type="checkbox"] + .visually-hidden:last-child)) > thead > tr > :nth-child(2),
+  table:has(> tbody > tr:first-child > :nth-child(3) > label:only-child > :is(input[type="checkbox"][aria-label], input[type="checkbox"] + .visually-hidden:last-child)) > thead > tr > :nth-child(3),
+  table:has(> tbody > tr:first-child > :nth-child(4) > label:only-child > :is(input[type="checkbox"][aria-label], input[type="checkbox"] + .visually-hidden:last-child)) > thead > tr > :nth-child(4),
+  table:has(> tbody > tr:first-child > :nth-child(5) > label:only-child > :is(input[type="checkbox"][aria-label], input[type="checkbox"] + .visually-hidden:last-child)) > thead > tr > :nth-child(5),
+  table:has(> tbody > tr:first-child > :nth-child(6) > label:only-child > :is(input[type="checkbox"][aria-label], input[type="checkbox"] + .visually-hidden:last-child)) > thead > tr > :nth-child(6),
+  table:has(> tbody > tr:first-child > :nth-child(7) > label:only-child > :is(input[type="checkbox"][aria-label], input[type="checkbox"] + .visually-hidden:last-child)) > thead > tr > :nth-child(7),
+  table:has(> tbody > tr:first-child > :nth-child(8) > label:only-child > :is(input[type="checkbox"][aria-label], input[type="checkbox"] + .visually-hidden:last-child)) > thead > tr > :nth-child(8),
+  table:has(> tbody > tr:first-child > :nth-child(9) > label:only-child > :is(input[type="checkbox"][aria-label], input[type="checkbox"] + .visually-hidden:last-child)) > thead > tr > :nth-child(9),
+  table:has(> tbody > tr:first-child > :nth-child(10) > label:only-child > :is(input[type="checkbox"][aria-label], input[type="checkbox"] + .visually-hidden:last-child)) > thead > tr > :nth-child(10) { text-align: center; }
+  /* A control in a cell keeps the cell's padding above and below it, so its edge never meets a row's rule.
+     No space is kept under it for descenders. A table with a control in any row has every row that tall, so its
+     rows stay one height whether or not a row holds one. A list's first row carries two rules. */
+  table:has(> tbody > tr > * > :is(select, button, a.button, input:not([type="checkbox"], [type="radio"], [type="hidden"]))) > tbody > tr > :is(th, td) {
+    block-size: calc(var(--ds-control-height) + 2 * var(--ds-pad-cell-block) + var(--ds-border-width-thin));
+  }
+  table.list:has(> tbody > tr > * > :is(select, button, a.button, input:not([type="checkbox"], [type="radio"], [type="hidden"]))) > tbody > tr:first-child > :is(th, td) {
+    block-size: calc(var(--ds-control-height) + 2 * var(--ds-pad-cell-block) + 2 * var(--ds-border-width-thin));
+  }
   table :is(th, td) > :is(label:has(> input), button, a.button, :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"]))),
   thead th > :is(a, button:not([aria-label])) { vertical-align: top; }
-  table :is(th, td):has(> label > input, > button, > a.button),
   thead th:has(> a) { padding-block: 0; }
 
-  :is(th, td):has(> label > input[type="checkbox"][aria-label]) > label {
+  :is(th, td):has(> label:only-child > :is(input[type="checkbox"][aria-label], input[type="checkbox"] + .visually-hidden:last-child)) > label {
     min-inline-size: var(--ds-target-min);
     justify-content: center;
   }
@@ -253,8 +287,8 @@
   table > tbody > tr:is([aria-selected="true"], [aria-current="true"]) > * { background-color: var(--ds-color-selected-bg); }
 
   /* A cell that is edited in place: the editor fills the cell and keeps the row's height (P7.10).
-     It reads as text until the pointer or the focus is on it. */
-  table tbody td:has(> :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"]))) { padding: 0; }
+     It reads as text until the pointer or the focus is on it, and as a dash while it is empty. */
+  table tbody td:has(> :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"]))) { padding-inline: 0; }
   /* A select in a cell is as wide as its longest option. The cell is as wide as its content, so a width in
      per cent would leave the select room for its arrow alone. */
   table tbody td > select { inline-size: auto; }
@@ -269,7 +303,7 @@
     min-block-size: var(--ds-control-height);
     padding: 0 calc(var(--ds-pad-cell-inline) - var(--ds-border-width-thin));
     border: var(--ds-border-width-thin) solid transparent;
-    border-radius: 0;
+    border-radius: var(--ds-radius-control);
     background: none;
     color: inherit;
     font: inherit;
@@ -281,9 +315,9 @@
     box-shadow: none;
     outline-offset: calc(-1 * var(--ds-focus-ring-width));
   }
-  /* The box shows where nothing else says the cell can be edited: in a cell that waits for a value, and on a
-     screen with no hover to show it (P9.2). */
-  table tbody td > :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"])):is(:not([value]), [value=""]) { border-color: var(--ds-color-border-control); }
+  /* An empty cell shows its placeholder, a dash, as a table shows a missing value. */
+  table tbody td > :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"]))::placeholder { color: var(--ds-color-fg-muted); opacity: 1; }
+  /* With no hover to show it, the box shows at rest: nothing else says the cell can be edited (P9.2). */
   @media (hover: none) {
     table tbody td > :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"])) { border-color: var(--ds-color-border-control); }
   }

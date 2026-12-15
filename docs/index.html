@@ -1560,6 +1560,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 &lt;/nav&gt;</code></pre>
 <p>Where the page sits, as links back up. It goes first in the page’s content, above the heading.</p>
 <ul>
+<li><strong>A breadcrumb of one item</strong> names a destination of the navigation. Where the navigation shows every destination it only repeats it, so it shows only below 840 px in a navigation of groups, whose later groups are then in the menu. A page whose way up isn’t a destination of the navigation gives its breadcrumb two items or more.</li>
 <li><strong>A secondary aid.</strong> The navigation and the page’s own links are the main routes (P7.7). In the one recent test, 2 of 19 people used the breadcrumb [falcone-2024]. Never make it the only way up a level.</li>
 <li><strong>The last item is the page itself,</strong> as text with <code>aria-current="page"</code>. Leave it out when the page heading right under it says the same words.</li>
 <li><strong>Leave out the app’s own name.</strong> The shell’s title already leads home.</li>
@@ -2180,7 +2181,9 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong>A setting for each row,</strong> such as a list of things to turn on and off, is a tick box with its label in the row’s first cell: <code>&lt;th scope="row"&gt;&lt;label&gt;…&lt;/label&gt;&lt;/th&gt;</code>. The row keeps its height.</li>
 <li><strong>A row that matters less now,</strong> such as an archived record, is <code>tr class="muted"</code>. Say why in a cell or in the name too (P8.3).</li>
 <li><strong>A row that belongs to the row above it</strong> is <code>tr class="child"</code>: its first cell starts one step in.</li>
-<li><strong>Editing in place:</strong> put an <code>input</code> with its own <code>aria-label</code> in the cell. It fills the cell, keeps the row’s height and covers no other row (P7.10). Its box shows under the pointer and with the focus, and at rest where nothing else says the cell can be edited: when it has no value, and on a touch screen, which has no hover (P9.2). Saving is the app’s.</li>
+<li><strong>Editing in place:</strong> put an <code>input</code> with its own <code>aria-label</code> in the cell. It fills the cell’s width and covers no other row (P7.10). Its box shows under the pointer and with the focus, and always on a touch screen, which has no hover (P9.2). A cell that may be empty takes <code>placeholder="–"</code>: it shows a dash, as a table shows a missing value. Saving is the app’s.</li>
+<li><strong>A control in a cell keeps the cell’s padding</strong> above and below it, so its edge never meets the rules between rows. A table with a control in any row has every row that tall, so its rows stay one height. A tick box or radio button adds none: only its small box shows, and it is clear of the rules by itself. In a table that wraps, whose cells align to the top, each row’s text comes down to the controls’ middle.</li>
+<li><strong>A column of tick boxes,</strong> each alone in its cell and named by <code>aria-label</code> or by hidden text, is as narrow as its header. The boxes and the header are centred in it, so a small box reads as under its header. Nothing else goes in such a cell: a Save button for when scripts are off goes with the row’s other actions.</li>
 <li><strong>A table is rows and rules, never a box:</strong> no outer border, no radius, no zebra stripes (P13.14).</li>
 </ul>
 <p>Row-click selection and one line per row are conventions from desktop tools. No source in the research map tests them.</p>
@@ -2279,7 +2282,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <tr><td>A press on the handle</td><td>Opens a menu: Move up, Move down, Move to the top, Move to the bottom</td></tr>
 <tr><td>Alt with Up or Down on the handle</td><td>Moves the item one place. Focus stays on it [apg-listbox-rearrangeable-2026].</td></tr>
 <tr><td>Alt with Home or End on the handle</td><td>Moves it to the top or the bottom</td></tr>
-<tr><td>Dragging the handle</td><td>Moves the item where the pointer takes it. The window scrolls near its edge.</td></tr>
+<tr><td>Dragging the handle</td><td>Moves the item where the pointer takes it: a third of the next item’s height moves it one place, up or down alike. The window scrolls near its edge.</td></tr>
 <tr><td>Escape while dragging</td><td>Puts the item back where it was</td></tr>
 </tbody></table></div>
 <ul>
