@@ -540,6 +540,15 @@ export async function runTests({ state, $ }) {
     announce("");
   }
 
+  // A row of actions: a div of nothing but buttons
+  {
+    const row = document.getElementById("x-actions"), [a, b] = row.children;
+    const gap = b.getBoundingClientRect().left - a.getBoundingClientRect().right;
+    check("a div of nothing but buttons is a row of actions, its buttons 8 px apart on one line", getComputedStyle(row).display === "flex" && gap === 8 && a.getBoundingClientRect().top === b.getBoundingClientRect().top, `${getComputedStyle(row).display}, ${gap} px`);
+    const noted = document.getElementById("x-actions-note");
+    check("a row of actions may end with a note in small print", getComputedStyle(noted).display === "flex", getComputedStyle(noted).display);
+  }
+
   // Theme switch
   {
     const form = document.getElementById("x-theme"), root = document.documentElement, before = root.dataset.theme;

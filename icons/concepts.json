@@ -143,7 +143,8 @@
       "icon": "info-circle",
       "usedBy": [
         "components",
-        "retrotracker"
+        "retrotracker",
+        "partyboi"
       ],
       "lucide": "info"
     },
@@ -300,7 +301,8 @@
     "download": {
       "icon": "download",
       "usedBy": [
-        "components"
+        "components",
+        "partyboi"
       ],
       "lucide": "download"
     },

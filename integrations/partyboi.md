@@ -162,6 +162,21 @@ Found while building the fixture. They are the app's, not the design system's, a
 | Error id | Written as `p class="muted"`, which styles only a table row, so it showed at full strength. Found by eye. | App fault | `<p><small>`, HTML's small print, which the system mutes |
 | Menu button at 500 px | The audit found the menu icon off the pixel grid, at 88 % of its size: Chrome keeps `:active` for a moment after a tap, so the press still showed. | Test fault | `audit/runner.mjs` and the app's suite wait for `:active` to clear after a tap |
 
+### Slice 3: the info page, compos, the schedule and the vote key
+
+Results and the list of one's entries moved to slice 4: both open the media preview dialog, and the entries page holds the form for a new entry, which slice 4 moves with its file upload.
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| Info, compos | Every info item, every compo and the general rules were a boxed card with a header (P13.14). | App decision | The design system's sheet: each item a row under a rule, its name in a narrow column and its text beside it. The schedule takes the side column from 1600 px, under the text below that |
+| Schedule | A table of two columns with no header for each day, in a card. | App decision | A sheet row for each day, with its events as terms: the time muted beside each event. A time range has an en dash (K2), which `Event.formatTime` wrote as a hyphen |
+| Compos | Each compo's Submit, Vote and Results were links in a list. The design system laid out a row of buttons only at the end of a form. | Gap | A `div` that holds nothing but buttons, and perhaps a note in small print, is a row of actions, anywhere (`components/button.css`, README Button, an example and two tests). The reference page's, the palette editor's and the light schedule app's own rows of buttons dropped their classes, since the audit rightly called them restyles of the new component |
+| Info, compos, schedule | The organisers' own writing (Markdown, titles, compo and event names) has dashes, semicolons and straight quotes. The suite named the old pages' Markdown by its place. | Test fault | The Markdown helper marks what it renders `data-user-text`, as do the titles and names. The copy check leaves marked text as written |
+| Info, live vote | A live vote was a lone button above the page. | App decision | A note at the top: "Live voting is open for Combined intro compo." with Vote now as its way out |
+| Front page, after verifying an email | The server queued two messages, and the status line showed the first only: "You have been granted rights to vote." was lost. | Gap | One action, one message: the page joins them (README, Status region) |
+| Register vote key | A user who could vote already got an error page from the form. The refusal said the code was "invalid" (P9.7). | App decision | The page and the form send that user to the voting page. A wrong or used key: "That vote key is unknown or already used. Check the key and enter it again." The page is a task page |
+| Compos, dark, 1300 px | Once in four runs the audit read the `strong` and `code` in a compo's rules as black on the dark page. Nothing in the stylesheets sets black, and two reruns were clean. | Left open | Watch it. If it returns, find what the audit reads before the page's colours apply |
+
 ### The pace of the work
 
 The first slice took a few hours for four pages. Most of it was waiting and tooling, not the pages:

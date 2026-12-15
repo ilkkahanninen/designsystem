@@ -389,6 +389,18 @@
   @keyframes ds-button-spin {
     to { rotate: 1turn; }
   }
+
+  /* A row of actions: a div that holds nothing but buttons, and perhaps a note in small print about them, wherever
+     it sits, such as under a section's text. The buttons sit side by side, a small gap apart, and wrap when the row
+     is full. A form's own actions row is one too (field.css).
+     <div><a class="button" href="…">Vote</a><a class="button" href="…">Results</a></div>
+     <div><button type="button" class="primary">Save changes</button><small>Unsaved changes</small></div> */
+  :where(div:not([role]):has(> :is(button, a.button)):not(:has(> :not(button, a.button, input[type="submit"], input[type="button"], input[type="reset"], small)))):where(:not([data-ds-off], [data-ds-off] *)) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-8);
+  }
 }
 
 /* Form, Field, Fieldset and the text controls, on plain HTML. Markup and rules: components/README.md.

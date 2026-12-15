@@ -126,6 +126,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 - **One size,** set by the app's density: 32 px comfortable, 24 px compact, 44 px under a coarse pointer (P5.1, P5.2). The label may wrap, and nothing has a fixed height (P1.6).
 - **Label:** a verb that names the outcome, in sentence case: "Delete file", never "OK" or "Yes" (P9.8, P9.9).
 - **Icon:** optional, before the label, `aria-hidden`.
+- **A row of actions is a `div` that holds nothing but buttons,** wherever it sits: under a section's text, at the end of a form. A note about them in small print may go with them, such as "Unsaved changes". The buttons sit side by side, 8 px apart in both densities, and wrap when the row is full. Decided on 2026-12-15, from Partyboi's compos page and the light schedule app's own rows.
 - **Always set `type`.** A `<button>` without one submits its form.
 
 States:
@@ -472,6 +473,7 @@ HX-Trigger: {"ds:announce": {"message": "Song saved", "tone": "success"}}
 - **`level: "status"`** (the default) is for confirmations, progress and results. **`level: "alert"`** interrupts, so it is only for errors that block the task (P1.5).
 - **`tone`** picks the icon: `info`, `success`, `warning` or `danger`. Status always carries an icon as well as a colour (P8.3).
 - **The message stays** until the next one. Nothing disappears on its own (P11.8). Call `clearStatus()` when a message no longer applies.
+- **One action, one message.** The line holds one message, so several results of one action are said together, their sentences one after another: "Your email has been verified. You have been granted rights to vote." A server that queues messages for the next page joins them the same way. If one is an error, the whole goes to the alert.
 - **Focus never moves** (P1.5, P11.2).
 - **Keep the two messages in this order,** status then alert. The line tells that it is empty by them.
 - A page with no room for a status line adds `class="visually-hidden"` to the region: it then only speaks.

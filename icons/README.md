@@ -63,7 +63,7 @@ The "Lucide name before" column is for migrating a private game, retrotracker an
 | more-horizontal | `dots` | yes | components, tablekeeper | `ellipsis` |
 | more-vertical | `dots-vertical` | yes | components | `ellipsis-vertical` |
 | menu | `menu-2` | yes | components, partyboi | `menu` |
-| info | `info-circle` | yes | components, retrotracker | `info` |
+| info | `info-circle` | yes | components, retrotracker, partyboi | `info` |
 | error | `alert-circle` | yes | components | `circle-alert` |
 | warning | `alert-triangle` | yes | components | `triangle-alert` |
 | success | `circle-check` | yes | components | `circle-check` |
@@ -84,7 +84,7 @@ The "Lucide name before" column is for migrating a private game, retrotracker an
 | edit | `pencil` | yes | components | `pencil` |
 | delete | `trash` | yes | components, retrotracker | `trash-2` |
 | upload | `upload` |  | components, retrotracker | `upload` |
-| download | `download` | yes | components | `download` |
+| download | `download` | yes | components, partyboi | `download` |
 | lock | `lock` | yes | components, a private game | `lock` |
 | user | `user` | yes | components, retrotracker, tablekeeper, partyboi | `user` |
 | sign-in | `login` |  | components, retrotracker | `log-in` |

@@ -195,7 +195,7 @@
 <div class="example">
   <p class="caption">Large travel uses <code>--ds-motion-duration-move-large</code>. With reduced motion set, in the operating system or with the switch at the top of this page, it jumps.</p>
   <div class="ref-track" id="track"><div class="ref-mover"></div></div>
-  <div class="ref-row">
+  <div>
     <button type="button" id="move">Move</button>
   </div>
 </div>
@@ -394,7 +394,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td>more-horizontal</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#dots"/></svg><code>dots</code></span></td><td>yes</td><td>components, tablekeeper</td><td><code>ellipsis</code></td></tr>
 <tr><td>more-vertical</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#dots-vertical"/></svg><code>dots-vertical</code></span></td><td>yes</td><td>components</td><td><code>ellipsis-vertical</code></td></tr>
 <tr><td>menu</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#menu-2"/></svg><code>menu-2</code></span></td><td>yes</td><td>components, partyboi</td><td><code>menu</code></td></tr>
-<tr><td>info</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#info-circle"/></svg><code>info-circle</code></span></td><td>yes</td><td>components, retrotracker</td><td><code>info</code></td></tr>
+<tr><td>info</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#info-circle"/></svg><code>info-circle</code></span></td><td>yes</td><td>components, retrotracker, partyboi</td><td><code>info</code></td></tr>
 <tr><td>error</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#alert-circle"/></svg><code>alert-circle</code></span></td><td>yes</td><td>components</td><td><code>circle-alert</code></td></tr>
 <tr><td>warning</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#alert-triangle"/></svg><code>alert-triangle</code></span></td><td>yes</td><td>components</td><td><code>triangle-alert</code></td></tr>
 <tr><td>success</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#circle-check"/></svg><code>circle-check</code></span></td><td>yes</td><td>components</td><td><code>circle-check</code></td></tr>
@@ -415,7 +415,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td>edit</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#pencil"/></svg><code>pencil</code></span></td><td>yes</td><td>components</td><td><code>pencil</code></td></tr>
 <tr><td>delete</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#trash"/></svg><code>trash</code></span></td><td>yes</td><td>components, retrotracker</td><td><code>trash-2</code></td></tr>
 <tr><td>upload</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#upload"/></svg><code>upload</code></span></td><td></td><td>components, retrotracker</td><td><code>upload</code></td></tr>
-<tr><td>download</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#download"/></svg><code>download</code></span></td><td>yes</td><td>components</td><td><code>download</code></td></tr>
+<tr><td>download</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#download"/></svg><code>download</code></span></td><td>yes</td><td>components, partyboi</td><td><code>download</code></td></tr>
 <tr><td>lock</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#lock"/></svg><code>lock</code></span></td><td>yes</td><td>components, a private game</td><td><code>lock</code></td></tr>
 <tr><td>user</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#user"/></svg><code>user</code></span></td><td>yes</td><td>components, retrotracker, tablekeeper, partyboi</td><td><code>user</code></td></tr>
 <tr><td>sign-in</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#login"/></svg><code>login</code></span></td><td></td><td>components, retrotracker</td><td><code>log-in</code></td></tr>
@@ -635,7 +635,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <div class="ref-example" data-example="button">
 <div class="example">
   <p class="caption">Secondary (the default), primary and destructive. One size, set by the app’s density.</p>
-  <div class="ref-row">
+  <div>
     <button type="button">Upload</button>
     <button type="button" class="primary">Save song</button>
     <button type="button" class="destructive">Delete account</button>
@@ -643,8 +643,14 @@ node scripts/build-tokens.mjs --check</code></pre>
   </div>
 </div>
 <div class="example">
+  <p class="caption">A row of actions: a <code>div</code> that holds nothing but buttons, here under a compo’s rules.</p>
+  <p>Intros of at most 64 kilobytes for any platform.</p>
+  <div id="x-actions"><a class="button" href="#button">Submit an entry</a><a class="button" href="#button">Results</a></div>
+  <div id="x-actions-note"><button type="button" class="primary">Save changes</button><button type="button">Revert</button><small>Unsaved changes</small></div>
+</div>
+<div class="example">
   <p class="caption">With an icon. The icon is decorative: the label names the action.</p>
-  <div class="ref-row">
+  <div>
     <button type="button"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#upload"/></svg>Upload</button>
     <button type="button" class="primary"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#device-floppy"/></svg>Save song</button>
     <button type="button" class="destructive"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#trash"/></svg>Delete account</button>
@@ -661,7 +667,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 </div>
 <div class="example">
   <p class="caption">In flight (<code>aria-busy</code>, or htmx’s <code>htmx-request</code>): the spinner appears after 500 ms. Press to try.</p>
-  <div class="ref-row">
+  <div>
     <button type="button" class="primary" data-demo="busy"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#device-floppy"/></svg>Save song</button>
     <button type="button" data-demo="busy">Export</button>
     <button type="button" aria-busy="true" id="busy-still"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#upload"/></svg>Uploading…</button>
@@ -669,7 +675,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 </div>
 <div class="example">
   <p class="caption">A toggle (<code>aria-pressed</code>): a tint and an accent edge.</p>
-  <div class="ref-row">
+  <div>
     <button type="button" aria-pressed="true" data-demo="toggle"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#filter"/></svg>Only mine</button>
     <button type="button" aria-pressed="false" data-demo="toggle"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#pin"/></svg>Keep open</button>
   </div>
@@ -691,6 +697,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong>One size,</strong> set by the app’s density: 32 px comfortable, 24 px compact, 44 px under a coarse pointer (P5.1, P5.2). The label may wrap, and nothing has a fixed height (P1.6).</li>
 <li><strong>Label:</strong> a verb that names the outcome, in sentence case: “Delete file”, never “OK” or “Yes” (P9.8, P9.9).</li>
 <li><strong>Icon:</strong> optional, before the label, <code>aria-hidden</code>.</li>
+<li><strong>A row of actions is a <code>div</code> that holds nothing but buttons,</strong> wherever it sits: under a section’s text, at the end of a form. A note about them in small print may go with them, such as “Unsaved changes”. The buttons sit side by side, 8 px apart in both densities, and wrap when the row is full. Decided on 2026-12-15, from Partyboi’s compos page and the light schedule app’s own rows.</li>
 <li><strong>Always set <code>type</code>.</strong> A <code>&lt;button&gt;</code> without one submits its form.</li>
 </ul>
 <p>States:</p>
@@ -1195,7 +1202,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <div class="ref-example" data-example="tooltip">
 <div class="example">
   <p class="caption">A tooltip on a labelled button adds only the shortcut.</p>
-  <div class="ref-row">
+  <div>
     <button type="button" data-ds-tooltip="Export the song as a file" data-ds-shortcut="Mod+E"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#download"/></svg>Export</button>
   </div>
 </div>
@@ -1221,7 +1228,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <div class="ref-example" data-example="status">
 <div class="example">
   <p class="caption">The page’s one live region, as a status line. On this page it is at the bottom of the window. A message stays until the next one, and focus never moves.</p>
-  <div class="ref-row">
+  <div>
     <button type="button" data-announce="3 patterns saved." data-tone="success">Confirm a save</button>
     <button type="button" data-announce="Exporting the song: 40% done." data-tone="info">Report progress</button>
     <button type="button" data-announce="The file has unsaved changes." data-tone="warning">Warn</button>
@@ -1248,6 +1255,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong><code>level: "status"</code></strong> (the default) is for confirmations, progress and results. <strong><code>level: "alert"</code></strong> interrupts, so it is only for errors that block the task (P1.5).</li>
 <li><strong><code>tone</code></strong> picks the icon: <code>info</code>, <code>success</code>, <code>warning</code> or <code>danger</code>. Status always carries an icon as well as a colour (P8.3).</li>
 <li><strong>The message stays</strong> until the next one. Nothing disappears on its own (P11.8). Call <code>clearStatus()</code> when a message no longer applies.</li>
+<li><strong>One action, one message.</strong> The line holds one message, so several results of one action are said together, their sentences one after another: “Your email has been verified. You have been granted rights to vote.” A server that queues messages for the next page joins them the same way. If one is an error, the whole goes to the alert.</li>
 <li><strong>Focus never moves</strong> (P1.5, P11.2).</li>
 <li><strong>Keep the two messages in this order,</strong> status then alert. The line tells that it is empty by them.</li>
 <li>A page with no room for a status line adds <code>class="visually-hidden"</code> to the region: it then only speaks.</li>
@@ -1585,7 +1593,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <div class="ref-example" data-example="shortcuts">
 <div class="example">
   <p class="caption">The overlay lists every shortcut on the page, read from the controls themselves. Press the button, or the shortcut in its tooltip.</p>
-  <div class="ref-row">
+  <div>
     <button type="button" aria-label="Keyboard shortcuts" data-ds-tooltip data-ds-shortcuts-open data-ds-shortcut="Mod+/" id="x-shortcuts-button">
       <svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#keyboard"/></svg>
     </button>
@@ -1622,7 +1630,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <div class="ref-example" data-example="menu">
 <div class="example">
   <p class="caption">A button opens the menu. The arrow keys move through it, Enter chooses and Escape closes. A shortcut shows at the end of its row.</p>
-  <div class="ref-row">
+  <div>
     <button type="button" aria-haspopup="menu" aria-controls="x-song-menu" popovertarget="x-song-menu" id="x-song-button">
       Song <svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#chevron-down"/></svg>
     </button>
@@ -1733,7 +1741,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <div class="ref-example" data-example="dialog">
 <div class="example">
   <p class="caption">A confirmation for what can’t be undone. Focus starts on the safe choice, Escape closes, and focus returns to the button.</p>
-  <div class="ref-row">
+  <div>
     <a class="button destructive" href="#dialog-and-confirm-dialog" data-ds-dialog="x-delete-project" id="x-delete-button">Delete project</a>
   </div>
   <dialog id="x-delete-project" aria-labelledby="x-delete-project-title">
@@ -1787,7 +1795,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <div class="ref-example" data-example="palette">
 <div class="example">
   <p class="caption">Lists every command on this page, here the items of the Song menu. Type to search. Typos and synonyms still match. Typing also asks the server for songs. This example’s server is a file, so it answers with the same three songs whatever you type.</p>
-  <div class="ref-row">
+  <div>
     <button type="button" data-ds-palette-open data-ds-shortcut="Mod+K" id="x-palette-button"
             data-ds-palette-source="examples/palette-results.html?q={q}" data-ds-palette-source-label="Songs">
       <svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#search"/></svg> Commands <kbd>Ctrl+K</kbd>

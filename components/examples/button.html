@@ -1,6 +1,6 @@
 <div class="example">
   <p class="caption">Secondary (the default), primary and destructive. One size, set by the app’s density.</p>
-  <div class="ref-row">
+  <div>
     <button type="button">Upload</button>
     <button type="button" class="primary">Save song</button>
     <button type="button" class="destructive">Delete account</button>
@@ -8,8 +8,14 @@
   </div>
 </div>
 <div class="example">
+  <p class="caption">A row of actions: a <code>div</code> that holds nothing but buttons, here under a compo’s rules.</p>
+  <p>Intros of at most 64 kilobytes for any platform.</p>
+  <div id="x-actions"><a class="button" href="#button">Submit an entry</a><a class="button" href="#button">Results</a></div>
+  <div id="x-actions-note"><button type="button" class="primary">Save changes</button><button type="button">Revert</button><small>Unsaved changes</small></div>
+</div>
+<div class="example">
   <p class="caption">With an icon. The icon is decorative: the label names the action.</p>
-  <div class="ref-row">
+  <div>
     <button type="button"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#upload"/></svg>Upload</button>
     <button type="button" class="primary"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#device-floppy"/></svg>Save song</button>
     <button type="button" class="destructive"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#trash"/></svg>Delete account</button>
@@ -26,7 +32,7 @@
 </div>
 <div class="example">
   <p class="caption">In flight (<code>aria-busy</code>, or htmx’s <code>htmx-request</code>): the spinner appears after 500 ms. Press to try.</p>
-  <div class="ref-row">
+  <div>
     <button type="button" class="primary" data-demo="busy"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#device-floppy"/></svg>Save song</button>
     <button type="button" data-demo="busy">Export</button>
     <button type="button" aria-busy="true" id="busy-still"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#upload"/></svg>Uploading…</button>
@@ -34,7 +40,7 @@
 </div>
 <div class="example">
   <p class="caption">A toggle (<code>aria-pressed</code>): a tint and an accent edge.</p>
-  <div class="ref-row">
+  <div>
     <button type="button" aria-pressed="true" data-demo="toggle"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#filter"/></svg>Only mine</button>
     <button type="button" aria-pressed="false" data-demo="toggle"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#pin"/></svg>Keep open</button>
   </div>

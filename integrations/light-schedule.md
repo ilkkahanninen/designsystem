@@ -127,6 +127,15 @@ On 2026-12-14 the system moved to plain HTML (P12.8): an element or role is the 
 | App rules that restyled an element the system styles | Changed in the app | A list placed straight in a section, a step flag and the box that takes typed minutes. Each now has an element of the app's own around the system's, which the app places |
 | The same pixels | Checked | Every screen was compared with a picture taken before the move. The differences are the select's arrow, drawn by the stylesheet now, a combobox under touch that is as wide as a text box of the same characters, and the caption weight on a list's second line in dark |
 
+### 8. A row of actions from the system
+
+On 2026-12-15 the system gained a row of actions, from another app's compos page: a `div` that holds nothing but buttons, and perhaps a note in small print, lays them out side by side.
+
+| Finding | Kind | What happened |
+|---|---|---|
+| The app's own `.controls` was the same row, written before the system had one | Changed in the app | Its four rows (the test's Next step and Stop, Save changes and Revert with their note, Pair again and Forget bridge, the cities) are plain `div`s now, and the rule is gone from `app.css`. The audit had found the app's rule restyling the system's row on 40 runs |
+| The Save row holds a note while there are unsaved changes | Fixed in the design system | A row of actions may end with a note in small print. Without that the row would have changed its look when the note appeared |
+
 ### Tried and kept
 
 - **The scripts on markup that arrives late.** The shell, the forms, the combobox, the dialog and the status line all worked on pages a framework drew after load, with no call from the app.
