@@ -299,6 +299,7 @@ The owner's review of the slice found five things:
 | Slide sets | Each set still stores a Font Awesome icon name, which nothing shows: the navigation gives every set the system's own icon. | Left open | Sync copies whole rows between instances, so dropping the column could break a sync between two versions during a rollout. The app can drop it once every instance runs this version |
 | Entry rows | Entrant can edit always failed: the update asks the database for a row back, which a plain update refuses. Logged in slice 1 for the owner, and still there. | Fault | The update no longer asks for a row back. A test turns it on and off |
 | Notes | The app's notes for developers described the old inline save of a slide set's images per round. | Fault in the docs | `CLAUDE.md` describes the pages and the design system, and the README clones with the submodule |
+| Compo entries, 500 px | Entry names ran under the Delete column held at the table's edge and stopped mid-word ("Waiting for the Night B"). The tools example cut a header in half the same way. The audit passed both. Found by eye in the last look. | Owner decision | Decided on 2026-12-15: what passes under fades out over 2rem in the row's own background, only while more of the table lies past the edge. `table.js` marks the region `data-ds-more`. No line and no shadow. Tests, and the audit's L11 reports a region the script doesn't mark, planted on the faults page |
 
 ### The pace of the work
 

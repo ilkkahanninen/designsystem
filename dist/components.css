@@ -3337,6 +3337,22 @@
     inset-inline-end: 0;
     background-color: var(--_bg);
   }
+  /* While more of the table lies past the region's end, what scrolls under those actions fades out, so a word
+     cut there reads as going on (P1.6). table.js marks the region data-ds-more. The fade is the cell's own
+     background, row tint and hover included, masked from clear to solid (only the mask's alpha counts): no line and
+     no shadow (P13.11). */
+  [data-ds-more] > table > tbody > tr > td:last-child:where(:has(> :is(button, a.button)[aria-label]):not(:has(> :is(button, a.button):not([aria-label], [data-ds-autosave-save])))):where(:not([data-ds-off], [data-ds-off] *))::before,
+  [data-ds-more] > table:where(:has(> tbody > tr > td:last-child > :is(button, a.button)[aria-label])) > thead > tr > th:last-child:where(:not([data-ds-off], [data-ds-off] *))::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 100%;
+    inline-size: var(--ds-space-32);
+    background: inherit;
+    mask-image: linear-gradient(to right, transparent, var(--_bg));
+    pointer-events: none;
+  }
+  [data-ds-more]:dir(rtl) > table > * > tr > :last-child:where(:not([data-ds-off], [data-ds-off] *))::before { mask-image: linear-gradient(to left, transparent, var(--_bg)); }
   /* Selected rows: a tint over the whole row, which differs from the page in lightness. No bar goes
      with it, and a row that is ticked has its tick as well (P7.4, P8.3, P13.13). The empty cell a table of
      longer text ends each row with is tinted too, so the tint reaches the table's edge. */

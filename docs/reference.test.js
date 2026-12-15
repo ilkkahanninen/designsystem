@@ -799,11 +799,37 @@ export async function runTests({ state, $ }) {
     check("a row’s menu in its last cell stays at the edge of a table that scrolls, with its header", getComputedStyle(menuCell).position === "sticky" && getComputedStyle(steps.querySelector("thead th:last-child")).position === "sticky");
     steps.querySelector("tbody tr").setAttribute("aria-current", "step");
     check("and a current row’s tint covers it", getComputedStyle(menuCell).backgroundColor === getComputedStyle(named).backgroundColor, `${getComputedStyle(menuCell).backgroundColor} ${getComputedStyle(named).backgroundColor}`);
+    // In a region too narrow for it, what scrolls under the actions fades out, until the end is reached (P1.6, P13.11)
+    steps.querySelector("tbody tr").removeAttribute("aria-current");
+    const region = document.createElement("div");
+    region.setAttribute("role", "region");
+    region.setAttribute("tabindex", "0");
+    region.setAttribute("aria-label", "Steps");
+    region.style.inlineSize = "12rem";
+    steps.before(region);
+    region.append(steps);
+    await wait(100);
+    const fade = () => getComputedStyle(menuCell, "::before");
+    check("a region with more of its table past its end is marked as such", region.hasAttribute("data-ds-more"));
+    check("and what scrolls under a row’s actions fades out over 2rem, in the cell’s own background", fade().content !== "none" && fade().width === "32px" && fade().backgroundColor === getComputedStyle(menuCell).backgroundColor && fade().maskImage.startsWith("linear-gradient"), `${fade().content} ${fade().width} ${fade().backgroundColor} ${fade().maskImage}`);
+    check("with its header", getComputedStyle(steps.querySelector("thead th:last-child"), "::before").content !== "none");
+    steps.querySelector("tbody tr").setAttribute("aria-current", "step");
+    check("and a current row’s tint fades with it", fade().backgroundColor === getComputedStyle(named).backgroundColor, `${fade().backgroundColor} ${getComputedStyle(named).backgroundColor}`);
+    region.scrollLeft = region.scrollWidth;
+    await wait(100);
+    check("at the end of the scroll nothing is under the actions, and nothing fades", !region.hasAttribute("data-ds-more") && fade().content === "none");
+    region.scrollLeft = 0;
+    await wait(100);
+    check("back at the start it fades again", region.hasAttribute("data-ds-more"));
+    region.style.inlineSize = "";
+    await wait(100);
+    check("and a table that fits its region has no fade", !region.hasAttribute("data-ds-more"));
+    steps.querySelector("tbody tr").removeAttribute("aria-current");
     menuCell.innerHTML = '<a class="button" href="#" aria-label="Download the slide">↓</a> <a class="button" href="#" aria-label="Delete the slide">×</a>';
     check("so do a row’s icon buttons", getComputedStyle(menuCell).position === "sticky");
     menuCell.insertAdjacentHTML("beforeend", ' <button type="button">Move</button>');
     check("but not a cell with a text button, which would cover too much", getComputedStyle(menuCell).position !== "sticky");
-    steps.remove();
+    region.remove();
   }
 
   // Reorder (P1.4, P1.5, P4.10)

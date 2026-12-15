@@ -633,6 +633,17 @@ function checkOverflow(root, add) {
     const rows = new Set(out.map((c) => c.closest("tr"))).size;
     add("overflow", "L10", "P1.6", el, `${out.length} actions in ${rows} rows are past the edge until the table is scrolled sideways, such as ${nameOf(out[0])}. Put a row's actions in one menu in its last cell, which stays in view, or show fewer columns at this width`);
   }
+  // A table that scrolls with its rows' actions kept at the edge and more of it under them, with nothing to say so:
+  // a word is cut at the edge as if it ended there (L11). The design system's table.js marks the region, and the
+  // stylesheet fades what passes under.
+  for (const el of root.querySelectorAll("*")) {
+    if (el === page || el === document.body || skipped(el) || !shown(el) || !el.querySelector(":scope > table")) continue;
+    if (el.scrollWidth - el.clientWidth - Math.abs(el.scrollLeft) <= 1 || !/auto|scroll/.test(getComputedStyle(el).overflowX)) continue;
+    // A body row's last cell: every header cell is sticky too, held at the top
+    const kept = [...el.querySelectorAll(":scope > table > tbody > tr > :last-child")].find((c) => shown(c) && getComputedStyle(c).position === "sticky");
+    if (!kept || getComputedStyle(kept, "::before").content !== "none") continue;
+    add("overflow", "L11", "P1.6", el, `what scrolls under the rows' actions at the edge is cut off with no sign that it goes on: load the design system's table.js, which fades it`);
+  }
   // A text box narrower than what is in it: the value is cut off until the user scrolls inside the box.
   for (const el of root.querySelectorAll("input")) {
     if (!/^(text|search|url|tel|email|)$/.test(el.getAttribute("type") ?? "") || skipped(el) || !shown(el) || el === document.activeElement) continue;

@@ -24,6 +24,10 @@
 //     hides that column. The choice is remembered under the table's data-ds-key (P2.8).
 //   - rows that arrive later are covered too: the column is hidden by a style rule, not cell by cell
 //
+// A table's scrolling region, <div role="region" tabindex="0"> around it
+//   - carries data-ds-more while more of the table lies past its end, so the stylesheet fades what scrolls
+//     under a row's actions kept at the edge. It follows scrolling, resizing and tables that arrive later.
+//
 // It listens on the document, so a table swapped in later needs no set-up beyond initTables(root).
 
 import { announce } from "./status.js";
@@ -165,16 +169,52 @@ function onMenuCheck(event) {
   announce(event.detail.checked ? `${name} column shown` : `${name} column hidden`);
 }
 
+// ---------- a region that scrolls sideways
+
+const REGION = '[role="region"]';
+const regionOf = (node) => (node instanceof Element && node.parentElement?.matches(REGION) && node.matches("table") ? node.parentElement : null);
+const watchedTables = new WeakSet();
+
+// More to scroll toward the end. In right-to-left text scrollLeft runs from 0 to below 0, hence the abs.
+function measure(region) {
+  if (!(region instanceof Element) || !region.matches(REGION) || !region.querySelector(":scope > table")) return;
+  const more = region.scrollWidth - region.clientWidth - Math.abs(region.scrollLeft) > 1;
+  if (region.hasAttribute("data-ds-more") !== more) region.toggleAttribute("data-ds-more", more);
+}
+
+const resized = typeof ResizeObserver !== "undefined"
+  ? new ResizeObserver((records) => { for (const { target } of records) measure(target.matches("table") ? target.parentElement : target); })
+  : null;
+
+function watchRegions(root = document) {
+  const tables = [...root.querySelectorAll(`${REGION} > table`)];
+  if (root instanceof Element && regionOf(root)) tables.push(root);
+  for (const table of tables) {
+    if (table.closest("[data-ds-off]") || watchedTables.has(table)) continue;
+    watchedTables.add(table);
+    resized?.observe(table);
+    resized?.observe(table.parentElement);
+    measure(table.parentElement);
+  }
+}
+
 /** Brings tables under root in line with their checkboxes and remembered columns. Call it after a swap. */
 export function initTables(root = document) {
   for (const table of root.querySelectorAll("table[data-ds-table]")) syncSelection(table);
   applyColumns();
+  watchRegions(root);
 }
 
 if (typeof document !== "undefined") {
   document.addEventListener("change", onChange);
   document.addEventListener("click", onClick);
   document.addEventListener("ds:menu-check", onMenuCheck);
+  // Scrolling doesn't bubble, so the document hears it on the way down.
+  document.addEventListener("scroll", (event) => measure(event.target), { capture: true, passive: true });
+  // Tables that arrive later, such as in a region the server refreshes
+  new MutationObserver((records) => {
+    for (const record of records) for (const node of record.addedNodes) if (node instanceof Element) watchRegions(node);
+  }).observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => initTables(), { once: true });
   else initTables();
 }
