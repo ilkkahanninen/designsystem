@@ -225,6 +225,15 @@ document.getElementById("x-autosave")?.addEventListener("change", (event) => {
   setTimeout(() => field.dispatchEvent(new CustomEvent(down ? "ds:save-failed" : "ds:saved", { bubbles: true, detail: down ? { message: "" } : undefined })), 200);
 });
 
+// Autosave that sends itself: the box points the form at an address that doesn't exist.
+document.getElementById("x-send-down")?.addEventListener("change", (event) => {
+  document.getElementById("x-autosave-send").setAttribute("action", event.target.checked ? "media/missing" : "media/saved.txt");
+});
+// Refresh: this page has no server to say when, so the button does.
+document.getElementById("x-refresh-go")?.addEventListener("click", () => {
+  document.getElementById("x-refresh").dispatchEvent(new CustomEvent("ds:refresh", { bubbles: true }));
+});
+
 // Edit in place: this page has no server, so leaving the box "formats" the text here, after a moment.
 {
   const notes = document.getElementById("x-inplace-notes"), view = document.getElementById("x-inplace-view");

@@ -15,6 +15,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 | [Form and Field](#form-and-field) | `field.css`, `forms.js` | P9.5, P10.1, P10.4, P10.5, P10.8, P10.9 |
 | [Error message and Error summary](#error-message-and-error-summary) | `field.css`, `error-summary.css`, `forms.js` | P8.3, P9.7, P10.2, P10.3 |
 | [Autosave](#autosave) | `field.css`, `autosave.js` | P1.5, P2.9, P4.3, P4.5 |
+| [Refresh](#refresh) | `refresh.js` | P1.5, P2.1, P6.4 |
 | [Radio group and Checkbox](#radio-group-and-checkbox) | `choice.css` | P5.3, P10.6 |
 | [Slider](#slider) | `range.css` | P5.3, P8.1, P10.4 |
 | [Combobox](#combobox) | `combobox.css`, `combobox.js` | P10.6 |
@@ -31,6 +32,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 | [Menu and Context menu](#menu-and-context-menu) | `menu.css`, `menu.js` | P5.6, P6.1, P6.4, P6.6 |
 | [Toolbar](#toolbar) | `toolbar.css`, `toolbar.js` | P5.7, P6.4, P6.9 |
 | [Dialog and Confirm dialog](#dialog-and-confirm-dialog) | `dialog.css`, `dialog.js` | P2.5, P2.6, P11.1, P11.4 |
+| [Preview](#preview) | `preview.css`, `preview.js` | P4.10, P8.3, P11.4, P12.5 |
 | [Command palette](#command-palette) | `palette.css`, `palette.js` | P6.5, P6.6, P6.7 |
 | [Data table](#data-table) | `table.css`, `table.js` | P1.9, P6.4, P7.5, P7.10 |
 | [Panel](#panel) | `panel.css`, `panel.js` | P2.8, P7.2 |
@@ -47,7 +49,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 ```
 
 - `dist/components.css` is every stylesheet here in one file, built by `node scripts/build-components.mjs`.
-- `all.js` loads the fifteen behaviour scripts. Each also loads by itself: `tooltip.js`, `status.js`, `forms.js`, `autosave.js`, `inplace.js`, `complete.js`, `combobox.js`, `panes.js`, `keys.js`, `menu.js`, `toolbar.js`, `dialog.js`, `palette.js`, `table.js`, `panel.js`.
+- `all.js` loads the eighteen behaviour scripts. Each also loads by itself: `tooltip.js`, `status.js`, `forms.js`, `autosave.js`, `refresh.js`, `theme.js`, `inplace.js`, `complete.js`, `combobox.js`, `panes.js`, `keys.js`, `menu.js`, `toolbar.js`, `dialog.js`, `preview.js`, `palette.js`, `table.js`, `panel.js`.
 - They are plain modules with no outside dependencies. A few import each other: `status.js` for announcements, `keys.js` for shortcuts, `forms.js` for field errors. Each watches the document, so content swapped in later needs little or no set-up.
 - Without JavaScript, every control still works and keeps its accessible name, and forms validate on the server. Tooltips, announcements, live validation, the combobox's type-ahead, pane resizing, shortcuts, the palette, arrow keys in menus and toolbars, and the table's selection count are missing.
 
@@ -217,10 +219,54 @@ A form that saves by itself shows no Save button, so `autosave.js` shows how eac
 - **Failed:** the field stays marked until a later save of it succeeds, and the status region says why, as an alert. The text stays in the field.
 - **Slow:** after a second with no answer the status region says the save is on its way (P4.3).
 - **With htmx** there is nothing more to write. Requests from inside `data-ds-autosave` are followed. A save the server refuses answers with an error status, such as 422, and a short reason as plain text.
-- **Without htmx,** dispatch `ds:saving`, `ds:saved` or `ds:save-failed` (with `detail.message`) on the field that changed.
+- **Without htmx, `data-ds-autosave="send"`** has the script send the form when a field changes, as the browser would: its method, address and encoding, with the header `DS-Autosave: true`. One route then serves both ways of saving. It answers the script with 204, or with the redirect it gives the Save button's post, which is followed. A refusal is an error status and a short reason as plain text, as with htmx. Changes are sent one at a time, in order, and Enter in a text box doesn't leave the page.
+- **An app that sends the save itself** dispatches `ds:saving`, `ds:saved` or `ds:save-failed` (with `detail.message`) on the field that changed.
+- **A tick box or radio button** that saved marks its label: the chip, or the option's line.
+- **A saved value becomes the field's default,** so a region that [refreshes](#refresh) keeps only what isn't saved yet.
 - **A long text edited in place** is covered under [Edit in place](#edit-in-place-and-completion).
 - **A title edited in place** is a text box in the heading's type, inside the page's `h1`: `<h1><input aria-label="Song name" value="Night drive"></h1>`. It has no box, so it reads as the page's heading. A rule under it, with a control's contrast, says it can be edited (P8.1). The rule is as long as the title where the browser can size a field by its content, and the focus ring takes its place while the title is edited.
 - **Not for a form with a Save button,** and not for an action that can't be undone.
+
+<!-- example: autosave-send -->
+
+```html
+<form method="post" action="/votes/8" data-ds-autosave="send" data-ds-autosave-saved="Vote saved.">
+  <fieldset class="row">
+    <legend class="visually-hidden">Points for Harbour at night</legend>
+    <label><input type="radio" name="points" value="1"><span>1</span></label>
+    <label><input type="radio" name="points" value="2"><span>2</span></label>
+    <label><input type="radio" name="points" value="3"><span>3</span></label>
+  </fieldset>
+  <button type="submit" data-ds-autosave-save>Save vote</button>
+</form>
+```
+
+## Refresh
+
+<!-- example: refresh -->
+
+```html
+<main id="main" data-ds-refresh="/signals/votes" data-ds-refresh-said="The entries to vote on changed.">
+  …
+</main>
+```
+
+For a part of a page that the server changes while it is open: entries opening for a vote, a queue, a schedule running late. `refresh.js` fetches the region again and swaps it in, and keeps the user's place.
+
+- **The region is usually the page's `main`,** so its content keeps the page's layout. A smaller one is a `div class="page"`, which spaces its content as a page column does.
+- **The region has an id.** It is fetched from the page's own address, or from `data-ds-refresh-from`, and found there by its id. The request carries the header `DS-Refresh: true`, for a server that wants to send less.
+- **`data-ds-refresh` lists the addresses that say when to refresh,** by long polling: each is asked, and its answer refreshes the region. Then it is asked again, at most once a second. One that fails is asked again after a growing pause, up to half a minute.
+- **With no addresses,** the region refreshes on a `ds:refresh` event, for an app that hears of changes its own way. On the document it refreshes every region.
+- **The region is also fetched when the page comes back into view.** A phone stops a page that is in the background.
+- **Nothing moves under the user's hands** (P6.4):
+  - a region that is the same as before isn't touched
+  - the control in focus, or else the first one in view, stays where it was on the screen
+  - focus stays on the same control, found by its id, or by its name and value
+  - the swap waits while a save in the region is on its way (`aria-busy="true"`), a dialog in it is open, or a pointer is pressed
+- **What the user hasn't saved is kept** (P2.1). A field whose value isn't its default keeps the user's value. Autosave makes a saved value the default.
+- **`data-ds-refresh-said`** is what the status line says when the region's text changed (P1.5). Without it the change is silent, which suits a region that only corrects itself.
+- **The design system's components listen on the document,** so they work in the new content as in the old. An app's own script that sets things up once on load has to do so again after a swap.
+- **Not for what the user is editing alone.** A form with a Save button isn't refreshed under the user.
 
 ## Theme switch
 
@@ -933,6 +979,54 @@ The native `dialog` element, opened as a modal. It moves focus inside, keeps Tab
 - From script, `await confirmDialog({ title, body, confirm, cancel, destructive, match })` builds the same dialog and resolves to true or false.
 - `class="wide"` is for a list, such as the shortcut overlay.
 
+## Preview
+
+<!-- example: preview -->
+
+```html
+<a href="/media/harbour.jpg" data-ds-preview>
+  <img src="/media/harbour-thumb.jpg" alt="Preview of Harbour at night">
+</a>
+<a href="/media/bells.mp3" data-ds-preview="audio" data-ds-cover="/media/bells.jpg">
+  <img src="/media/bells-thumb.jpg" alt="Play Harbour bells">
+  <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#player-play"/></svg>
+</a>
+```
+
+In a list of results, one table for each competition:
+
+```html
+<table class="lead wrap">
+  <thead>
+    <tr><th scope="col" class="num">Place</th><th scope="col">Entry</th><th scope="col" class="num">Points</th>
+        <th scope="col"><span class="visually-hidden">Preview</span></th><th scope="col">Download</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="num">1</td>
+      <th scope="row">Harbour at night <small>Paula</small></th>
+      <td class="num">74</td>
+      <td><a href="/media/harbour.jpg" data-ds-preview><img src="/media/harbour-thumb.jpg" alt="Preview of Harbour at night"></a></td>
+      <td><a href="/files/harbour.png" download>PNG, 18.7 kB</a></td>
+    </tr>
+  </tbody>
+</table>
+```
+
+A small picture of a thing that opens it larger: a picture, a video or a sound. Found in Partyboi's results, where every entry has one.
+
+- **A link to the file,** so without a script, or with a modifier key held, it opens the file as any link does (P12.5).
+- **With `preview.js` it opens in a viewer** over the page, as large as the window allows. A video or a sound starts at once, since opening it was the request.
+- **The viewer closes on Escape, its close button or a press beside the picture,** and gives the focus back to the link (P11.4). Unlike a decision it can be dismissed by a stray press: it asks nothing. Closing stops what plays.
+- **`data-ds-preview`** is empty for a picture, `video` or `audio`. A sound plays over a picture: `data-ds-cover` names a larger one, and the thumbnail is used without it.
+- **A video or a sound shows a play mark** on its thumbnail, so it doesn't look like a still picture (P8.3).
+- **The picture's alt names what opens,** such as "Preview of Harbour at night" or "Play Harbour bells". It names the viewer too.
+- **The thumbnail is 6rem wide at 16:9,** cropped to fill, with a box's corners and a hairline edge so a light picture keeps its shape on the page.
+- **`class="large"`** is for the preview of the one thing a page is about: as wide as its column, up to a pane’s width.
+- **In a table it has a column of its own,** as narrow as the picture, in a table of longer text (`class="wrap"`): every row then has the picture's height, and the text starts at the picture's top.
+- **Put it after the columns that say the most,** such as the place, the name and the points. On a phone those are what fits, and the picture is a swipe away.
+- From script, `openPreview(link)` opens a preview link's file.
+
 ## Command palette
 
 <!-- example: palette -->
@@ -1013,12 +1107,14 @@ Designed around four tasks: find, compare, open or edit one row, and act on reco
 - **A table fills its pane.** In a tool's pane the name sits at the start, the numbers at the end, and the row rules tie them.
 - **Tables one under another on a page share one grid** (`class="lead"`, P7.16):
   - Each table fills its column, so all of them start and end at the same two edges.
-  - The first column, the row's name, has the same width in every table. The other columns are as wide as their content, so the data stays close to the names (P7.1).
+  - The row's name has the same width in every table. The other columns are as wide as their content, so the data stays close to the names (P7.1).
+  - The name is usually the first column. A place may come before it, as in a list of results: give such a column a header as wide as its cells, such as "Place", so it has one width in every table and the names start at one edge.
+  - Only the name wraps, in a table of longer text. The other columns keep one line.
   - The row rules run on to the table's edge.
   - In a split's `aside` the name takes the room and wraps when it has to. Beside the content, from 1600 px, that holds for a table of two columns as well, so a long second column never pushes the table past the window (P1.6). Under the content such a table keeps the shared name width.
 - **A table of one column is a list** (`class="list"`): its section's heading names it, so the column's header is kept for screen readers and hidden from view (P9.14).
 - **`class="fit"`** makes a single table of a few short columns as wide as they need. Use it for a table that stands alone in running text. Tables that follow each other take `lead`: tables of different widths give a page a ragged edge.
-- **A row is one line.** A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). `class="wrap"` is for tables of longer text: its cells wrap and align to the top. `class="flush"` drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.
+- **A row is one line.** A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). `class="wrap"` is for tables of longer text: its cells wrap and align to the top. In it a `small` in a cell is a line of its own, such as an author under a title. `class="flush"` drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.
 - **Selection** (`table.js`):
   - A checkbox in each row selects it. Shift and a press selects a range. The header's checkbox selects every row, and shows a dash when only some are.
   - With `data-ds-row-click="select"` a press anywhere on a row, away from its controls, selects that row alone. Mod adds or removes a row and Shift selects a range, as in a file manager.

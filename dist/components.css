@@ -721,6 +721,11 @@
   @keyframes ds-field-saved {
     from { background-color: var(--ds-color-highlight-bg); }
   }
+  /* A tick box or radio button that saved marks its label, which is what the eye is on: a chip, or the
+     option's line. */
+  label:has(> input:is([type="checkbox"], [type="radio"])[data-ds-saved]):where(:not([data-ds-off], [data-ds-off] *)) {
+    animation: ds-field-saved var(--ds-motion-duration-highlight) var(--ds-motion-easing-standard);
+  }
   /* An autosave form's Save button. Scripts do the saving, so it shows only where they are off (P12.5).
      A browser that doesn't know the question shows the button, which still works. */
   @media (scripting: enabled) {
@@ -731,6 +736,11 @@
   /* A change that was not saved: marked as an error is, until a later save succeeds (P2.9). The status
      line says why, with its icon, so the mark doesn't rest on colour (P8.3). */
   :where(input:not([type], dialog[data-ds-palette] *), input:not(dialog[data-ds-palette] *):is([type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]), textarea, select:not([multiple], [size]))[data-ds-save-failed]:where(:not([data-ds-off], [data-ds-off] *)) {
+    border-color: var(--ds-color-danger-border);
+    box-shadow: inset 0 0 0 var(--ds-border-width-thin) var(--ds-color-danger-border);
+  }
+
+  label:has(> input:is([type="checkbox"], [type="radio"])[data-ds-save-failed]):where(:not([data-ds-off], [data-ds-off] *)) {
     border-color: var(--ds-color-danger-border);
     box-shadow: inset 0 0 0 var(--ds-border-width-thin) var(--ds-color-danger-border);
   }
@@ -2643,6 +2653,120 @@
   [data-ds-shortcut-list] > section > ul > li + li:where(:not([data-ds-off], [data-ds-off] *)) { border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider); } /* rules between rows, none trailing */
 }
 
+/* Preview: a small picture of a thing that opens it larger, a picture, a video or a sound. Behaviour is in
+   preview.js.
+
+   <a href="/media/harbour.jpg" data-ds-preview>
+     <img src="/media/harbour-thumb.jpg" alt="Preview of Harbour at night">
+   </a>
+   <a href="/media/tide.mp4" data-ds-preview="video">
+     <img src="/media/tide-thumb.jpg" alt="Play Low tide">
+     <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#player-play"/></svg>
+   </a>
+   <a href="/media/bells.mp3" data-ds-preview="audio" data-ds-cover="/media/bells.jpg">
+     <img src="/media/bells-thumb.jpg" alt="Play Harbour bells">
+     <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#player-play"/></svg>
+   </a>
+
+   A link, so it opens the file itself without a script (P12.5). With preview.js it opens in a viewer over the
+   page instead, which closes on Escape, its close button or a press beside the picture, and gives the focus
+   back. The picture's alt names what opens. A video or a sound shows a play mark, so it doesn't look like a
+   still picture (P8.3).
+
+   The viewer is a dialog the script makes, dialog[data-ds-viewer]. Unlike a decision it can be dismissed by
+   a press on the backdrop: there is nothing to answer. */
+
+@layer ds.components {
+  a[data-ds-preview]:where(:not([data-ds-off], [data-ds-off] *)) {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 6rem;
+    vertical-align: middle;
+    border-radius: var(--ds-radius-box);
+  }
+  a:is([data-ds-preview=""], [data-ds-preview="image"]):where(:not([data-ds-off], [data-ds-off] *)) { cursor: zoom-in; }
+  /* The preview of the one thing a page is about: as wide as its column, up to a pane's width. */
+  a.large[data-ds-preview]:where(:not([data-ds-off], [data-ds-off] *)) {
+    display: grid;
+    inline-size: 100%;
+    max-inline-size: var(--ds-pane-width-fixed);
+    container-type: inline-size;
+  }
+  /* 16:9 of a pane's width is a fraction of a pixel, which blurs the edge and moves everything under it off the
+     pixel grid (P13.1): the height is rounded down to a whole pixel. */
+  a.large[data-ds-preview] > img:where(:not([data-ds-off], [data-ds-off] *)) {
+    aspect-ratio: auto;
+    block-size: round(down, calc(100cqi * 9 / 16), 1px);
+  } /* a video or a sound plays: the link's own pointer */
+  a[data-ds-preview] > img:where(:not([data-ds-off], [data-ds-off] *)) {
+    grid-area: 1 / 1;
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+    border-radius: inherit;
+    background: var(--ds-color-bg-sunken);
+  }
+  /* The play mark of a video or a sound, in a round field so it reads on any picture. */
+  a[data-ds-preview] > .icon:where(:not([data-ds-off], [data-ds-off] *)) {
+    grid-area: 1 / 1;
+    box-sizing: content-box;
+    padding: var(--ds-space-4);
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-bg-raised);
+    color: var(--ds-color-fg-default);
+    box-shadow: var(--ds-shadow-overlay);
+  }
+
+  /* In a table: a column as narrow as the picture, and no space under it for descenders, so the cell's padding
+     is the same above and below it. */
+  table :is(th, td):has(> a[data-ds-preview]):where(:not([data-ds-off], [data-ds-off] *)) { inline-size: 1%; }
+  table :is(th, td) > a[data-ds-preview]:where(:not([data-ds-off], [data-ds-off] *)) { vertical-align: top; }
+
+  /* The viewer: the picture as large as the window allows, on the scrim, with its close button over its corner. */
+  dialog[data-ds-viewer]:where(:not([data-ds-off], [data-ds-off] *)) {
+    inline-size: auto;
+    max-inline-size: calc(100vw - 2 * var(--ds-layout-margin));
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  dialog[data-ds-viewer][open]:where(:not([data-ds-off], [data-ds-off] *)) {
+    display: grid;
+    gap: 0;
+    justify-items: center;
+  }
+  dialog[data-ds-viewer] > :is(img, video):where(:not([data-ds-off], [data-ds-off] *)) {
+    grid-area: 1 / 1;
+    display: block;
+    max-inline-size: calc(100vw - 2 * var(--ds-layout-margin));
+    max-block-size: calc(100dvh - 2 * var(--ds-layout-margin));
+    object-fit: contain;
+    border-radius: var(--ds-radius-panel);
+    box-shadow: var(--ds-shadow-overlay);
+  }
+  /* A sound plays over its cover, across the cover's foot. */
+  dialog[data-ds-viewer] > audio:where(:not([data-ds-off], [data-ds-off] *)) {
+    grid-area: 1 / 1;
+    align-self: end;
+    inline-size: calc(100% - 2 * var(--ds-space-16));
+    margin-block-end: var(--ds-space-16);
+  }
+  dialog[data-ds-viewer] > form:where(:not([data-ds-off], [data-ds-off] *)) {
+    grid-area: 1 / 1;
+    place-self: start end;
+    margin: var(--ds-space-8);
+    z-index: 1;
+  }
+  dialog[data-ds-viewer] > form > button:where(:not([data-ds-off], [data-ds-off] *)) {
+    background: var(--ds-color-bg-raised);
+    box-shadow: var(--ds-shadow-overlay);
+  }
+}
+
 /* Command palette: find a command again by typing part of its name (P6.7). Behaviour is in palette.js,
    which builds the dialog: dialog[data-ds-palette], holding a search row and the results. A page needs
    only a visible way in:
@@ -2842,6 +2966,9 @@
     white-space: nowrap;
   }
   table.wrap :is(th, td):where(:not([data-ds-off], [data-ds-off] *)) { white-space: normal; vertical-align: top; }
+  /* In a table of longer text a small in a cell is a line of its own under the cell's text, such as an author
+     under a title. It keeps the regular weight in a row's name. */
+  table.wrap :is(th, td) > small:where(:not([data-ds-off], [data-ds-off] *)) { display: block; font-weight: var(--ds-text-weight-caption); }
   /* In running text: the first and last cells drop their outer padding, so the table's text starts
      at the same edge as the paragraphs around it. */
   /* A row that matters less now, such as an archived record: quieter text. The reason is in a cell or a
@@ -2859,12 +2986,16 @@
   /* Tables one under another on a page: each fills its column, so they share both edges. The first column, the
      row's name, has one width in all of them, and the other columns are as wide as their content, so the data
      stays close to the names. An empty cell after the last column takes what is left and carries the row's rule
-     to the table's edge (P7.16). */
-  table.lead tr:not(tr.child) > :first-child:not(:last-child):where(:not([data-ds-off], [data-ds-off] *)) {
+     to the table's edge (P7.16). The width goes to the row's name wherever it sits, so a place or a picture may
+     come before it: a column takes the width of its widest cell, the header's included. */
+  table.lead > tbody > tr:not(tr.child) > th[scope="row"]:not(:last-child):where(:not([data-ds-off], [data-ds-off] *)) {
     inline-size: 14rem;
     min-inline-size: 14rem;
   }
   table.lead :is(th, td):not(:first-child):where(:not([data-ds-off], [data-ds-off] *)) { padding-inline-end: var(--ds-space-24); }
+  /* As wide as their content: in a table of longer text only the row's name wraps. The empty cell at the end
+     would otherwise squeeze the other columns to their longest word. */
+  table.lead :is(th, td):not(th[scope="row"]):where(:not([data-ds-off], [data-ds-off] *)) { white-space: nowrap; }
   table.lead tr:where(:not([data-ds-off], [data-ds-off] *))::after {
     content: "";
     display: table-cell;
@@ -2878,7 +3009,7 @@
     border-block-end-color: var(--ds-color-border-control);
   }
   @media (min-width: 75em) {
-    table.lead tr:not(tr.child) > :first-child:not(:last-child):where(:not([data-ds-off], [data-ds-off] *)) {
+    table.lead > tbody > tr:not(tr.child) > th[scope="row"]:not(:last-child):where(:not([data-ds-off], [data-ds-off] *)) {
       inline-size: 19rem;
       min-inline-size: 19rem;
     }
@@ -2886,7 +3017,7 @@
   /* In a page's side column a list is narrow: the name takes what is left, a long name wraps, and a second
      column ends at the list's edge. */
   .split > aside table.lead tr:where(:not([data-ds-off], [data-ds-off] *))::after { content: none; }
-  .split > aside table.lead tr > :first-child:where(:not([data-ds-off], [data-ds-off] *)) {
+  .split > aside table.lead > tbody > tr > :first-child:where(:not([data-ds-off], [data-ds-off] *)) {
     inline-size: 100%;
     min-inline-size: 0;
     white-space: normal;
@@ -2896,7 +3027,7 @@
      width too, or a long second column pushes it past the window (P1.6). Under the content, in a
      narrower window, it keeps that width like the tables above it (P7.16). */
   @media (min-width: 100em) {
-    .split > aside table.lead tr:not(tr.child) > :first-child:not(:last-child):where(:not([data-ds-off], [data-ds-off] *)) {
+    .split > aside table.lead > tbody > tr:not(tr.child) > th[scope="row"]:not(:last-child):where(:not([data-ds-off], [data-ds-off] *)) {
       inline-size: 100%;
       min-inline-size: 0;
     }

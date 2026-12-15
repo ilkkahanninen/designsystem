@@ -1,0 +1,113 @@
+/* Preview: a small picture of a thing that opens it larger, a picture, a video or a sound. Behaviour is in
+   preview.js.
+
+   <a href="/media/harbour.jpg" data-ds-preview>
+     <img src="/media/harbour-thumb.jpg" alt="Preview of Harbour at night">
+   </a>
+   <a href="/media/tide.mp4" data-ds-preview="video">
+     <img src="/media/tide-thumb.jpg" alt="Play Low tide">
+     <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#player-play"/></svg>
+   </a>
+   <a href="/media/bells.mp3" data-ds-preview="audio" data-ds-cover="/media/bells.jpg">
+     <img src="/media/bells-thumb.jpg" alt="Play Harbour bells">
+     <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#player-play"/></svg>
+   </a>
+
+   A link, so it opens the file itself without a script (P12.5). With preview.js it opens in a viewer over the
+   page instead, which closes on Escape, its close button or a press beside the picture, and gives the focus
+   back. The picture's alt names what opens. A video or a sound shows a play mark, so it doesn't look like a
+   still picture (P8.3).
+
+   The viewer is a dialog the script makes, dialog[data-ds-viewer]. Unlike a decision it can be dismissed by
+   a press on the backdrop: there is nothing to answer. */
+
+@layer ds.components {
+  a[data-ds-preview] {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 6rem;
+    vertical-align: middle;
+    border-radius: var(--ds-radius-box);
+  }
+  a:is([data-ds-preview=""], [data-ds-preview="image"]) { cursor: zoom-in; }
+  /* The preview of the one thing a page is about: as wide as its column, up to a pane's width. */
+  a.large[data-ds-preview] {
+    display: grid;
+    inline-size: 100%;
+    max-inline-size: var(--ds-pane-width-fixed);
+    container-type: inline-size;
+  }
+  /* 16:9 of a pane's width is a fraction of a pixel, which blurs the edge and moves everything under it off the
+     pixel grid (P13.1): the height is rounded down to a whole pixel. */
+  a.large[data-ds-preview] > img {
+    aspect-ratio: auto;
+    block-size: round(down, calc(100cqi * 9 / 16), 1px);
+  } /* a video or a sound plays: the link's own pointer */
+  a[data-ds-preview] > img {
+    grid-area: 1 / 1;
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+    border-radius: inherit;
+    background: var(--ds-color-bg-sunken);
+  }
+  /* The play mark of a video or a sound, in a round field so it reads on any picture. */
+  a[data-ds-preview] > .icon {
+    grid-area: 1 / 1;
+    box-sizing: content-box;
+    padding: var(--ds-space-4);
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-bg-raised);
+    color: var(--ds-color-fg-default);
+    box-shadow: var(--ds-shadow-overlay);
+  }
+
+  /* In a table: a column as narrow as the picture, and no space under it for descenders, so the cell's padding
+     is the same above and below it. */
+  table :is(th, td):has(> a[data-ds-preview]) { inline-size: 1%; }
+  table :is(th, td) > a[data-ds-preview] { vertical-align: top; }
+
+  /* The viewer: the picture as large as the window allows, on the scrim, with its close button over its corner. */
+  dialog[data-ds-viewer] {
+    inline-size: auto;
+    max-inline-size: calc(100vw - 2 * var(--ds-layout-margin));
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  dialog[data-ds-viewer][open] {
+    display: grid;
+    gap: 0;
+    justify-items: center;
+  }
+  dialog[data-ds-viewer] > :is(img, video) {
+    grid-area: 1 / 1;
+    display: block;
+    max-inline-size: calc(100vw - 2 * var(--ds-layout-margin));
+    max-block-size: calc(100dvh - 2 * var(--ds-layout-margin));
+    object-fit: contain;
+    border-radius: var(--ds-radius-panel);
+    box-shadow: var(--ds-shadow-overlay);
+  }
+  /* A sound plays over its cover, across the cover's foot. */
+  dialog[data-ds-viewer] > audio {
+    grid-area: 1 / 1;
+    align-self: end;
+    inline-size: calc(100% - 2 * var(--ds-space-16));
+    margin-block-end: var(--ds-space-16);
+  }
+  dialog[data-ds-viewer] > form {
+    grid-area: 1 / 1;
+    place-self: start end;
+    margin: var(--ds-space-8);
+    z-index: 1;
+  }
+  dialog[data-ds-viewer] > form > button {
+    background: var(--ds-color-bg-raised);
+    box-shadow: var(--ds-shadow-overlay);
+  }
+}

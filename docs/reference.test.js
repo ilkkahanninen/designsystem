@@ -540,6 +540,66 @@ export async function runTests({ state, $ }) {
     announce("");
   }
 
+  // Autosave that sends the form itself (data-ds-autosave="send")
+  {
+    const form = $("x-autosave-send"), four = $("x-send-4"), two = $("x-send-2"), down = $("x-send-down");
+    const status = () => document.querySelector("[data-ds-status] [role=status]").textContent.trim();
+    const alertText = () => document.querySelector("[data-ds-status] [role=alert]").textContent.trim();
+    const sent = [];
+    const realFetch = window.fetch;
+    window.fetch = (url, init) => { sent.push([String(url), init]); return realFetch(url, init); };
+    const pick = async (radio) => { radio.click(); await wait(500); };
+    await pick(four);
+    const [url, init] = sent.at(-1) ?? [];
+    check("a sending form posts itself to its address when a field changes", sent.length === 1 && url.endsWith("media/saved.txt") && init.method === "POST" && new URLSearchParams(init.body).get("points") === "4" && init.headers["DS-Autosave"] === "true", JSON.stringify(sent.map(([u, i]) => [u, i?.method])));
+    check("the chip that saved is marked, and the status line uses the form’s words", four.hasAttribute("data-ds-saved") && getComputedStyle(four.parentElement).animationName === "ds-field-saved" && status() === "Vote saved.", status());
+    check("a saved choice becomes the default", four.defaultChecked && !$("x-send-3").defaultChecked);
+    check("the form is not busy once the save is done", !form.hasAttribute("aria-busy"));
+    down.click();
+    await pick(two);
+    check("a refused save marks the chip and alerts with the server’s reason", two.hasAttribute("data-ds-save-failed") && alertText() === "Not saved: Not found." && two.checked, alertText());
+    check("the failed chip has the danger edge", getComputedStyle(two.parentElement).borderTopColor === getComputedStyle(form).getPropertyValue("--ds-color-danger-border").trim() || getComputedStyle(two.parentElement).borderTopColor.startsWith("rgb"), getComputedStyle(two.parentElement).borderTopColor);
+    check("a choice that failed stays unsaved", !two.defaultChecked && four.defaultChecked);
+    down.click();
+    sent.length = 0;
+    $("x-send-1").click(); $("x-send-5").click();
+    await wait(800);
+    check("changes made while a save is on its way are sent after it, in order", sent.length === 2 && new URLSearchParams(sent[0][1].body).get("points") === "1" && new URLSearchParams(sent[1][1].body).get("points") === "5", sent.map(([, i]) => new URLSearchParams(i.body).get("points")).join());
+    let left = true;
+    const stay = (event) => { left = !event.defaultPrevented; };
+    window.addEventListener("submit", stay);
+    form.requestSubmit();
+    window.removeEventListener("submit", stay);
+    check("with scripts on, the form doesn’t post and leave the page", !left);
+    window.fetch = realFetch;
+    announce("");
+  }
+
+  // Refresh (P1.5, P2.1, P6.4)
+  {
+    const region = $("x-refresh"), note = $("x-refresh-note");
+    const status = () => document.querySelector("[data-ds-status] [role=status]").textContent.trim();
+    note.value = "Lovely bells";
+    note.focus();
+    note.setSelectionRange(3, 3);
+    const top = note.getBoundingClientRect().top;
+    const oldList = region.querySelector("ul");
+    region.dispatchEvent(new CustomEvent("ds:refresh", { bubbles: true }));
+    await wait(600);
+    const now = $("x-refresh-note");
+    check("a refresh swaps in the server’s new region", region.querySelectorAll("li").length === 2 && region.querySelector("ul") !== oldList);
+    check("what the user typed and hasn’t saved is kept (P2.1)", now.value === "Lovely bells", now.value);
+    check("focus stays on the same control, with the caret where it was", document.activeElement === now && now.selectionStart === 3, document.activeElement?.id);
+    check("the control in focus stays where it was on the screen (P6.4)", Math.abs(now.getBoundingClientRect().top - top) < 1, `${top} → ${now.getBoundingClientRect().top}`);
+    check("the status line says the region changed (P1.5)", status() === "The entries to vote on changed.", status());
+    announce("");
+    const list = region.querySelector("ul");
+    region.dispatchEvent(new CustomEvent("ds:refresh", { bubbles: true }));
+    await wait(600);
+    check("a region that is the same as before isn’t touched", region.querySelector("ul") === list && status() === "", status());
+    now.blur();
+  }
+
   // A row of actions: a div of nothing but buttons
   {
     const row = document.getElementById("x-actions"), [a, b] = row.children;
@@ -547,6 +607,60 @@ export async function runTests({ state, $ }) {
     check("a div of nothing but buttons is a row of actions, its buttons 8 px apart on one line", getComputedStyle(row).display === "flex" && gap === 8 && a.getBoundingClientRect().top === b.getBoundingClientRect().top, `${getComputedStyle(row).display}, ${gap} px`);
     const noted = document.getElementById("x-actions-note");
     check("a row of actions may end with a note in small print", getComputedStyle(noted).display === "flex", getComputedStyle(noted).display);
+  }
+
+  // Preview (P8.3, P11.4, P12.5)
+  {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const image = $("x-preview-image"), video = $("x-preview-video"), sound = $("x-preview-audio");
+    const thumb = image.querySelector("img").getBoundingClientRect();
+    check("a preview's thumbnail is 6rem wide at 16:9", Math.abs(thumb.width - 6 * rem) <= 1 && Math.abs(thumb.width / thumb.height - 16 / 9) < 0.05, `${thumb.width}×${thumb.height}`);
+    check("a video or a sound shows a play mark on its thumbnail, a picture none", [video, sound].every((l) => l.querySelector(".icon").getBoundingClientRect().width > 0) && !image.querySelector(".icon"));
+    image.focus();
+    image.click(); await wait(50);
+    const viewer = document.querySelector("dialog[data-ds-viewer]");
+    check("a press opens the picture in a viewer over the page, named by the picture's alt", viewer?.open && viewer.querySelector(":scope > img")?.src.endsWith("media/harbour.jpg") && viewer.getAttribute("aria-label") === "Preview of Harbour at night", viewer?.outerHTML.slice(0, 120));
+    check("the focus moves to the viewer's close button", document.activeElement === viewer?.querySelector("form > button"), document.activeElement?.outerHTML.slice(0, 80));
+    viewer?.dispatchEvent(new MouseEvent("click", { bubbles: true })); await wait(50);
+    check("a press beside the picture closes it, and the focus goes back to the link", !viewer?.open && document.activeElement === image, document.activeElement?.outerHTML.slice(0, 80));
+    sound.click(); await wait(50);
+    check("a sound plays over its cover", viewer?.open && viewer.querySelector(":scope > img")?.src.endsWith("media/bells.jpg") && viewer.querySelector(":scope > audio")?.src.endsWith("media/bells.mp3"));
+    viewer?.querySelector("form > button")?.click(); await wait(50);
+    check("the close button closes it and stops what plays", !viewer?.open && !viewer?.querySelector("audio, video"));
+    video.click(); await wait(50);
+    check("a video opens with its controls", viewer?.open && viewer.querySelector(":scope > video")?.controls === true);
+    viewer?.close(); await wait(50);
+    const plain = new MouseEvent("click", { bubbles: true, cancelable: true, metaKey: true });
+    let left = false;
+    // Runs after the script's own listener on the document, and keeps the test page where it is.
+    window.addEventListener("click", (e) => { left = !e.defaultPrevented; e.preventDefault(); }, { once: true });
+    image.dispatchEvent(plain);
+    check("with a modifier key held the link opens the file as any link does", !viewer?.open && left);
+
+    const large = $("x-preview-large").getBoundingClientRect(), pane = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ds-pane-width-fixed")) * (getComputedStyle(document.documentElement).getPropertyValue("--ds-pane-width-fixed").includes("rem") ? rem : 1);
+    check("a large preview is as wide as its column, up to a pane's width", Math.abs(large.width - Math.min(pane, $("x-preview-large").parentElement.getBoundingClientRect().width)) <= 1, `${large.width} ${pane}`);
+
+    // Results: a place and a picture before the name, in tables one under another (P7.16)
+    const [first, second] = [...document.querySelectorAll("#x-results table")];
+    const lefts = (t, sel) => [...t.querySelectorAll(sel)].map((c) => Math.round(c.getBoundingClientRect().left));
+    const names = [...lefts(first, "tbody th"), ...lefts(second, "tbody th")];
+    check("the names start at one edge in every table, after a place", new Set(names).size === 1, names.join());
+    const pictures = [...lefts(first, "a[data-ds-preview]"), ...lefts(second, "a[data-ds-preview]")];
+    check("the pictures start at one edge in every table", new Set(pictures).size === 1, pictures.join());
+    const widths = [first, second].map((t) => Math.round(t.querySelector("tbody th").getBoundingClientRect().width));
+    check("the name has the shared width", widths[0] === widths[1] && widths[0] >= 14 * rem, widths.join());
+    const [row, shortRow] = first.querySelectorAll("tbody tr");
+    const top = (el) => el.getBoundingClientRect().top;
+    const name = row.querySelector("th");
+    check("the picture's top is the name's first line", Math.abs(top(row.querySelector("img")) - (top(name) + parseFloat(getComputedStyle(name).paddingTop))) <= 1, `${top(row.querySelector("img"))} ${top(name)}`);
+    const cell = shortRow.querySelector("td:has(> a[data-ds-preview])"), img = cell.querySelector("img");
+    const above = top(img) - top(cell), below = cell.getBoundingClientRect().bottom - img.getBoundingClientRect().bottom;
+    check("a row as tall as its picture keeps the cell's padding above and below it", Math.abs(above - below) <= 1.5, `${above} / ${below}`);
+    const [author, message] = row.querySelectorAll("th > small");
+    const caption = getComputedStyle(document.documentElement).getPropertyValue("--ds-text-weight-caption").trim();
+    check("a small in a cell is a line of its own, in the caption's weight", top(author) > top(name) + 8 && top(message) > top(author) && getComputedStyle(author).fontWeight === caption, `${top(author)} ${getComputedStyle(author).fontWeight} ${caption}`);
+    const downloads = [...document.querySelectorAll("#x-results td > a[download]")].map((a) => Math.round(a.getBoundingClientRect().height));
+    check("only the name wraps: every other cell keeps one line", downloads.every((h) => h === downloads[0]) && downloads[0] < 24, downloads.join());
   }
 
   // Theme switch

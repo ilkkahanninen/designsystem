@@ -81,6 +81,9 @@
     white-space: nowrap;
   }
   table.wrap :is(th, td) { white-space: normal; vertical-align: top; }
+  /* In a table of longer text a small in a cell is a line of its own under the cell's text, such as an author
+     under a title. It keeps the regular weight in a row's name. */
+  table.wrap :is(th, td) > small { display: block; font-weight: var(--ds-text-weight-caption); }
   /* In running text: the first and last cells drop their outer padding, so the table's text starts
      at the same edge as the paragraphs around it. */
   /* A row that matters less now, such as an archived record: quieter text. The reason is in a cell or a
@@ -98,12 +101,16 @@
   /* Tables one under another on a page: each fills its column, so they share both edges. The first column, the
      row's name, has one width in all of them, and the other columns are as wide as their content, so the data
      stays close to the names. An empty cell after the last column takes what is left and carries the row's rule
-     to the table's edge (P7.16). */
-  table.lead tr:not(tr.child) > :first-child:not(:last-child) {
+     to the table's edge (P7.16). The width goes to the row's name wherever it sits, so a place or a picture may
+     come before it: a column takes the width of its widest cell, the header's included. */
+  table.lead > tbody > tr:not(tr.child) > th[scope="row"]:not(:last-child) {
     inline-size: 14rem;
     min-inline-size: 14rem;
   }
   table.lead :is(th, td):not(:first-child) { padding-inline-end: var(--ds-space-24); }
+  /* As wide as their content: in a table of longer text only the row's name wraps. The empty cell at the end
+     would otherwise squeeze the other columns to their longest word. */
+  table.lead :is(th, td):not(th[scope="row"]) { white-space: nowrap; }
   table.lead tr::after {
     content: "";
     display: table-cell;
@@ -117,7 +124,7 @@
     border-block-end-color: var(--ds-color-border-control);
   }
   @media (min-width: 75em) {
-    table.lead tr:not(tr.child) > :first-child:not(:last-child) {
+    table.lead > tbody > tr:not(tr.child) > th[scope="row"]:not(:last-child) {
       inline-size: 19rem;
       min-inline-size: 19rem;
     }
@@ -125,7 +132,7 @@
   /* In a page's side column a list is narrow: the name takes what is left, a long name wraps, and a second
      column ends at the list's edge. */
   .split > aside table.lead tr::after { content: none; }
-  .split > aside table.lead tr > :first-child {
+  .split > aside table.lead > tbody > tr > :first-child {
     inline-size: 100%;
     min-inline-size: 0;
     white-space: normal;
@@ -135,7 +142,7 @@
      width too, or a long second column pushes it past the window (P1.6). Under the content, in a
      narrower window, it keeps that width like the tables above it (P7.16). */
   @media (min-width: 100em) {
-    .split > aside table.lead tr:not(tr.child) > :first-child:not(:last-child) {
+    .split > aside table.lead > tbody > tr:not(tr.child) > th[scope="row"]:not(:last-child) {
       inline-size: 100%;
       min-inline-size: 0;
     }

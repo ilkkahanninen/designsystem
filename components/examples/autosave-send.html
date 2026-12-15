@@ -1,0 +1,15 @@
+<div class="example">
+  <p class="caption">Without htmx: the script sends the form when a point is chosen, and the chip is marked when the server answers. With the box ticked the form is sent to an address that doesn’t exist, and the save fails.</p>
+  <form method="post" action="media/saved.txt" data-ds-autosave="send" data-ds-autosave-saved="Vote saved." id="x-autosave-send">
+    <fieldset class="row">
+      <legend class="visually-hidden">Points for Harbour at night</legend>
+      <label><input type="radio" name="points" value="1" id="x-send-1"><span>1</span></label>
+      <label><input type="radio" name="points" value="2" id="x-send-2"><span>2</span></label>
+      <label><input type="radio" name="points" value="3" id="x-send-3" checked><span>3</span></label>
+      <label><input type="radio" name="points" value="4" id="x-send-4"><span>4</span></label>
+      <label><input type="radio" name="points" value="5" id="x-send-5"><span>5</span></label>
+    </fieldset>
+    <button type="submit" data-ds-autosave-save>Save vote</button>
+  </form>
+  <label><input type="checkbox" id="x-send-down"><span>The server is down</span></label>
+</div>

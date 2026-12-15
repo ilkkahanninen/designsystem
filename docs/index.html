@@ -51,6 +51,7 @@
 <li><a href="#icon-button">Icon button</a></li>
 <li><a href="#form-and-field">Form and Field</a></li>
 <li><a href="#autosave">Autosave</a></li>
+<li><a href="#refresh">Refresh</a></li>
 <li><a href="#theme-switch">Theme switch</a></li>
 <li><a href="#edit-in-place-and-completion">Edit in place and Completion</a></li>
 <li><a href="#error-message-and-error-summary">Error message and Error summary</a></li>
@@ -71,6 +72,7 @@
 <li><a href="#menu-and-context-menu">Menu and Context menu</a></li>
 <li><a href="#toolbar">Toolbar</a></li>
 <li><a href="#dialog-and-confirm-dialog">Dialog and Confirm dialog</a></li>
+<li><a href="#preview">Preview</a></li>
 <li><a href="#command-palette">Command palette</a></li>
 <li><a href="#data-table">Data table</a></li>
 <li><a href="#panel">Panel</a></li>
@@ -521,6 +523,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td><a href="#form-and-field">Form and Field</a></td><td><code>field.css</code>, <code>forms.js</code></td><td>P9.5, P10.1, P10.4, P10.5, P10.8, P10.9</td></tr>
 <tr><td><a href="#error-message-and-error-summary">Error message and Error summary</a></td><td><code>field.css</code>, <code>error-summary.css</code>, <code>forms.js</code></td><td>P8.3, P9.7, P10.2, P10.3</td></tr>
 <tr><td><a href="#autosave">Autosave</a></td><td><code>field.css</code>, <code>autosave.js</code></td><td>P1.5, P2.9, P4.3, P4.5</td></tr>
+<tr><td><a href="#refresh">Refresh</a></td><td><code>refresh.js</code></td><td>P1.5, P2.1, P6.4</td></tr>
 <tr><td><a href="#radio-group-and-checkbox">Radio group and Checkbox</a></td><td><code>choice.css</code></td><td>P5.3, P10.6</td></tr>
 <tr><td><a href="#slider">Slider</a></td><td><code>range.css</code></td><td>P5.3, P8.1, P10.4</td></tr>
 <tr><td><a href="#combobox">Combobox</a></td><td><code>combobox.css</code>, <code>combobox.js</code></td><td>P10.6</td></tr>
@@ -537,6 +540,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td><a href="#menu-and-context-menu">Menu and Context menu</a></td><td><code>menu.css</code>, <code>menu.js</code></td><td>P5.6, P6.1, P6.4, P6.6</td></tr>
 <tr><td><a href="#toolbar">Toolbar</a></td><td><code>toolbar.css</code>, <code>toolbar.js</code></td><td>P5.7, P6.4, P6.9</td></tr>
 <tr><td><a href="#dialog-and-confirm-dialog">Dialog and Confirm dialog</a></td><td><code>dialog.css</code>, <code>dialog.js</code></td><td>P2.5, P2.6, P11.1, P11.4</td></tr>
+<tr><td><a href="#preview">Preview</a></td><td><code>preview.css</code>, <code>preview.js</code></td><td>P4.10, P8.3, P11.4, P12.5</td></tr>
 <tr><td><a href="#command-palette">Command palette</a></td><td><code>palette.css</code>, <code>palette.js</code></td><td>P6.5, P6.6, P6.7</td></tr>
 <tr><td><a href="#data-table">Data table</a></td><td><code>table.css</code>, <code>table.js</code></td><td>P1.9, P6.4, P7.5, P7.10</td></tr>
 <tr><td><a href="#panel">Panel</a></td><td><code>panel.css</code>, <code>panel.js</code></td><td>P2.8, P7.2</td></tr>
@@ -550,7 +554,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 &lt;script type="module" src="/components/all.js"&gt;&lt;/script&gt;</code></pre>
 <ul>
 <li><code>dist/components.css</code> is every stylesheet here in one file, built by <code>node scripts/build-components.mjs</code>.</li>
-<li><code>all.js</code> loads the fifteen behaviour scripts. Each also loads by itself: <code>tooltip.js</code>, <code>status.js</code>, <code>forms.js</code>, <code>autosave.js</code>, <code>inplace.js</code>, <code>complete.js</code>, <code>combobox.js</code>, <code>panes.js</code>, <code>keys.js</code>, <code>menu.js</code>, <code>toolbar.js</code>, <code>dialog.js</code>, <code>palette.js</code>, <code>table.js</code>, <code>panel.js</code>.</li>
+<li><code>all.js</code> loads the eighteen behaviour scripts. Each also loads by itself: <code>tooltip.js</code>, <code>status.js</code>, <code>forms.js</code>, <code>autosave.js</code>, <code>refresh.js</code>, <code>theme.js</code>, <code>inplace.js</code>, <code>complete.js</code>, <code>combobox.js</code>, <code>panes.js</code>, <code>keys.js</code>, <code>menu.js</code>, <code>toolbar.js</code>, <code>dialog.js</code>, <code>preview.js</code>, <code>palette.js</code>, <code>table.js</code>, <code>panel.js</code>.</li>
 <li>They are plain modules with no outside dependencies. A few import each other: <code>status.js</code> for announcements, <code>keys.js</code> for shortcuts, <code>forms.js</code> for field errors. Each watches the document, so content swapped in later needs little or no set-up.</li>
 <li>Without JavaScript, every control still works and keeps its accessible name, and forms validate on the server. Tooltips, announcements, live validation, the combobox’s type-ahead, pane resizing, shortcuts, the palette, arrow keys in menus and toolbars, and the table’s selection count are missing.</li>
 </ul>
@@ -859,10 +863,77 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong>Failed:</strong> the field stays marked until a later save of it succeeds, and the status region says why, as an alert. The text stays in the field.</li>
 <li><strong>Slow:</strong> after a second with no answer the status region says the save is on its way (P4.3).</li>
 <li><strong>With htmx</strong> there is nothing more to write. Requests from inside <code>data-ds-autosave</code> are followed. A save the server refuses answers with an error status, such as 422, and a short reason as plain text.</li>
-<li><strong>Without htmx,</strong> dispatch <code>ds:saving</code>, <code>ds:saved</code> or <code>ds:save-failed</code> (with <code>detail.message</code>) on the field that changed.</li>
+<li><strong>Without htmx, <code>data-ds-autosave="send"</code></strong> has the script send the form when a field changes, as the browser would: its method, address and encoding, with the header <code>DS-Autosave: true</code>. One route then serves both ways of saving. It answers the script with 204, or with the redirect it gives the Save button’s post, which is followed. A refusal is an error status and a short reason as plain text, as with htmx. Changes are sent one at a time, in order, and Enter in a text box doesn’t leave the page.</li>
+<li><strong>An app that sends the save itself</strong> dispatches <code>ds:saving</code>, <code>ds:saved</code> or <code>ds:save-failed</code> (with <code>detail.message</code>) on the field that changed.</li>
+<li><strong>A tick box or radio button</strong> that saved marks its label: the chip, or the option’s line.</li>
+<li><strong>A saved value becomes the field’s default,</strong> so a region that <a href="#refresh">refreshes</a> keeps only what isn’t saved yet.</li>
 <li><strong>A long text edited in place</strong> is covered under <a href="#edit-in-place-and-completion">Edit in place</a>.</li>
 <li><strong>A title edited in place</strong> is a text box in the heading’s type, inside the page’s <code>h1</code>: <code>&lt;h1&gt;&lt;input aria-label="Song name" value="Night drive"&gt;&lt;/h1&gt;</code>. It has no box, so it reads as the page’s heading. A rule under it, with a control’s contrast, says it can be edited (P8.1). The rule is as long as the title where the browser can size a field by its content, and the focus ring takes its place while the title is edited.</li>
 <li><strong>Not for a form with a Save button,</strong> and not for an action that can’t be undone.</li>
+</ul>
+<div class="ref-example" data-example="autosave-send">
+<div class="example">
+  <p class="caption">Without htmx: the script sends the form when a point is chosen, and the chip is marked when the server answers. With the box ticked the form is sent to an address that doesn’t exist, and the save fails.</p>
+  <form method="post" action="media/saved.txt" data-ds-autosave="send" data-ds-autosave-saved="Vote saved." id="x-autosave-send">
+    <fieldset class="row">
+      <legend class="visually-hidden">Points for Harbour at night</legend>
+      <label><input type="radio" name="points" value="1" id="x-send-1"><span>1</span></label>
+      <label><input type="radio" name="points" value="2" id="x-send-2"><span>2</span></label>
+      <label><input type="radio" name="points" value="3" id="x-send-3" checked><span>3</span></label>
+      <label><input type="radio" name="points" value="4" id="x-send-4"><span>4</span></label>
+      <label><input type="radio" name="points" value="5" id="x-send-5"><span>5</span></label>
+    </fieldset>
+    <button type="submit" data-ds-autosave-save>Save vote</button>
+  </form>
+  <label><input type="checkbox" id="x-send-down"><span>The server is down</span></label>
+</div>
+</div>
+<pre class="ref-code" data-language="html" tabindex="0"><code>&lt;form method="post" action="/votes/8" data-ds-autosave="send" data-ds-autosave-saved="Vote saved."&gt;
+  &lt;fieldset class="row"&gt;
+    &lt;legend class="visually-hidden"&gt;Points for Harbour at night&lt;/legend&gt;
+    &lt;label&gt;&lt;input type="radio" name="points" value="1"&gt;&lt;span&gt;1&lt;/span&gt;&lt;/label&gt;
+    &lt;label&gt;&lt;input type="radio" name="points" value="2"&gt;&lt;span&gt;2&lt;/span&gt;&lt;/label&gt;
+    &lt;label&gt;&lt;input type="radio" name="points" value="3"&gt;&lt;span&gt;3&lt;/span&gt;&lt;/label&gt;
+  &lt;/fieldset&gt;
+  &lt;button type="submit" data-ds-autosave-save&gt;Save vote&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<h3 id="refresh">Refresh</h3>
+<div class="ref-example" data-example="refresh">
+<div class="example">
+  <p class="caption">A region the server changes. Type in the box and press Refresh: the new entry appears, and what you typed, the focus and the box’s place on the screen stay.</p>
+  <div id="x-refresh" class="page" data-ds-refresh data-ds-refresh-from="media/refresh.html" data-ds-refresh-said="The entries to vote on changed.">
+    <ul>
+      <li>Harbour at night</li>
+    </ul>
+    <div>
+      <label for="x-refresh-note">Note</label>
+      <input id="x-refresh-note" name="note" autocomplete="off">
+    </div>
+  </div>
+  <div><button type="button" id="x-refresh-go">Refresh</button></div>
+</div>
+</div>
+<pre class="ref-code" data-language="html" tabindex="0"><code>&lt;main id="main" data-ds-refresh="/signals/votes" data-ds-refresh-said="The entries to vote on changed."&gt;
+  …
+&lt;/main&gt;</code></pre>
+<p>For a part of a page that the server changes while it is open: entries opening for a vote, a queue, a schedule running late. <code>refresh.js</code> fetches the region again and swaps it in, and keeps the user’s place.</p>
+<ul>
+<li><strong>The region is usually the page’s <code>main</code>,</strong> so its content keeps the page’s layout. A smaller one is a <code>div class="page"</code>, which spaces its content as a page column does.</li>
+<li><strong>The region has an id.</strong> It is fetched from the page’s own address, or from <code>data-ds-refresh-from</code>, and found there by its id. The request carries the header <code>DS-Refresh: true</code>, for a server that wants to send less.</li>
+<li><strong><code>data-ds-refresh</code> lists the addresses that say when to refresh,</strong> by long polling: each is asked, and its answer refreshes the region. Then it is asked again, at most once a second. One that fails is asked again after a growing pause, up to half a minute.</li>
+<li><strong>With no addresses,</strong> the region refreshes on a <code>ds:refresh</code> event, for an app that hears of changes its own way. On the document it refreshes every region.</li>
+<li><strong>The region is also fetched when the page comes back into view.</strong> A phone stops a page that is in the background.</li>
+<li><strong>Nothing moves under the user’s hands</strong> (P6.4):
+<ul>
+<li>a region that is the same as before isn’t touched</li>
+<li>the control in focus, or else the first one in view, stays where it was on the screen</li>
+<li>focus stays on the same control, found by its id, or by its name and value</li>
+<li>the swap waits while a save in the region is on its way (<code>aria-busy="true"</code>), a dialog in it is open, or a pointer is pressed</li>
+</ul></li>
+<li><strong>What the user hasn’t saved is kept</strong> (P2.1). A field whose value isn’t its default keeps the user’s value. Autosave makes a saved value the default.</li>
+<li><strong><code>data-ds-refresh-said</code></strong> is what the status line says when the region’s text changed (P1.5). Without it the change is silent, which suits a region that only corrects itself.</li>
+<li><strong>The design system’s components listen on the document,</strong> so they work in the new content as in the old. An app’s own script that sets things up once on load has to do so again after a swap.</li>
+<li><strong>Not for what the user is editing alone.</strong> A form with a Save button isn’t refreshed under the user.</li>
 </ul>
 <h3 id="theme-switch">Theme switch</h3>
 <div class="ref-example" data-example="theme">
@@ -1808,6 +1879,87 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li>From script, <code>await confirmDialog({ title, body, confirm, cancel, destructive, match })</code> builds the same dialog and resolves to true or false.</li>
 <li><code>class="wide"</code> is for a list, such as the shortcut overlay.</li>
 </ul>
+<h3 id="preview">Preview</h3>
+<div class="ref-example" data-example="preview">
+<div class="example">
+  <p class="caption">A picture, a video and a sound. Each opens in the viewer, or as its file without the script.</p>
+  <div id="x-previews">
+    <a href="media/harbour.jpg" data-ds-preview id="x-preview-image"><img src="media/harbour-thumb.jpg" alt="Preview of Harbour at night"></a>
+    <a href="media/tide.mp4" data-ds-preview="video" id="x-preview-video"><img src="media/tide-thumb.jpg" alt="Play Low tide"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#player-play"/></svg></a>
+    <a href="media/bells.mp3" data-ds-preview="audio" data-ds-cover="media/bells.jpg" id="x-preview-audio"><img src="media/bells-thumb.jpg" alt="Play Harbour bells"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#player-play"/></svg></a>
+  </div>
+</div>
+<div class="example">
+  <p class="caption">The preview of the one entry a page is about: as wide as its column, up to a pane’s width.</p>
+  <a href="media/harbour.jpg" data-ds-preview class="large" id="x-preview-large"><img src="media/harbour-thumb.jpg" alt="Preview of Harbour at night"></a>
+</div>
+<div class="example">
+  <p class="caption">Results of two competitions. The places, the names and the pictures line up from table to table.</p>
+  <div class="page" id="x-results">
+    <section aria-labelledby="x-results-1">
+    <h3 id="x-results-1">Pixel graphics</h3>
+    <table class="lead wrap">
+      <thead>
+        <tr><th scope="col" class="num">Place</th><th scope="col">Entry</th><th scope="col" class="num">Points</th><th scope="col"><span class="visually-hidden">Preview</span></th><th scope="col">Download</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><th scope="row">Harbour at night <small>Paula</small> <small>Made in 41 hours with a mouse and too much coffee.</small></th><td class="num">74</td><td><a href="media/harbour.jpg" data-ds-preview><img src="media/harbour-thumb.jpg" alt="Preview of Harbour at night"></a></td><td><a href="media/harbour.jpg" download>JPG, 31 kB</a></td></tr>
+        <tr><td class="num">2</td><th scope="row">Evening bells <small>Hiekka</small></th><td class="num">72</td><td><a href="media/bells.jpg" data-ds-preview><img src="media/bells-thumb.jpg" alt="Preview of Evening bells"></a></td><td><a href="media/bells.jpg" download>JPG, 27 kB</a></td></tr>
+      </tbody>
+    </table>
+    </section>
+    <section aria-labelledby="x-results-2">
+    <h3 id="x-results-2">Animation</h3>
+    <table class="lead wrap">
+      <thead>
+        <tr><th scope="col" class="num">Place</th><th scope="col">Entry</th><th scope="col" class="num">Points</th><th scope="col"><span class="visually-hidden">Preview</span></th><th scope="col">Download</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><th scope="row">Low tide <small>Nyx</small></th><td class="num">112</td><td><a href="media/tide.mp4" data-ds-preview="video"><img src="media/tide-thumb.jpg" alt="Play Low tide"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#player-play"/></svg></a></td><td><a href="media/tide.mp4" download>MP4, 8 kB</a></td></tr>
+        <tr><td class="num">10</td><th scope="row">A very long title for an entry that has to wrap in its column <small>Rauno of Rasterbar Rangers</small></th><td class="num">9</td><td><a href="media/bells.mp3" data-ds-preview="audio" data-ds-cover="media/bells.jpg"><img src="media/bells-thumb.jpg" alt="Play Harbour bells"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#player-play"/></svg></a></td><td><a href="media/bells.mp3" download>MP3, 15 kB</a></td></tr>
+      </tbody>
+    </table>
+    </section>
+  </div>
+</div>
+</div>
+<pre class="ref-code" data-language="html" tabindex="0"><code>&lt;a href="/media/harbour.jpg" data-ds-preview&gt;
+  &lt;img src="/media/harbour-thumb.jpg" alt="Preview of Harbour at night"&gt;
+&lt;/a&gt;
+&lt;a href="/media/bells.mp3" data-ds-preview="audio" data-ds-cover="/media/bells.jpg"&gt;
+  &lt;img src="/media/bells-thumb.jpg" alt="Play Harbour bells"&gt;
+  &lt;svg class="icon" aria-hidden="true"&gt;&lt;use href="/dist/icons.svg#player-play"/&gt;&lt;/svg&gt;
+&lt;/a&gt;</code></pre>
+<p>In a list of results, one table for each competition:</p>
+<pre class="ref-code" data-language="html" tabindex="0"><code>&lt;table class="lead wrap"&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;&lt;th scope="col" class="num"&gt;Place&lt;/th&gt;&lt;th scope="col"&gt;Entry&lt;/th&gt;&lt;th scope="col" class="num"&gt;Points&lt;/th&gt;
+        &lt;th scope="col"&gt;&lt;span class="visually-hidden"&gt;Preview&lt;/span&gt;&lt;/th&gt;&lt;th scope="col"&gt;Download&lt;/th&gt;&lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;td class="num"&gt;1&lt;/td&gt;
+      &lt;th scope="row"&gt;Harbour at night &lt;small&gt;Paula&lt;/small&gt;&lt;/th&gt;
+      &lt;td class="num"&gt;74&lt;/td&gt;
+      &lt;td&gt;&lt;a href="/media/harbour.jpg" data-ds-preview&gt;&lt;img src="/media/harbour-thumb.jpg" alt="Preview of Harbour at night"&gt;&lt;/a&gt;&lt;/td&gt;
+      &lt;td&gt;&lt;a href="/files/harbour.png" download&gt;PNG, 18.7 kB&lt;/a&gt;&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</code></pre>
+<p>A small picture of a thing that opens it larger: a picture, a video or a sound. Found in Partyboi’s results, where every entry has one.</p>
+<ul>
+<li><strong>A link to the file,</strong> so without a script, or with a modifier key held, it opens the file as any link does (P12.5).</li>
+<li><strong>With <code>preview.js</code> it opens in a viewer</strong> over the page, as large as the window allows. A video or a sound starts at once, since opening it was the request.</li>
+<li><strong>The viewer closes on Escape, its close button or a press beside the picture,</strong> and gives the focus back to the link (P11.4). Unlike a decision it can be dismissed by a stray press: it asks nothing. Closing stops what plays.</li>
+<li><strong><code>data-ds-preview</code></strong> is empty for a picture, <code>video</code> or <code>audio</code>. A sound plays over a picture: <code>data-ds-cover</code> names a larger one, and the thumbnail is used without it.</li>
+<li><strong>A video or a sound shows a play mark</strong> on its thumbnail, so it doesn’t look like a still picture (P8.3).</li>
+<li><strong>The picture’s alt names what opens,</strong> such as “Preview of Harbour at night” or “Play Harbour bells”. It names the viewer too.</li>
+<li><strong>The thumbnail is 6rem wide at 16:9,</strong> cropped to fill, with a box’s corners and a hairline edge so a light picture keeps its shape on the page.</li>
+<li><strong><code>class="large"</code></strong> is for the preview of the one thing a page is about: as wide as its column, up to a pane’s width.</li>
+<li><strong>In a table it has a column of its own,</strong> as narrow as the picture, in a table of longer text (<code>class="wrap"</code>): every row then has the picture’s height, and the text starts at the picture’s top.</li>
+<li><strong>Put it after the columns that say the most,</strong> such as the place, the name and the points. On a phone those are what fits, and the picture is a swipe away.</li>
+<li>From script, <code>openPreview(link)</code> opens a preview link’s file.</li>
+</ul>
 <h3 id="command-palette">Command palette</h3>
 <div class="ref-example" data-example="palette">
 <div class="example">
@@ -1917,13 +2069,15 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong>Tables one under another on a page share one grid</strong> (<code>class="lead"</code>, P7.16):
 <ul>
 <li>Each table fills its column, so all of them start and end at the same two edges.</li>
-<li>The first column, the row’s name, has the same width in every table. The other columns are as wide as their content, so the data stays close to the names (P7.1).</li>
+<li>The row’s name has the same width in every table. The other columns are as wide as their content, so the data stays close to the names (P7.1).</li>
+<li>The name is usually the first column. A place may come before it, as in a list of results: give such a column a header as wide as its cells, such as “Place”, so it has one width in every table and the names start at one edge.</li>
+<li>Only the name wraps, in a table of longer text. The other columns keep one line.</li>
 <li>The row rules run on to the table’s edge.</li>
 <li>In a split’s <code>aside</code> the name takes the room and wraps when it has to. Beside the content, from 1600 px, that holds for a table of two columns as well, so a long second column never pushes the table past the window (P1.6). Under the content such a table keeps the shared name width.</li>
 </ul></li>
 <li><strong>A table of one column is a list</strong> (<code>class="list"</code>): its section’s heading names it, so the column’s header is kept for screen readers and hidden from view (P9.14).</li>
 <li><strong><code>class="fit"</code></strong> makes a single table of a few short columns as wide as they need. Use it for a table that stands alone in running text. Tables that follow each other take <code>lead</code>: tables of different widths give a page a ragged edge.</li>
-<li><strong>A row is one line.</strong> A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). <code>class="wrap"</code> is for tables of longer text: its cells wrap and align to the top. <code>class="flush"</code> drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.</li>
+<li><strong>A row is one line.</strong> A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). <code>class="wrap"</code> is for tables of longer text: its cells wrap and align to the top. In it a <code>small</code> in a cell is a line of its own, such as an author under a title. <code>class="flush"</code> drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.</li>
 <li><strong>Selection</strong> (<code>table.js</code>):
 <ul>
 <li>A checkbox in each row selects it. Shift and a press selects a range. The header’s checkbox selects every row, and shows a dash when only some are.</li>
