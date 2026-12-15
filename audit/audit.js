@@ -813,9 +813,11 @@ function checkEdges(root, add) {
   }
 }
 
-// Columns side by side start on one line (B3, P7.16). When two columns of a split sit beside each other and each
-// opens with a heading of the same level, with no text before it in its column, the two headings are level. Found
-// on an info page whose side column's heading sat 15 px above the first name of the sheet beside it.
+// Columns side by side start on one line (B3, P7.16). When two columns of a split sit beside each other, start
+// within a few pixels of each other, and each opens with a heading of the same level with no text before it in its
+// column, the two headings are level. Found on an info page whose side column's heading sat 15 px above the first
+// name of the sheet beside it. A column may start a little higher or lower than its neighbour, so that its heading
+// is level: a heading centred on its section's action sits lower in its header.
 function checkColumns(root, add) {
   const opening = (col) => {
     const h = [...col.querySelectorAll("h1, h2, h3, h4, h5, h6")].find((x) => shown(x) && !skipped(x));
@@ -834,10 +836,11 @@ function checkColumns(root, add) {
       const a = cols[i], b = cols[j];
       if (!a.h || !b.h || a.h.tagName !== b.h.tagName) continue;
       const beside = a.box.right <= b.box.left + 1 || b.box.right <= a.box.left + 1;
-      if (!beside || Math.abs(a.box.top - b.box.top) > 1) continue;
-      const at = (c) => c.h.getBoundingClientRect().top - c.box.top;
+      if (!beside || Math.abs(a.box.top - b.box.top) > 24) continue;
+      const splitTop = split.getBoundingClientRect().top;
+      const at = (c) => c.h.getBoundingClientRect().top - splitTop;
       const quote = (h) => `"${h.textContent.trim().replace(/\s+/g, " ").slice(0, 40)}"`;
-      if (Math.abs(at(a) - at(b)) > 1) add("edges", "B3", "P7.16", b.h, `two columns side by side open with headings that are not level: ${quote(a.h)} sits ${Math.round(at(a))} px below its column's top and ${quote(b.h)} ${Math.round(at(b))} px, ${Math.round(Math.abs(at(a) - at(b)))} px apart. Start the columns on one line: beside a sheet, the side column takes the sheet's first rule.`);
+      if (Math.abs(at(a) - at(b)) > 1) add("edges", "B3", "P7.16", b.h, `two columns side by side open with headings that are not level: ${quote(a.h)} sits ${Math.round(at(a))} px below the top of the split and ${quote(b.h)} ${Math.round(at(b))} px, ${Math.round(Math.abs(at(a) - at(b)))} px apart. Start the columns on one line: beside a sheet, the side column takes the sheet's first rule, or none when the sheet opens the page.`);
     }
   }
 }

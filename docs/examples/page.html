@@ -479,9 +479,12 @@ function runTests() {
     const firstRow = root.querySelector(".split > :not(aside) > .sheet > section"), firstName = firstRow.querySelector(":scope > :first-child");
     const heading = aside.querySelector("h2"), cs = getComputedStyle(aside);
     const pane = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ds-pane-width-fixed")) * rem;
+    // A sheet that opens the page has no rule over its first row (owner decision, 2026-12-15)
+    const header = root.querySelector(".page > h1");
+    check("a sheet that opens the page has no rule over its first row, and no space above its name", parseFloat(getComputedStyle(firstRow).borderTopWidth) === 0 && near(box(firstName).top, box(firstRow).top), `${getComputedStyle(firstRow).borderTopWidth} ${box(firstName).top - box(firstRow).top}`);
+    check("its first name sits as far under the title as any page's first section", near(box(firstName).top - box(header).bottom, box(root.querySelector(".split")).top - box(header).bottom), `${box(firstName).top - box(header).bottom}`);
     if (wide) {
-      check("beside a sheet the side column starts on the sheet's first rule", parseFloat(cs.borderTopWidth) === 1 && near(box(aside).top, box(firstRow).top), `${box(aside).top} ${box(firstRow).top}`);
-      check("the rule runs on across the gap, so the two make one line", near(box(aside).left, box(main).right) && cs.borderTopColor === getComputedStyle(firstRow).borderTopColor, `${box(aside).left} ${box(main).right}`);
+      check("nor has the side column beside it", parseFloat(cs.borderTopWidth) === 0, cs.borderTopWidth);
       check("the side column's heading is level with the first row's name", near(box(heading).top, box(firstName).top, 0.5), `${box(heading).top} ${box(firstName).top}`);
       check("and keeps its level", heading.tagName === firstName.tagName, `${heading.tagName} ${firstName.tagName}`);
       check("the side column's content is still the fixed pane width", near(aside.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), pane), aside.clientWidth - parseFloat(cs.paddingLeft));

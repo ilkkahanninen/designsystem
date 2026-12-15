@@ -31,6 +31,8 @@ const showAll = process.argv.includes("--all");
 const RUNS = [
   ["index.html?test=1", 800, 600],
   ["index.html?test=1&theme=dark&density=compact", 1300, 800],
+  // An extra-large window: a split side by side, as the sheet beside a side column.
+  ["index.html?test=1", 1700, 800],
   ...[500, 700, 900, 1300, 1700].flatMap((width) =>
     ["page", "tool"].flatMap((shell) =>
       ["section=songs", "section=songs&song=3", "section=samples"].map((screen) => [`examples/layout.html?test=1&shell=${shell}&${screen}`, width, 800]),

@@ -563,7 +563,7 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
   - Up to the extra-large width class the parts follow each other in the order of the markup. From 1600 px the asides make a side column at the fixed pane width, on the trailing side (P7.8, P7.15).
   - An aside before the main in the markup takes the top of the side column. An aside after it goes under that one. So what comes first in one column is also in the first window when the page is wide.
   - Each column is its own stack: a short section leaves no hole beside a long one, and a section stays in its column as its content grows (P6.4).
-  - **Beside a sheet, the side column starts on the sheet's first line.** The sheet's first rule runs on across the gap and over the side column, and the side column's first heading is level with the first row's name. The heading keeps its level: a part of the page is never dressed as the page's title (P1.9, P7.16). Decided on 2026-12-15, from Partyboi's info page, where the schedule's heading sat above the first item's.
+  - **Beside a sheet, the side column starts on the sheet's first line:** its first heading is level with the first row's name. The heading keeps its level: a part of the page is never dressed as the page's title (P1.9, P7.16). Where the sheet follows other content, its first rule runs on across the gap and over the side column. Decided on 2026-12-15, from Partyboi's info page, where the schedule's heading sat above the first item's.
   - `class="split even"` is for two parts of equal weight, such as two sections of text: side by side from 1600 px, one column below that.
   - `class="split form"` is for a page of forms, such as settings: the main column is as wide as a form, and the side column sits beside it instead of across the window (P7.1).
   - Forms stay in one column (P10.1).
@@ -643,6 +643,7 @@ For text to read and look things up in: a rule book's entries, a record's facts,
 
 - **A sheet is rows under rules:** each row a `section`, its name first and its content in a `div` after it. Each row's name sits in a narrow column and its content beside it, so the names make one edge to scan down and every content starts at another (P7.2, P13.1). No row is a box (P13.14).
 - **The name goes above its content** when the sheet is narrower than 600 px, wherever the sheet sits: a page, a pane or half a page.
+- **A sheet that opens the page,** under its title and perhaps a note, has no rule over its first row. The title and the space under it already set the content apart, and a rule there is noise (owner decision, 2026-12-15). The same holds for a sheet at the top of a split's main column, when the split opens the page, and the side column beside it then has no rule either. A sheet under a section's own heading, or after other content, keeps its rule.
 - **The content keeps the measure** (P8.6).
 - **Terms** are a `dl`, anywhere: each term beside what it describes. The term is muted, so the description leads. A list inside a description is plain lines.
 - **Two sheets side by side** go in a `split even`.

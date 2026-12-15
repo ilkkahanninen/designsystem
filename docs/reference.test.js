@@ -634,6 +634,15 @@ export async function runTests({ state, $ }) {
     check(beside ? "a sheet's row has its name beside its content" : "a narrow sheet's row has its name above its content",
       rows.every((r) => beside ? left(body(r)) > left(label(r)) && Math.abs(top(body(r)) - top(label(r))) <= 1 : top(body(r)) > top(label(r)) && Math.abs(left(body(r)) - left(label(r))) <= 1));
     check("each row of a sheet starts with one rule and is no box", rows.every((r) => px(r, "borderTopWidth") === 1 && px(r, "borderLeftWidth") === 0 && px(r, "borderTopLeftRadius") === 0 && getComputedStyle(r).backgroundColor === "rgba(0, 0, 0, 0)"));
+    // Beside a side column, after other content: the first rule runs on over the side column (P7.16).
+    const split = document.getElementById("x-sheet-split"), aside = split.querySelector("aside"), first = split.querySelector(".sheet > section");
+    const main = split.querySelector(":scope > :not(aside)");
+    if (innerWidth >= 1600) {
+      check("beside a side column, a sheet after other content keeps its first rule, and it runs on over the side column", px(first, "borderTopWidth") === 1 && px(aside, "borderTopWidth") === 1 && Math.abs(top(aside) - top(first)) <= 1 && Math.abs(aside.getBoundingClientRect().left - main.getBoundingClientRect().right) <= 1, `${top(aside)} ${top(first)}`);
+      check("and the side column's heading is level with the first row's name", Math.abs(top(aside.querySelector("h3")) - top(first.querySelector("h3"))) <= 0.5, `${top(aside.querySelector("h3"))} ${top(first.querySelector("h3"))}`);
+    } else {
+      check("under the sheet the side column has no rule of its own", px(aside, "borderTopWidth") === 0 && top(aside) >= split.querySelector(".sheet").getBoundingClientRect().bottom);
+    }
     const terms = [...sheet.querySelectorAll("dl > dt")];
     check("a term sits beside its description and is quieter", terms.every((dt) => left(dt.nextElementSibling) > left(dt) && Math.abs(top(dt) - top(dt.nextElementSibling)) <= 1 && getComputedStyle(dt).color !== getComputedStyle(dt.nextElementSibling).color));
     const accent = document.querySelector("#x-icon-kind .icon");

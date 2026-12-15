@@ -1365,7 +1365,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li>Up to the extra-large width class the parts follow each other in the order of the markup. From 1600 px the asides make a side column at the fixed pane width, on the trailing side (P7.8, P7.15).</li>
 <li>An aside before the main in the markup takes the top of the side column. An aside after it goes under that one. So what comes first in one column is also in the first window when the page is wide.</li>
 <li>Each column is its own stack: a short section leaves no hole beside a long one, and a section stays in its column as its content grows (P6.4).</li>
-<li><strong>Beside a sheet, the side column starts on the sheet’s first line.</strong> The sheet’s first rule runs on across the gap and over the side column, and the side column’s first heading is level with the first row’s name. The heading keeps its level: a part of the page is never dressed as the page’s title (P1.9, P7.16). Decided on 2026-12-15, from Partyboi’s info page, where the schedule’s heading sat above the first item’s.</li>
+<li><strong>Beside a sheet, the side column starts on the sheet’s first line:</strong> its first heading is level with the first row’s name. The heading keeps its level: a part of the page is never dressed as the page’s title (P1.9, P7.16). Where the sheet follows other content, its first rule runs on across the gap and over the side column. Decided on 2026-12-15, from Partyboi’s info page, where the schedule’s heading sat above the first item’s.</li>
 <li><code>class="split even"</code> is for two parts of equal weight, such as two sections of text: side by side from 1600 px, one column below that.</li>
 <li><code>class="split form"</code> is for a page of forms, such as settings: the main column is as wide as a form, and the side column sits beside it instead of across the window (P7.1).</li>
 <li>Forms stay in one column (P10.1).</li>
@@ -1458,6 +1458,21 @@ announce("The server can't be reached. Your changes are kept on this device.", {
     </section>
   </div>
 </div>
+<div class="example">
+  <p class="caption">Beside a side column, after other content: from 1600 px the sheet’s first rule runs on over the side column, and the side column’s heading is level with the first row’s name.</p>
+  <div class="split" id="x-sheet-split">
+    <div>
+      <div class="sheet">
+        <section aria-labelledby="x-sheet-split-1"><h3 id="x-sheet-split-1">Mastering</h3><div><p>24-bit WAV at 48 kHz, its peaks 1 dB under full scale.</p></div></section>
+        <section aria-labelledby="x-sheet-split-2"><h3 id="x-sheet-split-2">Artwork</h3><div><p>A square cover at 3000 px.</p></div></section>
+      </div>
+    </div>
+    <aside aria-labelledby="x-sheet-split-dates">
+      <h3 id="x-sheet-split-dates">Dates</h3>
+      <dl><dt>4.8.</dt><dd>Mix ready</dd><dt>1.9.</dt><dd>Single out</dd></dl>
+    </aside>
+  </div>
+</div>
 </div>
 <pre class="ref-code" data-language="html" tabindex="0"><code>&lt;div class="sheet"&gt;
   &lt;section aria-labelledby="pad"&gt;
@@ -1474,6 +1489,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <ul>
 <li><strong>A sheet is rows under rules:</strong> each row a <code>section</code>, its name first and its content in a <code>div</code> after it. Each row’s name sits in a narrow column and its content beside it, so the names make one edge to scan down and every content starts at another (P7.2, P13.1). No row is a box (P13.14).</li>
 <li><strong>The name goes above its content</strong> when the sheet is narrower than 600 px, wherever the sheet sits: a page, a pane or half a page.</li>
+<li><strong>A sheet that opens the page,</strong> under its title and perhaps a note, has no rule over its first row. The title and the space under it already set the content apart, and a rule there is noise (owner decision, 2026-12-15). The same holds for a sheet at the top of a split’s main column, when the split opens the page, and the side column beside it then has no rule either. A sheet under a section’s own heading, or after other content, keeps its rule.</li>
 <li><strong>The content keeps the measure</strong> (P8.6).</li>
 <li><strong>Terms</strong> are a <code>dl</code>, anywhere: each term beside what it describes. The term is muted, so the description leads. A list inside a description is plain lines.</li>
 <li><strong>Two sheets side by side</strong> go in a <code>split even</code>.</li>
