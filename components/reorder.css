@@ -1,0 +1,31 @@
+/* Reorder: a list or a table's rows put in order by the user (reorder.js). The handle is an icon button
+   that opens a menu of moves, takes Alt with the arrow keys, and drags. */
+
+@layer ds.components {
+  /* A finger that presses the handle drags the item instead of scrolling the page. The rest of the row
+     still scrolls under it. */
+  /* As heavy as the button's own rule, which comes before it. */
+  :is(button, a)[data-ds-reorder-handle] {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  /* The item being dragged: a tint over its whole width, as a row the page is about, and no line on one
+     edge (P13.13). The pointer says it is held. */
+  [data-ds-reorder] > [data-ds-dragging],
+  [data-ds-reorder] > tr[data-ds-dragging] > :is(td, th) {
+    background-color: var(--ds-color-selected-bg);
+  }
+  :root:has([data-ds-dragging]),
+  :root:has([data-ds-dragging]) * { cursor: grabbing; }
+  [data-ds-reorder] > :is(li, div) {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gap-related);
+  }
+  ol[data-ds-reorder], ul[data-ds-reorder] {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}

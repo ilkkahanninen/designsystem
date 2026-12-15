@@ -1,0 +1,47 @@
+/* Local navigation: links between the views of one thing, each at its own address, such as a compo's
+   settings and its entries (P7.7). They go to pages, so they are a navigation whose current link carries
+   aria-current="page" [wai-aria-12-2023], not ARIA tabs, which show panels within one page
+   [apg-tabs-menu-2026].
+
+   <nav aria-label="Pixel graphics">
+     <ul>
+       <li><a href="/compos/3" aria-current="page">Settings</a></li>
+       <li><a href="/compos/3/entries">Entries</a></li>
+     </ul>
+   </nav>
+
+   A navigation in the page's content whose list is unordered: no class. The app's own navigation is the
+   shell's, and a breadcrumb's list is ordered. The current view is a tint and a heavier label, as in the
+   app's navigation, with no line under it (P8.3, P13.13). */
+
+@layer ds.components {
+  main nav > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  main nav > ul > li { display: flex; }
+  /* Each link is a pill of a control's height, so the row reads as one set of places (P13.4, P5.1). */
+  main nav > ul > li > a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-gap-related);
+    min-block-size: var(--ds-control-height);
+    padding-inline: var(--ds-control-pad-inline);
+    border-radius: var(--ds-radius-control);
+    color: var(--ds-color-fg-muted);
+    font-weight: var(--ds-font-weight-medium);
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    main nav > ul > li > a:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+  }
+  main nav > ul > li > a[aria-current="page"] {
+    background-color: var(--ds-color-selected-bg);
+    color: var(--ds-color-fg-default);
+    font-weight: var(--ds-font-weight-semibold);
+  }
+}

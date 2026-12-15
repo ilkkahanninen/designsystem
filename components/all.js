@@ -21,4 +21,5 @@ import "./dialog.js";
 import "./preview.js";
 import "./palette.js";
 import "./table.js";
+import "./reorder.js";
 import "./panel.js";

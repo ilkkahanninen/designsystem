@@ -212,8 +212,11 @@
   }
   /* Content wider than the page, a drawing or a diagram at its own size, scrolls inside a region of its own, so
      the page never scrolls sideways (P1.6). The region takes role="region", a name and tabindex="0", so the keyboard
-     can scroll it (P1.4). The ring is drawn inside, where the region's own edge can't clip it. */
+     can scroll it (P1.4). The ring is drawn inside, where the region's own edge can't clip it. The region holds
+     what is placed inside it, such as a checkbox's hidden name in a cell: placed by an element outside, it would
+     escape the scrolling and widen the page. */
   [role="region"][tabindex] {
+    position: relative;
     overflow: auto;
     min-inline-size: 0;
     max-inline-size: 100%;

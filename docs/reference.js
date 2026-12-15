@@ -229,6 +229,9 @@ document.getElementById("x-autosave")?.addEventListener("change", (event) => {
 document.getElementById("x-send-down")?.addEventListener("change", (event) => {
   document.getElementById("x-autosave-send").setAttribute("action", event.target.checked ? "media/missing" : "media/saved.txt");
 });
+document.getElementById("x-reorder-down")?.addEventListener("change", (event) => {
+  document.getElementById("x-set-order").setAttribute("action", event.target.checked ? "media/missing" : "media/saved.txt");
+});
 // Refresh: this page has no server to say when, so the button does.
 document.getElementById("x-refresh-go")?.addEventListener("click", () => {
   document.getElementById("x-refresh").dispatchEvent(new CustomEvent("ds:refresh", { bubbles: true }));

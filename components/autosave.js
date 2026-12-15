@@ -23,6 +23,9 @@
 // refresh.js, which keeps such changes when it swaps a region.
 //
 // data-ds-autosave-saved="Name saved." on the form or the field replaces the default words.
+//
+// A field may belong to its form by the form attribute, as the fields of a table row do: a form can't hold
+// a row, so each row's fields name a form that sits after the table, and each row saves on its own.
 
 import { announce } from "./status.js";
 
@@ -32,7 +35,9 @@ const FIELDS = "input, select, textarea";
 const slow = new WeakMap(); // form → timer
 const marks = new WeakMap(); // field → timer
 
-const scope = (el) => el?.closest?.("[data-ds-autosave]");
+// The form a field belongs to, by its form attribute or by sitting inside it.
+const scope = (el) => (el?.form?.matches?.("[data-ds-autosave]") ? el.form : el?.closest?.("[data-ds-autosave]"));
+const fieldsOf = (form) => (form instanceof HTMLFormElement ? [...form.elements].filter((el) => el.matches(FIELDS)) : form.querySelectorAll(FIELDS));
 const fieldOf = (target) => (target instanceof Element && target.matches(FIELDS) ? target : null);
 
 function saving(target) {
@@ -44,7 +49,7 @@ function saving(target) {
 
 // What is on the page is now what the server has.
 function settle(form) {
-  for (const el of form.querySelectorAll(FIELDS)) {
+  for (const el of fieldsOf(form)) {
     if (el.type === "checkbox" || el.type === "radio") el.defaultChecked = el.checked;
     else if (el.tagName === "SELECT") for (const option of el.options) option.defaultSelected = option.selected;
     else if (el.type !== "file") el.defaultValue = el.value;

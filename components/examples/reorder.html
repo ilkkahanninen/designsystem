@@ -1,0 +1,56 @@
+<div class="example">
+  <p class="caption">A set list in its playing order. Drag a row by its handle, press the handle for a menu of moves, or use Alt with Up or Down on it. With the box ticked the order is sent to an address that doesn’t exist, and the move is undone.</p>
+  <form id="x-set-order" method="post" action="media/saved.txt" hidden></form>
+  <table class="lead" id="x-reorder-table">
+    <thead>
+      <tr><th scope="col"><span class="visually-hidden">Order</span></th><th scope="col" class="num">Place</th><th scope="col">Song</th><th scope="col" class="num">Length</th></tr>
+    </thead>
+    <tbody data-ds-reorder="x-set-order" id="x-reorder">
+      <tr id="x-song-a">
+        <td><input type="hidden" name="order" value="a" form="x-set-order">
+          <button type="button" id="x-handle-a" aria-label="Move Night drive" aria-haspopup="menu" aria-controls="x-move-a" popovertarget="x-move-a" data-ds-reorder-handle><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#grip-vertical"/></svg></button>
+          <div id="x-move-a" role="menu" aria-label="Move Night drive" popover="manual">
+            <button type="submit" form="x-set-order" role="menuitem" name="up" value="a">Move up</button>
+            <button type="submit" form="x-set-order" role="menuitem" name="down" value="a">Move down</button>
+            <button type="submit" form="x-set-order" role="menuitem" name="first" value="a">Move to the top</button>
+            <button type="submit" form="x-set-order" role="menuitem" name="last" value="a">Move to the bottom</button>
+          </div></td>
+        <td class="num" data-ds-place>1</td><th scope="row">Night drive</th><td class="num">4:12</td>
+      </tr>
+      <tr id="x-song-b">
+        <td><input type="hidden" name="order" value="b" form="x-set-order">
+          <button type="button" id="x-handle-b" aria-label="Move Harbour lights" aria-haspopup="menu" aria-controls="x-move-b" popovertarget="x-move-b" data-ds-reorder-handle><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#grip-vertical"/></svg></button>
+          <div id="x-move-b" role="menu" aria-label="Move Harbour lights" popover="manual">
+            <button type="submit" form="x-set-order" role="menuitem" name="up" value="b">Move up</button>
+            <button type="submit" form="x-set-order" role="menuitem" name="down" value="b">Move down</button>
+            <button type="submit" form="x-set-order" role="menuitem" name="first" value="b">Move to the top</button>
+            <button type="submit" form="x-set-order" role="menuitem" name="last" value="b">Move to the bottom</button>
+          </div></td>
+        <td class="num" data-ds-place>2</td><th scope="row">Harbour lights</th><td class="num">3:48</td>
+      </tr>
+      <tr id="x-song-c">
+        <td><input type="hidden" name="order" value="c" form="x-set-order">
+          <button type="button" id="x-handle-c" aria-label="Move Low tide" aria-haspopup="menu" aria-controls="x-move-c" popovertarget="x-move-c" data-ds-reorder-handle><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#grip-vertical"/></svg></button>
+          <div id="x-move-c" role="menu" aria-label="Move Low tide" popover="manual">
+            <button type="submit" form="x-set-order" role="menuitem" name="up" value="c">Move up</button>
+            <button type="submit" form="x-set-order" role="menuitem" name="down" value="c">Move down</button>
+            <button type="submit" form="x-set-order" role="menuitem" name="first" value="c">Move to the top</button>
+            <button type="submit" form="x-set-order" role="menuitem" name="last" value="c">Move to the bottom</button>
+          </div></td>
+        <td class="num" data-ds-place>3</td><th scope="row">Low tide</th><td class="num">5:03</td>
+      </tr>
+      <tr id="x-song-d">
+        <td><input type="hidden" name="order" value="d" form="x-set-order">
+          <button type="button" id="x-handle-d" aria-label="Move Last ferry" aria-haspopup="menu" aria-controls="x-move-d" popovertarget="x-move-d" data-ds-reorder-handle><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#grip-vertical"/></svg></button>
+          <div id="x-move-d" role="menu" aria-label="Move Last ferry" popover="manual">
+            <button type="submit" form="x-set-order" role="menuitem" name="up" value="d">Move up</button>
+            <button type="submit" form="x-set-order" role="menuitem" name="down" value="d">Move down</button>
+            <button type="submit" form="x-set-order" role="menuitem" name="first" value="d">Move to the top</button>
+            <button type="submit" form="x-set-order" role="menuitem" name="last" value="d">Move to the bottom</button>
+          </div></td>
+        <td class="num" data-ds-place>4</td><th scope="row">Last ferry</th><td class="num">2:57</td>
+      </tr>
+    </tbody>
+  </table>
+  <label><input type="checkbox" id="x-reorder-down"><span>The server is down</span></label>
+</div>

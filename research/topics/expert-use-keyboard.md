@@ -132,6 +132,13 @@
 - **For the design system:** Single-key shortcuts (common in trackers, patch editors and map tools) must be scoped to the focused canvas or editor, or be user-remappable or switchable off; every command reachable by pointer must also be reachable by keyboard (the CommandPalette can be that route).
 - **Caveats:** Sets a floor for accessibility, not evidence about learning or speed. The keyboard-only route needs to be usable, not merely possible.
 
+#### [apg-listbox-rearrangeable-2026] Example Listboxes with Rearrangeable Options
+- **Source:** W3C Web Accessibility Initiative (2026). *ARIA Authoring Practices Guide (APG)*, W3C WAI. [w3.org/WAI/ARIA/apg/patterns/listbox/examples/listbox-rearrangeable](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/examples/listbox-rearrangeable/)
+- **Type / level:** platform guideline · **D** · open
+- **Findings:** Options move with Up and Down buttons, whose shortcuts are Alt + Up Arrow and Alt + Down Arrow. Moving "keeps focus on the option that is moved up". "Live regions provide confirmation of completed actions", so a screen reader user hears an option's position after it moves.
+- **For the design system:** Reordering: Alt with Up or Down moves the focused item, focus moves with it, and the status region says its new place.
+- **Caveats:** An example of applying ARIA, not usability evidence. It reorders a listbox, not table rows.
+
 ## Contested / thin evidence
 - **Command palettes themselves are almost unstudied.** We found no peer-reviewed study of the Sublime/VS Code-style palette: no comparison with menus for speed or learnability, and no study of whether palette use builds or replaces shortcut knowledge. The nearest evidence is a descriptive log study of Office search [bota-2018] and research prototypes. Blur (Scarr et al., CHI 2011, "Dips and ceilings"), a typed command line for GUI applications, is described in [cockburn-2014], but we could not read its abstract, so it has no entry. This is a candidate for our own testing.
 - **Forced learning versus acceptability.** Disabling menu items produced the highest shortcut use (72.8%) in [grossman-2007], and its pilot rated that technique neutral (4 on a 7-point helpfulness scale), but [cockburn-2014] warns that forcing techniques may not be acceptable outside the lab. A delay penalty was clearly disliked. We have no field data on either.

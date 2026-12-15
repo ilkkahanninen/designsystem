@@ -324,7 +324,9 @@
   /* An autosave form's Save button. Scripts do the saving, so it shows only where they are off (P12.5).
      A browser that doesn't know the question shows the button, which still works. */
   @media (scripting: enabled) {
-    [data-ds-autosave] [data-ds-autosave-save] { display: none; }
+    /* Wherever it sits: a table row's button belongs to its form by the form attribute. As heavy as the
+       button's own rule, which comes before it. */
+    :is(button, input, a)[data-ds-autosave-save] { display: none; }
     /* A theme switch applies the theme when it is picked (theme.js). */
     [data-ds-theme] [data-ds-theme-save] { display: none; }
   }

@@ -127,6 +127,13 @@
 - **For the design system:** Supports a 48 px `--target-touch` on Android-like contexts and an input-dependent token: smaller for fine pointers, larger for coarse ones. Use `@media (pointer: coarse)` or `(any-pointer: coarse)` to switch.
 - **Caveats:** Convention without published evidence. We could not read Material Design 3's own page (it is rendered in JavaScript), so this Android page stands in for Google's 48 dp guidance.
 
+#### [wcag22-understanding-dragging-2026] Understanding Success Criterion 2.5.7: Dragging Movements
+- **Source:** W3C Accessibility Guidelines Working Group (2026). W3C WAI, *Understanding WCAG 2.2* (informative). [w3.org/WAI/WCAG22/Understanding/dragging-movements.html](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
+- **Type / level:** standard · **D** · open
+- **Findings:** SC 2.5.7 (AA): "All functionality that uses a dragging movement for operation can be achieved by a single pointer without dragging", unless dragging is essential. For lists: "A sortable list of elements may, after tapping or clicking on a list element, provide adjacent controls for moving the element up or down in the list by simply tapping or clicking on those controls." Keyboard support is evaluated on its own: "achieving keyboard equivalence for a dragging operation does not automatically meet this success criterion".
+- **For the design system:** A list reordered by dragging also gives a press route that moves an item up or down, and a keyboard route on top of that.
+- **Caveats:** Informative, applying the normative SC. A floor, not evidence of which alternative people find easiest.
+
 ## Contested / thin evidence
 - **What is "the" touch minimum?** Recommendations range from WCAG's 24 CSS px floor, through 44 pt (Apple) and 48 dp (Google), to Parhi et al.'s 9.2–9.6 mm. They answer different questions: legal floor, platform convention, or the size beyond which errors stop falling. Research error curves [bi-2013] [vogel-2007] suggest the knee is around 7–10 mm. [wcag22-2023] [apple-hig-2025] [android-a11y-2026] [parhi-2006]
 - **Units are not physical sizes.** pt, dp and CSS px are density-independent units whose physical size varies by device and zoom. Research reports millimetres. Any mm↔px mapping in our tokens is an approximation, and we have no source fixing it for web content on today's phones.

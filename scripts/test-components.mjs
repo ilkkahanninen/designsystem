@@ -66,6 +66,8 @@ const RUNS = [
   // The audit itself: a page of planted faults, and a page without the design system.
   ["../audit/faults.html?test=1", 1300, 800],
   ["../audit/faults.html?test=1", 1700, 800],
+  // As a phone, where the browser widens innerWidth to take in a page that overflows
+  ["../audit/phone.html?test=1", 500, 800, { mobile: true }],
   ["../audit/unstyled.html?test=1", 800, 600],
 ].filter(([page]) => page.includes(filter));
 
@@ -210,8 +212,8 @@ try {
 
   let failures = 0;
   let checks = 0;
-  for (const [page, width, height] of RUNS) {
-    await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+  for (const [page, width, height, { mobile = false } = {}] of RUNS) {
+    await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
     await send("Page.navigate", { url: "about:blank" });
     // A page that listens for beforeunload is left later: wait until the blank page is in, or Chrome
     // drops the next navigation.
@@ -236,7 +238,7 @@ try {
       text = now;
       if (text.includes('"all tests ran"') || text.includes('"error"')) break;
     }
-    const label = `${page} at ${width}×${height}`;
+    const label = `${page} at ${width}×${height}${mobile ? " as a phone" : ""}`;
     let report = null;
     try { report = JSON.parse(text); } catch {}
     if (!report || report.error) {

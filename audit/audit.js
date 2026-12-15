@@ -584,18 +584,21 @@ function checkTargets(root, add) {
 
 function checkOverflow(root, add) {
   const page = document.documentElement;
-  if (page.scrollWidth > window.innerWidth + 1) {
+  // The window's width is the page's: on a phone the browser widens innerWidth to take in what overflows, so a
+  // page that overflows would be measured against its own width and pass.
+  const edge = page.clientWidth;
+  if (page.scrollWidth > edge + 1) {
     const culprits = [...root.querySelectorAll("*")].filter((el) => {
       if (skipped(el) || !shown(el)) return false;
       const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.right <= window.innerWidth + 1) return false;
+      if (r.width === 0 || r.right <= edge + 1) return false;
       for (let up = el.parentElement; up && up !== page; up = up.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(up).overflowX)) return false;
       return true;
     });
     // Report the innermost: an ancestor is wide only because its child is.
     const inner = culprits.filter((el) => !culprits.some((other) => other !== el && el.contains(other)));
-    for (const el of inner.slice(0, 5)) add("overflow", "L5", "P1.6", el, `reaches ${Math.round(el.getBoundingClientRect().right - window.innerWidth)} px past the window's edge`);
-    if (!inner.length) add("overflow", "L5", "P1.6", page, `the page is ${page.scrollWidth - window.innerWidth} px wider than the window`);
+    for (const el of inner.slice(0, 5)) add("overflow", "L5", "P1.6", el, `reaches ${Math.round(el.getBoundingClientRect().right - edge)} px past the window's edge`);
+    if (!inner.length) add("overflow", "L5", "P1.6", page, `the page is ${page.scrollWidth - edge} px wider than the window`);
   }
   for (const el of root.querySelectorAll("*")) {
     if (!ownText(el) || skipped(el) || !shown(el)) continue;
@@ -616,6 +619,19 @@ function checkOverflow(root, add) {
   for (const el of root.querySelectorAll("input")) {
     if (!/^(text|search|url|tel|email|)$/.test(el.getAttribute("type") ?? "") || skipped(el) || !shown(el) || el === document.activeElement) continue;
     if (el.value && el.scrollWidth > el.clientWidth + 1) add("overflow", "E11", "P10.4", el, `the value is cut off: ${el.scrollWidth - el.clientWidth} px of it doesn't fit. Make the box as wide as the answer, or use one that wraps`);
+  }
+  // A select narrower than its chosen option: the words are cut off beside the arrow, or gone. Found in a table
+  // cell, where a select as wide as its cell had room for its arrow alone.
+  const measure = document.createElement("canvas").getContext("2d");
+  for (const el of root.querySelectorAll("select:not([multiple], [size])")) {
+    if (skipped(el) || !shown(el)) continue;
+    const text = el.selectedOptions[0]?.textContent.trim();
+    if (!text) continue;
+    const s = getComputedStyle(el);
+    measure.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    const room = el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    const need = measure.measureText(text).width;
+    if (need > room + 1) add("overflow", "E11", "P10.4", el, `the chosen option is cut off: "${text.slice(0, 40)}" needs ${Math.ceil(need)} px, and the select has ${Math.max(0, Math.floor(room))} px beside its arrow`);
   }
   // A word broken in the middle: the box is too narrow for it, and a rule that lets words break anywhere
   // hid that (E10). Only where such a rule is on, since elsewhere a word can't break.
@@ -821,7 +837,9 @@ function checkEdges(root, add) {
 function checkColumns(root, add) {
   const opening = (col) => {
     const h = [...col.querySelectorAll("h1, h2, h3, h4, h5, h6")].find((x) => shown(x) && !skipped(x));
-    if (!h) return null;
+    // A column that opens with a box, such as an error summary or a note, starts at the box's edge: the heading
+    // inside it sits in from the edge by the box's padding.
+    if (!h || h.closest("[data-ds-error-summary], [role=note], [role=alert]")) return null;
     const walker = document.createTreeWalker(col, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (h.contains(node) || h.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) break;
@@ -855,7 +873,9 @@ function checkBalance(root, add) {
   //   small form in the top corner of an empty window (P13.1). Found on the sign-in pages of two apps. A page
   //   of one short task centres its column (class="task"). A page with the navigation beside it is not one:
   //   the navigation holds the start edge, and the content reads as part of the app's frame.
-  if (window.innerWidth < 840) return;
+  // The window's own width: a phone widens innerWidth to take in a page that overflows (see checkOverflow).
+  const windowWidth = document.documentElement.clientWidth;
+  if (windowWidth < 840) return;
   const px = (v) => parseFloat(v) || 0;
   const alphaOf = (css) => rgba(css)[3];
   for (const area of root.querySelectorAll("main, [role=main]")) {
@@ -863,7 +883,7 @@ function checkBalance(root, add) {
     const box = area.getBoundingClientRect(), style = getComputedStyle(area);
     const left = box.left + px(style.paddingLeft), right = box.right - px(style.paddingRight);
     const short = box.height <= window.innerHeight;
-    if (right - left < 600 || (!short && window.innerWidth < 1600)) continue;
+    if (right - left < 600 || (!short && windowWidth < 1600)) continue;
     if (short && [...document.querySelectorAll("nav, [role=navigation], aside")].some((n) => {
       if (n.contains(area) || area.contains(n) || !shown(n)) return false;
       const r = n.getBoundingClientRect();

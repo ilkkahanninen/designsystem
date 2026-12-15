@@ -1,0 +1,28 @@
+<div class="example">
+  <p class="caption">Each row saves on its own. A form can’t hold a table row, so each row’s fields name their form, and the forms sit after the table.</p>
+  <table class="lead" id="x-rows">
+    <thead>
+      <tr><th scope="col">Compo</th><th scope="col">Shown</th><th scope="col">Phase</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Pixel graphics</th>
+        <td><label><input type="checkbox" name="shown" form="x-row-pixel" id="x-row-pixel-shown" checked><span class="visually-hidden">Show Pixel graphics</span></label></td>
+        <td><select name="phase" form="x-row-pixel" id="x-row-pixel-phase" aria-label="Phase of Pixel graphics">
+          <option value="closed">Not open</option><option value="entries" selected>Taking entries</option><option value="voting">Voting</option><option value="results">Results out</option>
+        </select>
+          <button type="submit" form="x-row-pixel" data-ds-autosave-save>Save</button></td>
+      </tr>
+      <tr>
+        <th scope="row">Tracked music</th>
+        <td><label><input type="checkbox" name="shown" form="x-row-music" id="x-row-music-shown"><span class="visually-hidden">Show Tracked music</span></label></td>
+        <td><select name="phase" form="x-row-music" id="x-row-music-phase" aria-label="Phase of Tracked music">
+          <option value="closed" selected>Not open</option><option value="entries">Taking entries</option><option value="voting">Voting</option><option value="results">Results out</option>
+        </select>
+          <button type="submit" form="x-row-music" data-ds-autosave-save>Save</button></td>
+      </tr>
+    </tbody>
+  </table>
+  <form id="x-row-pixel" method="post" action="media/saved.txt" data-ds-autosave="send" data-ds-autosave-saved="Pixel graphics saved."></form>
+  <form id="x-row-music" method="post" action="media/saved.txt" data-ds-autosave="send" data-ds-autosave-saved="Tracked music saved."></form>
+</div>

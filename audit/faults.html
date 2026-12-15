@@ -60,6 +60,8 @@
   /* overflow: wider than the window, and text cut off */
   .planted-wide { inline-size: 200vw; block-size: var(--ds-space-8); }
   .planted-clip { inline-size: var(--ds-space-64); overflow: hidden; white-space: nowrap; }
+  /* overflow E11: a select squeezed to its arrow, as a cell's width in per cent once left it */
+  table tbody td > select.planted-narrow-select { inline-size: var(--ds-space-48); }
   /* type: capitals, text under the caption size, and prose with no measure */
   .planted-caps { text-transform: uppercase; }
   .planted-scroller { inline-size: var(--ds-space-64); overflow: auto; white-space: nowrap; }
@@ -253,6 +255,14 @@
   <p><a class="planted-small" href="#a">a</a><a class="planted-small" href="#b">b</a></p>
 </section>
 
+<section data-expect="overflow E11">
+  <h2>A select too narrow for its chosen option</h2>
+  <table class="lead">
+    <thead><tr><th scope="col">Compo</th><th scope="col">Phase</th></tr></thead>
+    <tbody><tr><th scope="row">Pixel graphics</th><td><select class="planted-narrow-select" aria-label="Phase of Pixel graphics"><option>Taking entries</option><option>Voting</option></select></td></tr></tbody>
+  </table>
+</section>
+
 <section data-expect="overflow L5">
   <h2>Wider than the window</h2>
   <div class="planted-wide"></div>
@@ -366,6 +376,14 @@
   <div class="split">
     <div><div class="sheet"><section aria-labelledby="planted-level-welcome"><h3 id="planted-level-welcome">Days</h3><div><p>Three days of demos, music and graphics by the sea.</p></div></section></div></div>
     <aside aria-labelledby="planted-level-dates"><h3 id="planted-level-dates">Dates</h3><p>Friday to Sunday.</p></aside>
+  </div>
+</section>
+
+<section data-expect="none" data-from="1600">
+  <h2>A column that opens with an error summary beside one that opens with its heading</h2>
+  <div class="split form">
+    <div><div data-ds-error-summary tabindex="-1" aria-labelledby="planted-summary-title"><h3 id="planted-summary-title">The settings weren’t saved</h3><ul><li><a href="#planted-summary-name">Write a name</a></li></ul></div><div><label for="planted-summary-name">Name</label><input id="planted-summary-name" autocomplete="off" aria-invalid="true"></div></div>
+    <aside aria-labelledby="planted-summary-state"><h3 id="planted-summary-state">State</h3><p>Taking entries.</p></aside>
   </div>
 </section>
 

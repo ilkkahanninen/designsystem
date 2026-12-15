@@ -138,6 +138,17 @@ export async function runTests({ state, $ }) {
     check("a note keeps the measure", note.getBoundingClientRect().width <= parseFloat(css(note).maxInlineSize) + 0.5 && css(note).maxInlineSize !== "none");
   }
 
+  // Local navigation (P7.7, P8.3, P13.13)
+  {
+    const nav = $("x-localnav"), [current, other] = nav.querySelectorAll("a");
+    const cs = getComputedStyle(current), os = getComputedStyle(other);
+    const root = getComputedStyle(document.documentElement);
+    check("local navigation is a row of links, the current one marked for assistive technology", getComputedStyle(nav.querySelector("ul")).display === "flex" && current.getAttribute("aria-current") === "page" && !nav.querySelector("[role=tab]"));
+    check("the current view is tinted and heavier, the others muted", cs.backgroundColor !== os.backgroundColor && cs.backgroundColor !== "rgba(0, 0, 0, 0)" && Number(cs.fontWeight) > Number(os.fontWeight) && cs.color !== os.color, `${cs.backgroundColor} ${os.backgroundColor} ${cs.fontWeight}/${os.fontWeight}`);
+    check("no line marks the current view", ["Top", "Right", "Bottom", "Left"].every((side) => parseFloat(cs[`border${side}Width`]) === 0) && cs.boxShadow === "none" && cs.textDecorationLine === "none");
+    check("each link is a pill of a control’s height", current.getBoundingClientRect().height >= px(document.querySelector("#x-localnav"), "fontSize") && Math.round(current.getBoundingClientRect().height) === Math.round(parseFloat(root.getPropertyValue("--ds-control-height")) * (root.getPropertyValue("--ds-control-height").trim().endsWith("rem") ? parseFloat(root.fontSize) : 1)) && parseFloat(cs.borderTopLeftRadius) >= current.getBoundingClientRect().height / 2 - 0.5, current.getBoundingClientRect().height);
+  }
+
   // Status region (P1.5)
   const region = document.querySelector("[data-ds-status]"), status = region.querySelector('[role="status"]'), alert = region.querySelector('[role="alert"]');
   check("status region is present and empty at load", status.textContent === "" && alert.textContent === "");
@@ -585,6 +596,94 @@ export async function runTests({ state, $ }) {
     announce("");
   }
 
+  // A text box in a cell: its box shows at rest where nothing else says the cell can be edited
+  {
+    const host = document.createElement("div");
+    host.innerHTML = `<table><tbody><tr><th scope="row">Kick 808</th><td><input aria-label="Length of Kick 808" value="3:05"></td><td><input aria-label="Length of Snare" value=""></td></tr></tbody></table>`;
+    document.querySelector("main").prepend(host);
+    const [filled, empty] = host.querySelectorAll("input");
+    const probe = document.createElement("span");
+    probe.style.color = "var(--ds-color-border-control)";
+    host.append(probe);
+    const want = getComputedStyle(probe).color;
+    const hoverless = matchMedia("(hover: none)").matches;
+    const ok = getComputedStyle(empty).borderTopColor === want && (getComputedStyle(filled).borderTopColor === want) === hoverless;
+    const detail = `${getComputedStyle(empty).borderTopColor} / ${getComputedStyle(filled).borderTopColor} / ${want}`;
+    host.remove();
+    check("an empty cell editor shows its box, and a filled one only on hover where there is hover", ok, detail);
+  }
+
+// A table of many columns that stands alone: the name takes what the other columns leave
+  {
+    const host = document.createElement("div");
+    host.style.cssText = "inline-size: 560px";
+    host.innerHTML = `<table class="wrap"><thead><tr><th scope="col">Entry</th><th scope="col">Length</th><th scope="col">File</th><th scope="col">Qualified</th><th scope="col">Entrant can edit</th></tr></thead>
+      <tbody><tr><th scope="row">Oscillating Wildly Between Major and Minor <small>Otto von Oscilloscope</small></th><td>3:21</td><td><a href="#">XM, 69 KB</a></td><td><input type="checkbox" aria-label="Qualified"></td><td><input type="checkbox" aria-label="Can edit"></td></tr></tbody></table>`;
+    document.querySelector("main").prepend(host);
+    const table = host.querySelector("table"), name = table.querySelector("tbody th"), file = table.querySelector("tbody a");
+    const fits = table.getBoundingClientRect().width <= 560.5;
+    const title = document.createRange();
+    title.selectNodeContents(name.firstChild);
+    const wraps = new Set([...title.getClientRects()].map((r) => Math.round(r.top))).size > 1;
+    const oneLine = file.getClientRects().length === 1;
+    host.remove();
+    check("a table that stands alone fits its pane: its name wraps and the other cells keep one line", fits && wraps && oneLine, `fits ${fits}, wraps ${wraps}, one line ${oneLine}`);
+    host.style.inlineSize = "320px";
+    document.querySelector("main").prepend(host);
+    const floor = name.getBoundingClientRect().width;
+    host.remove();
+    const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    check("in a narrow pane the name keeps a few words a line, and the table is wider than the pane", floor >= 12 * rootSize - 0.5, floor);
+  }
+
+// A region that scrolls sideways keeps all of its table inside it, hidden names in cells too
+  {
+    const host = document.createElement("div");
+    host.style.cssText = "inline-size: 200px";
+    host.innerHTML = `<div role="region" aria-label="Probe" tabindex="0"><table class="lead"><tbody><tr><th scope="row">A name of some length</th>
+      <td>A cell</td><td>Another cell</td><td>One more</td><td><label><input type="checkbox"><span class="visually-hidden">Hidden name, far out</span></label></td></tr></tbody></table></div>`;
+    document.querySelector("main").prepend(host);
+    const region = host.firstElementChild, hidden = host.querySelector(".visually-hidden");
+    // Placed by an element outside the region, the name would escape its scrolling and widen whatever holds it
+    const placer = hidden.offsetParent;
+    const scrolls = region.scrollWidth > region.clientWidth;
+    host.remove();
+    check("a scrolling region holds a cell’s hidden name, so the page doesn’t widen", scrolls && region.contains(placer), placer?.tagName);
+  }
+
+// Rows of a table that save one by one: fields that name their form with the form attribute
+  {
+    const phase = $("x-row-pixel-phase"), shown = $("x-row-music-shown");
+    const status = () => document.querySelector("[data-ds-status] [role=status]").textContent.trim();
+    const sent = [];
+    const realFetch = window.fetch;
+    window.fetch = (url, init) => { sent.push([String(url), init]); return realFetch(url, init); };
+    phase.value = "voting";
+    phase.dispatchEvent(new Event("change", { bubbles: true }));
+    await wait(500);
+    const body = new URLSearchParams(sent.at(-1)?.[1]?.body ?? "");
+    check("a row’s field that names its form saves that form, with only that row’s fields", sent.length === 1 && body.get("phase") === "voting" && body.get("shown") === "on" && [...body.keys()].length === 2, [...body].join("&"));
+    check("the row’s field is marked, the status line uses its form’s words, and the value becomes the default", phase.hasAttribute("data-ds-saved") && status() === "Pixel graphics saved." && phase.querySelector("option[value=voting]").defaultSelected, status());
+    shown.click();
+    await wait(500);
+    const second = new URLSearchParams(sent.at(-1)?.[1]?.body ?? "");
+    check("another row saves its own form", sent.length === 2 && second.get("shown") === "on" && second.get("phase") === "closed" && shown.defaultChecked, [...second].join("&"));
+    check("a row’s Save button is hidden while scripts run, wherever it sits", [...document.querySelectorAll("#x-rows [data-ds-autosave-save]")].every((b) => getComputedStyle(b).display === "none"));
+    {
+      // As wide as its longest option: a width in per cent of a cell as wide as its content would be the arrow's alone
+      const probe = document.createElement("span");
+      probe.style.cssText = `position: absolute; visibility: hidden; white-space: nowrap; font: ${getComputedStyle(phase).font}`;
+      probe.textContent = "Taking entries";
+      document.body.append(probe);
+      const s = getComputedStyle(phase);
+      const room = phase.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+      check("a select in a cell shows its longest option whole", room >= probe.getBoundingClientRect().width - 1, `${room} < ${probe.getBoundingClientRect().width}`);
+      probe.remove();
+    }
+    window.fetch = realFetch;
+    announce("");
+  }
+
   // Refresh (P1.5, P2.1, P6.4)
   {
     const region = $("x-refresh"), note = $("x-refresh-note");
@@ -608,6 +707,78 @@ export async function runTests({ state, $ }) {
     await wait(600);
     check("a region that is the same as before isn’t touched", region.querySelector("ul") === list && status() === "", status());
     now.blur();
+  }
+
+  // Reorder (P1.4, P1.5, P4.10)
+  {
+    const body = $("x-reorder");
+    const order = () => [...body.children].map((tr) => tr.id.slice(-1)).join("");
+    const handle = (k) => $(`x-song-${k}`).querySelector("[data-ds-reorder-handle]");
+    const place = (k) => $(`x-song-${k}`).querySelector("[data-ds-place]").textContent;
+    const disabled = (k, name) => $(`x-song-${k}`).querySelector(`[role=menuitem][name=${name}]`).getAttribute("aria-disabled") === "true";
+    const status = () => document.querySelector("[data-ds-status] [role=status]").textContent.trim();
+    const alertText = () => document.querySelector("[data-ds-status] [role=alert]").textContent.trim();
+    const sent = [];
+    const realFetch = window.fetch;
+    window.fetch = (url, init) => { sent.push([String(url), init]); return realFetch(url, init); };
+    check("the first item can’t move up and the last can’t move down", disabled("a", "up") && disabled("a", "first") && !disabled("a", "down") && disabled("d", "down") && disabled("d", "last") && !disabled("b", "up"));
+    const h = handle("a");
+    check("the handle is a named icon button of a full target, that a finger drags", h.getAttribute("aria-label") === "Move Night drive" && h.getBoundingClientRect().height >= 24 && getComputedStyle(h).touchAction === "none" && getComputedStyle(h).cursor === "grab");
+    check("without scripts, each move is a submit button of the order’s form", [...body.querySelectorAll("[role=menuitem]")].every((m) => m.type === "submit" && m.form === $("x-set-order") && ["up", "down", "first", "last"].includes(m.name)) && body.querySelectorAll("input[type=hidden][name=order]").length === 4);
+    // Keys
+    h.focus();
+    h.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true, bubbles: true, cancelable: true }));
+    await wait(400);
+    check("Alt and Down moves the item one place, and focus stays on its handle", order() === "bacd" && document.activeElement === h, order());
+    check("the move is said with the new place", status() === "Moved to place 2 of 4.", status());
+    check("places are numbered again, and the moves each item allows follow", place("a") === "2" && place("b") === "1" && disabled("b", "up") && !disabled("a", "up"), `${place("a")} ${place("b")}`);
+    const [url, init] = sent.at(-1) ?? [];
+    check("the order is sent as the form, with the reorder header", sent.length === 1 && url.endsWith("media/saved.txt") && init.method === "POST" && new URLSearchParams(init.body).getAll("order").join("") === "bacd" && init.headers["DS-Reorder"] === "true", new URLSearchParams(init?.body ?? "").getAll("order").join(""));
+    h.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", altKey: true, bubbles: true, cancelable: true }));
+    await wait(400);
+    check("Alt and Home moves it to the top", order() === "abcd", order());
+    // The menu
+    const d = handle("d");
+    d.click();
+    await settle();
+    const menu = $("x-move-d");
+    check("a press on the handle opens its menu of moves", menu.matches(":popover-open"));
+    menu.querySelector("[name=first]").click();
+    await wait(400);
+    check("Move to the top moves it, closes the menu and leaves focus on the handle", order() === "dabc" && !menu.matches(":popover-open") && document.activeElement === d, `${order()} open=${menu.matches(":popover-open")} focus=${document.activeElement?.outerHTML.slice(0, 80)}`);
+    check("the moves follow the new ends", disabled("d", "up") && !disabled("d", "down") && disabled("c", "down") && !disabled("a", "up"));
+    // Dragging
+    const pointer = (type, target, y) => target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, isPrimary: true, pointerId: 7, pointerType: "mouse", button: 0, buttons: type === "pointerup" ? 0 : 1, clientX: 10, clientY: y }));
+    const c = handle("c"), top = $("x-song-d").getBoundingClientRect().top;
+    const from = c.getBoundingClientRect().top + 4;
+    pointer("pointerdown", c, from);
+    pointer("pointermove", c, from - 20);
+    check("a dragged item is tinted over its whole width", $("x-song-c").hasAttribute("data-ds-dragging") && getComputedStyle($("x-song-c").cells[0]).backgroundColor === getComputedStyle($("x-song-c").cells[2]).backgroundColor && getComputedStyle($("x-song-c").cells[0]).backgroundColor !== "rgba(0, 0, 0, 0)");
+    pointer("pointermove", c, top + 2);
+    pointer("pointerup", c, top + 2);
+    c.click(); // the click that ends the drag
+    await wait(400);
+    check("dragging moves the item where the pointer takes it", order() === "cdab" && !$("x-song-c").hasAttribute("data-ds-dragging"), order());
+    check("the press that ends a drag opens no menu", !$("x-move-c").matches(":popover-open"));
+    check("a drag is said and sent like any move", status() === "Moved to place 1 of 4." && new URLSearchParams(sent.at(-1)[1].body).getAll("order").join("") === "cdab", status());
+    const b = handle("b"), at = b.getBoundingClientRect().top + 4;
+    pointer("pointerdown", b, at);
+    pointer("pointermove", b, at - 12);
+    pointer("pointermove", b, $("x-song-c").getBoundingClientRect().top + 2);
+    document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    pointer("pointerup", b, 0);
+    await wait(400);
+    check("Escape while dragging puts the item back", order() === "cdab" && !$("x-song-b").hasAttribute("data-ds-dragging"), order());
+    // A refusal
+    $("x-reorder-down").click();
+    const sentBefore = sent.length;
+    handle("a").focus();
+    handle("a").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", altKey: true, bubbles: true, cancelable: true }));
+    await wait(700);
+    check("a refused move is put back, and the server’s reason is said as an alert", sent.length === sentBefore + 1 && order() === "cdab" && alertText() === "Not moved: Not found." && place("a") === "3", `${order()} ${alertText()}`);
+    $("x-reorder-down").click();
+    window.fetch = realFetch;
+    announce("");
   }
 
   // A row of actions: a div of nothing but buttons
@@ -666,6 +837,11 @@ export async function runTests({ state, $ }) {
     const cell = shortRow.querySelector("td:has(> a[data-ds-preview])"), img = cell.querySelector("img");
     const above = top(img) - top(cell), below = cell.getBoundingClientRect().bottom - img.getBoundingClientRect().bottom;
     check("a row as tall as its picture keeps the cell's padding above and below it", Math.abs(above - below) <= 1.5, `${above} / ${below}`);
+    {
+      const rows = [...second.querySelectorAll("tbody tr")];
+      const withPicture = rows[0].getBoundingClientRect().height, without = rows.at(-1).getBoundingClientRect().height;
+      check("a row without a picture is as tall as a short row with one", !rows.at(-1).querySelector("a[data-ds-preview]") && Math.abs(withPicture - without) <= 0.5, `${withPicture} / ${without}`);
+    }
     const [author, message] = row.querySelectorAll("th > small");
     const caption = getComputedStyle(document.documentElement).getPropertyValue("--ds-text-weight-caption").trim();
     check("a small in a cell is a line of its own, in the caption's weight", top(author) > top(name) + 8 && top(message) > top(author) && getComputedStyle(author).fontWeight === caption, `${top(author)} ${getComputedStyle(author).fontWeight} ${caption}`);

@@ -107,6 +107,13 @@
 - **Findings:** Tabs pattern: arrow keys move focus between tabs and Tab moves into the panel; it recommends that tabs activate automatically on focus as long as their panels are displayed without noticeable latency (otherwise activate with Enter or Space). Menu and menubar pattern: menus offer actions or functions and behave like desktop application menus. The APG's disclosure navigation example states that typical site navigation does not use the menu role because it lacks the functionality assistive technologies expect from a menu.
 - **For the design system:** Tabs component: automatic activation when the panel is already rendered; manual activation when the panel loads over the network (htmx). Use role="menu" only for command menus in the desktop tools; admin and site navigation is a list of links with disclosure buttons.
 - **Caveats:** The APG is a non-normative W3C note that applies the normative WAI-ARIA spec; it defines expected keyboard behaviour, not usability evidence. Menu pattern: https://www.w3.org/WAI/ARIA/apg/patterns/menubar/
+#### [wai-aria-12-2023] Accessible Rich Internet Applications (WAI-ARIA) 1.2
+- **Source:** W3C Accessible Rich Internet Applications Working Group (2023). W3C Recommendation, 6 June 2023. [w3.org/TR/wai-aria-1.2](https://www.w3.org/TR/wai-aria-1.2/)
+- **Type / level:** standard · **Normative** · open
+- **Findings:** aria-current "Indicates the element that represents the current item within a container or set of related elements." The value page "Represents the current page within a set of pages", and aria-current="page" "can be used in a navigation tree to indicate which page is currently displayed".
+- **For the design system:** Links between the views of one record, each at its own address, are a navigation whose current link carries aria-current="page", not ARIA tabs, which show panels within one page [apg-tabs-menu-2026].
+- **Caveats:** A specification of semantics, not usability evidence.
+
 
 ### IA research methods and search
 #### [nielsen-2004-cardsort] Card Sorting: How Many Users to Test

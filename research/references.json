@@ -7736,5 +7736,74 @@
     "caveats": "A practitioner's argument, with no study behind it. The article covers states; extending it to roles and elements is our step.",
     "verified_via": "fetched-url",
     "verified_on": "2026-12-14"
+  },
+  {
+    "id": "wcag22-understanding-dragging-2026",
+    "title": "Understanding Success Criterion 2.5.7: Dragging Movements",
+    "authors": [
+      "W3C Accessibility Guidelines Working Group"
+    ],
+    "year": 2026,
+    "venue": "W3C WAI, Understanding WCAG 2.2 (informative)",
+    "doi": null,
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html",
+    "type": "standard",
+    "level": "D",
+    "access": "open",
+    "topics": [
+      "input-targets-pointing",
+      "accessibility-inclusive"
+    ],
+    "findings": "Explains SC 2.5.7 (Level AA): \"All functionality that uses a dragging movement for operation can be achieved by a single pointer without dragging\", unless dragging is essential. Its example for lists: \"A sortable list of elements may, after tapping or clicking on a list element, provide adjacent controls for moving the element up or down in the list by simply tapping or clicking on those controls.\" Keyboard support is a separate requirement: \"achieving keyboard equivalence for a dragging operation does not automatically meet this success criterion\", and \"the two requirements are evaluated independently.\"",
+    "implication": "A list that can be reordered by dragging also gives a press route that moves an item up or down, and a keyboard route on top of that. Neither the keyboard route nor the drag alone is enough.",
+    "caveats": "Informative, applying the normative SC. It sets a floor, not evidence of which alternative people find easiest.",
+    "verified_via": "fetched-url",
+    "verified_on": "2026-12-15"
+  },
+  {
+    "id": "apg-listbox-rearrangeable-2026",
+    "title": "Example Listboxes with Rearrangeable Options",
+    "authors": [
+      "W3C Web Accessibility Initiative"
+    ],
+    "year": 2026,
+    "venue": "ARIA Authoring Practices Guide (APG), W3C WAI",
+    "doi": null,
+    "url": "https://www.w3.org/WAI/ARIA/apg/patterns/listbox/examples/listbox-rearrangeable/",
+    "type": "platform-guideline",
+    "level": "D",
+    "access": "open",
+    "topics": [
+      "accessibility-inclusive",
+      "expert-use-keyboard"
+    ],
+    "findings": "Options are moved with Up and Down buttons, which have the keyboard shortcuts Alt + Up Arrow and Alt + Down Arrow. Pressing Alt + Up Arrow \"keeps focus on the option that is moved up\". \"Live regions provide confirmation of completed actions\", so that screen reader users hear the position of an option after it is moved.",
+    "implication": "Reordering: Alt with Up or Down moves the focused item and focus moves with it. Each move is said in the status region, with the item's new place.",
+    "caveats": "An example of applying ARIA, not a tested pattern or usability evidence. It reorders a listbox, not table rows.",
+    "verified_via": "fetched-url",
+    "verified_on": "2026-12-15"
+  },
+  {
+    "id": "wai-aria-12-2023",
+    "title": "Accessible Rich Internet Applications (WAI-ARIA) 1.2",
+    "authors": [
+      "W3C Accessible Rich Internet Applications Working Group"
+    ],
+    "year": 2023,
+    "venue": "W3C Recommendation, 6 June 2023",
+    "doi": null,
+    "url": "https://www.w3.org/TR/wai-aria-1.2/",
+    "type": "standard",
+    "level": "Normative",
+    "access": "open",
+    "topics": [
+      "navigation-ia-menus",
+      "accessibility-inclusive"
+    ],
+    "findings": "aria-current \"Indicates the element that represents the current item within a container or set of related elements.\" Its value page \"Represents the current page within a set of pages\", and the specification says aria-current=\"page\" \"can be used in a navigation tree to indicate which page is currently displayed\".",
+    "implication": "Links between pages, such as the views of one record at their own addresses, are a navigation whose current link carries aria-current=\"page\". They are not ARIA tabs, which show panels within one page [apg-tabs-menu-2026].",
+    "caveats": "A specification of semantics, not usability evidence.",
+    "verified_via": "fetched-url",
+    "verified_on": "2026-12-15"
   }
 ]

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- A page that overflows a phone's window. A phone's browser widens innerWidth to take such a page in, so an
+     audit that measured against innerWidth would find nothing. Its self-test (?test=1) runs as a phone. -->
+<html lang="en" data-density="comfortable">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A page wider than a phone</title>
+<link rel="stylesheet" href="../dist/tokens.css">
+<link rel="stylesheet" href="../dist/components.css">
+<style>
+  /* overflow L5: a row of fixed width, as a table with a name column of its own width once was */
+  .planted-row { inline-size: calc(100vw + var(--ds-space-64)); block-size: var(--ds-space-8); }
+</style>
+</head>
+<body>
+<main>
+<h1>A page wider than a phone</h1>
+<div class="planted-row"></div>
+</main>
+<pre id="json" hidden></pre>
+<script type="module">
+import { audit } from "./audit.js";
+if (new URLSearchParams(location.search).has("test")) {
+  const results = [];
+  const out = document.getElementById("json");
+  const check = (name, pass, detail = "") => { results.push({ name, pass: Boolean(pass), detail: String(detail) }); };
+  const page = document.documentElement;
+  check("the browser took the overflow in, as a phone's does", innerWidth > page.clientWidth, `innerWidth ${innerWidth}, the window ${page.clientWidth}`);
+  const found = audit({ checks: { overflow: true } }).findings.filter((f) => f.check === "overflow");
+  check("what reaches past a phone's window is reported", found.some((f) => f.id === "L5" && f.element.includes("planted-row")), found.map((f) => `${f.element}: ${f.message}`).join(" | ") || "nothing reported");
+  results.push({ name: "all tests ran", pass: true, detail: "" });
+  out.textContent = JSON.stringify({ passed: results.filter((r) => r.pass).length, failed: results.filter((r) => !r.pass).length, results });
+}
+</script>
+</body>
+</html>

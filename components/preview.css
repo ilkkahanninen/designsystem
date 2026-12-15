@@ -68,6 +68,11 @@
      is the same above and below it. */
   table :is(th, td):has(> a[data-ds-preview]) { inline-size: 1%; }
   table :is(th, td) > a[data-ds-preview] { vertical-align: top; }
+  /* A row without a picture is as tall as one with it, so the rows of a table keep one height (P6.4). A cell's
+     height is a least height, here its picture, its padding and its rule. */
+  table:has(> tbody > tr > :is(th, td) > a[data-ds-preview]:not(.large)) > tbody > tr > :is(th, td) {
+    block-size: calc(6rem * 9 / 16 + 2 * var(--ds-pad-cell-block) + var(--ds-border-width-thin));
+  }
 
   /* The viewer: the picture as large as the window allows, on the scrim, with its close button over its corner. */
   dialog[data-ds-viewer] {

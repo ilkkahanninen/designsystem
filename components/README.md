@@ -22,6 +22,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 | [Tooltip](#tooltip) | `tooltip.css`, `tooltip.js` | P6.1, P9.3 |
 | [App shell](#app-shell) | `shell.css` | P1.5, P7.7, P7.11, P7.13 |
 | [Breadcrumb](#breadcrumb) | `breadcrumb.css` | P7.7, P5.1 |
+| [Local navigation](#local-navigation) | `localnav.css` | P7.7, P8.3, P13.13 |
 | [Panes](#panes) | `panes.css` | P7.2, P7.13, P7.14 |
 | [Splitter](#splitter) | `panes.css`, `panes.js` | P1.4, P2.8, P5.3, P7.14 |
 | [List-detail](#list-detail) | `panes.css` | P2.8, P7.15 |
@@ -35,6 +36,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 | [Preview](#preview) | `preview.css`, `preview.js` | P4.10, P8.3, P11.4, P12.5 |
 | [Command palette](#command-palette) | `palette.css`, `palette.js` | P6.5, P6.6, P6.7 |
 | [Data table](#data-table) | `table.css`, `table.js` | P1.9, P6.4, P7.5, P7.10 |
+| [Reorder](#reorder) | `reorder.css`, `reorder.js` | P1.4, P1.5, P4.10, P6.4 |
 | [Panel](#panel) | `panel.css`, `panel.js` | P2.8, P7.2 |
 | [Progress bar](#progress-bar) | `progress.css` | P4.3, P11.2 |
 
@@ -49,7 +51,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 ```
 
 - `dist/components.css` is every stylesheet here in one file, built by `node scripts/build-components.mjs`.
-- `all.js` loads the eighteen behaviour scripts. Each also loads by itself: `tooltip.js`, `status.js`, `forms.js`, `autosave.js`, `refresh.js`, `theme.js`, `inplace.js`, `complete.js`, `combobox.js`, `panes.js`, `keys.js`, `menu.js`, `toolbar.js`, `dialog.js`, `preview.js`, `palette.js`, `table.js`, `panel.js`.
+- `all.js` loads the nineteen behaviour scripts. Each also loads by itself: `tooltip.js`, `status.js`, `forms.js`, `autosave.js`, `refresh.js`, `theme.js`, `inplace.js`, `complete.js`, `combobox.js`, `panes.js`, `keys.js`, `menu.js`, `toolbar.js`, `dialog.js`, `preview.js`, `palette.js`, `table.js`, `reorder.js`, `panel.js`.
 - They are plain modules with no outside dependencies. A few import each other: `status.js` for announcements, `keys.js` for shortcuts, `forms.js` for field errors. Each watches the document, so content swapped in later needs little or no set-up.
 - Without JavaScript, every control still works and keeps its accessible name, and forms validate on the server. Tooltips, announcements, live validation, the combobox's type-ahead, pane resizing, shortcuts, the palette, arrow keys in menus and toolbars, and the table's selection count are missing.
 
@@ -224,6 +226,7 @@ A form that saves by itself shows no Save button, so `autosave.js` shows how eac
 - **An app that sends the save itself** dispatches `ds:saving`, `ds:saved` or `ds:save-failed` (with `detail.message`) on the field that changed.
 - **A tick box or radio button** that saved marks its label: the chip, or the option's line.
 - **A saved value becomes the field's default,** so a region that [refreshes](#refresh) keeps only what isn't saved yet.
+- **Rows of a table that save one by one:** a form can't hold a table row, so each row's fields name their form with the `form` attribute, and the forms sit after the table. Each row then saves on its own. Its Save button for scripting off goes in the cell of its last field, beside it: a column of its own would stay empty while scripts run.
 - **A long text edited in place** is covered under [Edit in place](#edit-in-place-and-completion).
 - **A title edited in place** is a text box in the heading's type, inside the page's `h1`: `<h1><input aria-label="Song name" value="Night drive"></h1>`. It has no box, so it reads as the page's heading. A rule under it, with a control's contrast, says it can be edited (P8.1). The rule is as long as the title where the browser can size a field by its content, and the focus ring takes its place while the title is edited.
 - **Not for a form with a Save button,** and not for an action that can't be undone.
@@ -240,6 +243,27 @@ A form that saves by itself shows no Save button, so `autosave.js` shows how eac
   </fieldset>
   <button type="submit" data-ds-autosave-save>Save vote</button>
 </form>
+```
+
+<!-- example: autosave-rows -->
+
+```html
+<table class="lead">
+  <thead>
+    <tr><th scope="col">Compo</th><th scope="col">Shown</th><th scope="col">Phase</th>
+        <th scope="col"><span class="visually-hidden">Save</span></th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Pixel graphics</th>
+      <td><label><input type="checkbox" name="shown" form="compo-3" checked>
+        <span class="visually-hidden">Show Pixel graphics</span></label></td>
+      <td><select name="phase" form="compo-3" aria-label="Phase of Pixel graphics">…</select></td>
+      <td><button type="submit" form="compo-3" data-ds-autosave-save>Save</button></td>
+    </tr>
+  </tbody>
+</table>
+<form id="compo-3" method="post" action="/compos/3" data-ds-autosave="send" data-ds-autosave-saved="Pixel graphics saved."></form>
 ```
 
 ## Refresh
@@ -669,6 +693,28 @@ Where the page sits, as links back up. It goes first in the page's content, abov
 - **Leave out the app's own name.** The shell's title already leads home.
 - **The separators are drawn,** so a screen reader hears a list of links.
 - Each link is a full 24 px target (P5.1).
+
+## Local navigation
+
+<!-- example: localnav -->
+
+```html
+<nav aria-label="Pixel graphics">
+  <ul>
+    <li><a href="/compos/3" aria-current="page">Settings</a></li>
+    <li><a href="/compos/3/entries">Entries</a></li>
+  </ul>
+</nav>
+```
+
+Links between the views of one thing, each at its own address, such as a compo's settings and its entries. It goes under the page's heading, before the view.
+
+- **Links, not tabs.** Each view is a page of its own, so the links are a navigation and the current one carries `aria-current="page"` [wai-aria-12-2023]. ARIA tabs show panels within one page [apg-tabs-menu-2026], and they would promise keys these links don't have.
+- **A navigation in the page's content whose list is unordered:** no class. The app's own navigation is the shell's, and a [breadcrumb](#breadcrumb)'s list is ordered.
+- **Name it by the thing,** such as the compo's name, so a screen reader tells it apart from the app's navigation.
+- **The current view is a tint and a heavier label,** as in the app's navigation, with no line under it (P8.3, P13.13).
+- **Two to five views.** More is a page of its own with a list of links.
+- **Each view keeps its own address,** so a link to it opens that view and the back button returns to the last one.
 
 ## Sheet and Terms
 
@@ -1117,7 +1163,7 @@ Designed around four tasks: find, compare, open or edit one row, and act on reco
   - In a split's `aside` the name takes the room and wraps when it has to. Beside the content, from 1600 px, that holds for a table of two columns as well, so a long second column never pushes the table past the window (P1.6). Under the content such a table keeps the shared name width.
 - **A table of one column is a list** (`class="list"`): its section's heading names it, so the column's header is kept for screen readers and hidden from view (P9.14).
 - **`class="fit"`** makes a single table of a few short columns as wide as they need. Use it for a table that stands alone in running text. Tables that follow each other take `lead`: tables of different widths give a page a ragged edge.
-- **A row is one line.** A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). `class="wrap"` is for tables of longer text: its cells wrap and align to the top. In it a `small` in a cell is a line of its own, such as an author under a title. `class="flush"` drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.
+- **A row is one line.** A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). `class="wrap"` is for tables of longer text: the row's name wraps, the other cells keep one line, and the cells align to the top. In it a `small` in a cell is a line of its own, such as an author under a title. A table of many columns that stands alone takes `wrap` without `lead`: its name takes what the other columns leave, down to 12rem, so the table fits its pane before it scrolls, and a column at the end, such as the row's actions, stays in view. `class="flush"` drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.
 - **Selection** (`table.js`):
   - A checkbox in each row selects it. Shift and a press selects a range. The header's checkbox selects every row, and shows a dash when only some are.
   - With `data-ds-row-click="select"` a press anywhere on a row, away from its controls, selects that row alone. Mod adds or removes a row and Shift selects a range, as in a file manager.
@@ -1127,12 +1173,65 @@ Designed around four tasks: find, compare, open or edit one row, and act on reco
 - **A setting for each row,** such as a list of things to turn on and off, is a tick box with its label in the row's first cell: `<th scope="row"><label>…</label></th>`. The row keeps its height.
 - **A row that matters less now,** such as an archived record, is `tr class="muted"`. Say why in a cell or in the name too (P8.3).
 - **A row that belongs to the row above it** is `tr class="child"`: its first cell starts one step in.
-- **Editing in place:** put an `input` with its own `aria-label` in the cell. It fills the cell, keeps the row's height and covers no other row (P7.10). Saving is the app's.
+- **Editing in place:** put an `input` with its own `aria-label` in the cell. It fills the cell, keeps the row's height and covers no other row (P7.10). Its box shows under the pointer and with the focus, and at rest where nothing else says the cell can be edited: when it has no value, and on a touch screen, which has no hover (P9.2). Saving is the app's.
 - **A table is rows and rules, never a box:** no outer border, no radius, no zebra stripes (P13.14).
 
 Row-click selection and one line per row are conventions from desktop tools. No source in the research map tests them.
 
 Not built: reordering columns (P7.10), resizing them, and moving between cells with the arrow keys.
+
+## Reorder
+
+<!-- example: reorder -->
+
+```html
+<form id="run-order" method="post" action="/compos/3/run-order" hidden></form>
+<table class="lead">
+  <thead>
+    <tr><th scope="col"><span class="visually-hidden">Order</span></th><th scope="col" class="num">Place</th>
+        <th scope="col">Entry</th></tr>
+  </thead>
+  <tbody data-ds-reorder="run-order">
+    <tr>
+      <td>
+        <input type="hidden" name="order" value="17" form="run-order">
+        <button type="button" id="handle-17" aria-label="Move Harbour at night" aria-haspopup="menu" aria-controls="move-17" popovertarget="move-17" data-ds-reorder-handle>
+          <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#grip-vertical"/></svg>
+        </button>
+        <div id="move-17" role="menu" aria-label="Move Harbour at night" popover="manual">
+          <button type="submit" form="run-order" role="menuitem" name="up" value="17" aria-disabled="true">Move up</button>
+          <button type="submit" form="run-order" role="menuitem" name="down" value="17">Move down</button>
+          <button type="submit" form="run-order" role="menuitem" name="first" value="17" aria-disabled="true">Move to the top</button>
+          <button type="submit" form="run-order" role="menuitem" name="last" value="17">Move to the bottom</button>
+        </div>
+      </td>
+      <td class="num" data-ds-place>1</td>
+      <th scope="row">Harbour at night</th>
+    </tr>
+  </tbody>
+</table>
+```
+
+A list or a table's rows that the user puts in order, such as a compo's running order or a playlist.
+
+- **Three routes, each enough on its own** (P1.4). Dragging needs a way by a single press that doesn't drag, and the keys are required as well, as a separate thing [wcag22-understanding-dragging-2026]:
+
+| Input | What it does |
+|---|---|
+| A press on the handle | Opens a menu: Move up, Move down, Move to the top, Move to the bottom |
+| Alt with Up or Down on the handle | Moves the item one place. Focus stays on it [apg-listbox-rearrangeable-2026]. |
+| Alt with Home or End on the handle | Moves it to the top or the bottom |
+| Dragging the handle | Moves the item where the pointer takes it. The window scrolls near its edge. |
+| Escape while dragging | Puts the item back where it was |
+
+- **Each move is said** in the status region with the item's new place, such as "Moved to place 3 of 8." (P1.5). The handle's name says which item it moves.
+- **The others make room with a short slide,** the token's move duration, and none where the user asks for less motion (P4.10). The item being dragged is tinted over its whole width, with no line on one edge (P13.13).
+- **The form holds the order.** Each item's hidden input belongs to it by the `form` attribute, in the items' order. After a move `reorder.js` sends the form as the browser would, with the header `DS-Reorder: true`, and expects a 2xx answer. A refusal puts the items back as the server last had them and says why, as an alert. Moves made while a save is on its way are sent together after it.
+- **Without scripts** the menu still opens, and each move is a submit button of the form: it posts the order with the move, such as `up=17`, and the app answers with the page.
+- **The server writes the places and the unavailable moves:** `data-ds-place` on a cell numbers it, counting only the items that have one, and the first item's Move up and Move to the top, and the last item's Move down and Move to the bottom, are `aria-disabled="true"`. The script keeps both right after each move, so a region that [refreshes](#refresh) arrives right too.
+- **A finger drags the handle and scrolls the rest of the row.** Under touch the handle is a 44 px target (P5.1).
+- **Give each handle an id,** such as `handle-17`, so a region that [refreshes](#refresh) after a move keeps focus on it.
+- **Only where order is the user's to set.** A table sorted by a column is the server's order, and its rows never move by hand (P6.4). While a filter hides some items, leave the handles out: a move among the shown items would land somewhere unseen.
 
 ## Panel
 
