@@ -75,59 +75,88 @@ export function chromePath() {
   return candidates.find((path) => path && existsSync(path));
 }
 
-/** Starts headless Chrome and connects to its one page. Returns { send, close }. */
-export async function launch() {
+/** Starts headless Chrome with a fresh profile and waits until it listens. Returns { port, pid, close }. */
+export async function startChrome(args = []) {
   const binary = chromePath();
   if (!binary) throw new Error("Chrome was not found. Set CHROME_PATH to its executable.");
   if (typeof WebSocket === "undefined") throw new Error("This script needs Node 22 or later.");
   const profile = mkdtempSync(join(tmpdir(), "ds-audit-"));
-  const debugPort = 9300 + Math.floor(Math.random() * 600);
-  const chrome = spawn(binary, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
+  // Port 0: Chrome picks a free port and writes it into the profile, so two runs never meet.
+  const chrome = spawn(binary, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--remote-debugging-port=0", `--user-data-dir=${profile}`, ...args, "about:blank"], { stdio: "ignore" });
   const close = () => {
     chrome.kill();
     try { rmSync(profile, { recursive: true, force: true }); } catch {}
   };
-  try {
-    let target = null;
-    for (let i = 0; i < 100 && !target; i++) {
-      await sleep(100);
-      try {
-        target = (await (await fetch(`http://127.0.0.1:${debugPort}/json`)).json()).find((t) => t.type === "page");
-      } catch {}
+  for (let i = 0; i < 100; i++) {
+    await sleep(100);
+    try {
+      const port = Number(readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]);
+      if (port) return { port, pid: chrome.pid, close };
+    } catch {}
+  }
+  close();
+  throw new Error("Chrome did not start.");
+}
+
+/**
+ * Connects to the page of a Chrome that listens on port. onEvent(event, send) hears every event
+ * Chrome sends. Returns { send, close }: send(method, params) answers with the result, or fails
+ * after timeout ms.
+ */
+export async function connect(port, { onEvent, timeout = 15000 } = {}) {
+  let target = null;
+  for (let i = 0; i < 100 && !target; i++) {
+    try {
+      target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === "page");
+    } catch {}
+    if (!target) await sleep(100);
+  }
+  if (!target) throw new Error("Chrome has no page to connect to.");
+  const socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((done, fail) => { socket.onopen = done; socket.onerror = () => fail(new Error("No connection to Chrome.")); });
+  let id = 0;
+  const waiting = new Map();
+  // Every call has a time limit: a page that hangs must fail its screen, not stall the whole run.
+  const send = (method, params = {}) =>
+    new Promise((done, fail) => {
+      const call = ++id;
+      const timer = setTimeout(() => { waiting.delete(call); fail(new Error(`Chrome did not answer ${method} in ${timeout / 1000} s.`)); }, timeout);
+      waiting.set(call, { done: (r) => { clearTimeout(timer); done(r); }, fail: (e) => { clearTimeout(timer); fail(e); } });
+      socket.send(JSON.stringify({ id: call, method, params }));
+    });
+  socket.onmessage = (message) => {
+    const data = JSON.parse(message.data);
+    if (data.id && waiting.has(data.id)) {
+      const { done, fail } = waiting.get(data.id);
+      waiting.delete(data.id);
+      if (data.error) fail(new Error(data.error.message));
+      else done(data.result);
+    } else if (data.method && onEvent) {
+      onEvent(data, send);
     }
-    if (!target) throw new Error("Chrome did not start.");
-    const socket = new WebSocket(target.webSocketDebuggerUrl);
-    await new Promise((done, fail) => { socket.onopen = done; socket.onerror = () => fail(new Error("No connection to Chrome.")); });
-    let id = 0;
-    const waiting = new Map();
-    socket.onmessage = (message) => {
-      const data = JSON.parse(message.data);
-      if (data.id && waiting.has(data.id)) {
-        const { done, fail } = waiting.get(data.id);
-        waiting.delete(data.id);
-        if (data.error) fail(new Error(data.error.message));
-        else done(data.result);
-      }
+  };
+  return { send, close: () => socket.close() };
+}
+
+/** Starts headless Chrome and connects to its one page. Returns { send, close }. */
+export async function launch() {
+  const chrome = await startChrome();
+  try {
+    const { send, close } = await connect(chrome.port, {
       // A page with unsaved changes asks before it is left, and the next screen would wait for an
       // answer for ever. Leaving is what the run means to do. Any other dialog of the browser's own
       // (alert, confirm, prompt) is dismissed: a page under test should use the system's dialog.
-      if (data.method === "Page.javascriptDialogOpening") {
-        socket.send(JSON.stringify({ id: ++id, method: "Page.handleJavaScriptDialog", params: { accept: data.params.type === "beforeunload" } }));
-      }
-    };
-    // Every call has a time limit: a page that hangs must fail its screen, not stall the whole run.
-    const send = (method, params = {}) =>
-      new Promise((done, fail) => {
-        const call = ++id;
-        const timer = setTimeout(() => { waiting.delete(call); fail(new Error(`Chrome did not answer ${method} in 15 s.`)); }, 15000);
-        waiting.set(call, { done: (r) => { clearTimeout(timer); done(r); }, fail: (e) => { clearTimeout(timer); fail(e); } });
-        socket.send(JSON.stringify({ id: call, method, params }));
-      });
+      onEvent: (event, send) => {
+        if (event.method === "Page.javascriptDialogOpening") {
+          send("Page.handleJavaScriptDialog", { accept: event.params.type === "beforeunload" }).catch(() => {});
+        }
+      },
+    });
     await send("Page.enable");
     await send("Emulation.setFocusEmulationEnabled", { enabled: true }); // focus events fire as in a focused window
-    return { send, close };
+    return { send, close: () => { close(); chrome.close(); } };
   } catch (error) {
-    close();
+    chrome.close();
     throw error;
   }
 }
@@ -135,7 +164,7 @@ export async function launch() {
 const KEYS = {
   Enter: [13, "Enter", "\r"], Escape: [27, "Escape"], Tab: [9, "Tab"], Backspace: [8, "Backspace"], Delete: [46, "Delete"],
   ArrowLeft: [37, "ArrowLeft"], ArrowUp: [38, "ArrowUp"], ArrowRight: [39, "ArrowRight"], ArrowDown: [40, "ArrowDown"],
-  Home: [36, "Home"], End: [35, "End"], " ": [32, "Space", " "], F10: [121, "F10"],
+  Home: [36, "Home"], End: [35, "End"], PageUp: [33, "PageUp"], PageDown: [34, "PageDown"], " ": [32, "Space", " "], F10: [121, "F10"],
 };
 const MODIFIERS = { Alt: 1, Control: 2, Meta: 4, Shift: 8 };
 
@@ -187,6 +216,10 @@ export function pageFor(send) {
         const r = el.getBoundingClientRect();
         return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
       })()`, true);
+      await page.clickAt(at);
+    },
+    /** A click, or a tap in a touch screen, at a point of the window. */
+    async clickAt(at) {
       if (page.touch) {
         await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] });
         await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
