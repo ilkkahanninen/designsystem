@@ -563,6 +563,7 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
   - Up to the extra-large width class the parts follow each other in the order of the markup. From 1600 px the asides make a side column at the fixed pane width, on the trailing side (P7.8, P7.15).
   - An aside before the main in the markup takes the top of the side column. An aside after it goes under that one. So what comes first in one column is also in the first window when the page is wide.
   - Each column is its own stack: a short section leaves no hole beside a long one, and a section stays in its column as its content grows (P6.4).
+  - **Beside a sheet, the side column starts on the sheet's first line.** The sheet's first rule runs on across the gap and over the side column, and the side column's first heading is level with the first row's name. The heading keeps its level: a part of the page is never dressed as the page's title (P1.9, P7.16). Decided on 2026-12-15, from Partyboi's info page, where the schedule's heading sat above the first item's.
   - `class="split even"` is for two parts of equal weight, such as two sections of text: side by side from 1600 px, one column below that.
   - `class="split form"` is for a page of forms, such as settings: the main column is as wide as a form, and the side column sits beside it instead of across the window (P7.1).
   - Forms stay in one column (P10.1).

@@ -39,8 +39,9 @@ const RUNS = [
   // More than five destinations, in groups: the bar or the rail with a menu below 840 px, a side list above.
   ...[500, 700, 900, 1300].map((width) => [`examples/layout.html?test=1&shell=page&nav=groups&section=samples`, width, 800]),
   ["examples/layout.html?test=1&shell=tool&nav=groups&section=samples", 700, 800],
-  ...[500, 900, 1300, 1700].flatMap((width) => ["overview", "sheet"].map((view) => [`examples/page.html?test=1&view=${view}`, width, 800])),
+  ...[500, 900, 1300, 1700].flatMap((width) => ["overview", "sheet", "release"].map((view) => [`examples/page.html?test=1&view=${view}`, width, 800])),
   ["examples/page.html?test=1&view=overview&theme=dark&density=compact", 1700, 800],
+  ["examples/page.html?test=1&view=release&theme=dark&density=compact", 1700, 800],
   ...[500, 1300].map((width) => ["examples/page.html?test=1&view=mix", width, 700]),
   ["examples/page.html?test=1&view=mix&theme=dark&density=compact", 900, 500],
   ["examples/page.html?test=1&view=overview", 2560, 1200],
@@ -92,6 +93,7 @@ const TOUCH = [
   },
   { name: "page-overview", path: "/docs/examples/page.html?view=overview", enforced: true },
   { name: "page-sheet", path: "/docs/examples/page.html?view=sheet", enforced: true },
+  { name: "page-release", path: "/docs/examples/page.html?view=release", enforced: true },
   { name: "page-mix", path: "/docs/examples/page.html?view=mix", enforced: true },
   ...["page", "tool"].flatMap((shell) =>
     ["section=songs", "section=songs&song=3", "section=samples"].map((screen, i) => ({ name: `layout-${shell}-${i}`, path: `/docs/examples/layout.html?shell=${shell}&${screen}`, enforced: true })),

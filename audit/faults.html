@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="../dist/components.css">
 <style>
   body { display: grid; gap: var(--ds-gap-section); margin: var(--ds-layout-margin); }
-  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-gap-related); max-inline-size: var(--ds-text-measure-prose); }
+  body > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-gap-related); max-inline-size: var(--ds-text-measure-prose); }
   /* spacing: a heading right on what it heads */
   .planted-tight { display: block; }
   .planted-close { gap: var(--ds-space-4); }
@@ -54,6 +54,8 @@
   .planted-under-bar { position: fixed; position-anchor: --planted-layers; inset: auto; inset-block-start: anchor(bottom); inset-inline-start: anchor(left); inline-size: anchor-size(width); background: var(--ds-color-bg-surface); }
   .planted-on-top { position: relative; z-index: 1; background: var(--ds-color-bg-canvas); }
   .planted-narrow { inline-size: var(--ds-space-48); overflow-wrap: anywhere; }
+  /* edges B3: a column that opens with a ruled list of the page's own, beside a column that opens with its heading. */
+  .planted-ruled { display: grid; gap: var(--ds-gap-related); padding-block-start: var(--ds-space-16); border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider); }
   .planted-small { display: inline-block; inline-size: var(--ds-space-16); block-size: var(--ds-space-16); overflow: hidden; }
   /* overflow: wider than the window, and text cut off */
   .planted-wide { inline-size: 200vw; block-size: var(--ds-space-8); }
@@ -349,6 +351,22 @@
   <table class="lead"><thead><tr><th scope="col">Name</th><th scope="col">Date</th></tr></thead><tbody><tr><th scope="row">Rough mix</th><td>2026-11-02</td></tr></tbody></table>
   <h3>Samples, on the same grid</h3>
   <table class="lead"><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Used in</th></tr></thead><tbody><tr><th scope="row">Rain on a tin roof</th><td>Field recording</td><td>Low tide, Harbour lights</td></tr></tbody></table>
+</section>
+
+<section data-expect="edges B3 P7.16 not level" data-from="1600">
+  <h2>Two columns side by side whose first headings are not level</h2>
+  <div class="split">
+    <div><div class="planted-ruled"><h3>Welcome to the harbour</h3><p>Three days of demos, music and graphics by the sea.</p></div></div>
+    <aside aria-labelledby="planted-dates"><h3 id="planted-dates">Dates</h3><p>Friday to Sunday.</p></aside>
+  </div>
+</section>
+
+<section data-expect="none">
+  <h2>Two columns side by side that start on one line</h2>
+  <div class="split">
+    <div><div class="sheet"><section aria-labelledby="planted-level-welcome"><h3 id="planted-level-welcome">Welcome to the harbour</h3><div><p>Three days of demos, music and graphics by the sea.</p></div></section></div></div>
+    <aside aria-labelledby="planted-level-dates"><h3 id="planted-level-dates">Dates</h3><p>Friday to Sunday.</p></aside>
+  </div>
 </section>
 
 <section data-expect="balance D2" data-from="1600">

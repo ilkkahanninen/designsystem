@@ -13,7 +13,7 @@
     const params = new URLSearchParams(location.search);
     document.documentElement.dataset.theme = params.get("theme") || "light";
     document.documentElement.dataset.density = params.get("density") || "comfortable";
-    window.demoView = ["sheet", "mix"].includes(params.get("view")) ? params.get("view") : "overview";
+    window.demoView = ["sheet", "release", "mix"].includes(params.get("view")) ? params.get("view") : "overview";
   })();
 </script>
 </head>
@@ -29,6 +29,7 @@
   <ul>
     <li><a href="?view=overview" data-view="overview"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#playlist"/></svg><span>Project</span></a></li>
     <li><a href="?view=sheet" data-view="sheet"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#book"/></svg><span>Sound sheet</span></a></li>
+    <li><a href="?view=release" data-view="release"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#package"/></svg><span>Release</span></a></li>
     <li><a href="?view=mix" data-view="mix"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#volume"/></svg><span>Mix</span></a></li>
   </ul>
 </nav>
@@ -194,6 +195,56 @@
       </div>
     </div>
   </div>
+  <div data-view="release" hidden>
+    <div class="page">
+      <h1 id="release">Release</h1>
+      <div class="split">
+        <div>
+          <div class="sheet">
+            <section aria-labelledby="r-master">
+              <h2 id="r-master">Mastering</h2>
+              <div>
+                <p>The mix goes to mastering as 24-bit WAV at 48 kHz, with its peaks 1 dB under full scale.</p>
+                <p>The master comes back as WAV for the stores and as MP3 for previews.</p>
+              </div>
+            </section>
+            <section aria-labelledby="r-art">
+              <h2 id="r-art">Artwork</h2>
+              <div>
+                <p>A square cover at 3000 px, the title in the lower third.</p>
+                <ul>
+                  <li>No text smaller than a track’s title.</li>
+                  <li>The same picture for the single and the album, cropped.</li>
+                </ul>
+              </div>
+            </section>
+            <section aria-labelledby="r-credits">
+              <h2 id="r-credits">Credits</h2>
+              <div><dl><dt>Music</dt><dd>Harbour Lights</dd><dt>Mix</dt><dd>Aino Virtanen</dd><dt>Cover</dt><dd>Mikko Laine</dd></dl></div>
+            </section>
+          </div>
+        </div>
+        <aside aria-labelledby="dates-title">
+          <section>
+            <header>
+              <h2 id="dates-title">Dates</h2>
+              <button type="button"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#download"/></svg>Download calendar</button>
+            </header>
+            <div class="sheet">
+              <section aria-labelledby="d-aug">
+                <h3 id="d-aug">August</h3>
+                <div><dl><dt>4.8.</dt><dd>Mix ready</dd><dt>18.8.</dt><dd>Master and cover ready</dd></dl></div>
+              </section>
+              <section aria-labelledby="d-sep">
+                <h3 id="d-sep">September</h3>
+                <div><dl><dt>1.9.</dt><dd>Single out</dd><dt>26.9.</dt><dd>Album out, release party at the harbour</dd></dl></div>
+              </section>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </div>
   <div data-view="mix" hidden>
     <div class="page">
       <h1 id="mix">Mix</h1>
@@ -324,7 +375,7 @@ const params = new URLSearchParams(location.search);
 const view = window.demoView;
 for (const el of document.querySelectorAll("main > [data-view]")) el.hidden = el.dataset.view !== view;
 for (const a of document.querySelectorAll(".shell > nav a")) if (a.dataset.view === view) a.setAttribute("aria-current", "page");
-document.title = view === "sheet" ? "Sound sheet" : view === "mix" ? "Mix" : "Night drive";
+document.title = view === "sheet" ? "Sound sheet" : view === "release" ? "Release" : view === "mix" ? "Mix" : "Night drive";
 
 // The mix demo: the words follow each slider, and the page plays the server.
 const mix = document.getElementById("mix-form");
@@ -420,6 +471,23 @@ function runTests() {
     check("an icon for a kind of record is in the complement", icons.length > 10 && icons.every((i) => getComputedStyle(i).color === complement), getComputedStyle(icons[0]).color);
     const mutedIcon = root.querySelector("tr.muted .icon.kind");
     check("and muted in a muted row", getComputedStyle(mutedIcon).color !== complement && getComputedStyle(mutedIcon).color === getComputedStyle(mutedIcon.closest("th")).color, getComputedStyle(mutedIcon).color);
+  }
+
+  if (view === "release") {
+    // Beside a sheet the side column starts on the sheet's first line (P1.9, P7.16)
+    const main = root.querySelector(".split > :not(aside)"), aside = root.querySelector(".split > aside");
+    const firstRow = root.querySelector(".split > :not(aside) > .sheet > section"), firstName = firstRow.querySelector(":scope > :first-child");
+    const heading = aside.querySelector("h2"), cs = getComputedStyle(aside);
+    const pane = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ds-pane-width-fixed")) * rem;
+    if (wide) {
+      check("beside a sheet the side column starts on the sheet's first rule", parseFloat(cs.borderTopWidth) === 1 && near(box(aside).top, box(firstRow).top), `${box(aside).top} ${box(firstRow).top}`);
+      check("the rule runs on across the gap, so the two make one line", near(box(aside).left, box(main).right) && cs.borderTopColor === getComputedStyle(firstRow).borderTopColor, `${box(aside).left} ${box(main).right}`);
+      check("the side column's heading is level with the first row's name", near(box(heading).top, box(firstName).top, 0.5), `${box(heading).top} ${box(firstName).top}`);
+      check("and keeps its level", heading.tagName === firstName.tagName, `${heading.tagName} ${firstName.tagName}`);
+      check("the side column's content is still the fixed pane width", near(aside.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), pane), aside.clientWidth - parseFloat(cs.paddingLeft));
+    } else {
+      check("under the content the side column follows it, with no rule of its own", box(aside).top >= box(main).bottom && parseFloat(cs.borderTopWidth) === 0 && near(box(aside).left, box(main).left), `${box(aside).top} ${box(main).bottom} ${cs.borderTopWidth}`);
+    }
   }
 
   if (view === "sheet") {

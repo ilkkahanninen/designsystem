@@ -813,6 +813,35 @@ function checkEdges(root, add) {
   }
 }
 
+// Columns side by side start on one line (B3, P7.16). When two columns of a split sit beside each other and each
+// opens with a heading of the same level, with no text before it in its column, the two headings are level. Found
+// on an info page whose side column's heading sat 15 px above the first name of the sheet beside it.
+function checkColumns(root, add) {
+  const opening = (col) => {
+    const h = [...col.querySelectorAll("h1, h2, h3, h4, h5, h6")].find((x) => shown(x) && !skipped(x));
+    if (!h) return null;
+    const walker = document.createTreeWalker(col, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (h.contains(node) || h.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) break;
+      if (node.data.trim() && shown(node.parentElement) && !node.parentElement.closest(".visually-hidden, [hidden]")) return null;
+    }
+    return h;
+  };
+  for (const split of root.querySelectorAll(".split")) {
+    if (skipped(split) || !shown(split)) continue;
+    const cols = [...split.children].filter((c) => shown(c) && !skipped(c)).map((col) => ({ col, box: col.getBoundingClientRect(), h: opening(col) }));
+    for (let i = 0; i < cols.length; i++) for (let j = i + 1; j < cols.length; j++) {
+      const a = cols[i], b = cols[j];
+      if (!a.h || !b.h || a.h.tagName !== b.h.tagName) continue;
+      const beside = a.box.right <= b.box.left + 1 || b.box.right <= a.box.left + 1;
+      if (!beside || Math.abs(a.box.top - b.box.top) > 1) continue;
+      const at = (c) => c.h.getBoundingClientRect().top - c.box.top;
+      const quote = (h) => `"${h.textContent.trim().replace(/\s+/g, " ").slice(0, 40)}"`;
+      if (Math.abs(at(a) - at(b)) > 1) add("edges", "B3", "P7.16", b.h, `two columns side by side open with headings that are not level: ${quote(a.h)} sits ${Math.round(at(a))} px below its column's top and ${quote(b.h)} ${Math.round(at(b))} px, ${Math.round(Math.abs(at(a) - at(b)))} px apart. Start the columns on one line: beside a sheet, the side column takes the sheet's first rule.`);
+    }
+  }
+}
+
 function checkBalance(root, add) {
   // Two ways a page leaves its window lopsided (D2). What counts as content is what is drawn: the letters of a
   // text, not its block, and a control, a picture, a rule or a fill.
@@ -981,7 +1010,7 @@ function checkHierarchy(root, add, { views = "" } = {}) {
   }
 }
 
-const RUN = { edges: checkEdges, balance: checkBalance, layers: checkLayers, icons: checkIcons, hierarchy: checkHierarchy, spacing: checkSpacing, loaded: checkLoaded, grid: checkGrid, boxes: checkBoxes, copy: checkCopy, contrast: checkContrast, tokens: checkTokens, components: checkComponents, targets: checkTargets, overflow: checkOverflow, names: checkNames, type: checkType, effects: checkEffects };
+const RUN = { edges: (root, add) => { checkEdges(root, add); checkColumns(root, add); }, balance: checkBalance, layers: checkLayers, icons: checkIcons, hierarchy: checkHierarchy, spacing: checkSpacing, loaded: checkLoaded, grid: checkGrid, boxes: checkBoxes, copy: checkCopy, contrast: checkContrast, tokens: checkTokens, components: checkComponents, targets: checkTargets, overflow: checkOverflow, names: checkNames, type: checkType, effects: checkEffects };
 
 /**
  * Audits the page as it is drawn now. Run it once the page has finished loading its fonts and data,

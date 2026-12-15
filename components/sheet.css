@@ -26,6 +26,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--ds-gap-related) var(--ds-layout-spacer);
+    /* A split's side column beside a sheet starts with the same rule and space (shell.css). */
     padding-block: var(--ds-space-16);
     border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
   }

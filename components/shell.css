@@ -255,12 +255,27 @@
   .split > section { gap: var(--ds-gap-related); }
   @media (min-width: 100em) {
     .split {
+      --_split-gap: var(--ds-space-48);
       grid-template-columns: minmax(0, 80rem) var(--ds-pane-width-fixed);
       grid-template-rows: auto 1fr;
-      column-gap: var(--ds-space-48);
+      column-gap: var(--_split-gap);
     }
     .split > :not(aside) { grid-column: 1; grid-row: 1 / span 2; }
     .split > aside { grid-column: 2; }
+    /* Beside a sheet the side column starts on the sheet's first line: the sheet's first rule runs on across the
+       gap and over the side column, and the side column's first heading is level with the first row's name. The
+       columns read as one grid, and the side column's heading keeps its level (P1.9, P7.16). The space above it is
+       a sheet row's (sheet.css). A heading centred on its section's action sits lower in its header by half of
+       what the action is taller, so that comes off the space. */
+    .split:has(> :not(aside) > .sheet:first-child) > aside:first-of-type {
+      margin-inline-start: calc(-1 * var(--_split-gap));
+      padding-inline-start: var(--_split-gap);
+      padding-block-start: var(--ds-space-16);
+      border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+    }
+    .split:has(> :not(aside) > .sheet:first-child) > aside:first-of-type:has(> section:first-child > header:first-child > h2:first-child) {
+      padding-block-start: calc(var(--ds-space-16) - max(0px, (var(--ds-control-height) - var(--ds-text-line-heading-2)) / 2));
+    }
     /* Two parts of equal weight, side by side: two sections of text, each keeping the measure (P8.6). */
     .split.even {
       grid-template-columns: repeat(2, minmax(0, 1fr));
