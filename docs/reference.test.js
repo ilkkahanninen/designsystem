@@ -221,6 +221,16 @@ export async function runTests({ state, $ }) {
     check("a button and a text box of one line are pills", [button, input].every((el) => px(el, "borderTopLeftRadius") >= el.getBoundingClientRect().height / 2), `${getComputedStyle(button).borderTopLeftRadius} ${getComputedStyle(input).borderTopLeftRadius}`);
     check("a text area's corner is half a control's height", px(area, "borderTopLeftRadius") === boxRadius && boxRadius === control / 2, `${px(area, "borderTopLeftRadius")} against ${control}`);
   }
+  {
+    // A choice with a hint: the hint on its own line, the box level with the first line (P7.16)
+    const plain = $("c-bring-compos"), hinted = $("c-bring-rules"), hint = hinted.closest("label").querySelector("small");
+    const words = (el) => el.closest("label").querySelector("span");
+    const lineOf = (el) => { const r = document.createRange(); r.selectNodeContents(el.firstChild); return r.getClientRects()[0]; };
+    const mid = (r) => r.top + r.height / 2;
+    check("a choice's hint is a line of its own under its words", hint.getBoundingClientRect().top >= lineOf(words(hinted)).bottom - 1 && getComputedStyle(hint).color !== getComputedStyle(words(hinted)).color, `${hint.getBoundingClientRect().top} after ${lineOf(words(hinted)).bottom}`);
+    check("the box stays level with the first line", Math.abs(mid(hinted.getBoundingClientRect()) - mid(lineOf(words(hinted)))) <= 1, `${mid(hinted.getBoundingClientRect())} against ${mid(lineOf(words(hinted)))}`);
+    check("the first line sits where it would in a choice of one line", Math.abs((lineOf(words(hinted)).top - hinted.closest("label").getBoundingClientRect().top) - (lineOf(words(plain)).top - plain.closest("label").getBoundingClientRect().top)) <= 1);
+  }
   check("the dot and the tick are whole pixels, centred in the control", getComputedStyle($("c-wav"), "::before").width === "6px" && getComputedStyle($("c-patterns"), "::before").width === "14px");
   check("a group with an error marks its boxes", getComputedStyle($("c-comp-demo")).borderColor !== getComputedStyle($("c-mp3")).borderColor);
 

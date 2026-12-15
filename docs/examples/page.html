@@ -175,7 +175,10 @@
       </div>
     </section>
     <section aria-labelledby="sheet-effects-title">
-      <h2 id="sheet-effects-title">Effects</h2>
+      <header>
+        <h2 id="sheet-effects-title">Effects</h2>
+        <button type="button">Add effect</button>
+      </header>
       <div class="sheet">
       <section aria-labelledby="e-plate">
         <div><h3 id="e-plate">Plate reverb</h3><small>Send</small></div>
@@ -220,7 +223,7 @@
             </section>
             <section aria-labelledby="r-credits">
               <h2 id="r-credits">Credits</h2>
-              <div><dl><dt>Music</dt><dd>Harbour Lights</dd><dt>Mix</dt><dd>Aino Virtanen</dd><dt>Cover</dt><dd>Mikko Laine</dd></dl></div>
+              <div><dl><dt>Music</dt><dd>Harbour Lights</dd><dt>Mix</dt><dd>Aino Virtanen</dd><dt>Cover</dt><dd id="r-cover">Mikko Laine</dd></dl></div>
             </section>
           </div>
         </div>
@@ -483,6 +486,14 @@ function runTests() {
     const header = root.querySelector(".page > h1");
     check("a sheet that opens the page has no rule over its first row, and no space above its name", parseFloat(getComputedStyle(firstRow).borderTopWidth) === 0 && near(box(firstName).top, box(firstRow).top), `${getComputedStyle(firstRow).borderTopWidth} ${box(firstName).top - box(firstRow).top}`);
     check("its first name sits as far under the title as any page's first section", near(box(firstName).top - box(header).bottom, box(root.querySelector(".split")).top - box(header).bottom), `${box(firstName).top - box(header).bottom}`);
+    // A word longer than its line breaks instead of running past its column (P1.6). The audit reports such a word
+    // (E10), so it is planted for the measurement and taken away again.
+    const cover = root.querySelector("#r-cover"), word = document.createElement("code");
+    word.textContent = "x".repeat(200);
+    cover.append(word);
+    const coverSheet = box(cover.closest(".sheet")), wordRight = box(word).right, wordLines = word.getClientRects().length;
+    word.remove();
+    check("a word longer than its line breaks inside its column", wordRight <= coverSheet.right + 0.5 && wordLines > 1, `${wordRight} ${coverSheet.right} ${wordLines}`);
     if (wide) {
       check("nor has the side column beside it", parseFloat(cs.borderTopWidth) === 0, cs.borderTopWidth);
       check("the side column's heading is level with the first row's name", near(box(heading).top, box(firstName).top, 0.5), `${box(heading).top} ${box(firstName).top}`);
@@ -497,6 +508,11 @@ function runTests() {
     const sheets = all(".sheet");
     const rows = all(".sheet > section");
     const beside = box(sheets[0]).width >= 600;
+    if (wide) {
+      // One column's heading has an action beside it and the other's hasn't (P7.16)
+      const headings = all(".split.even > section").map((s) => s.querySelector("h2"));
+      check("the two columns' headings are level, with an action beside one of them and not the other", near(box(headings[0]).top, box(headings[1]).top, 0.5), headings.map((h) => box(h).top).join(" "));
+    }
     if (wide) check("in an extra-large window two parts of equal weight sit side by side", near(box(sheets[0]).top, box(sheets[1]).top) && box(sheets[1]).left >= box(sheets[0]).right && near(box(sheets[0]).width, box(sheets[1]).width, 2), `${box(sheets[0]).width} ${box(sheets[1]).width}`);
     else check("in one column the second sheet follows the first", box(sheets[1]).top >= box(sheets[0]).bottom && near(box(sheets[0]).left, box(sheets[1]).left));
     const labels = rows.map((r) => r.querySelector(":scope > :first-child")), bodies = rows.map((r) => r.querySelector(":scope > :last-child"));

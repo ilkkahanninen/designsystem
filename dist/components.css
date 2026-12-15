@@ -25,6 +25,10 @@
     /* Typographic finish (P13.6): lower workload and preferred, at no cost in speed [larson-2007] */
     font-kerning: normal;
     font-variant-ligatures: common-ligatures;
+    /* A word longer than its line, such as a token, a file name or an address, breaks where it would run out of
+       its box, so the page never scrolls sideways (P1.6). Only such a word breaks: a table still sizes its columns
+       by whole words, and its region scrolls. Preformatted text keeps its lines. */
+    overflow-wrap: break-word;
   }
 
   /* Containers own their spacing (P12.7): text elements carry no margins of their own. */
@@ -824,6 +828,23 @@
       background-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard),
       border-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard);
   }
+  /* A choice may say more on a line of its own: a small in its words, in the hint's colour. The box stays
+     level with the first line, and the first line where it would be in a choice of one line (P7.16). */
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> span > small):where(:not([data-ds-off], [data-ds-off] *)) {
+    align-items: start;
+    padding-block: calc((var(--ds-control-height) - var(--ds-text-line-ui)) / 2);
+  }
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> span > small) > input:where(:not([data-ds-off], [data-ds-off] *)) {
+    margin-block-start: calc((var(--ds-text-line-ui) - var(--ds-icon-size)) / 2);
+  }
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > span > small:where(:not([data-ds-off], [data-ds-off] *)) {
+    display: block;
+    color: var(--ds-color-fg-muted);
+    font-size: inherit;
+    line-height: inherit;
+  }
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:disabled) > span > small:where(:not([data-ds-off], [data-ds-off] *)) { color: inherit; }
+
   :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="radio"]:where(:not([data-ds-off], [data-ds-off] *)) { border-radius: 50%; }
   :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="checkbox"]:where(:not([data-ds-off], [data-ds-off] *)) { border-radius: var(--ds-radius-sm); }
 
@@ -1603,6 +1624,13 @@
     :where(.shell:not(.tool) > main, .page) > .split:not(:not(h1, header, [role="note"], script, template, style, [hidden]) ~ *):has(> :not(aside) > .sheet:first-child) > aside:first-of-type:has(> section:first-child > header:first-child > h2:first-child):where(:not([data-ds-off], [data-ds-off] *)) {
       padding-block-start: 0;
       margin-block-start: calc(-1 * max(0px, (var(--ds-control-height) - var(--ds-text-line-heading-2)) / 2));
+    }
+    /* A heading centred on its section's action sits lower in its header by half of what the action is taller.
+       Where one column opens with such a header and another with a bare heading, the bare heading takes as much
+       space above and below, so the columns' first headings are level and so is what follows them (P7.16). */
+    .split:has(> section > header:first-child > h2:first-child, > * > section:first-child > header:first-child > h2:first-child) > section > h2:first-child:where(:not([data-ds-off], [data-ds-off] *)),
+    .split:has(> section > header:first-child > h2:first-child, > * > section:first-child > header:first-child > h2:first-child) > * > section:first-child > h2:first-child:where(:not([data-ds-off], [data-ds-off] *)) {
+      margin-block: max(0px, (var(--ds-control-height) - var(--ds-text-line-heading-2)) / 2);
     }
     /* Two parts of equal weight, side by side: two sections of text, each keeping the measure (P8.6). */
     .split.even:where(:not([data-ds-off], [data-ds-off] *)) {

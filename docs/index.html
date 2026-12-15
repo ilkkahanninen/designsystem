@@ -603,6 +603,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <p><code>base.css</code> sets what every page shares, before any component:</p>
 <ul>
 <li><strong>Text:</strong> the page font, size and line height, the three heading sizes, and kerning and ligatures always on (P13.6).</li>
+<li><strong>A word longer than its line,</strong> such as a token, a file name or a web address, breaks where it would run out of its box, so the page never scrolls sideways (P1.6). Only such a word breaks: a table still sizes its columns by whole words, and its region scrolls. This is a safety net, and the audit still reports a word that breaks, since its box is too narrow for it. Preformatted text keeps its lines: a <code>pre</code> too wide for the page, such as a log or a token to copy, is a region of its own, with <code>role="region"</code>, a name and <code>tabindex="0"</code>.</li>
 <li><strong>Prose:</strong> <code>class="prose"</code> sets running text at 16 px with a measure of at most 66 characters (P8.5, P8.6).</li>
 <li><strong>Links</strong> in text are underlined, so they don’t rest on colour (P8.3). The name of a row, in a list or in a table’s row header, is a link by its place: it is in ink, and the underline comes under the pointer and with the focus.</li>
 <li><strong>Focus:</strong> one ring for every focusable thing, the same in every component (P1.1).</li>
@@ -1161,6 +1162,15 @@ node scripts/build-tokens.mjs --check</code></pre>
   </fieldset>
 </div>
 <div class="example">
+  <p class="caption">A choice that needs a word more says it on a line of its own.</p>
+  <fieldset>
+    <legend>Bring from the template</legend>
+    <label><input type="checkbox" name="c-bring" id="c-bring-compos" value="compos" checked><span>Compos</span></label>
+    <label><input type="checkbox" name="c-bring" id="c-bring-rules" value="rules"><span>General rules <small>Replaces the current rules</small></span></label>
+    <label><input type="checkbox" name="c-bring" id="c-bring-demo" value="demo" disabled><span>Wild compo <small>Already here, so it’s left as it is</small></span></label>
+  </fieldset>
+</div>
+<div class="example">
   <p class="caption">A group with an error.</p>
   <fieldset aria-describedby="c-err-error">
     <legend>Competition</legend>
@@ -1182,6 +1192,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong>Every group is a fieldset with a legend.</strong> The legend is the question.</li>
 <li><strong>Each option is a <code>label</code> holding its input,</strong> straight inside the fieldset.</li>
 <li><strong>Options stack.</strong> <code>class="row"</code> on the fieldset puts a few short ones on a line as chips: each option is a pill that holds its tick box or radio button. The box stays, so the state doesn’t rest on a tint and it shows whether one or several can be chosen (P8.3). A chip that is on has a tint and an edge in the accent all the way round.</li>
+<li><strong>A choice that needs a word more</strong> says it in a <code>small</code> inside its words: <code>&lt;span&gt;General rules &lt;small&gt;Replaces the current rules&lt;/small&gt;&lt;/span&gt;</code>. It takes a line of its own in the hint’s colour, and the box stays level with the first line. Keep it to what the choice changes or why it can’t be chosen. Not in a chip row.</li>
 <li><strong>The whole row is the hit area</strong> (P5.3), at least as tall as a control.</li>
 <li><strong>Preselect an option only when it serves the user</strong> (P3.5). Never preselect an opt-in.</li>
 <li>These are native inputs, so the arrow keys, Space and form submission work as they always do. A “partly on” checkbox is the native <code>indeterminate</code> property.</li>
@@ -1437,6 +1448,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li>An aside before the main in the markup takes the top of the side column. An aside after it goes under that one. So what comes first in one column is also in the first window when the page is wide.</li>
 <li>Each column is its own stack: a short section leaves no hole beside a long one, and a section stays in its column as its content grows (P6.4).</li>
 <li><strong>Beside a sheet, the side column starts on the sheet’s first line:</strong> its first heading is level with the first row’s name. The heading keeps its level: a part of the page is never dressed as the page’s title (P1.9, P7.16). Where the sheet follows other content, its first rule runs on across the gap and over the side column. Decided on 2026-12-15, from Partyboi’s info page, where the schedule’s heading sat above the first item’s.</li>
+<li><strong>Columns side by side start level:</strong> a heading with an action beside it sits lower in its header, centred on the action, so a column that opens with a bare heading gives it as much space above and below. Found in Partyboi’s assets page, where the side column’s heading sat 2 px above the first folder’s.</li>
 <li><code>class="split even"</code> is for two parts of equal weight, such as two sections of text: side by side from 1600 px, one column below that.</li>
 <li><code>class="split form"</code> is for a page of forms, such as settings: the main column is as wide as a form, and the side column sits beside it instead of across the window (P7.1).</li>
 <li>Forms stay in one column (P10.1).</li>

@@ -22,6 +22,10 @@
     /* Typographic finish (P13.6): lower workload and preferred, at no cost in speed [larson-2007] */
     font-kerning: normal;
     font-variant-ligatures: common-ligatures;
+    /* A word longer than its line, such as a token, a file name or an address, breaks where it would run out of
+       its box, so the page never scrolls sideways (P1.6). Only such a word breaks: a table still sizes its columns
+       by whole words, and its region scrolls. Preformatted text keeps its lines. */
+    overflow-wrap: break-word;
   }
 
   /* Containers own their spacing (P12.7): text elements carry no margins of their own. */

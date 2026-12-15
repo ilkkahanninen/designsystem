@@ -86,6 +86,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 `base.css` sets what every page shares, before any component:
 
 - **Text:** the page font, size and line height, the three heading sizes, and kerning and ligatures always on (P13.6).
+- **A word longer than its line,** such as a token, a file name or a web address, breaks where it would run out of its box, so the page never scrolls sideways (P1.6). Only such a word breaks: a table still sizes its columns by whole words, and its region scrolls. This is a safety net, and the audit still reports a word that breaks, since its box is too narrow for it. Preformatted text keeps its lines: a `pre` too wide for the page, such as a log or a token to copy, is a region of its own, with `role="region"`, a name and `tabindex="0"`.
 - **Prose:** `class="prose"` sets running text at 16 px with a measure of at most 66 characters (P8.5, P8.6).
 - **Links** in text are underlined, so they don't rest on colour (P8.3). The name of a row, in a list or in a table's row header, is a link by its place: it is in ink, and the underline comes under the pointer and with the focus.
 - **Focus:** one ring for every focusable thing, the same in every component (P1.1).
@@ -404,6 +405,7 @@ The server validates every submit and renders the errors. This is the whole flow
 - **Every group is a fieldset with a legend.** The legend is the question.
 - **Each option is a `label` holding its input,** straight inside the fieldset.
 - **Options stack.** `class="row"` on the fieldset puts a few short ones on a line as chips: each option is a pill that holds its tick box or radio button. The box stays, so the state doesn't rest on a tint and it shows whether one or several can be chosen (P8.3). A chip that is on has a tint and an edge in the accent all the way round.
+- **A choice that needs a word more** says it in a `small` inside its words: `<span>General rules <small>Replaces the current rules</small></span>`. It takes a line of its own in the hint's colour, and the box stays level with the first line. Keep it to what the choice changes or why it can't be chosen. Not in a chip row.
 - **The whole row is the hit area** (P5.3), at least as tall as a control.
 - **Preselect an option only when it serves the user** (P3.5). Never preselect an opt-in.
 - These are native inputs, so the arrow keys, Space and form submission work as they always do. A "partly on" checkbox is the native `indeterminate` property.
@@ -610,6 +612,7 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
   - An aside before the main in the markup takes the top of the side column. An aside after it goes under that one. So what comes first in one column is also in the first window when the page is wide.
   - Each column is its own stack: a short section leaves no hole beside a long one, and a section stays in its column as its content grows (P6.4).
   - **Beside a sheet, the side column starts on the sheet's first line:** its first heading is level with the first row's name. The heading keeps its level: a part of the page is never dressed as the page's title (P1.9, P7.16). Where the sheet follows other content, its first rule runs on across the gap and over the side column. Decided on 2026-12-15, from Partyboi's info page, where the schedule's heading sat above the first item's.
+  - **Columns side by side start level:** a heading with an action beside it sits lower in its header, centred on the action, so a column that opens with a bare heading gives it as much space above and below. Found in Partyboi's assets page, where the side column's heading sat 2 px above the first folder's.
   - `class="split even"` is for two parts of equal weight, such as two sections of text: side by side from 1600 px, one column below that.
   - `class="split form"` is for a page of forms, such as settings: the main column is as wide as a form, and the side column sits beside it instead of across the window (P7.1).
   - Forms stay in one column (P10.1).

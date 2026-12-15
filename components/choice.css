@@ -42,6 +42,23 @@
       background-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard),
       border-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard);
   }
+  /* A choice may say more on a line of its own: a small in its words, in the hint's colour. The box stays
+     level with the first line, and the first line where it would be in a choice of one line (P7.16). */
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> span > small) {
+    align-items: start;
+    padding-block: calc((var(--ds-control-height) - var(--ds-text-line-ui)) / 2);
+  }
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> span > small) > input {
+    margin-block-start: calc((var(--ds-text-line-ui) - var(--ds-icon-size)) / 2);
+  }
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > span > small {
+    display: block;
+    color: var(--ds-color-fg-muted);
+    font-size: inherit;
+    line-height: inherit;
+  }
+  :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:disabled) > span > small { color: inherit; }
+
   :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="radio"] { border-radius: 50%; }
   :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input[type="checkbox"] { border-radius: var(--ds-radius-sm); }
 

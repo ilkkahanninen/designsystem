@@ -297,6 +297,13 @@
       padding-block-start: 0;
       margin-block-start: calc(-1 * max(0px, (var(--ds-control-height) - var(--ds-text-line-heading-2)) / 2));
     }
+    /* A heading centred on its section's action sits lower in its header by half of what the action is taller.
+       Where one column opens with such a header and another with a bare heading, the bare heading takes as much
+       space above and below, so the columns' first headings are level and so is what follows them (P7.16). */
+    .split:has(> section > header:first-child > h2:first-child, > * > section:first-child > header:first-child > h2:first-child) > section > h2:first-child,
+    .split:has(> section > header:first-child > h2:first-child, > * > section:first-child > header:first-child > h2:first-child) > * > section:first-child > h2:first-child {
+      margin-block: max(0px, (var(--ds-control-height) - var(--ds-text-line-heading-2)) / 2);
+    }
     /* Two parts of equal weight, side by side: two sections of text, each keeping the measure (P8.6). */
     .split.even {
       grid-template-columns: repeat(2, minmax(0, 1fr));
