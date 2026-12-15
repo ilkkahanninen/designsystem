@@ -11,8 +11,9 @@
 //   node scripts/check-apps.mjs --if-changed   only the apps the last passing run doesn't cover:
 //       a run started in the background earlier in the slice usually covers them all already
 //   node scripts/check-apps.mjs --checked [name]
-//       whether each app's last commit, with the design system commit it pins, is exactly what a
-//       passing run here checked. If so, the app needs no second run against its pinned copy.
+//       whether each app as it would be committed now, with the design system commit it pins, is
+//       exactly what a passing run here checked. If so, the app needs no second run against its
+//       pinned copy. Ask it after moving the pin and before committing the app.
 //
 // apps.local.json is yours and is not committed: it names folders on this machine. Copy
 // integrations/apps.example.json to start. Each app has a name, a folder and the command that runs
@@ -32,7 +33,7 @@
 // are read again when it ends, and an app whose files changed while it ran is not recorded as checked.
 //
 // After a run, .check-apps.json (not committed) records what passed: the design system's working
-// copy and each app's files, by their content. --checked compares an app's last commit against it.
+// copy and each app's files, by their content. --checked compares an app, as it would be committed now, against it.
 // The design system's markdown is not part of it, nor this script: no app's check reads them.
 
 import { spawn, execFileSync } from "node:child_process";
@@ -108,10 +109,12 @@ function snapshot() {
   return into;
 }
 
-/** The design system commit an app's last commit pins, if one of its submodules is a commit of this repository. */
+/** The design system commit an app pins as it would be committed now, if one of its submodules is a commit of this
+ *  repository. The working copy, not the last commit: the proof is asked for before the app is committed. */
 function pinnedCommit(dir) {
-  for (const line of git(dir, ["ls-tree", "-r", "HEAD"]).split("\n").filter((l) => l.startsWith("160000 "))) {
-    const commit = line.split("\t")[0].split(" ")[2];
+  const gitlinks = workingIndex(dir, (env) => git(dir, ["ls-files", "-s"], env)).split("\n").filter((l) => l.startsWith("160000 "));
+  for (const line of gitlinks) {
+    const commit = line.split(" ")[1];
     try {
       git(ROOT, ["cat-file", "-e", `${commit}^{commit}`]);
       return commit;
@@ -167,7 +170,7 @@ const readRecord = () => {
   }
 };
 
-/** --checked: whether each app's last commit is what a passing run checked. */
+/** --checked: whether each app, as it would be committed now, is what a passing run checked. */
 function checked(apps) {
   const record = readRecord();
   if (!record) {
@@ -182,9 +185,9 @@ function checked(apps) {
       if (seen?.changedWhileRunning) return "its files changed while the recorded run was under way";
       if (!seen?.ok) return "it didn't pass in the recorded run";
       const commit = pinnedCommit(dir);
-      if (!commit) return "its last commit pins no design system commit this working copy has";
+      if (!commit) return "it pins no design system commit this working copy has";
       if (committed(ROOT, commit, true) !== record.designSystem) return `it pins ${commit.slice(0, 7)}, which differs from the design system that was checked`;
-      if (committed(dir, "HEAD") !== seen.files) return "its files differ from the ones that were checked";
+      if (working(dir) !== seen.files) return "its files differ from the ones that were checked";
       return "";
     })();
     if (why) missing++;

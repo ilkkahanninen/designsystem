@@ -119,7 +119,7 @@ Then, before the commit:
 2. **Make sure every app passed against this working copy:** `node scripts/check-apps.mjs --if-changed`. When the background run covered the working copy as it is now, it says so at once. Otherwise it runs the apps it doesn't cover, such as all of them after a change made since the background run started. The slice's own runs covered one app. A new audit check, a changed width or a renamed class reaches all of them. What fails is fixed here if the change was wrong, or noted for that app if the change found a real fault in it. The apps run side by side and only their enforced screens run: a report-only screen can't fail. The script records what it checked.
 3. Commit the design system and publish it.
 4. Move the app's pin to that commit.
-5. **Ask whether the pinned app is already proven:** `node scripts/check-apps.mjs --checked <app>`. When the committed design system and the app's files are exactly what step 2 ran, it says so, and a second run would only repeat it. Otherwise run the app's whole check against the pinned copy.
+5. **Ask whether the pinned app is already proven:** `node scripts/check-apps.mjs --checked <app>`. When the committed design system, the pin the app holds and the app's files as they would be committed now are exactly what step 2 ran, it says so, and a second run would only repeat it. It reads the app's working copy, so ask it after moving the pin and before committing the app. Otherwise run the app's whole check against the pinned copy.
 6. Commit the app.
 
 The first run of this script, after the second app was finished, found 171 findings on 26 screens of the first app. All came from one check the second app had added: a select with no arrow.
