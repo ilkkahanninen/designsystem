@@ -1460,6 +1460,21 @@
     align-items: center;
     gap: var(--ds-gap-related);
   }
+  /* An action that leads to the page the user is on, such as Register on the sign-up page, marked with
+     aria-current="page": a label in the band's ink, heavier, with no pill, sheen, shadow or underline. It no
+     longer looks like something to press, so the page's own button is the only one (P9.8, P13.11). Found in
+     Partyboi's sign-up page, where a tester wavered between the header's Register and the form's. Decided on
+     2026-12-16. */
+  .shell > header > div > a[aria-current="page"]:where(:not([data-ds-off], [data-ds-off] *)) {
+    --_bg: transparent;
+    --_border: transparent;
+    --_overlay: transparent;
+    --_sheen: none;
+    box-shadow: none;
+    color: var(--ds-color-fg-default);
+    font-weight: var(--ds-font-weight-semibold);
+    text-decoration: none;
+  }
 
   /* ---------- content */
   .shell > main:where(:not([data-ds-off], [data-ds-off] *)) {
