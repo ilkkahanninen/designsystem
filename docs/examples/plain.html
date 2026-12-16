@@ -288,6 +288,16 @@ async function runTests() {
     check("a note in a section sits close under its heading and a group gap above what follows", above < below && Math.abs(below - group) <= 1, `${above} px under the heading, ${below} px over the form, the page's group gap ${group} px`);
     note.remove();
   }
+  {
+    // The result of the action that led to the page is a note at the very top, before the heading, a group gap above it.
+    const main = $("main"), head = main.querySelector(":scope > header");
+    const note = $('[role="note"]').cloneNode(true);
+    note.dataset.tone = "success";
+    main.prepend(note);
+    const gap = box(head).top - box(note).bottom, group = parseFloat(css(main).rowGap);
+    check("the result of the action that led here sits above the page's heading, a group gap from it", box(note).bottom <= box($("h1")).top && Math.abs(gap - group) <= 1, `${gap} px over the heading, the page's group gap ${group} px`);
+    note.remove();
+  }
   check("prose keeps a readable measure", box($(".prose p")).width <= 760, box($(".prose p")).width);
   check("the header is a band of ink", css($(".shell > header")).backgroundColor !== css(document.body).backgroundColor);
   check("the current page is marked in the navigation", css($('nav a[aria-current="page"]')).backgroundColor !== "rgba(0, 0, 0, 0)");

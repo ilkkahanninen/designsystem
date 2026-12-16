@@ -1430,7 +1430,8 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong><code>level: "status"</code></strong> (the default) is for confirmations, progress and results. <strong><code>level: "alert"</code></strong> interrupts, so it is only for errors that block the task (P1.5).</li>
 <li><strong><code>tone</code></strong> picks the icon: <code>info</code>, <code>success</code>, <code>warning</code> or <code>danger</code>. Status always carries an icon as well as a colour (P8.3).</li>
 <li><strong>The message stays</strong> until the next one. Nothing disappears on its own (P11.8). Call <code>clearStatus()</code> when a message no longer applies.</li>
-<li><strong>One action, one message.</strong> The line holds one message, so several results of one action are said together, their sentences one after another: “Your email has been verified. You have been granted rights to vote.” A server that queues messages for the next page joins them the same way. If one is an error, the whole goes to the alert.</li>
+<li><strong>One action, one message.</strong> The line holds one message, so several results of one action are said together, their sentences one after another: “Your email has been verified. You have been granted rights to vote.” If one is an error, the whole goes to the alert.</li>
+<li><strong>A message that arrives with a new page doesn’t go here.</strong> The result of an action that ends on another page, after a redirect, is a <a href="#note">note at the top of that page</a>: after a page change the eyes start at the top, and on a phone the line at the foot was missed. The line is for what happens on the page the user is on.</li>
 <li><strong>Focus never moves</strong> (P1.5, P11.2).</li>
 <li><strong>Keep the two messages in this order,</strong> status then alert. The line tells that it is empty by them.</li>
 <li>A page with no room for a status line adds <code>class="visually-hidden"</code> to the region: it then only speaks.</li>
@@ -1439,6 +1440,16 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 </ul>
 <h3 id="note">Note</h3>
 <div class="ref-example" data-example="note">
+<div class="example">
+  <p class="caption">The result of the action that led to this page, before the page’s heading.</p>
+  <div data-tone="success" id="x-note-success" role="note">
+    <svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#circle-check"/></svg>
+    <div>
+      <p>Welcome, Sanna. Your account is ready to use.</p>
+    </div>
+  </div>
+  <h3>Info</h3>
+</div>
 <div class="example">
   <p class="caption">A condition of the page, with the way out of it.</p>
   <div data-tone="warning" id="x-note-warning" role="note">
@@ -1480,10 +1491,11 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 &lt;/div&gt;</code></pre>
 <p>Something the user should know while they are on this page, said in the page.</p>
 <ul>
-<li><strong>A note is a standing condition, not an event.</strong> It is there when the page arrives and stays while it is true. What just happened goes to the <a href="#status-region">status region</a> (P11.8). A field’s error goes beside the field and into the error summary (P11.9).</li>
+<li><strong>A note is a standing condition, not an event.</strong> It is there when the page arrives and stays while it is true. What just happened goes to the <a href="#status-region">status region</a> (P11.8), except the result of the action that brought the user to this page.</li>
+<li><strong>The result of the action that led to this page</strong> is a note at the very top, before the page’s heading, in the action’s tone: <code>success</code> for a thing done. Several results are said together in one note, and an error leads the tone. The server writes it into the page, and it is gone on the next page. It isn’t also put in the status line. This is where the web says the outcome of a form sent to the server, as GOV.UK’s success banner does [govuk-notification-banner-2026] (P11.9). A field’s error goes beside the field and into the error summary (P11.9).</li>
 <li><strong>It sits where it applies:</strong> above the content of the page it is about, or inside the one section it is about.</li>
 <li><strong>In a section, a note stands apart from what follows it:</strong> close to the section’s heading, and a group gap from the content under it, so its way out doesn’t read as part of that content (P7.1, P7.2).</li>
-<li><strong>One at the top of a page at most</strong> (P11.9). Several things of one kind are lines of a list in one note.</li>
+<li><strong>One at the top of a page at most</strong> (P11.9), besides the result of the action that led there. Several things of one kind are lines of a list in one note.</li>
 <li><strong>The icon and the words carry the tone</strong> (P8.3): <code>info</code> (the default, <code>info-circle</code>), <code>success</code> (<code>circle-check</code>), <code>warning</code> (<code>alert-triangle</code>) and <code>danger</code> (<code>alert-circle</code>). The text stays in the text colour, so it reads as easily as the page around it.</li>
 <li><strong>No box, tint or bar</strong> (P13.13, P13.14). The icon in the margin sets it off, and its lines start at one edge.</li>
 <li><strong>Say the way out</strong> when there is one, as a link or a button on a line of its own after the message.</li>

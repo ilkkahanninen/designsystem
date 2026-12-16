@@ -546,7 +546,8 @@ HX-Trigger: {"ds:announce": {"message": "Song saved", "tone": "success"}}
 - **`level: "status"`** (the default) is for confirmations, progress and results. **`level: "alert"`** interrupts, so it is only for errors that block the task (P1.5).
 - **`tone`** picks the icon: `info`, `success`, `warning` or `danger`. Status always carries an icon as well as a colour (P8.3).
 - **The message stays** until the next one. Nothing disappears on its own (P11.8). Call `clearStatus()` when a message no longer applies.
-- **One action, one message.** The line holds one message, so several results of one action are said together, their sentences one after another: "Your email has been verified. You have been granted rights to vote." A server that queues messages for the next page joins them the same way. If one is an error, the whole goes to the alert.
+- **One action, one message.** The line holds one message, so several results of one action are said together, their sentences one after another: "Your email has been verified. You have been granted rights to vote." If one is an error, the whole goes to the alert.
+- **A message that arrives with a new page doesn't go here.** The result of an action that ends on another page, after a redirect, is a [note at the top of that page](#note): after a page change the eyes start at the top, and on a phone the line at the foot was missed. The line is for what happens on the page the user is on.
 - **Focus never moves** (P1.5, P11.2).
 - **Keep the two messages in this order,** status then alert. The line tells that it is empty by them.
 - A page with no room for a status line adds `class="visually-hidden"` to the region: it then only speaks.
@@ -569,10 +570,11 @@ HX-Trigger: {"ds:announce": {"message": "Song saved", "tone": "success"}}
 
 Something the user should know while they are on this page, said in the page.
 
-- **A note is a standing condition, not an event.** It is there when the page arrives and stays while it is true. What just happened goes to the [status region](#status-region) (P11.8). A field's error goes beside the field and into the error summary (P11.9).
+- **A note is a standing condition, not an event.** It is there when the page arrives and stays while it is true. What just happened goes to the [status region](#status-region) (P11.8), except the result of the action that brought the user to this page.
+- **The result of the action that led to this page** is a note at the very top, before the page's heading, in the action's tone: `success` for a thing done. Several results are said together in one note, and an error leads the tone. The server writes it into the page, and it is gone on the next page. It isn't also put in the status line. This is where the web says the outcome of a form sent to the server, as GOV.UK's success banner does [govuk-notification-banner-2026] (P11.9). A field's error goes beside the field and into the error summary (P11.9).
 - **It sits where it applies:** above the content of the page it is about, or inside the one section it is about.
 - **In a section, a note stands apart from what follows it:** close to the section's heading, and a group gap from the content under it, so its way out doesn't read as part of that content (P7.1, P7.2).
-- **One at the top of a page at most** (P11.9). Several things of one kind are lines of a list in one note.
+- **One at the top of a page at most** (P11.9), besides the result of the action that led there. Several things of one kind are lines of a list in one note.
 - **The icon and the words carry the tone** (P8.3): `info` (the default, `info-circle`), `success` (`circle-check`), `warning` (`alert-triangle`) and `danger` (`alert-circle`). The text stays in the text colour, so it reads as easily as the page around it.
 - **No box, tint or bar** (P13.13, P13.14). The icon in the margin sets it off, and its lines start at one edge.
 - **Say the way out** when there is one, as a link or a button on a line of its own after the message.
