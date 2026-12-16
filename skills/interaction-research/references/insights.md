@@ -59,6 +59,8 @@ Write each insight with:
 
 - **The same cause as an open insight** adds to that insight: "seen in 2 of 3 runs". Don't write a new one. Raise its severity if this run shows it costs more.
 - **An insight whose step a later run passes without trouble,** after a change that addressed it, is reported as "likely fixed" and stays open. Only the owner closes an insight: as fixed, usually when `fix-insights` asks after a retest, or as won't fix.
+- **An insight closed as fixed that a later run sees again,** with the same cause, is open again. Don't write a new one: it keeps its id, its attempts and its count, which the new run adds to. Its status says what happened: "open again: called fixed on 2026-12-16 ([run](runs/…)), then seen in a later run". Add the new run's words to *What happened*, so the next fix sees what the last one didn't settle. In the report it comes first among the insights, and the owner decides again whether it stays open, is closed as won't fix, or is fixed after all.
+- **An insight closed as won't fix that a later run sees again** stays closed, and only its count rises. If the new run shows it costs more than its severity said, it is open again as above, since the owner decided on less.
 - Insight ids run through the whole logbook (I1, I2, …) and are never reused.
 
 Then update the action's runs, its status (tested), the summary table and the count of open insights.
