@@ -96,6 +96,17 @@ For each tested action, give:
 
 Say that the logbook and run reports are not committed. Then offer another round, which starts again at step 4 with the updated logbook.
 
+## Retesting named actions
+
+Sometimes the actions are already chosen: by the owner ("retest A1"), or by the `fix-insights` skill after a change ("retest A1 watching I1 I2"). Then:
+
+- **Step 2 still runs,** so the logbook matches the app as it is now, but only the named actions are tested.
+- **Step 4's stop is skipped.** The choice has been made.
+- **The test is the same test.** Use the action's task, role, start page and device exactly as the logbook has them. Use a fresh tester with the same brief, and with no word of what changed or what to watch. Changing the test would make the comparison worthless.
+- **The app runs from its working tree,** so an uncommitted change is what gets tested. The run line names the branch and says "with changes", along with the commit.
+- **Log the run as usual** (step 6). For each insight being watched, also say whether the stumble came back: at which step, and in the tester's own words. If it didn't, say whether the tester went through that place without trouble or took another way around it.
+- **Report** as in step 7, but the watched insights come first. Don't offer another round when another skill asked for the retest: it decides what happens next.
+
 ## Rules
 
 - **Research only.** This skill doesn't change the app's interface or the design system. Fixing what it finds is separate work for the owner to start. The one exception is making the app runnable for tests, and only with the owner's word.

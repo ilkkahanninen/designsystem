@@ -62,11 +62,14 @@ Surveyed at `5065c5e` on 2026-12-15.
   - *Why:* the only link to registering is a small line under the sign-in button.
   - *Change:* offer "Create an account" beside "Sign in" in the header.
   - *Belongs to:* app flow.
+  - *Attempts:* 2026-12-18 on `ux-I1`: a "Create an account" link beside "Sign in". Retest 2026-12-18: the tester found it at once. The owner called it resolved.
 
 ## Removed actions
 
 - **A7. Print your vote key.** Removed on 2027-01-10: vote keys are no longer printed. Its runs and insights stay in git history.
 ```
+
+An insight's status is open, fixed or won't fix. Only the owner moves it out of open. *Attempts* is there once someone has tried to fix it, usually through the `fix-insights` skill. It has one line for each try: the date and branch, the solution, the retest and the owner's verdict. A later try reads it, so that what failed isn't offered again.
 
 The table at the top is a summary that is rewritten every run. The sections below it hold the facts, and nothing in them is deleted. When an action is removed, it moves whole to "Removed actions".
 

@@ -26,6 +26,7 @@ In priority order, it must work for:
 8. **Integration skill: drafted.** [`skills/integrate-design-system/`](skills/integrate-design-system/SKILL.md) tells a coding agent how to take an app through the playbook: survey, the owner's decisions, wiring, visual tests, slices, the log and the commits. It has been tried as a dry run on two apps and not yet on a whole integration.
 9. **Identity: a first pass.** After two apps the owner chose a look from variants set on a real app's pages: a page of grey tinted with the app's accent, headings in Barlow Condensed, pills for every control of one line, an ink header with the app's name, chips, and kind icons on tiles. A selection is a tint with no bar beside it. The choices are in the decisions table of [`principles.md`](principles.md#decisions).
 10. **Interaction research skill: drafted.** [`skills/interaction-research/`](skills/interaction-research/SKILL.md) tests whether people can get things done in an app. A tester agent that has never seen the app tries one action at a time in a real browser and thinks aloud. What it meets becomes insights in a logbook that lives in the app's repository, and the next run starts from that logbook.
+11. **Fixing skill: drafted.** [`skills/fix-insights/`](skills/fix-insights/SKILL.md) acts on that logbook. It ranks the open insights, offers solutions that follow the principles, and builds the one the owner picks on a branch of its own. Then it retests the action with a fresh tester, and asks the owner whether the problem is gone.
 
 ## Layout
 
@@ -57,7 +58,7 @@ In priority order, it must work for:
 | [`scripts/test-components.mjs`](scripts/test-components.mjs) | Runs the self-tests of the reference page, the example screens and the palette editor in headless Chrome, at several window sizes |
 | [`scripts/check-apps.mjs`](scripts/check-apps.mjs) | Runs the checks of every app that uses the design system against this working copy, before a change is published. The apps run side by side, with only their enforced screens, against a copy of the design system taken at the start, so work can go on while they run. `--if-changed` runs only the apps the last passing run doesn't cover. `--checked` says whether an app's commit and the design system it pins are exactly what a passing run checked. The apps are named in `apps.local.json`, which is not committed. [`integrations/apps.example.json`](integrations/apps.example.json) shows its form |
 | [`scripts/check-copy.mjs`](scripts/check-copy.mjs) | Checks the visible copy of the reference page, the example screens and the palette editor for em dashes, semicolons, centre dots, straight quotes, emoji and marketing voice |
-| [`skills/`](skills/) | Skills for Claude Code. [`integrate-design-system`](skills/integrate-design-system/SKILL.md) takes an app through the playbook. [`interaction-research`](skills/interaction-research/SKILL.md) tests an app's usability with a tester that has never seen it, and its [`browse.mjs`](skills/interaction-research/scripts/browse.mjs) is the tester's browser: a picture of the window and a numbered list of what is on screen |
+| [`skills/`](skills/) | Skills for Claude Code. [`integrate-design-system`](skills/integrate-design-system/SKILL.md) takes an app through the playbook. [`interaction-research`](skills/interaction-research/SKILL.md) tests an app's usability with a tester that has never seen it, and its [`browse.mjs`](skills/interaction-research/scripts/browse.mjs) is the tester's browser: a picture of the window and a numbered list of what is on screen. [`fix-insights`](skills/fix-insights/SKILL.md) fixes what that research found, one insight at a time, and retests each fix |
 
 ## Integrating into an app
 
@@ -66,6 +67,8 @@ The step-by-step playbook is [`integrations/README.md`](integrations/README.md).
 **With a coding agent:** [`skills/integrate-design-system/`](skills/integrate-design-system/SKILL.md) is a skill for Claude Code that follows the playbook. Link the folder into your personal skills (`ln -s "$PWD/skills/integrate-design-system" ~/.claude/skills/`), open the app's folder and ask to bring the design system into it. The skill commits to local branches by itself and asks before every push, merge into a deploying branch and deploy.
 
 **Testing its usability:** [`skills/interaction-research/`](skills/interaction-research/SKILL.md) is a second skill. Link it the same way (`ln -s "$PWD/skills/interaction-research" ~/.claude/skills/`), open the app's folder and ask for a usability test. The first run writes `ux/logbook.md` in the app: what it is, its roles and the actions each role can do. Then it asks which actions to test, and runs a tester with no knowledge of the app on each of them.
+
+**Fixing what it found:** [`skills/fix-insights/`](skills/fix-insights/SKILL.md) is the third skill, linked the same way (`ln -s "$PWD/skills/fix-insights" ~/.claude/skills/`). Ask it to fix the app's UX insights. It asks you which insight to fix and which solution to build. It builds the solution on a local branch, retests the action, and commits only when you call the problem resolved.
 
 **Decide with the app's owner first:**
 

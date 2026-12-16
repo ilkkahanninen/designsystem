@@ -58,8 +58,7 @@ Write each insight with:
 ## 4. Repeats and closing
 
 - **The same cause as an open insight** adds to that insight: "seen in 2 of 3 runs". Don't write a new one. Raise its severity if this run shows it costs more.
-- **An insight whose step a later run passes without trouble,** after a change that addressed it, becomes fixed, naming that run.
-- **Won't fix** only when the owner says so.
+- **An insight whose step a later run passes without trouble,** after a change that addressed it, is reported as "likely fixed" and stays open. Only the owner closes an insight: as fixed, usually when `fix-insights` asks after a retest, or as won't fix.
 - Insight ids run through the whole logbook (I1, I2, …) and are never reused.
 
 Then update the action's runs, its status (tested), the summary table and the count of open insights.
@@ -93,6 +92,12 @@ The commands from log.txt, one line each, with the page each led to. Leave out t
 
 - I1 (new): the way to register hides behind the sign-in form. Severity 3.
 - I2 (seen again): …
+
+## Watched
+
+Only in a retest: for each insight being watched, whether the stumble came back, with the step and the tester's words.
+
+- I1: didn't come back. At step 2 the tester saw "Create an account" beside "Sign in" and took it.
 
 ## Tester artefacts
 
