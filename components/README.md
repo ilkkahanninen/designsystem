@@ -571,6 +571,7 @@ Something the user should know while they are on this page, said in the page.
 
 - **A note is a standing condition, not an event.** It is there when the page arrives and stays while it is true. What just happened goes to the [status region](#status-region) (P11.8). A field's error goes beside the field and into the error summary (P11.9).
 - **It sits where it applies:** above the content of the page it is about, or inside the one section it is about.
+- **In a section, a note stands apart from what follows it:** close to the section's heading, and a group gap from the content under it, so its way out doesn't read as part of that content (P7.1, P7.2).
 - **One at the top of a page at most** (P11.9). Several things of one kind are lines of a list in one note.
 - **The icon and the words carry the tone** (P8.3): `info` (the default, `info-circle`), `success` (`circle-check`), `warning` (`alert-triangle`) and `danger` (`alert-circle`). The text stays in the text colour, so it reads as easily as the page around it.
 - **No box, tint or bar** (P13.13, P13.14). The icon in the margin sets it off, and its lines start at one edge.

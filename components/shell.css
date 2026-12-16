@@ -225,6 +225,12 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--ds-gap-related);
   }
+  /* A note in a section is a block of its own, not a line of what comes under it. It stays close to the heading
+     above it, and what follows it stands a group gap away, as the blocks of a page do (P7.1, P7.2). Found on
+     Partyboi's profile, where a note's button sat closer to the form's first label than the fields to each other. */
+  :where(.shell:not(.tool) > main, .page, .split > *) > section > [role="note"]:not(:last-child) {
+    margin-block-end: calc(var(--ds-gap-group) - var(--ds-gap-related));
+  }
   /* Content wider than the page, a drawing or a diagram at its own size, scrolls inside a region of its own, so
      the page never scrolls sideways (P1.6). The region takes role="region", a name and tabindex="0", so the keyboard
      can scroll it (P1.4). The ring is drawn inside, where the region's own edge can't clip it. The region holds

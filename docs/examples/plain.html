@@ -278,6 +278,16 @@ async function runTests() {
 
   // Note, prose, status, shell
   check("a note shows its icon in the tone's colour", css($('[role="note"] > .icon')).color !== css($('[role="note"] p')).color);
+  {
+    // In a section, a note stays close to the heading and stands a group gap from what follows (P7.1, P7.2).
+    const section = $("#details-title").closest("section"), heading = section.querySelector(":scope > header");
+    const note = $('[role="note"]').cloneNode(true);
+    heading.after(note);
+    const above = box(note).top - box(heading).bottom, below = box(note.nextElementSibling).top - box(note).bottom;
+    const group = parseFloat(css($("main")).rowGap);
+    check("a note in a section sits close under its heading and a group gap above what follows", above < below && Math.abs(below - group) <= 1, `${above} px under the heading, ${below} px over the form, the page's group gap ${group} px`);
+    note.remove();
+  }
   check("prose keeps a readable measure", box($(".prose p")).width <= 760, box($(".prose p")).width);
   check("the header is a band of ink", css($(".shell > header")).backgroundColor !== css(document.body).backgroundColor);
   check("the current page is marked in the navigation", css($('nav a[aria-current="page"]')).backgroundColor !== "rgba(0, 0, 0, 0)");
