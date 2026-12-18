@@ -494,6 +494,15 @@ function runTests() {
     const coverSheet = box(cover.closest(".sheet")), wordRight = box(word).right, wordLines = word.getClientRects().length;
     word.remove();
     check("a word longer than its line breaks inside its column", wordRight <= coverSheet.right + 0.5 && wordLines > 1, `${wordRight} ${coverSheet.right} ${wordLines}`);
+    {
+      // An aside before the main column comes first where the split is one column, so the sheet after it keeps its
+      // rule. Side by side the sheet opens its column again. The aside is moved for the measurement and put back.
+      const split = main.parentElement, next = aside.nextElementSibling;
+      split.insertBefore(aside, main);
+      const rule = parseFloat(getComputedStyle(firstRow).borderTopWidth);
+      split.insertBefore(aside, next);
+      check(wide ? "beside an aside put first, the sheet still has no rule over its first row" : "under an aside put first, the sheet keeps the rule over its first row", wide ? rule === 0 : rule === 1, rule);
+    }
     if (wide) {
       check("nor has the side column beside it", parseFloat(cs.borderTopWidth) === 0, cs.borderTopWidth);
       check("the side column's heading is level with the first row's name", near(box(heading).top, box(firstName).top, 0.5), `${box(heading).top} ${box(firstName).top}`);

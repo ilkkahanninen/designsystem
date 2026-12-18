@@ -1587,9 +1587,11 @@
   :where(.shell:not(.tool) > main, .page) > :is(section, .split) + *:where(:not([data-ds-off], [data-ds-off] *)) { margin-block-start: calc(var(--ds-gap-section) - var(--ds-gap-group)); }
   /* A sheet that opens the page, under its title and perhaps a note, has no rule over its first row and no space
      above it: the title and the space under it already set the content apart, and a rule there is noise (owner
-     decision, 2026-12-15). A sheet under a section's own heading, or after other content, keeps its rule. */
+     decision, 2026-12-15). A sheet under a section's own heading, or after other content, keeps its rule. In a
+     split that is one column, an aside before the main column comes first, so the sheet after it keeps its rule;
+     side by side it opens its column again (below). */
   :where(.shell:not(.tool) > main, .page) > .sheet:not(:not(h1, header, [role="note"], script, template, style, [hidden]) ~ *) > section:first-child:where(:not([data-ds-off], [data-ds-off] *)),
-  :where(.shell:not(.tool) > main, .page) > .split:not(:not(h1, header, [role="note"], script, template, style, [hidden]) ~ *) > :not(aside) > .sheet:first-child > section:first-child:where(:not([data-ds-off], [data-ds-off] *)) {
+  :where(.shell:not(.tool) > main, .page) > .split:not(:not(h1, header, [role="note"], script, template, style, [hidden]) ~ *) > :not(aside):not(aside ~ *) > .sheet:first-child > section:first-child:where(:not([data-ds-off], [data-ds-off] *)) {
     padding-block-start: 0;
     border-block-start: 0;
   }
@@ -1643,6 +1645,11 @@
     }
     .split:has(> :not(aside) > .sheet:first-child) > aside:first-of-type:has(> section:first-child > header:first-child > h2:first-child):where(:not([data-ds-off], [data-ds-off] *)) {
       padding-block-start: calc(var(--ds-space-16) - max(0px, (var(--ds-control-height) - var(--ds-text-line-heading-2)) / 2));
+    }
+    /* Side by side the main column's sheet opens the page, wherever an aside sits in the markup. */
+    :where(.shell:not(.tool) > main, .page) > .split:not(:not(h1, header, [role="note"], script, template, style, [hidden]) ~ *) > :not(aside) > .sheet:first-child > section:first-child:where(:not([data-ds-off], [data-ds-off] *)) {
+      padding-block-start: 0;
+      border-block-start: 0;
     }
     /* When the sheet opens the page it has no first rule (above), so the side column has none either, and no space
        over its heading. A heading centred on its section's action still sits lower by half of what the action is
