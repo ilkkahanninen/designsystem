@@ -660,6 +660,7 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
   - Below that, the bar or the rail holds the first list, and the menu button opens the whole navigation as a panel under the header, over the page. On a phone the top destinations stay in view and only the rest is hidden (P7.7).
   - The popover needs no script. Escape, a tap outside and the menu button close it, and a link opens its page. The menu button is tinted while the panel is open.
   - A group's heading is an `h2` with an `id`, and its list names itself with `aria-labelledby`, so a screen reader says the group's name with its links.
+  - **An item in a group may say its state after its name,** in a `small` after the name's `span`, such as "Playing" on the one of several playlists a display shows, or "3 new" on a log. Only a state that changes or is out of the ordinary, never a normal one (P13.12), and in words, not a dot (P8.3). It sits at the item's end, smaller and quieter than the name, and a screen reader says it as part of the link. The bar and the rail have no room for it, so an item of the first list doesn't carry one.
 ```html
 <header>
   <button type="button" popovertarget="nav" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="/icons.svg#menu-2"/></svg></button>
@@ -669,7 +670,10 @@ Navigation follows the window's width class (P7.13). Its labels always show (P9.
 <nav id="nav" aria-label="Main" popover>
   <ul>…the app's own destinations, up to five…</ul>
   <h2 id="nav-admin">Admin</h2>
-  <ul aria-labelledby="nav-admin">…</ul>
+  <ul aria-labelledby="nav-admin">
+    …
+    <li><a href="/errors"><svg class="icon" aria-hidden="true"><use href="/icons.svg#bug"/></svg><span>Error log</span> <small>3 new</small></a></li>
+  </ul>
 </nav>
 ```
 - **`aria-current="page"`** marks where the user is, with a tint and a darker, heavier label (P8.3). The tint differs from the navigation's grey in lightness, so the mark doesn't rest on hue, and no line goes with it (P13.13). An item is a rounded shape set in from the navigation's edges: a pill in the side list, a rounded block in the rail and the bottom bar (P13.4).

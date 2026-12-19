@@ -1583,6 +1583,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li>Below that, the bar or the rail holds the first list, and the menu button opens the whole navigation as a panel under the header, over the page. On a phone the top destinations stay in view and only the rest is hidden (P7.7).</li>
 <li>The popover needs no script. Escape, a tap outside and the menu button close it, and a link opens its page. The menu button is tinted while the panel is open.</li>
 <li>A group’s heading is an <code>h2</code> with an <code>id</code>, and its list names itself with <code>aria-labelledby</code>, so a screen reader says the group’s name with its links.</li>
+<li><strong>An item in a group may say its state after its name,</strong> in a <code>small</code> after the name’s <code>span</code>, such as “Playing” on the one of several playlists a display shows, or “3 new” on a log. Only a state that changes or is out of the ordinary, never a normal one (P13.12), and in words, not a dot (P8.3). It sits at the item’s end, smaller and quieter than the name, and a screen reader says it as part of the link. The bar and the rail have no room for it, so an item of the first list doesn’t carry one.</li>
 </ul></li>
 </ul>
 <pre class="ref-code" data-language="html" tabindex="0"><code>&lt;header&gt;
@@ -1593,7 +1594,10 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 &lt;nav id="nav" aria-label="Main" popover&gt;
   &lt;ul&gt;…the app's own destinations, up to five…&lt;/ul&gt;
   &lt;h2 id="nav-admin"&gt;Admin&lt;/h2&gt;
-  &lt;ul aria-labelledby="nav-admin"&gt;…&lt;/ul&gt;
+  &lt;ul aria-labelledby="nav-admin"&gt;
+    …
+    &lt;li&gt;&lt;a href="/errors"&gt;&lt;svg class="icon" aria-hidden="true"&gt;&lt;use href="/icons.svg#bug"/&gt;&lt;/svg&gt;&lt;span&gt;Error log&lt;/span&gt; &lt;small&gt;3 new&lt;/small&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
 &lt;/nav&gt;</code></pre>
 <ul>
 <li><strong><code>aria-current="page"</code></strong> marks where the user is, with a tint and a darker, heavier label (P8.3). The tint differs from the navigation’s grey in lightness, so the mark doesn’t rest on hue, and no line goes with it (P13.13). An item is a rounded shape set in from the navigation’s edges: a pill in the side list, a rounded block in the rail and the bottom bar (P13.4).</li>

@@ -460,6 +460,16 @@
     color: var(--ds-color-fg-default);
     font-weight: var(--ds-font-weight-semibold);
   }
+  /* An item's state after its name, such as "On screen" or "3 new": a state that changes, said in words (P13.12,
+     P8.3). Only an item in a group carries one, and a group always shows as lines of a list, where the state
+     sits at the item's end. It is quieter than the name, also on the item the user is in. */
+  .shell > nav > ul > li > a > small {
+    flex: none;
+    color: var(--ds-color-fg-muted);
+    font-size: var(--ds-text-size-caption);
+    line-height: var(--ds-text-line-caption);
+    font-weight: var(--ds-font-weight-regular);
+  }
 
   /* Compact: a page moves its navigation to a bar at the bottom, in reach of the thumb. */
   @media not (min-width: 37.5em) {
@@ -574,6 +584,7 @@
       /* optical: the drawing, not its box, lines up with the header's title (see Button) */
       margin-inline: calc(-1 * var(--ds-space-2));
     }
+    .shell > nav[popover]:popover-open > ul > li > a > small { margin-inline-start: auto; }
   }
   @media (min-width: 52.5em) {
     .shell > header > button[popovertarget] { display: none; }
@@ -598,6 +609,7 @@
       /* optical: the drawing, not its box, lines up with the header's title (see Button) */
       margin-inline: calc(-1 * var(--ds-space-2));
     }
+    .shell > nav[popover] > ul > li > a > small { margin-inline-start: auto; }
   }
 
   /* Large and up: room for a list with the label beside the icon. */
@@ -623,5 +635,6 @@
       /* optical: the drawing, not its box, lines up with the header's title (see Button) */
       margin-inline: calc(-1 * var(--ds-space-2));
     }
+    .shell > nav > ul > li > a > small { margin-inline-start: auto; }
   }
 }

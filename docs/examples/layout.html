@@ -44,12 +44,12 @@
   // menu button opens below 840 px. An app writes this markup itself.
   if (new URLSearchParams(location.search).get("nav") === "groups") {
     const nav = document.querySelector("body > nav");
-    const item = (icon, label) => `<li><a href="../index.html#app-shell"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#${icon}"/></svg><span>${label}</span></a></li>`;
+    const item = (icon, label, state) => `<li><a href="../index.html#app-shell"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#${icon}"/></svg><span>${label}</span>${state ? ` <small>${state}</small>` : ""}</a></li>`;
     nav.id = "nav";
     nav.setAttribute("popover", "");
     nav.insertAdjacentHTML("beforeend",
       `<h2 id="nav-library">Library</h2><ul aria-labelledby="nav-library">${item("file-music", "Instruments")}${item("star", "Presets")}</ul>` +
-      `<h2 id="nav-admin">Admin</h2><ul aria-labelledby="nav-admin">${item("users", "Users")}${item("cloud-upload", "Backups")}${item("bug", "Error log")}</ul>`);
+      `<h2 id="nav-admin">Admin</h2><ul aria-labelledby="nav-admin">${item("users", "Users")}${item("cloud-upload", "Backups")}${item("bug", "Error log", "3 new")}</ul>`);
     document.querySelector("body > header").insertAdjacentHTML("afterbegin",
       `<button type="button" popovertarget="nav" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="../../dist/icons.svg#menu-2"/></svg></button>`);
   }
@@ -286,6 +286,14 @@ async function runTests() {
     const all = () => rest.every((ul) => [...ul.querySelectorAll("li > a")].every((a) => shown(a) && shown(a.querySelector("span"))));
     check("groups: the navigation is a popover that the header's named menu button opens", nav.hasAttribute("popover") && menu?.getAttribute("popovertarget") === nav.id && menu.getAttribute("aria-label"));
     check("groups: each group's list is named by its heading", rest.length === 2 && rest.every((ul) => document.getElementById(ul.getAttribute("aria-labelledby"))?.tagName === "H2"));
+    // An item's state after its name: on the name's line at the item's end, smaller and quieter (P13.12)
+    const stateOf = () => {
+      const small = nav.querySelector("ul ~ ul small"), a = small.closest("a"), label = a.querySelector("span"), cs = getComputedStyle(small);
+      const end = box(a).right - parseFloat(getComputedStyle(a).paddingRight);
+      check("an item's state sits at the item's end, on its name's line", near(box(small).right, end, 1.5) && box(small).left > box(label).right && box(small).top < box(label).bottom && box(small).bottom > box(label).top, `ends ${Math.round(box(small).right)} vs ${Math.round(end)}`);
+      check("the state is smaller and quieter than the name", parseFloat(cs.fontSize) < parseFloat(getComputedStyle(label).fontSize) && parseInt(cs.fontWeight) < parseInt(getComputedStyle(label).fontWeight), `${cs.fontSize} ${cs.fontWeight} vs ${getComputedStyle(label).fontSize} ${getComputedStyle(label).fontWeight}`);
+      check("the state is part of the link, apart from its name by a space", /Error log\s+3 new/.test(a.textContent), JSON.stringify(a.textContent));
+    };
     check("the app's name is still the header's first link, in the heading face", getComputedStyle(header.querySelector(":scope > a")).fontFamily === getComputedStyle(document.documentElement).getPropertyValue("--ds-font-family-heading").trim() || getComputedStyle(header.querySelector(":scope > a")).fontFamily.includes("Barlow"), getComputedStyle(header.querySelector(":scope > a")).fontFamily);
     if (W >= 840) {
       const h = getComputedStyle(heads[0]), label = rest[0].querySelector("span");
@@ -294,6 +302,7 @@ async function runTests() {
       check("a group's heading starts where the labels' icons start", near(box(heads[0]).left + parseFloat(h.paddingLeft), box(rest[0].querySelector(".icon")).left, 2.5), `${Math.round(box(heads[0]).left + parseFloat(h.paddingLeft))} vs ${Math.round(box(rest[0].querySelector(".icon")).left)}`);
       check("a heading is further from the list above it than from its own (P7.2)", box(heads[0]).top - box(nav.querySelector(":scope > ul")).bottom > box(rest[0]).top - box(heads[0]).bottom, `${Math.round(box(heads[0]).top - box(nav.querySelector(":scope > ul")).bottom)} above, ${Math.round(box(rest[0]).top - box(heads[0]).bottom)} below`);
       check("labels in a group sit beside their icons", box(label).left >= box(rest[0].querySelector(".icon")).right);
+      stateOf();
     } else {
       check("below 840 px: the bar or the rail keeps the first list, and the menu button shows", shown(menu) && heads.every((x) => !shown(x)) && rest.every((ul) => !shown(ul)) && items.every(shown));
       check("the menu button sits in the header, before the app's name", box(menu).top >= box(header).top && box(menu).bottom <= box(header).bottom + 1 && box(menu).right <= box(header.querySelector(":scope > a")).left, `${Math.round(box(menu).right)} vs ${Math.round(box(header.querySelector(":scope > a")).left)}`);
@@ -302,6 +311,7 @@ async function runTests() {
       check("the menu button opens the whole navigation", nav.matches(":popover-open") && heads.every(shown) && items.every(shown) && all());
       check("it opens as a panel under the header, from the start edge to the window's bottom", near(box(nav).top, box(header).bottom) && near(box(nav).left, 0) && near(box(nav).bottom, innerHeight) && box(nav).width <= fixed + 1 && box(nav).width < W, `top ${Math.round(box(nav).top)} under ${Math.round(box(header).bottom)}, ${Math.round(box(nav).width)} px wide, bottom ${Math.round(box(nav).bottom)}`);
       check("in the panel a label sits beside its icon", box(items[0].querySelector("span")).left >= box(items[0].querySelector(".icon")).right && box(rest[0].querySelector("span")).left >= box(rest[0].querySelector(".icon")).right);
+      stateOf();
       check("the header stays clear of the panel's scrim, so the menu button can close it", document.elementFromPoint(box(menu).left + box(menu).width / 2, box(menu).top + box(menu).height / 2)?.closest("button") === menu);
       nav.hidePopover();
       await wait(50);
