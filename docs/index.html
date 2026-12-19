@@ -2267,7 +2267,14 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 </ul></li>
 <li><strong>A table of one column is a list</strong> (<code>class="list"</code>): its section’s heading names it, so the column’s header is kept for screen readers and hidden from view (P9.14).</li>
 <li><strong><code>class="fit"</code></strong> makes a single table of a few short columns as wide as they need. Use it for a table that stands alone in running text. Tables that follow each other take <code>lead</code>: tables of different widths give a page a ragged edge.</li>
-<li><strong>A row is one line.</strong> A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). <code>class="wrap"</code> is for tables of longer text: the row’s name wraps, the other cells keep one line, and the cells align to the top. In it a <code>small</code> in a cell is a line of its own, such as an author under a title. A table of many columns that stands alone takes <code>wrap</code> without <code>lead</code>: its name takes what the other columns leave, down to 12rem, so the table fits its pane before it scrolls, and a column at the end, such as the row’s actions, stays in view. <strong>A row’s actions go in its last cell, as icon buttons or one menu</strong> (a button with <code>aria-haspopup="menu"</code>, for more than two actions or any with words): when the table scrolls sideways, as on a phone, that cell and its header stay at the region’s edge and the other columns pass under them, so no action waits out of sight (P1.6). While more of the table lies past the edge, what passes under fades out over 2rem in the row’s own background, so a word cut there reads as going on: <code>table.js</code> marks the region <code>data-ds-more</code>, so an app with such a table loads it. A cell with a text button stays in its place, as it would cover too much. The audit reports a row’s button past the edge, and a region the script doesn’t mark. A name in the last cell of a <code>lead</code> table takes the name’s width too. <code>class="flush"</code> drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.</li>
+<li><strong>A row is one line.</strong> A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4), except a <code>stack</code> table on a phone (below). <code>class="wrap"</code> is for tables of longer text: the row’s name wraps, the other cells keep one line, and the cells align to the top. In it a <code>small</code> in a cell is a line of its own, such as an author under a title. A table of many columns that stands alone takes <code>wrap</code> without <code>lead</code>: its name takes what the other columns leave, down to 12rem, so the table fits its pane before it scrolls, and a column at the end, such as the row’s actions, stays in view. <strong>A row’s actions go in its last cell, as icon buttons or one menu</strong> (a button with <code>aria-haspopup="menu"</code>, for more than two actions or any with words): when the table scrolls sideways, as on a phone, that cell and its header stay at the region’s edge and the other columns pass under them, so no action waits out of sight (P1.6). While more of the table lies past the edge, what passes under fades out over 2rem in the row’s own background, so a word cut there reads as going on: <code>table.js</code> marks the region <code>data-ds-more</code>, so an app with such a table loads it. A cell with a text button stays in its place, as it would cover too much. The audit reports a row’s button past the edge, and a region the script doesn’t mark. A name in the last cell of a <code>lead</code> table takes the name’s width too. <code>class="flush"</code> drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.</li>
+<li><strong>A table read on a phone stacks</strong> (<code>class="stack"</code>), such as a visitor’s own list or a page of results. On a pane narrower than 30rem a column scrolled out of sight is a column lost: no one swipes a page’s table sideways to look for more (P1.6). There each row keeps on its first line what it is read by: the cells before its name (a selection box, a place), its name, its numbers and its actions. Every other cell goes under the name, a line each, after its column’s header (“Uploaded: Friday 14:02”), and an empty one takes no line.
+<ul>
+<li>The rows share one grid, so the first line’s columns stay aligned, and the header row keeps their headers. The other headers stay for screen readers, out of view.</li>
+<li><code>table.js</code> copies each column’s header into its cells as <code>data-ds-label</code>, and gives the table’s parts their table roles, which a browser may drop when the table is laid out as a grid. A header whose only text is visually hidden, such as “Preview” over pictures, labels nothing: the cell speaks for itself.</li>
+<li>Wider, it is a table as any other, so columns keep their places where they are compared (P6.4). A tool’s table, compared across rows, scrolls instead.</li>
+<li>It takes up to two cells before the name and two numbers after it. A cell spanning columns isn’t supported.</li>
+</ul></li>
 <li><strong>Selection</strong> (<code>table.js</code>):
 <ul>
 <li>A checkbox in each row selects it. Shift and a press selects a range. The header’s checkbox selects every row, and shows a dash when only some are.</li>
@@ -2284,7 +2291,55 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong>A column of tick boxes,</strong> each alone in its cell and named by <code>aria-label</code> or by hidden text, is as narrow as its header. The boxes and the header are centred in it, so a small box reads as under its header. Nothing else goes in such a cell: a Save button for when scripts are off goes with the row’s other actions.</li>
 <li><strong>A table is rows and rules, never a box:</strong> no outer border, no radius, no zebra stripes (P13.14).</li>
 </ul>
-<p>Row-click selection and one line per row are conventions from desktop tools. No source in the research map tests them.</p>
+<p>Row-click selection and one line per row are conventions from desktop tools. No source in the research map tests them. Stacking on a phone comes from interaction research: testers on a phone read a column cut at the pane’s edge as the table’s end, and didn’t look past it.</p>
+<div class="ref-example" data-example="table-stack">
+<div class="example">
+  <p class="caption">Results on a phone, in a pane 22rem wide. The place, the name and the points stay on the row’s line. The picture and the download go under the name, the download after its column’s header.</p>
+  <div style="max-inline-size: 22rem">
+    <div role="region" aria-label="Results of Pixel graphics" tabindex="0">
+      <table class="lead wrap stack" id="x-stack-results">
+        <thead>
+          <tr><th scope="col" class="num">Place</th><th scope="col">Entry</th><th scope="col" class="num">Points</th><th scope="col"><span class="visually-hidden">Preview</span></th><th scope="col">Download</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">1</td><th scope="row">Harbour at night <small>Paula</small></th><td class="num">74</td><td><a href="media/harbour.jpg" data-ds-preview><img src="media/harbour-thumb.jpg" alt="Preview of Harbour at night"></a></td><td><a href="media/harbour.jpg" download>JPG, 31 kB</a></td></tr>
+          <tr><td class="num">2</td><th scope="row">Evening bells over the old fish market <small>Hiekka</small></th><td class="num">72</td><td><a href="media/bells.jpg" data-ds-preview><img src="media/bells-thumb.jpg" alt="Preview of Evening bells over the old fish market"></a></td><td><a href="media/bells.jpg" download>JPG, 27 kB</a></td></tr>
+          <tr><td class="num">10</td><th scope="row">Low tide <small>Nyx</small></th><td class="num">9</td><td></td><td><a href="media/tide-thumb.jpg" download>JPG, 9 kB</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<div class="example">
+  <p class="caption">A visitor’s own entries on a phone. The row’s delete button stays at the end of its line, and the compo goes under the name.</p>
+  <div style="max-inline-size: 22rem">
+    <div role="region" aria-label="Your entries" tabindex="0">
+      <table class="lead wrap stack" id="x-stack-entries">
+        <thead>
+          <tr><th scope="col">Entry</th><th scope="col">Compo</th><th scope="col"><span class="visually-hidden">Preview</span></th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><a href="#data-table">Harbour at night</a> <small>Paula</small></th><td>Pixel graphics</td><td><a href="media/harbour.jpg" data-ds-preview><img src="media/harbour-thumb.jpg" alt="Preview of Harbour at night"></a></td><td><button type="button" aria-label="Delete Harbour at night"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#trash"/></svg></button></td></tr>
+          <tr><th scope="row"><a href="#data-table">Low tide</a> <small>Paula</small></th><td>Wild</td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+<pre class="ref-code" data-language="html" tabindex="0"><code>&lt;div role="region" aria-label="Results of Pixel graphics" tabindex="0"&gt;
+  &lt;table class="lead wrap stack"&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;&lt;th scope="col" class="num"&gt;Place&lt;/th&gt;&lt;th scope="col"&gt;Entry&lt;/th&gt;&lt;th scope="col" class="num"&gt;Points&lt;/th&gt;
+          &lt;th scope="col"&gt;&lt;span class="visually-hidden"&gt;Preview&lt;/span&gt;&lt;/th&gt;&lt;th scope="col"&gt;Download&lt;/th&gt;&lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;td class="num"&gt;1&lt;/td&gt;&lt;th scope="row"&gt;Harbour at night &lt;small&gt;Paula&lt;/small&gt;&lt;/th&gt;&lt;td class="num"&gt;74&lt;/td&gt;
+          &lt;td&gt;&lt;a href="/media/harbour.jpg" data-ds-preview&gt;&lt;img src="/media/harbour-thumb.jpg" alt="Preview of Harbour at night"&gt;&lt;/a&gt;&lt;/td&gt;
+          &lt;td&gt;&lt;a href="/files/harbour.jpg" download&gt;JPG, 31 kB&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/div&gt;</code></pre>
 <p>Not built: reordering columns (P7.10), resizing them, and moving between cells with the arrow keys.</p>
 <h3 id="reorder">Reorder</h3>
 <div class="ref-example" data-example="reorder">

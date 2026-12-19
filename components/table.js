@@ -28,6 +28,12 @@
 //   - carries data-ds-more while more of the table lies past its end, so the stylesheet fades what scrolls
 //     under a row's actions kept at the edge. It follows scrolling, resizing and tables that arrive later.
 //
+// A table that stacks on a narrow pane, <table class="stack">
+//   - each body cell carries its column's header as data-ds-label, which the stylesheet shows before the cell when
+//     it goes under the row's name. A header whose only text is visually hidden, such as "Actions", labels nothing.
+//   - its parts carry their table roles, which a browser may drop when the stylesheet lays the table out as a grid
+//   - rows that arrive later are covered too
+//
 // It listens on the document, so a table swapped in later needs no set-up beyond initTables(root).
 
 import { announce } from "./status.js";
@@ -198,11 +204,40 @@ function watchRegions(root = document) {
   }
 }
 
+// A header's own words: its text without what is hidden from view. Empty when all of it is.
+function headerText(cell) {
+  const copy = cell.cloneNode(true);
+  for (const hidden of copy.querySelectorAll(".visually-hidden")) hidden.remove();
+  return copy.textContent.replace(/\s+/g, " ").trim();
+}
+
+const setAttr = (element, name, value) => {
+  if (value === null) element.removeAttribute(name);
+  else if (element.getAttribute(name) !== value) element.setAttribute(name, value);
+};
+
+function labelStack(table) {
+  if (!(table instanceof HTMLTableElement) || !table.matches("table.stack")) return;
+  const headers = [...(table.tHead?.rows[0]?.cells ?? [])].map(headerText);
+  setAttr(table, "role", "table");
+  for (const group of [table.tHead, ...table.tBodies, table.tFoot]) if (group) setAttr(group, "role", "rowgroup");
+  for (const row of table.rows) {
+    setAttr(row, "role", "row");
+    const inHead = row.parentElement === table.tHead;
+    [...row.cells].forEach((cell, i) => {
+      setAttr(cell, "role", inHead ? "columnheader" : cell.matches("th[scope=row]") ? "rowheader" : cell.matches("th") ? "columnheader" : "cell");
+      if (!inHead) setAttr(cell, "data-ds-label", cell.matches("td") && headers[i] ? headers[i] : null);
+    });
+  }
+}
+
 /** Brings tables under root in line with their checkboxes and remembered columns. Call it after a swap. */
 export function initTables(root = document) {
   for (const table of root.querySelectorAll("table[data-ds-table]")) syncSelection(table);
   applyColumns();
   watchRegions(root);
+  for (const table of root.querySelectorAll("table.stack")) labelStack(table);
+  if (root instanceof Element) labelStack(root.closest("table.stack"));
 }
 
 if (typeof document !== "undefined") {
@@ -213,7 +248,14 @@ if (typeof document !== "undefined") {
   document.addEventListener("scroll", (event) => measure(event.target), { capture: true, passive: true });
   // Tables that arrive later, such as in a region the server refreshes
   new MutationObserver((records) => {
-    for (const record of records) for (const node of record.addedNodes) if (node instanceof Element) watchRegions(node);
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (!(node instanceof Element)) continue;
+        watchRegions(node);
+        for (const table of node.querySelectorAll("table.stack")) labelStack(table);
+        labelStack(node.closest("table.stack"));
+      }
+    }
   }).observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => initTables(), { once: true });
   else initTables();

@@ -832,6 +832,48 @@ export async function runTests({ state, $ }) {
     region.remove();
   }
 
+  // A table read on a phone stacks: on a pane narrower than 30rem a row keeps its place, name, numbers and actions on
+  // its first line, and the other cells go under the name after their column's header (P1.6)
+  {
+    const results = $("x-stack-results");
+    const rows = [...results.tBodies[0].rows];
+    const box = (el) => el.getBoundingClientRect();
+    const [place, name, points, picture, download] = rows[0].cells;
+    check("on a narrow pane its rows are laid out as one grid", getComputedStyle(results).display === "grid" && getComputedStyle(rows[0]).gridTemplateColumns !== "none", getComputedStyle(results).display);
+    check("the place, the name and the points share the first line", Math.abs(box(place).top - box(name).top) < 1 && Math.abs(box(points).top - box(name).top) < 1 && box(place).right <= box(name).left + 1 && box(name).right <= box(points).left + 1);
+    check("the picture and the download go under the name, a line each, from the name's edge", box(picture).top >= box(name).bottom - 1 && box(download).top >= box(picture).bottom - 1 && Math.abs(box(picture).left - box(name).left) < 1 && Math.abs(box(download).left - box(name).left) < 1);
+    check("nothing is past the pane's edge, so the region doesn't scroll", results.parentElement.scrollWidth <= results.parentElement.clientWidth && !results.parentElement.hasAttribute("data-ds-more"), `${results.parentElement.scrollWidth} ${results.parentElement.clientWidth}`);
+    check("the first line's columns stay aligned from row to row and with the header", rows.every((r) => Math.abs(box(r.cells[1]).left - box(name).left) < 1 && Math.abs(box(r.cells[2]).right - box(points).right) < 1) && Math.abs(box(results.tHead.rows[0].cells[1]).left - box(name).left) < 1);
+    check("a long name wraps and stays clear of the points", box(rows[1].cells[1]).height > box(name).height && box(rows[1].cells[1]).right <= box(rows[1].cells[2]).left + 1);
+    check("a cell under the name follows its column's header", download.getAttribute("data-ds-label") === "Download" && getComputedStyle(download, "::before").content.startsWith('"Download: "'), getComputedStyle(download, "::before").content);
+    check("one whose header is hidden from view, as over pictures, has no label", !picture.hasAttribute("data-ds-label") && getComputedStyle(picture, "::before").content === "none");
+    check("and a cell on the first line shows none", getComputedStyle(points, "::before").content === "none" && getComputedStyle(place, "::before").content === "none");
+    check("an empty cell under the name takes no line", box(rows[2].cells[3]).height === 0 && Math.abs(box(rows[2].cells[4]).top - box(rows[2].cells[1]).bottom) < 8, box(rows[2].cells[3]).height);
+    const heads = [...results.tHead.rows[0].cells];
+    check("the header row keeps the first line's headers in view, and the others for screen readers only", box(heads[0]).width > 1 && box(heads[2]).width > 1 && box(heads[4]).width <= 1 && heads[4].textContent === "Download");
+    check("the parts keep their table roles", results.getAttribute("role") === "table" && rows[0].getAttribute("role") === "row" && name.getAttribute("role") === "rowheader" && points.getAttribute("role") === "cell" && heads[0].getAttribute("role") === "columnheader");
+    check("a picture makes no other row as tall as its own", box(place).height < box(picture).height);
+    const entries = $("x-stack-entries");
+    const [entry, compo, , actions] = entries.tBodies[0].rows[0].cells;
+    check("a row's actions stay at the end of its first line", Math.abs(box(actions).top - box(entry).top) < 1 && box(actions).left >= box(entry).right - 1);
+    check("and the compo goes under the name after its header", compo.getAttribute("data-ds-label") === "Compo" && box(compo).top >= box(entry).bottom - 1);
+    check("an empty actions cell takes no line", box(entries.tBodies[0].rows[1].cells[3]).height === 0);
+    check("a line under the name is as tall as its text, though the table holds controls", box(compo).height < box(actions).height, `${box(compo).height} ${box(actions).height}`);
+    // A row that arrives later is labelled too
+    const later = rows[0].cloneNode(true);
+    for (const cell of later.cells) cell.removeAttribute("data-ds-label");
+    results.tBodies[0].append(later);
+    await wait(50);
+    check("a row that arrives later is labelled too", later.cells[4].getAttribute("data-ds-label") === "Download" && later.getAttribute("role") === "row");
+    later.remove();
+    // Wider, it is a table as any other
+    const pane = results.closest("[style]");
+    pane.style.maxInlineSize = "40rem";
+    await wait(50);
+    check("on a pane of 30rem or more it is a table as any other", getComputedStyle(results).display === "table" && getComputedStyle(rows[0]).display === "table-row" && Math.abs(box(picture).top - box(name).top) < 1 && getComputedStyle(download, "::before").content === "none", getComputedStyle(results).display);
+    pane.style.maxInlineSize = "22rem";
+  }
+
   // Reorder (P1.4, P1.5, P4.10)
   {
     const body = $("x-reorder");

@@ -3103,11 +3103,12 @@
    cell in place. A number column is class="num". A row that matters less is <tr class="muted">, and a row
    that belongs to the one above it <tr class="child">.
    Variants: table.fit (as wide as its columns), table.wrap (rows of longer text), table.lead (tables under
-   one another share the name column), table.list (one column), table.flush (no outer padding).
+   one another share the name column), table.list (one column), table.flush (no outer padding), table.stack
+   (on a phone, the cells a row isn't read by go under its name).
 
    Rules: the header stays in view (P7.5); a filter that hides rows says so above the table, with a
    way to clear it (P7.10); columns keep their order (P6.4); numbers are right-aligned in tabular
-   figures, so digits line up for comparing; a row is one line, and a table too wide for its pane
+   figures, so digits line up for comparing; a row is one line (but a stack table's on a phone), and a table too wide for its pane
    scrolls sideways (P6.4), with a row's actions in its last cell (icon buttons or one menu) kept in view at the edge;
    the count of selected rows stays visible (P7.5);
    a cell editor is the size of its cell and covers no other row (P7.10). It is a native table: no
@@ -3446,6 +3447,104 @@
   }
   @media (hover: hover) {
     table tbody :is(td, th) > :is(input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="search"], [type="time"], [type="date"]), textarea[rows="1"]):hover:where(:not([data-ds-off], [data-ds-off] *)) { border-color: var(--ds-color-border-control); }
+  }
+
+  /* A table read on a phone, such as a list a visitor checks: <table class="stack">. On a pane narrower than 30rem
+     it doesn't scroll sideways, where a column out of sight is a column lost (P1.6). Each row keeps on its first
+     line what it is read by: the cells before its name (a selection box, a place), its name, its numbers and its
+     actions. Every other cell goes under the name, a line each, after its column's header, which table.js copies
+     into the cell (data-ds-label). The header row keeps the headers of the first line; the others stay for
+     screen readers and leave the view. The rows share one grid, so the first line's columns stay aligned. Wider,
+     it is a table as any other. Up to two cells before the name, two numbers and the actions. */
+  :has(> table.stack):where(:not([data-ds-off], [data-ds-off] *)) { container-type: inline-size; }
+  @container (inline-size < 30rem) {
+    table.stack:where(:not([data-ds-off], [data-ds-off] *)) {
+      display: grid;
+      grid-template-columns: [b1] auto [b2] auto [name] minmax(0, 1fr) [n1] auto [n2] auto [act] auto [end];
+    }
+    table.stack > :is(thead, tbody):where(:not([data-ds-off], [data-ds-off] *)) { display: contents; }
+    table.stack > * > tr:where(:not([data-ds-off], [data-ds-off] *)) {
+      display: grid;
+      grid-column: b1 / end;
+      grid-template-columns: subgrid;
+      align-items: start;
+      border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+    }
+    table.stack > thead > tr:where(:not([data-ds-off], [data-ds-off] *)) { border-block-end-color: var(--ds-color-border-control); }
+    table.stack > * > tr:where(:not([data-ds-off], [data-ds-off] *))::after { content: none; }
+    table.stack > :is(thead, tbody) > tr > :is(th, td):where(:not([data-ds-off], [data-ds-off] *)) {
+      grid-row: 1;
+      block-size: auto;
+      inline-size: auto;
+      min-inline-size: 0;
+      /* The first line is a control's height, with its text in the middle, as a table's row is. */
+      padding-block-start: calc(var(--ds-pad-cell-block) + (var(--ds-control-height) - var(--ds-text-line-ui)) / 2);
+      border-block-end: 0;
+    }
+    table.stack > tbody > tr > :is(th, td):has(> :is(select, textarea, button, a.button, input:not([type="hidden"]), label, a[data-ds-preview])):where(:not([data-ds-off], [data-ds-off] *)) { padding-block-start: var(--ds-pad-cell-block); }
+    /* The name takes what the first line leaves, not the width names share in tables under one another. */
+    table.stack:is(.lead, .wrap) > tbody > tr:not(tr.child) > th[scope="row"]:where(:not([data-ds-off], [data-ds-off] *)),
+    table.stack.wrap > tbody > tr > th[scope="row"]:where(:not([data-ds-off], [data-ds-off] *)) {
+      inline-size: auto;
+      min-inline-size: 0;
+    }
+    /* A control or a picture makes no other line as tall as its own: each is as tall as what it holds. A picture's
+       cell is as wide as the picture. */
+    table.stack:has(> tbody > tr > * > :is(select, textarea, button, a.button, input:not([type="checkbox"], [type="radio"], [type="hidden"]))) > :is(thead, tbody) > tr > :is(th, td):where(:not([data-ds-off], [data-ds-off] *)),
+    table.stack:has(> tbody > tr > :is(th, td) > a[data-ds-preview]) > :is(thead, tbody) > tr > :is(th, td):where(:not([data-ds-off], [data-ds-off] *)) { block-size: auto; }
+    table.stack > :is(thead, tbody) > tr > :is(th, td):has(> a[data-ds-preview]):where(:not([data-ds-off], [data-ds-off] *)) { inline-size: auto; }
+    /* The first line: what comes before the name, the name, its numbers and its actions. */
+    table.stack > * > tr > :first-child:has(+ * + th[scope="row"]):where(:not([data-ds-off], [data-ds-off] *)),
+    table.stack:has(> tbody > tr > th[scope="row"]:nth-child(3)) > thead > tr > :first-child:where(:not([data-ds-off], [data-ds-off] *)) { grid-column: b1; }
+    table.stack > * > tr > :has(+ th[scope="row"]):where(:not([data-ds-off], [data-ds-off] *)),
+    table.stack:has(> tbody > tr > th[scope="row"]:nth-child(2)) > thead > tr > :first-child:where(:not([data-ds-off], [data-ds-off] *)),
+    table.stack:has(> tbody > tr > th[scope="row"]:nth-child(3)) > thead > tr > :nth-child(2):where(:not([data-ds-off], [data-ds-off] *)) { grid-column: b2; }
+    table.stack > tbody > tr > th[scope="row"]:where(:not([data-ds-off], [data-ds-off] *)),
+    table.stack:has(> tbody > tr > th[scope="row"]:first-child) > thead > tr > :first-child:where(:not([data-ds-off], [data-ds-off] *)),
+    table.stack:has(> tbody > tr > th[scope="row"]:nth-child(2)) > thead > tr > :nth-child(2):where(:not([data-ds-off], [data-ds-off] *)),
+    table.stack:has(> tbody > tr > th[scope="row"]:nth-child(3)) > thead > tr > :nth-child(3):where(:not([data-ds-off], [data-ds-off] *)) {
+      grid-column: name;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    table.stack > tbody > tr > th[scope="row"] ~ .num:where(:not([data-ds-off], [data-ds-off] *)),
+    table.stack:has(> tbody > tr > th[scope="row"]:first-child) > thead > tr > :first-child ~ .num:where(:not([data-ds-off], [data-ds-off] *)),
+    table.stack:has(> tbody > tr > th[scope="row"]:nth-child(2)) > thead > tr > :nth-child(2) ~ .num:where(:not([data-ds-off], [data-ds-off] *)),
+    table.stack:has(> tbody > tr > th[scope="row"]:nth-child(3)) > thead > tr > :nth-child(3) ~ .num:where(:not([data-ds-off], [data-ds-off] *)) { grid-column: n1; }
+    table.stack > tbody > tr > th[scope="row"] ~ .num ~ .num:where(:not([data-ds-off], [data-ds-off] *)),
+    table.stack:has(> tbody > tr > th[scope="row"]:first-child) > thead > tr > :first-child ~ .num ~ .num:where(:not([data-ds-off], [data-ds-off] *)),
+    table.stack:has(> tbody > tr > th[scope="row"]:nth-child(2)) > thead > tr > :nth-child(2) ~ .num ~ .num:where(:not([data-ds-off], [data-ds-off] *)),
+    table.stack:has(> tbody > tr > th[scope="row"]:nth-child(3)) > thead > tr > :nth-child(3) ~ .num ~ .num:where(:not([data-ds-off], [data-ds-off] *)) { grid-column: n2; }
+    table.stack > tbody > tr > td:last-child:where(:has(> :is(button, a.button)[aria-label]):not(:has(> :is(button, a.button):not([aria-label], [data-ds-autosave-save])))):where(:not([data-ds-off], [data-ds-off] *)) { grid-column: act; }
+    /* Under the name: every other cell, a line each, after its column's header. An empty one takes no line. */
+    table.stack > tbody > tr > th[scope="row"] ~ td:not(.num, :last-child:has(> :is(button, a.button)[aria-label]):not(:has(> :is(button, a.button):not([aria-label], [data-ds-autosave-save])))):where(:not([data-ds-off], [data-ds-off] *)) {
+      grid-row: auto;
+      grid-column: name / end;
+      /* A little space above, so a link under a picture keeps its target clear in any density (P5.1). */
+      padding-block: var(--ds-space-4) var(--ds-pad-cell-block);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    table.stack > tbody > tr > th[scope="row"] ~ td:empty:where(:not([data-ds-off], [data-ds-off] *)) { display: none; }
+    table.stack > tbody > tr > th[scope="row"] ~ td[data-ds-label]:not(.num, :last-child:has(> :is(button, a.button)[aria-label]):not(:has(> :is(button, a.button):not([aria-label], [data-ds-autosave-save])))):where(:not([data-ds-off], [data-ds-off] *))::before {
+      content: attr(data-ds-label) ": " / "";
+      color: var(--ds-color-fg-muted);
+    }
+    /* Their headers, and the actions' header: kept for screen readers, out of view. */
+    table.stack:has(> tbody > tr > th[scope="row"]:first-child) > thead > tr > :first-child ~ :not(.num):where(:not([data-ds-off], [data-ds-off] *)),
+    table.stack:has(> tbody > tr > th[scope="row"]:nth-child(2)) > thead > tr > :nth-child(2) ~ :not(.num):where(:not([data-ds-off], [data-ds-off] *)),
+    table.stack:has(> tbody > tr > th[scope="row"]:nth-child(3)) > thead > tr > :nth-child(3) ~ :not(.num):where(:not([data-ds-off], [data-ds-off] *)) {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    /* A selected or current row is tinted over its whole width, under its name as well. */
+    table.stack > tbody > tr:is([aria-selected="true"], [aria-current]:not([aria-current="false"])):where(:not([data-ds-off], [data-ds-off] *)),
+    table.stack > tbody > tr:has(> :first-child > label > input[type="checkbox"][aria-label]:checked):where(:not([data-ds-off], [data-ds-off] *)) { background-color: var(--ds-color-selected-bg); }
   }
 
   /* Above the table: what is filtered, what is selected, and the actions on the selection.

@@ -1206,7 +1206,12 @@ Designed around four tasks: find, compare, open or edit one row, and act on reco
   - In a split's `aside` the name takes the room and wraps when it has to. Beside the content, from 1600 px, that holds for a table of two columns as well, so a long second column never pushes the table past the window (P1.6). Under the content such a table keeps the shared name width.
 - **A table of one column is a list** (`class="list"`): its section's heading names it, so the column's header is kept for screen readers and hidden from view (P9.14).
 - **`class="fit"`** makes a single table of a few short columns as wide as they need. Use it for a table that stands alone in running text. Tables that follow each other take `lead`: tables of different widths give a page a ragged edge.
-- **A row is one line.** A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4). `class="wrap"` is for tables of longer text: the row's name wraps, the other cells keep one line, and the cells align to the top. In it a `small` in a cell is a line of its own, such as an author under a title. A table of many columns that stands alone takes `wrap` without `lead`: its name takes what the other columns leave, down to 12rem, so the table fits its pane before it scrolls, and a column at the end, such as the row's actions, stays in view. **A row's actions go in its last cell, as icon buttons or one menu** (a button with `aria-haspopup="menu"`, for more than two actions or any with words): when the table scrolls sideways, as on a phone, that cell and its header stay at the region's edge and the other columns pass under them, so no action waits out of sight (P1.6). While more of the table lies past the edge, what passes under fades out over 2rem in the row's own background, so a word cut there reads as going on: `table.js` marks the region `data-ds-more`, so an app with such a table loads it. A cell with a text button stays in its place, as it would cover too much. The audit reports a row's button past the edge, and a region the script doesn't mark. A name in the last cell of a `lead` table takes the name's width too. `class="flush"` drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.
+- **A row is one line.** A table too wide for its pane scrolls sideways, and rows keep their height and place (P6.4), except a `stack` table on a phone (below). `class="wrap"` is for tables of longer text: the row's name wraps, the other cells keep one line, and the cells align to the top. In it a `small` in a cell is a line of its own, such as an author under a title. A table of many columns that stands alone takes `wrap` without `lead`: its name takes what the other columns leave, down to 12rem, so the table fits its pane before it scrolls, and a column at the end, such as the row's actions, stays in view. **A row's actions go in its last cell, as icon buttons or one menu** (a button with `aria-haspopup="menu"`, for more than two actions or any with words): when the table scrolls sideways, as on a phone, that cell and its header stay at the region's edge and the other columns pass under them, so no action waits out of sight (P1.6). While more of the table lies past the edge, what passes under fades out over 2rem in the row's own background, so a word cut there reads as going on: `table.js` marks the region `data-ds-more`, so an app with such a table loads it. A cell with a text button stays in its place, as it would cover too much. The audit reports a row's button past the edge, and a region the script doesn't mark. A name in the last cell of a `lead` table takes the name's width too. `class="flush"` drops the outer padding of the first and last cells, so a table in running text starts at the same edge as the paragraphs around it.
+- **A table read on a phone stacks** (`class="stack"`), such as a visitor's own list or a page of results. On a pane narrower than 30rem a column scrolled out of sight is a column lost: no one swipes a page's table sideways to look for more (P1.6). There each row keeps on its first line what it is read by: the cells before its name (a selection box, a place), its name, its numbers and its actions. Every other cell goes under the name, a line each, after its column's header ("Uploaded: Friday 14:02"), and an empty one takes no line.
+  - The rows share one grid, so the first line's columns stay aligned, and the header row keeps their headers. The other headers stay for screen readers, out of view.
+  - `table.js` copies each column's header into its cells as `data-ds-label`, and gives the table's parts their table roles, which a browser may drop when the table is laid out as a grid. A header whose only text is visually hidden, such as "Preview" over pictures, labels nothing: the cell speaks for itself.
+  - Wider, it is a table as any other, so columns keep their places where they are compared (P6.4). A tool's table, compared across rows, scrolls instead.
+  - It takes up to two cells before the name and two numbers after it. A cell spanning columns isn't supported.
 - **Selection** (`table.js`):
   - A checkbox in each row selects it. Shift and a press selects a range. The header's checkbox selects every row, and shows a dash when only some are.
   - With `data-ds-row-click="select"` a press anywhere on a row, away from its controls, selects that row alone. Mod adds or removes a row and Shift selects a range, as in a file manager.
@@ -1221,7 +1226,25 @@ Designed around four tasks: find, compare, open or edit one row, and act on reco
 - **A column of tick boxes,** each alone in its cell and named by `aria-label` or by hidden text, is as narrow as its header. The boxes and the header are centred in it, so a small box reads as under its header. Nothing else goes in such a cell: a Save button for when scripts are off goes with the row's other actions.
 - **A table is rows and rules, never a box:** no outer border, no radius, no zebra stripes (P13.14).
 
-Row-click selection and one line per row are conventions from desktop tools. No source in the research map tests them.
+Row-click selection and one line per row are conventions from desktop tools. No source in the research map tests them. Stacking on a phone comes from interaction research: testers on a phone read a column cut at the pane's edge as the table's end, and didn't look past it.
+
+<!-- example: table-stack -->
+
+```html
+<div role="region" aria-label="Results of Pixel graphics" tabindex="0">
+  <table class="lead wrap stack">
+    <thead>
+      <tr><th scope="col" class="num">Place</th><th scope="col">Entry</th><th scope="col" class="num">Points</th>
+          <th scope="col"><span class="visually-hidden">Preview</span></th><th scope="col">Download</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="num">1</td><th scope="row">Harbour at night <small>Paula</small></th><td class="num">74</td>
+          <td><a href="/media/harbour.jpg" data-ds-preview><img src="/media/harbour-thumb.jpg" alt="Preview of Harbour at night"></a></td>
+          <td><a href="/files/harbour.jpg" download>JPG, 31 kB</a></td></tr>
+    </tbody>
+  </table>
+</div>
+```
 
 Not built: reordering columns (P7.10), resizing them, and moving between cells with the arrow keys.
 
