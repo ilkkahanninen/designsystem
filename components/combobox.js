@@ -50,6 +50,8 @@ function upgrade(select) {
   input.autocomplete = "off";
   input.setAttribute("autocapitalize", "none");
   input.spellcheck = false;
+  // A select that fills its row makes a box that fills it too: its options are longer than a text box (P10.4).
+  if (select.classList.contains("full")) input.classList.add("full");
   for (const name of ["aria-describedby", "aria-invalid", "aria-label", "aria-labelledby"])
     if (select.hasAttribute(name)) input.setAttribute(name, select.getAttribute(name));
   if (select.required) input.setAttribute("aria-required", "true");

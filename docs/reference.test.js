@@ -279,6 +279,8 @@ export async function runTests({ state, $ }) {
   let changes = 0;
   sel?.addEventListener("change", () => changes++);
   check("the combobox takes the select's id and label, and the select keeps the name", cb.getAttribute("role") === "combobox" && cb.labels.length === 1 && sel?.hidden && sel.name === "country" && cb.getAttribute("aria-expanded") === "false" && $(cb.getAttribute("aria-controls"))?.getAttribute("role") === "listbox");
+  const session = $("f-session");
+  check("a select that fills its row makes a box that fills it, with its long option whole", session?.classList.contains("full") && session.scrollWidth <= session.clientWidth && session.getBoundingClientRect().width > cb.getBoundingClientRect().width, `${session?.scrollWidth} in ${session?.clientWidth} px, beside ${Math.round(cb.getBoundingClientRect().width)} px`);
   cb.scrollIntoView({ block: "center" });
   await wait(50);
   type(cb, "fin");

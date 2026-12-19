@@ -485,6 +485,7 @@ The markup is a native select with `data-ds-combobox`. `combobox.js` adds a text
 - **For long lists** such as countries (P10.6). For a short list, use a radio group.
 - **Only the listed options can be chosen.** Text that matches nothing is never submitted.
 - **Include an option with an empty value** if the field may be left empty. Emptying the box chooses it.
+- **A select with `class="full"` fills its row, and so does the box,** for options longer than a text box, such as an event with its day and time (P10.4). Without it the box is as wide as a text box, and a longer option is cut off.
 - The select fires `change`, so `hx-trigger="change"` and framework listeners keep working.
 - The box follows the select when a script or a framework sets its value, selects an option or adds options later, with or without a `change` event.
 - The keyboard model follows the ARIA Authoring Practices combobox with a list popup [aria-apg-2026]. That guide doesn't cover touch, and neither do our checks yet.
