@@ -1225,6 +1225,24 @@ Designed around four tasks: find, compare, open or edit one row, and act on reco
 - **Columns** keep their order (P6.4). A `menuitemcheckbox` with `data-ds-col-toggle="samples:size"` shows and hides one, and the choice is remembered (P2.8). Rows that arrive later are covered too.
 - **A setting for each row,** such as a list of things to turn on and off, is a tick box with its label in the row's first cell: `<th scope="row"><label>…</label></th>`. The row keeps its height.
 - **A row that matters less now,** such as an archived record, is `tr class="muted"`. Say why in a cell or in the name too (P8.3).
+- **A value filled in for one that wasn't given,** such as a skipped vote counted at the middle of the range, is `td class="assumed"`. It is shaded: a neutral layer over the cell, darker in the light theme and lighter in the dark one, so it differs from the row in lightness and a selected row keeps its tint under it (P8.3). The shade is not the only cue: say in words next to the table what it means, and give the cell visually hidden text, such as "3, not given", for screen readers.
+
+<!-- example: table-assumed -->
+
+```html
+<p>A shaded 3 is an entry the voter skipped: it counts as 3 points.</p>
+<div role="region" aria-label="Votes" tabindex="0">
+  <table class="wrap">
+    <thead>
+      <tr><th scope="col">Voter</th><th scope="col" class="num">1 Harbour at night <small>12 points</small></th>…</tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">1</th><td class="num">5</td><td class="num assumed">3<span class="visually-hidden">, not given</span></td></tr>
+    </tbody>
+  </table>
+</div>
+```
+
 - **A row that belongs to the row above it** is `tr class="child"`: its first cell starts one step in.
 - **Editing in place:** put an `input` with its own `aria-label` in the cell. A name that is edited stays the row's name: its input goes in the row's header cell, which takes the width a name has. A value that may be long, such as a name, is a `textarea rows="1"`: one line that wraps, so the whole value shows, and Enter sends it as in a text box. Its row grows with it, so put it in a table of longer text (`class="wrap"`). It fills the cell's width and covers no other row (P7.10). Its box shows under the pointer and with the focus, and always on a touch screen, which has no hover (P9.2). A cell that may be empty takes `placeholder="–"`: it shows a dash, as a table shows a missing value. Saving is the app's.
 - **A control in a cell keeps the cell's padding** above and below it, so its edge never meets the rules between rows. A table with a control in any row has every row that tall, so its rows stay one height. A tick box or radio button adds none: only its small box shows, and it is clear of the rules by itself. In a table that wraps, whose cells align to the top, each row's text comes down to the controls' middle.

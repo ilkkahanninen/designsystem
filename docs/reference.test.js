@@ -876,6 +876,23 @@ export async function runTests({ state, $ }) {
     pane.style.maxInlineSize = "22rem";
   }
 
+  // A value filled in for one that wasn't given: a neutral shade that differs from the row in lightness (P8.3)
+  {
+    const votes = $("x-assumed-votes");
+    const [plain, filled] = [votes.tBodies[0].rows[0].cells[1], votes.tBodies[0].rows[0].cells[2]];
+    const rgba = (css) => { const probe = document.createElement("span"); probe.style.color = css; document.body.append(probe); const v = getComputedStyle(probe).color.match(/[\d.]+/g).map(Number); probe.remove(); return v.length === 3 ? [...v, 1] : v; };
+    const lum = ([r, g, b]) => [r, g, b].map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+    const root = getComputedStyle(document.documentElement);
+    const canvas = rgba(root.getPropertyValue("--ds-color-bg-canvas"));
+    const shade = rgba(root.getPropertyValue("--ds-color-state-active"));
+    const over = canvas.slice(0, 3).map((c, i) => shade[3] * shade[i] + (1 - shade[3]) * c);
+    const [hi, lo] = [lum(canvas), lum(over)].sort((a, b) => b - a);
+    check("an assumed cell is shaded, and a given one isn't", getComputedStyle(filled).backgroundImage.startsWith("linear-gradient") && getComputedStyle(plain).backgroundImage === "none", getComputedStyle(filled).backgroundImage);
+    check("the shade differs from the page in lightness", (hi + 0.05) / (lo + 0.05) >= 1.2, ((hi + 0.05) / (lo + 0.05)).toFixed(2));
+    const current = votes.tBodies[0].rows[1].cells[3];
+    check("on a current row the shade lies over the row's tint", getComputedStyle(current).backgroundImage.startsWith("linear-gradient") && getComputedStyle(current).backgroundColor === getComputedStyle(votes.tBodies[0].rows[1].cells[1]).backgroundColor && getComputedStyle(current).backgroundColor !== "rgba(0, 0, 0, 0)");
+  }
+
   // Reorder (P1.4, P1.5, P4.10)
   {
     const body = $("x-reorder");

@@ -2297,6 +2297,38 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong>Columns</strong> keep their order (P6.4). A <code>menuitemcheckbox</code> with <code>data-ds-col-toggle="samples:size"</code> shows and hides one, and the choice is remembered (P2.8). Rows that arrive later are covered too.</li>
 <li><strong>A setting for each row,</strong> such as a list of things to turn on and off, is a tick box with its label in the row’s first cell: <code>&lt;th scope="row"&gt;&lt;label&gt;…&lt;/label&gt;&lt;/th&gt;</code>. The row keeps its height.</li>
 <li><strong>A row that matters less now,</strong> such as an archived record, is <code>tr class="muted"</code>. Say why in a cell or in the name too (P8.3).</li>
+<li><strong>A value filled in for one that wasn’t given,</strong> such as a skipped vote counted at the middle of the range, is <code>td class="assumed"</code>. It is shaded: a neutral layer over the cell, darker in the light theme and lighter in the dark one, so it differs from the row in lightness and a selected row keeps its tint under it (P8.3). The shade is not the only cue: say in words next to the table what it means, and give the cell visually hidden text, such as “3, not given”, for screen readers.</li>
+</ul>
+<div class="ref-example" data-example="table-assumed">
+<div class="example">
+  <p class="caption">Each row is one voter’s ballot. A shaded cell is a vote the voter didn’t give, counted at the middle of the range, so each column adds up to its total.</p>
+  <p>A shaded 3 is an entry the voter skipped: it counts as 3 points.</p>
+  <div role="region" aria-label="Votes in Pixel graphics" tabindex="0">
+    <table class="wrap" id="x-assumed-votes">
+      <thead>
+        <tr><th scope="col">Voter</th><th scope="col" class="num">1 Harbour at night <small>12 points</small></th><th scope="col" class="num">2 Evening bells <small>10 points</small></th><th scope="col" class="num">3 Low tide <small>6 points</small></th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">1</th><td class="num">5</td><td class="num assumed">3<span class="visually-hidden">, not given</span></td><td class="num">2</td></tr>
+        <tr aria-current="true"><th scope="row">2</th><td class="num">4</td><td class="num">5</td><td class="num assumed">3<span class="visually-hidden">, not given</span></td></tr>
+        <tr><th scope="row">3</th><td class="num assumed">3<span class="visually-hidden">, not given</span></td><td class="num">2</td><td class="num">1</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+<pre class="ref-code" data-language="html" tabindex="0"><code>&lt;p&gt;A shaded 3 is an entry the voter skipped: it counts as 3 points.&lt;/p&gt;
+&lt;div role="region" aria-label="Votes" tabindex="0"&gt;
+  &lt;table class="wrap"&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;&lt;th scope="col"&gt;Voter&lt;/th&gt;&lt;th scope="col" class="num"&gt;1 Harbour at night &lt;small&gt;12 points&lt;/small&gt;&lt;/th&gt;…&lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th scope="row"&gt;1&lt;/th&gt;&lt;td class="num"&gt;5&lt;/td&gt;&lt;td class="num assumed"&gt;3&lt;span class="visually-hidden"&gt;, not given&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/div&gt;</code></pre>
+<ul>
 <li><strong>A row that belongs to the row above it</strong> is <code>tr class="child"</code>: its first cell starts one step in.</li>
 <li><strong>Editing in place:</strong> put an <code>input</code> with its own <code>aria-label</code> in the cell. A name that is edited stays the row’s name: its input goes in the row’s header cell, which takes the width a name has. A value that may be long, such as a name, is a <code>textarea rows="1"</code>: one line that wraps, so the whole value shows, and Enter sends it as in a text box. Its row grows with it, so put it in a table of longer text (<code>class="wrap"</code>). It fills the cell’s width and covers no other row (P7.10). Its box shows under the pointer and with the focus, and always on a touch screen, which has no hover (P9.2). A cell that may be empty takes <code>placeholder="–"</code>: it shows a dash, as a table shows a missing value. Saving is the app’s.</li>
 <li><strong>A control in a cell keeps the cell’s padding</strong> above and below it, so its edge never meets the rules between rows. A table with a control in any row has every row that tall, so its rows stay one height. A tick box or radio button adds none: only its small box shows, and it is clear of the rules by itself. In a table that wraps, whose cells align to the top, each row’s text comes down to the controls’ middle.</li>

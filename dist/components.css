@@ -3188,6 +3188,11 @@
      name too, so it doesn't rest on colour (P8.3). <tr class="muted"> */
   tr.muted > :is(th, td):where(:not([data-ds-off], [data-ds-off] *)),
   tr.muted a:where(:not([data-ds-off], [data-ds-off] *)) { color: var(--ds-color-fg-muted); }
+  /* A value filled in for one that wasn't given, such as a skipped vote counted at the middle of the range: a
+     neutral shade over the cell, darker in the light theme and lighter in the dark one, so it differs from the row in
+     lightness and never rests on hue (P8.3). It is a layer over the row's own background, so a selected or current
+     row keeps its tint under it. The page says in words what the shade means. <td class="assumed"> */
+  table :is(th, td).assumed:where(:not([data-ds-off], [data-ds-off] *)) { background-image: linear-gradient(var(--ds-color-state-active), var(--ds-color-state-active)); }
   /* A row that belongs to the row above it: its first cell starts one step in (P7.2). */
   tr.child > :is(th, td):first-child:where(:not([data-ds-off], [data-ds-off] *)) { padding-inline-start: calc(var(--ds-pad-cell-inline) + var(--ds-space-24)); }
 
