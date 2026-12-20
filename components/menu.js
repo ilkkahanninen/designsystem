@@ -7,8 +7,11 @@
 // A menu button
 //   - opens its menu on a press, on Enter and Space, and on the down and up arrow keys
 //   - the menu closes on Escape, on Tab, on a press outside it and when one of its commands runs.
-//     It follows its button when the page scrolls.
-//   - focus goes to the first item (the last one after the up arrow), and back to the button on close
+//     A press outside only closes it: what is under the pointer is not pressed too, unless it is
+//     another menu's button, which opens its menu. It follows its button when the page scrolls.
+//   - focus goes to the first item (the last one after the up arrow), and back to the button on close.
+//     Opened by the pointer, the item shows no focus ring until a key moves focus, as in the platform's
+//     own menus. The browser's guess draws one after a press on what cannot take focus, such as a drawing.
 // In the menu
 //   - the arrow keys move between items and wrap. Home and End go to the first and last item.
 //   - a letter goes to the next item that starts with it
@@ -63,16 +66,19 @@ function place(menu, at) {
     top = at.y + h > window.innerHeight - EDGE && at.y - h >= EDGE ? at.y - h : at.y;
     left = at.x + w > window.innerWidth - EDGE ? at.x - w : at.x;
   }
-  menu.style.top = `${Math.max(EDGE, Math.min(top, window.innerHeight - h - EDGE))}px`;
-  menu.style.left = `${Math.max(EDGE, Math.min(left, window.innerWidth - w - EDGE))}px`;
+  // On whole pixels (P13.1): a button, or a press, can sit between two.
+  menu.style.top = `${Math.round(Math.max(EDGE, Math.min(top, window.innerHeight - h - EDGE)))}px`;
+  menu.style.left = `${Math.round(Math.max(EDGE, Math.min(left, window.innerWidth - w - EDGE)))}px`;
 }
 
 /**
  * Opens a menu.
  * @param {HTMLElement} menu An element with role="menu" and the popover attribute.
- * @param {{ trigger?: Element | null, context?: Element | null, at?: Element | { x: number, y: number }, focus?: "first" | "last" }} [options]
+ * A menu opened at a point, or with pointer: true, was opened by the pointer: its first item takes focus
+ * without a focus ring.
+ * @param {{ trigger?: Element | null, context?: Element | null, at?: Element | { x: number, y: number }, focus?: "first" | "last", pointer?: boolean }} [options]
  */
-export function openMenu(menu, { trigger = null, context = trigger, at = trigger, focus = "first" } = {}) {
+export function openMenu(menu, { trigger = null, context = trigger, at = trigger, focus = "first", pointer = Boolean(at) && !(at instanceof Element) } = {}) {
   if (!supported || !menu) return;
   closeMenu({ restoreFocus: false });
   const returnTo = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
@@ -82,7 +88,7 @@ export function openMenu(menu, { trigger = null, context = trigger, at = trigger
   open = { menu, trigger, returnTo, context, at };
   trigger?.setAttribute("aria-expanded", "true");
   const items = itemsOf(menu);
-  (focus === "last" ? items.at(-1) : items[0])?.focus();
+  (focus === "last" ? items.at(-1) : items[0])?.focus(pointer ? { focusVisible: false } : undefined);
   menu.dispatchEvent(new CustomEvent("ds:menu-open", { bubbles: true, detail: { trigger, context } }));
 }
 
@@ -114,11 +120,11 @@ export function menuContext(item) {
   return last?.menu === menu ? last.context ?? null : null;
 }
 
-function toggleFrom(trigger, focus) {
+function toggleFrom(trigger, pointer) {
   const menu = menuOf(trigger);
   if (!menu) return false;
   if (open?.menu === menu && open.trigger === trigger) closeMenu();
-  else openMenu(menu, { trigger, focus });
+  else openMenu(menu, { trigger, pointer });
   return true;
 }
 
@@ -128,7 +134,8 @@ function onClick(event) {
   const trigger = triggerOf(target);
   if (trigger && !trigger.matches(":disabled, [aria-disabled='true']")) {
     // The script opens the menu, so the native popovertarget must not toggle it a second time.
-    if (toggleFrom(trigger)) event.preventDefault();
+    // Enter and Space click a button too, with no count of presses.
+    if (toggleFrom(trigger, event.detail > 0)) event.preventDefault();
     return;
   }
   const item = target.closest(ITEMS);
@@ -224,14 +231,32 @@ function onContextMenu(event) {
   openMenu(menu, { trigger: null, context: region, at: fromKeyboard ? focused : { x: event.clientX, y: event.clientY } });
 }
 
+// A press outside an open menu only closes it, as the platform's own menus do: what is under the
+// pointer is not pressed as well. Its click, which follows the release, is held back too.
+let swallowClick = false;
+
 function onPointerdown(event) {
+  swallowClick = false;
   if (!open) return;
   const target = event.target instanceof Element ? event.target : null;
   if (target && (open.menu.contains(target) || (open.trigger && open.trigger.contains(target)))) return;
   closeMenu({ restoreFocus: false });
+  // A press on another menu's button opens that menu at once, as in a menu bar.
+  if (triggerOf(target)) return;
+  event.preventDefault();
+  event.stopPropagation();
+  swallowClick = true;
+}
+
+function onSwallowedClick(event) {
+  if (!swallowClick) return;
+  swallowClick = false;
+  event.preventDefault();
+  event.stopImmediatePropagation();
 }
 
 if (supported && typeof document !== "undefined") {
+  document.addEventListener("click", onSwallowedClick, true);
   document.addEventListener("click", onClick, true);
   document.addEventListener("keydown", onKeydown);
   document.addEventListener("contextmenu", onContextMenu);

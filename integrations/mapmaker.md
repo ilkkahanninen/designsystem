@@ -1,0 +1,151 @@
+# Mapmaker
+
+Mapmaker draws maps for tabletop role-playing games: paper-cut rooms over a painted background, joined by corridors, with ink and symbols, and it prints each level with a key of its rooms. It is a React app built with Vite, written in TypeScript, with its state in a zustand store and its work saved in the browser. It has one screen: a top bar, a rail of tools, the map, a 330 px inspector beside it, a context menu and a print view drawn in the same document. Its stylesheet holds 939 lines and its print stylesheet 213. A push to its main branch builds it and publishes it on GitHub Pages. The repository is public: [ilkkahanninen/mapmaker](https://github.com/ilkkahanninen/mapmaker).
+
+It is the fourth app, the first with one screen, the first written in React and the first in compact density.
+
+## Decisions
+
+Taken by the owner on 2026-12-20.
+
+| Decision | Choice |
+|---|---|
+| Density | Compact |
+| Accent | Cream: ink on warm greys, so the map's own paper and paint are the only strong colour on the screen |
+| Theme | Light only |
+| Widths | Tablet and up: from a window about 820 px wide, touch included. No phone layout |
+| The app's own look | Kept only in the map and the print. The editor takes the system's type and its ink header, and the Fraunces wordmark and the Courier Prime numbers leave the editor |
+| Confirmations | New map asks, in the system's confirm dialog, since it replaces the whole map. Delete level and a smaller die act at once, and the status line says what happened and that Undo brings it back |
+| Where the work lands | A branch, `design-system`. A push to main deploys |
+| Stays out | The map drawing, the print view and the exported file |
+| This log | Names the app |
+
+## Plan
+
+### Wiring
+
+- **A submodule, `designsystem/`, pins one commit,** imported through a Vite alias `@ds`. `DESIGN_SYSTEM=../designsystem` points the alias at a working copy. The entry script imports the tokens, `accents/cream.css`, the fonts, `components.css`, the app's new `app.css` and `components/all.js`, and the sprite as a file. `index.html` sets `data-theme="light" data-density="compact"`.
+- **No second layout: one screen.** The old stylesheet stays on screen until the last region moves. Its rules are fenced inside one class, and each region not yet moved carries that class and `data-ds-off`, which keeps the system's rules out of it. A region moves by losing both. Rules on `:root` and `@font-face` stay outside the fence.
+- **The old stylesheet stays a file of its own,** loaded through its address, so the audit's token check can set it aside by name. A bundle would put its rules and the system's in one file. To verify in the first slice.
+- **The print view carries `data-ds-off` for good.** It keeps its own typography.
+- **A styles test from the first day,** in Vitest, reading `app.css` and the style attributes of the components: no class the system reserves, no rule on an element the system styles, no colour written out, no variable that isn't `--ds-*`. A planted fault of each fails it. The old stylesheet is the one excused file, and the list ends empty.
+- **A gap in a component is fixed in the design system, never in the app's stylesheet.**
+
+### Keys
+
+The app has one keydown listener on the window for every key. The system's `keys.js` listens on the document, before it. After the move:
+
+| Keys | Owner |
+|---|---|
+| Tools (V, R, P, C, D, S, B), Fit (F), Snap (G), zoom (+, −), Print (Mod+P), Undo and Redo, Duplicate | `data-ds-shortcut` on their controls, so the tooltips and the shortcut overlay show them. The single keys run anywhere in the shell outside a text field or a select, as today |
+| Space held to pan, the arrows to nudge, Delete, Escape, PageUp and PageDown, and Enter and Backspace while drawing a polygon | The app's listener, listed in the overlay with `registerShortcut` |
+
+The app's listener stands down when `keys.js` has handled the key, while a modal dialog is open, inside a menu and on a focused control: today Delete in a system menu would delete the selection too, and Space on a focused button pans instead of pressing it.
+
+### Visual tests
+
+- **`visual.config.mjs` for `audit/visual.mjs`.** It serves a build made with `--mode visual`, in which the app loads a fixed map on every load and neither restores nor autosaves, so no screen inherits another's changes. The store is reachable from a screen's setup in that build only.
+- **The fixed map is real-sized:** three levels, about 25 rooms with real-length names and Markdown descriptions with mentions and lightning bullets, corridors with doors, stairs and one-way passages, symbols, ink, adversaries, two event tables, level links and a painted background.
+- **Widths:** 820 px as a touch screen, 1300 px and 1700 px. The window is 900 px tall: a tool fills the window.
+- **Exceptions with reasons:** the map (`.map-canvas`): its colours are the map's paper and ink settings and its type is the print's. The user's own text in the fixture. The symbol previews in the palette, which are drawings in the map's colours. Until the last slice, each region not yet moved, by selector.
+
+| Screen | States | Widths |
+|---|---|---|
+| Level panel | Nothing selected, on each of its tabs: Level, Rooms, Events, Background, Map | Level tab at all three, the rest at 1300 |
+| Room panel | Details, Preview, the mention list open after `[[`, Adversaries, Links with a level link being labelled | Details at all three, the rest at 1300 |
+| Corridor, Object and Scribble panels | Selected | 1300 |
+| Tools | Pen and Corridor with their options, Objects with the palette, Background with no image yet | 1300, Objects also at 820 |
+| Menus | File and Edit open, the context menu on a room and on empty map | 1300, the room's at 820 by long press |
+| Notices | The tip over a room's notice mark | 1300 |
+| Levels | The second level, with its tabs | 1300 |
+| New map | An empty map, and the confirm dialog | 1300, the empty map also at 820 |
+
+About 30 pictures. A context menu at a point, a long press, a hover and a drag need helpers the runner lacks: `page.clickAt` exists, the rest is added to the runner when a screen needs it.
+
+### Proofs in the first slice
+
+- **The build:** `npm run build` with the submodule, served by `vite preview`: a page, the stylesheet, a Fira Sans font and the sprite answer.
+- **The deploy:** a reading. The workflow's checkout must fetch the submodule (`submodules: true`). It uploads the app's own `dist`. Its `npm test` must not run the design system's tests. The `github-pages` environment allows main only, so the workflow started by hand on the branch builds and tests it and can't publish it: that run is the CI proof, after a push.
+- **Scripts off:** the page says it needs scripting, in the system's type, and a map survives a reload.
+- **Touch:** the 820 px screens as a touch screen, and a long press opens the context menu.
+- **The base stylesheet on what has not moved:** a picture of every screen and a PDF of the print, before the system loads and after.
+
+### Slices
+
+1. **Wiring, the visual tests, the keys, and the menus.** The context menu and the File and Edit menus become the system's Menu and Context menu, with long press. New map asks in the system's confirm dialog.
+2. **The shell.** `shell tool`, the ink header with the app's name, the map's title, the menu buttons, a toolbar for zoom, Fit and Snap, and Print. The tool rail as a vertical toolbar of icon buttons. The status line, which takes the browser's alerts and the messages for Delete level and a smaller die. The level tabs.
+3. **The inspector and its simple panels:** the supporting pane, panels, the Corridor, Object and Scribble panels, the Background and Map tabs.
+4. **The busiest: the Room and Level panels.** Tabs, the description with Write and Preview, the lightning bullet and mentions, the number badges, adversaries, event tables, the room list and the links.
+5. **What sits on the map:** the tool options, the symbol palette, the tips over marks, and the map's backdrop in tokens.
+6. **Clean-up.** The old stylesheet, the app's Barlow Condensed and its icons go. The visual tests join `npm test` and a CI workflow for branches. The README's usage section is brought up to date.
+
+Likely gaps in the system, from the list of what it lacks and the app's controls:
+
+| Gap | Where |
+|---|---|
+| Tabs | The Room and Level panels, Write and Preview, perhaps the level tabs |
+| A colour field | Paper, ink, the pen's and a scribble's colour |
+| A number field | The room and level number badges, the number size |
+| Completion from a list the page holds | Mentions after `[[` |
+| A choice of pictures | The symbol palette |
+| Options of the current tool | The bar of options floating over the map. P7.14 puts nothing over the content |
+| A title field in a tool's header | The map's title |
+| Tooltips on drawn marks | The notice and adversary tips |
+| Icons for the tools | Select, rectangle, polygon, corridor, pen, symbols, background |
+| Pointer helpers in the runner | Right-click and long press, hover, drag |
+| A status message with an action | Undo after Delete level |
+
+### Traps found in the survey
+
+- **The deploy's checkout doesn't fetch submodules.** The first build on main after the merge would have failed.
+- **Vitest takes every test file in the folder,** and the design system has `docs/reference.test.js`. The app's tests must leave out `designsystem/`.
+- **Keys run twice.** The app's listener doesn't check whether `keys.js` handled a key: Mod+D would duplicate twice once its control carries the shortcut.
+- **The system's menu doesn't stop its keys,** and the app's old one did. Delete or an arrow in a menu would also delete or nudge the selection.
+- **One CSS bundle.** Vite puts every imported stylesheet in one file, so the token check couldn't tell the old rules from the system's.
+- **Autosave in IndexedDB** would carry one screen's changes into the next.
+- **The base stylesheet reaches the print view,** which is drawn in the same document: its headings and margins.
+- **Two Barlow Condensed.** The app bundles its own, at 500 and 600, and the system declares the same family.
+- **TypeScript 7** is the compiler's new port. Whether it reads the scripts' JSDoc types with `allowJs` as TypeScript 5 did is to verify.
+
+### What this app will teach the system
+
+- The first real app of one screen. The playbook's section on such apps came from two dry runs.
+- The tool components in a real tool: the toolbar, menus and the context menu with long press, panels, the supporting pane, single-key shortcuts, `shell tool`.
+- Compact density, and touch on a tablet-sized tool.
+- React, which sets controls without events.
+- Pointer work in the test runner.
+
+## Findings
+
+### Slice 1: wiring, visual tests, keys and menus
+
+The File and Edit menus, the context menu on the map and the New map confirmation moved. The rest of the editor sits in an element with `class="old-ui"` and `data-ds-off`, and the old stylesheet, renamed `old-ui.css`, is fenced in `@scope (.old-ui)` and loaded as a file of its own.
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| Context menu at 820, touch | The runner had a click and nothing else for a pointer: no right-click or long press at a point, no hover, no drag. A tool is used through all four. | Gap | `audit/runner.mjs`: `page.point(selector)`, `page.contextAt(at)` (a right-click, or a long press on a touch screen), `page.hoverAt(at)` and `page.dragAt(from, to)`, and `click` taps on a touch screen |
+| Every screen at 820 | Only windows up to 600 px ran as touch screens, so a tool whose narrowest window is a tablet's had no touch run. | Gap | The runner's `touchUpTo`, set to 820 here |
+| Every screen | The token check reported every rule of the app's print stylesheet, which is inside `@media print` and never on screen. The playbook listed it as a suspicion. | Audit fault | The token check skips rules and sheets for print only. Planted on the faults page: a print-only rule and a print-only `<style>` that must pass |
+| Context menu on the map | A press outside an open menu closed it and also pressed what was under it: the press that dismissed the menu selected a room or began to draw. The platform's own menus only close. | Fault | `menu.js`: a press outside only closes the menu, and its click is held back. A press on another menu's button opens that menu, as in a menu bar. Reference tests for both, and that the next press goes through |
+| Context menu at 820, touch | A long press lands between pixels, and the menu was placed there: every line of it sat on half pixels (A3). | Fault | `menu.js` places a menu on whole pixels. A reference test opens one between two pixels |
+| Menus, compact | The text of a menu item ran to 2 px from the focus ring drawn inside the item, so the ring read as a line around the words. In comfortable density there were 4. No check measured it. | Fault and audit gap | `menu.css`: an item's text keeps 6 px from its ring, so the pill's curve stays clear too. In compact density the text starts 4 px further in than a button's label. The spacing check (C11) measures a control's content against a ring drawn inside it, with a planted fault |
+| Context menu on the map | A right-click on the map drew the focus ring on the first item. The browser guesses whether a script's focus came from the keyboard, and guesses so after a press on something that can't take focus, such as a drawing. The platform's menus show nothing until a key is pressed. | Fault | `openMenu` focuses the first item with `focusVisible: false` when the menu was opened at a point or with `pointer: true`, and a menu button pressed by the pointer does the same. Opened from a key, the ring shows. Reference tests for each way. `components/README.md` documents `openMenu` for an app that opens a menu itself |
+| Every screen, the old editor | With the design system loaded, the old editor filled only the top half of the window and the map was fitted at 19 % instead of 47 %. The fence was on the editor's own root, and a plain selector inside `@scope` matches only what is inside the root, so the root's own rules, its grid and its height, no longer applied. No check found it, since the old regions are allowed. | App decision | The fence is an element of its own around each old region, `display: contents`. A picture of every screen taken before the wiring, compared with one after it, found it, and `audit/compare.mjs` makes that comparison one command |
+| The old editor, the print | `data-ds-off` keeps the system's rules out, but not what the page passes down: the old regions and the print inherited the body's line height, kerning, ligatures and word breaking. `components/README.md` said an opted-out region keeps the browser's look. | Fault | `components/README.md` says what an opted-out region still inherits. The fence's root and the print's root set these back |
+| Print | The printed key grew from 7 pages to 15, with each lightning bullet as wide as its column. The rules for Markdown and the link list served the inspector and the print alike, and the fence kept them from the print. With them back, each page still ran about a line longer, from the inherited line height. | App decision | `print.css` holds its own copy of the shared rules and sets its root's text. The 7 pages now match the old print pixel for pixel. The runner gained `media: "print"`, and the suite a print screen, so a change to the print shows in a picture. Its grid check (A3) stands aside under print media: paper has no pixels |
+| Top bar | The old menu bar moved to the next menu when the pointer slid over its button while a menu was open, as a desktop menu bar does. The system's Menu is a menu button, with no menu bar. | Gap | Left for slice 2, which moves the top bar |
+| Context menu on the map, touch | `data-ds-context-menu` opens from the browser's `contextmenu` event, which iOS Safari doesn't send for a long press. The map keeps its own long-press timer and calls `openMenu`. | Fault, suspected | Left for the slice whose region first uses `data-ds-context-menu`, probably the level tabs |
+| Context menu on the map | The old menu showed its delete commands in red. | App decision | No colour: the system's menus have none for danger, and Undo reverses every command in the menu |
+| Keys | Duplicate's command acts on the room, corridor or symbol under the context menu, so its `data-ds-shortcut` can't sit on the menu item. | App decision | Mod+D stays in the app's own listener. Undo and Redo moved to the Edit menu's items |
+| The reference page | The component tests stopped on the reference page: Chrome didn't answer for 15 s. The audit's type check restyled its measuring probe for each long paragraph, and each restyle made the browser lay out the whole page again at the next measurement. With the machine busy it took 11 s on the page's 6,000 elements. | Audit fault | The probe measures a character once for each font. The audit of the reference page went from 13.8 s to 3.0 s |
+| Wiring | TypeScript 7, the compiler's new port, reads the JSDoc types of the system's scripts through `allowJs`, as TypeScript 5 did. | Trap, cleared | Verified: `tsc` passes with `menu.js` and `dialog.js` imported |
+
+### The visual test suite
+
+26 screens and 33 runs: 820 px as a touch screen, 1300 and 1700 px, and the print at 794 px, A4's width, under print media. The build made with `--mode visual` loads the fixed map on every load and never saves. Before the wiring the suite ran on the old app, and its 31 pictures are what each later run is compared with. In every run the old regions are allowed by selector, about 170 findings on each screen. The seven moved runs have none.
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| Corridor tool | A screen's setup could run before the store existed, and failed on an undefined value. | App decision | Each screen waits for the store to say it is ready |
+| Notice | The tip over a notice mark shows a frame after the pointer arrives, and the picture was sometimes taken first. | App decision | The screen waits for the tip |
+| Every screen with a text box focused | The caret blinks, so two runs can differ by it alone. | None | Said in `audit/compare.mjs` |

@@ -47,11 +47,11 @@ The form is in `references/survey-and-plan.md`. The plan is where the owner can 
 
 ### 4. The first slice proves the wiring
 
-Wire the files in and add the visual tests before any screen changes, as the playbook's steps 2 and 3 say. Then move one small real page.
+Add the visual tests first and run them on the app as it is: keep those pictures. Then wire the files in, as the playbook's steps 2 and 3 say, and compare every screen with the pictures from before (`audit/compare.mjs`). A screen that has not moved must not change. Then move one small real page.
 
 An app with one screen and no addresses has no page to move. Its first slice moves one small region, and the playbook's section "An app with one screen" says what else differs.
 
-The wiring changes how the app is built and shipped, so prove all of that now, while one page has moved and little can be wrong. The playbook lists these proofs under step 2: build what the app ships as and fetch a page from it, run the deploy as a dry run, run the app's CI on the branch, finish one task with scripts off, run the narrow screens as touch screens. Earlier apps did these last and found a broken deploy command after the final slice.
+The wiring changes how the app is built and shipped, so prove all of that now, while one page has moved and little can be wrong. The playbook lists these proofs under step 2: build what the app ships as and fetch a page from it, run the deploy as a dry run, run the app's CI on the branch, finish one task with scripts off, run the narrow screens as touch screens, compare the screens and any print view with the run from before. Earlier apps did these last and found a broken deploy command after the final slice. Mapmaker's comparison found its old editor shrunk to half the window and its print grown from 7 pages to 15, on screens the audit passed.
 
 Add the app to the design system's `apps.local.json`, so later changes to the system are checked against it.
 

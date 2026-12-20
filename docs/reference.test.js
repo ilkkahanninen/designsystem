@@ -441,6 +441,57 @@ export async function runTests({ state, $ }) {
   await wait(50);
   const atPointer = songMenu.getBoundingClientRect();
   check("a right-click opens the context menu at the pointer", plain.defaultPrevented && menuShown() && Math.abs(atPointer.left - point.clientX) < 12 && Math.abs(atPointer.top - point.clientY) < 12, `${atPointer.left},${atPointer.top} against ${point.clientX},${point.clientY}`);
+  {
+    // Opened by the pointer, the first item takes focus without a ring, as in the platform's own menus. The
+    // browser's guess drew one after a right-click on a map, which cannot take focus. Found in Mapmaker.
+    const first = songMenu.querySelector('[role="menuitem"]');
+    check("a right-click focuses the first item and draws no focus ring on it", document.activeElement === first && !first.matches(":focus-visible"));
+  }
+  {
+    // A press between two pixels, as a finger gives: the menu still sits on whole pixels (P13.1). Found in Mapmaker.
+    contextRow.dispatchEvent(contextEvent({ button: 2, clientX: point.clientX + 0.37, clientY: point.clientY + 0.61 }));
+    await wait(50);
+    const box = songMenu.getBoundingClientRect();
+    check("a context menu opened between two pixels sits on whole pixels", menuShown() && Number.isInteger(box.top) && Number.isInteger(box.left), `${box.left},${box.top}`);
+  }
+  // A press outside only closes the menu, as the platform's own menus do: a map under a tool's
+  // menu is not drawn on by the press that dismisses it. Found in Mapmaker.
+  {
+    const outside = Object.assign(document.createElement("button"), { type: "button", textContent: "Outside" });
+    let pressed = 0;
+    outside.addEventListener("pointerdown", () => pressed++);
+    outside.addEventListener("click", () => pressed++);
+    contextRow.after(outside);
+    const press = () => {
+      outside.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerType: "mouse" }));
+      outside.click();
+    };
+    press();
+    await wait(50);
+    check("a press outside an open menu closes it and presses nothing under it", !menuShown() && pressed === 0, `open=${menuShown()} pressed=${pressed}`);
+    press();
+    check("the next press goes through", pressed === 2, pressed);
+    outside.remove();
+  }
+  {
+    const songButton = document.querySelector('[aria-controls="x-song-menu"]');
+    contextRow.dispatchEvent(contextEvent({ button: 2, ...point }));
+    await wait(50);
+    check("a context menu opens again from the row", menuShown());
+    if (songButton) {
+      songButton.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerType: "mouse" }));
+      songButton.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+      await wait(50);
+      check("a press on a menu button while a menu is open opens that button's menu", menuShown() && songButton.getAttribute("aria-expanded") === "true");
+      const first = document.getElementById("x-song-menu").querySelector('[role="menuitem"]');
+      check("a menu its button's press opens draws no focus ring on its first item", document.activeElement === first && !first.matches(":focus-visible"));
+      escape();
+      await wait(50);
+      songButton.click(); // Enter and Space click with no count of presses
+      await wait(50);
+      check("a menu its button's key opens focuses the first item, ring and all", document.activeElement === first && first.matches(":focus-visible"));
+    }
+  }
   escape();
   await wait(50);
 

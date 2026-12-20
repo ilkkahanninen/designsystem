@@ -8,6 +8,7 @@
 //     base: "http://127.0.0.1:8090",          // the app, already running with fixed content
 //     out: "build/visual",                    // screenshots, index.html and findings.txt go here
 //     widths: [500, 900, 1300, 1700],         // one in each width class the app supports
+//     touchUpTo: 600,                         // the widest window that runs as a touch screen
 //     only: process.argv[2],                  // run the screens whose name contains this text
 //     init: "…",                              // script run in every page before the app's own
 //     timezone: "Europe/Helsinki",
@@ -16,6 +17,7 @@
 //       { name: "setup", path: "/setup", enforced: true },
 //       { name: "menu", path: "/", full: false, setup: async (page) => { await page.click("#more"); } },
 //       { name: "home-dark", path: "/", scheme: "dark", widths: [500, 1300] },
+//       { name: "print", path: "/report", media: "print", widths: [794] },  // as printed: A4 is 794 px wide
 //       { name: "themes", path: "/themes", views: ".theme" },  // parts that each count as a view of their own
 //     ],
 //   });
@@ -42,6 +44,12 @@
 //   page.fill(selector, text) a click on a text box, then the text in place of what it held
 //   page.press(key, mods)    one key, such as "Enter", "Escape", "ArrowDown" or "a"
 //   page.settle()            two animation frames and fonts loaded
+// and for a drawing, where what is pressed is a place rather than an element:
+//   page.point(selector)     the centre of the element in the window, scrolled into view: { x, y }
+//   page.clickAt({ x, y })   a click, or a tap, at a point of the window
+//   page.contextAt({ x, y }) a right-click, or a long press in a touch screen: the context menu
+//   page.hoverAt({ x, y })   the mouse moved to a point and left there. A touch screen has no hover
+//   page.dragAt(from, to)    a press at one point, a move in steps to the other and a release
 //   page.open(path)          the app's page at that path, loaded and settled
 //
 // A click that submits a form or follows a link leaves the page. The setup then waits for something
@@ -51,7 +59,13 @@
 // if the page is replaced while the expression runs.
 //
 // Screens up to 600 px wide run as a touch screen (a coarse pointer, no hover) unless they say
-// touch: false, so the 44 px target rule is measured where it applies.
+// touch: false, so the 44 px target rule is measured where it applies. An app whose narrowest
+// window is a tablet's sets touchUpTo to that width, so its narrowest screens run as touch too.
+//
+// A screen with media: "print" is laid out with the print stylesheets, in one long page: the
+// picture shows what a print view looks like, though not where its pages break. A page that draws
+// its print view only when asked to print hears beforeprint in its setup. Found in Mapmaker, whose
+// printed key took the design system's line height and grew from 7 pages to 15.
 
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -61,6 +75,8 @@ import { fileURLToPath } from "node:url";
 
 const AUDIT = join(dirname(fileURLToPath(import.meta.url)), "audit.js");
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+// A long press, held longer than a browser's own wait for one (about 500 ms) and the system's.
+const LONG_PRESS_MS = 800;
 
 export function chromePath() {
   const candidates = [
@@ -208,15 +224,17 @@ export function pageFor(send) {
     settle() {
       return evaluate("Promise.all([document.fonts.ready, new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))]).then(() => true)", true);
     },
-    async click(selector) {
+    async point(selector) {
       await page.wait(`document.querySelector(${JSON.stringify(selector)})`);
-      const at = await evaluate(`(() => {
+      return evaluate(`(() => {
         const el = document.querySelector(${JSON.stringify(selector)});
         el.scrollIntoView({ block: "center", inline: "center" });
         const r = el.getBoundingClientRect();
         return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
       })()`, true);
-      await page.clickAt(at);
+    },
+    async click(selector) {
+      await page.clickAt(await page.point(selector));
     },
     /** A click, or a tap in a touch screen, at a point of the window. */
     async clickAt(at) {
@@ -229,6 +247,40 @@ export function pageFor(send) {
         await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
         await send("Input.dispatchMouseEvent", { type: "mousePressed", ...at, button: "left", clickCount: 1 });
         await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...at, button: "left", clickCount: 1 });
+      }
+      await page.settle();
+    },
+    /** A right-click at a point, or a long press in a touch screen: what opens a context menu. */
+    async contextAt(at) {
+      if (page.touch) {
+        await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] });
+        await sleep(LONG_PRESS_MS);
+        await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      } else {
+        await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
+        await send("Input.dispatchMouseEvent", { type: "mousePressed", ...at, button: "right", buttons: 2, clickCount: 1 });
+        await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...at, button: "right", buttons: 0, clickCount: 1 });
+      }
+      await page.settle();
+    },
+    /** The mouse moved to a point and left there, as a hover. A touch screen has none, so it fails there. */
+    async hoverAt(at) {
+      if (page.touch) throw new Error("A touch screen has no hover: give the screen touch: false, or widths over 600 px.");
+      await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
+      await page.settle();
+    },
+    /** A press at from, a move to to in steps, and a release: a drag of the mouse or of a finger. */
+    async dragAt(from, to, steps = 8) {
+      const along = (i) => ({ x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps });
+      if (page.touch) {
+        await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
+        for (let i = 1; i <= steps; i++) await send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [along(i)] });
+        await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      } else {
+        await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...from });
+        await send("Input.dispatchMouseEvent", { type: "mousePressed", ...from, button: "left", buttons: 1, clickCount: 1 });
+        for (let i = 1; i <= steps; i++) await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...along(i), button: "left", buttons: 1 });
+        await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...to, button: "left", buttons: 0, clickCount: 1 });
       }
       await page.settle();
     },
@@ -288,7 +340,7 @@ ${rows.join("\n")}</html>`);
  * Opens every screen at every width, runs the audit and writes the report.
  * Returns { runs, failed }: failed counts the enforced runs with a finding or an error.
  */
-export async function runScreens({ base, out, screens, widths = [500, 900, 1300, 1700], height = 900, allow = [], only = "", init = "", timezone = "", sessions = {}, keep = [], log = console.log }) {
+export async function runScreens({ base, out, screens, widths = [500, 900, 1300, 1700], height = 900, touchUpTo = 600, allow = [], only = "", init = "", timezone = "", sessions = {}, keep = [], log = console.log }) {
   const dir = resolve(out);
   // The last run's report goes, except the files named in keep, such as a server's log being written.
   mkdirSync(dir, { recursive: true });
@@ -327,18 +379,18 @@ export async function runScreens({ base, out, screens, widths = [500, 900, 1300,
     };
     for (const screen of chosen) {
       for (const width of screen.widths ?? widths) {
-        const label = `${screen.name} at ${width}${screen.scheme ? `, ${screen.scheme}` : ""}`;
+        const label = `${screen.name} at ${width}${screen.scheme ? `, ${screen.scheme}` : ""}${screen.media ? `, ${screen.media}` : ""}`;
         const file = `${screen.name}-${width}.png`;
         const run = { label, file, enforced: !!screen.enforced, findings: [], allowed: 0, text: "", error: null };
         runs.push(run);
         try {
           // A session signs in first, so the screen's own window and pointer are set after it.
           const jar = screen.session ? await jarFor(screen.session) : [];
-          const touch = screen.touch ?? width <= 600;
+          const touch = screen.touch ?? width <= touchUpTo;
           page.touch = touch;
           await send("Emulation.setDeviceMetricsOverride", { width, height: screen.height ?? height, deviceScaleFactor: 1, mobile: touch });
           await send("Emulation.setTouchEmulationEnabled", touch ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
-          await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: screen.scheme ?? "light" }, { name: "prefers-reduced-motion", value: "reduce" }] });
+          await send("Emulation.setEmulatedMedia", { media: screen.media ?? "", features: [{ name: "prefers-color-scheme", value: screen.scheme ?? "light" }, { name: "prefers-reduced-motion", value: "reduce" }] });
           await send("Page.navigate", { url: "about:blank" });
           // The page before may have asked whether to leave. Go on only when it has been left, or the
           // next address is lost to that question.

@@ -13,6 +13,7 @@ A coding agent follows it through the skill in [`skills/integrate-design-system/
 | Tablekeeper | Server-rendered forms and tables (Kotlin, Pebble, htmx) | [tablekeeper.md](tablekeeper.md) |
 | A private app that schedules lights | A single-page app with a bundler (Svelte, Vite) | [light-schedule.md](light-schedule.md) |
 | Partyboi, under way | A demoparty's public site and its organisers' admin, server-rendered (Kotlin, Ktor, kotlinx.html) | [partyboi.md](partyboi.md) |
+| Mapmaker, under way | A map editor of one screen, drawn by script (React, Vite) | [mapmaker.md](mapmaker.md) |
 
 ## What to expect
 
@@ -56,6 +57,7 @@ The wiring changes how the app is built and shipped, so prove all of that now, i
 - **Run the app's CI on the branch,** if it has one. A pinned folder needs a checkout step that the old workflow did not.
 - **Turn scripts off and finish one task** on the first page that has moved. See step 5.
 - **Run the narrow screens as touch screens.**
+- **Compare every screen with a run from before the wiring.** Write the visual tests (step 3) first, run them on the app as it is and keep the pictures. After the wiring, `node <ds>/audit/compare.mjs <before> <after>` shows every pixel that changed, in magenta. A screen whose page has not moved must not change. In Mapmaker the audit passed every screen while the old editor had shrunk to the top half of the window. A print view is compared too: print it to PDF before and after, and give the suite a screen with `media: "print"`.
 
 ### 3. Add the visual tests before changing any screen
 
@@ -161,13 +163,16 @@ These came from looking at screenshots. Most are now checks. The kinds are worth
 | A side pane under the content at full width, each button 700 px from its name | A width in the component |
 | A title box running across the whole page | A width in the component |
 | A group's name as close to the group above as to its own | For the eye |
+| A menu item's text 2 px from the focus ring drawn inside it, in compact density | A check |
+| A focus ring on the first item of a menu opened by a right-click | A reference test. The browser guesses that a script's focus came from the keyboard after a press on a drawing |
+| The old editor shrunk to the top half of the window, and a printed key grown from 7 pages to 15 | A comparison with the pictures from before the wiring, `audit/compare.mjs`, and a print screen. The audit allows the regions not moved, so it can't see them |
 
 ## What to check first next time
 
 Tablekeeper is forms and tables in server-rendered pages. It did not exercise:
 
-- **The tool components:** toolbar, data table with selection, panel, splitter, list-detail, the shortcut overlay. A desktop tool will find their gaps.
-- **Compact density** and **the dark theme.**
+- **The tool components:** toolbar, data table with selection, panel, splitter, list-detail, the shortcut overlay. A desktop tool will find their gaps. Mapmaker, a tool, has begun on the menus.
+- **Compact density** and **the dark theme.** Mapmaker is in compact density.
 - **A client-rendered app.** Everything here assumed the server writes the markup. The second app has begun to answer this: see below.
 - **Touch.** No screen was tried on a device.
 
@@ -197,17 +202,21 @@ Its last slice, a page with a drawing of its own, added three more:
 
 ## An app with one screen
 
-No app of this kind has moved yet. This section comes from two dry runs, in which an agent surveyed a desktop tool and an editor and wrote their plans. Both met the same thing: the steps above speak of pages, and such an app has one screen whose parts are always there. Correct this section after the first real one.
+This section began with two dry runs, in which an agent surveyed a desktop tool and an editor and wrote their plans. Both met the same thing: the steps above speak of pages, and such an app has one screen whose parts are always there. [Mapmaker](mapmaker.md), the first real one, corrected it in its first slice.
 
 - **A region stands where a page stood.** A panel, a dialog, a toolbar or a view moves at a time. "The smallest real form" of the first slice is the smallest real region, such as a settings dialog.
 - **The app is whole at every commit.** The first region moves inside the old frame, which keeps its menus and bars. The frame itself moves in a later slice. One dry run moved a view out of the old frame first, and left it with no menus.
 - **The old stylesheet stays on screen until the last region moves,** so there is no second layout. Fence the old rules inside one class that a moved region leaves. Rules on `:root`, `@font-face` and `@keyframes` stay outside the fence: nested in a class they match nothing or do not parse.
-- **Check what the base stylesheet does to what has not moved.** It sets type, line height and margins for the whole document, and that includes the old regions and a print view drawn in the same document. In the first slice, take a picture of every screen and a PDF of the print before the design system loads and after, and hand back what they lose.
+- **The fence is an element of its own.** Wrap each old region in an element with `display: contents` that carries the class and `data-ds-off`. With `@scope (.old-ui)` a plain selector matches only what is inside the root, so a fence on the old frame itself drops the frame's own rules: Mapmaker's editor lost its grid and its height. Load the old stylesheet as a file of its own, with `?url` and a link in Vite, so the token exception can name it.
+- **A rule the old regions share with one outside the fence stops reaching it.** Mapmaker's print view drew its Markdown and its link lists with the inspector's rules. Give the outside region its own copy.
+- **`data-ds-off` doesn't stop what the page passes down.** An old region and a print view inherit the body's font, line height, kerning, ligatures and word breaking from the system. Set them back on the fence's root and on the print's root.
+- **Check what the base stylesheet does to what has not moved.** It sets type, line height and margins for the whole document, and that includes the old regions and a print view drawn in the same document. In the first slice, compare every screen and a PDF of the print from before the design system loads with after (step 2), and hand back what they lose. In Mapmaker the pictures found the shrunken frame, and the PDF found the print grown from 7 pages to 15.
 - **The audit is enforced region by region.** A region that has not moved is skipped by selector, with that as the reason. The work is done when no such skip is left.
 - **The token check reads stylesheets, not regions.** It reports the old stylesheet's rules on every screen, however much of the screen is skipped. Set them aside with one exception that matches the finding's text, `allow: [{ check: "tokens", message: "<the old file's name>", reason }]`, and take it out in the last slice. A build may rename the file or put the rules in a style element, so read the first report-only run to see what the text holds.
 - **Scripts off means something else.** An app drawn entirely from script shows nothing without it and has no plain post to fall back on. What remains to prove is that the page says so, in the system's type, and that work in progress survives a reload.
 - **Keys.** A tool has its own key handling: single keys, key-up, keys by position. Decide in the plan which dispatcher owns which keys, and that the app's stands down while a dialog of the system's is open.
-- **Pointer work on a drawing.** `audit/runner.mjs` clicks, types and presses keys. A screen that needs a drag, a hover or a right-click at a point needs that added to the runner first.
+- **Pointer work on a drawing.** `audit/runner.mjs` has `page.point(selector)`, `page.contextAt(at)`, `page.hoverAt(at)` and `page.dragAt(from, to)`, with the mouse or, on a touch screen, a finger. A tool whose narrowest window is a tablet's sets `touchUpTo` to that width, so it is tried by touch.
+- **A press on the drawing.** A press outside a menu only closes it, so the press that dismisses a context menu doesn't draw. A drawing can't take focus, so a menu the app opens at a point is opened with `openMenu(menu, { at: { x, y } })`, which knows the pointer opened it.
 
 ## What the system does not have yet
 
@@ -223,13 +232,13 @@ A short list to read before planning, so that nobody has to search every documen
 | A status message with an action, such as Undo | The second app |
 | Completion from a list the page already holds, not from a server | A dry run |
 | Submenus, a bottom sheet for compact windows, reordering and resizing table columns, moving between table cells with the arrow keys | `components/README.md` |
-| Pointer helpers in the test runner: drag, hover, right-click at a point | Both dry runs |
+| A menu bar, in which the pointer moves from one open menu to the next | Mapmaker |
 
-Reported by a dry run from reading the code, and not confirmed on a screen:
+Suspected, and not yet confirmed on a device:
 
-- The audit's token check may report the rules of a print stylesheet on every screen.
+- `data-ds-context-menu` may not open by a long press on iOS, where Safari sends no `contextmenu` event. Mapmaker's map keeps its own timer and calls `openMenu`.
 
-Two more reports of that kind were confirmed and fixed before any app met them: a shortcut of one key registered from script never ran, and undo did nothing while a select had the focus (`components/keys.js`).
+Three reports by the dry runs were confirmed and fixed: a shortcut of one key registered from script never ran, and undo did nothing while a select had the focus (`components/keys.js`), both before any app met them. The token check reported a print stylesheet's rules on every screen, in Mapmaker.
 
 ## What a log holds
 

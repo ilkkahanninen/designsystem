@@ -78,6 +78,14 @@
   .planted-pulse { animation: planted-pulse 1s infinite; }
   .planted-gradient { block-size: var(--ds-space-48); background-image: linear-gradient(var(--ds-color-accent-solid), var(--ds-color-bg-canvas)); }
   .planted-fade { block-size: var(--ds-space-48); background-image: linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); }
+  /* spacing C11: a menu item whose text runs to 2 px from the focus ring drawn inside it */
+  .planted-crowded { padding-inline: var(--ds-space-4); }
+  /* not a fault: a print view keeps type and colours of its own, and the screen's audit leaves it alone */
+  @media print { .print-only-key { color: #1d1a17; font-family: Georgia, serif; font-size: 10pt; } }
+</style>
+<style media="print">
+  /* not a fault either: a stylesheet for print alone */
+  .print-only-page { border-block-end: 0.5pt solid #1d1a17; font-family: "Helvetica Neue", sans-serif; }
 </style>
 </head>
 <body>
@@ -101,6 +109,11 @@
     <div><label for="close-a">Latitude</label><input id="close-a" name="close-a"></div>
     <div><label for="close-b">Longitude</label><input id="close-b" name="close-b"></div>
   </form>
+</section>
+
+<section data-expect="spacing C11" data-density="compact">
+  <h2>A focus ring inside a control, right against its words</h2>
+  <div><button type="button" role="menuitem" class="planted-crowded">Duplicate <kbd>Ctrl+D</kbd></button></div>
 </section>
 
 <section data-expect="none">
@@ -510,7 +523,7 @@ if (new URLSearchParams(location.search).has("test")) {
 
     // Faults in the page's own CSS have no element: each is expected by what its message names. Three of the
     // restyles only set up other plants: the tight form, the select with no arrow and the menu placed over a link.
-    const CSS_FAULTS = [["F1", ".planted-colour"], ["E1", ".planted-font"], ["E2", ".planted-size"], ["G1", ".planted-radius"], ["C1", ".planted-space"], ["H10", ".planted-restyle button"], ["H10", ".planted-own .spacer"], ["H10", "select.planted-flat"], ["H10", ".planted-close"], ["H10", ".planted-over"]];
+    const CSS_FAULTS = [["F1", ".planted-colour"], ["E1", ".planted-font"], ["E2", ".planted-size"], ["G1", ".planted-radius"], ["C1", ".planted-space"], ["H10", ".planted-restyle button"], ["H10", ".planted-own .spacer"], ["H10", "select.planted-flat"], ["H10", ".planted-close"], ["H10", ".planted-over"], ["H10", ".planted-crowded"]];
     const claimed = new Set();
     for (const [id, selector] of CSS_FAULTS) {
       const found = result.findings.filter((f) => f.check === "tokens" && f.id === id && f.message.includes(selector));

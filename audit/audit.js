@@ -32,7 +32,7 @@ export const CHECKS = {
   names: "controls have names, fields have labels, headings don't skip a level, ids are unique",
   type: "no capitals for multi-word text, nothing smaller than the caption size, prose within its measure",
   effects: "nothing moves at rest, and no gradient decorates",
-  spacing: "a heading, a form or a table never touches the block above or below it",
+  spacing: "a heading, a form or a table never touches the block above or below it, and a focus ring inside a control keeps clear of what it holds",
   hierarchy: "one primary button in a view",
   icons: "every icon draws something",
   layers: "a bar that stays in the window is on top of the page that scrolls under it",
@@ -266,6 +266,8 @@ function checkLoaded(root, add) {
 }
 
 function checkGrid(root, add) {
+  // Paper has no pixels: a print view is measured in millimetres and points. Found in Mapmaker's print screen.
+  if (matchMedia("print").matches) return;
   for (const { element, top, height } of offGrid(root)) add("grid", "A3", "P13.1", element, `at ${top.toFixed(2)} px, ${height.toFixed(2)} px high: not on whole pixels`);
 }
 
@@ -393,6 +395,9 @@ function subjectsOf(selectorText) {
 // What a page may set on a component from outside: where it sits and how much room it takes.
 const PLACEMENT = /^(margin|grid-(area|column|row)|flex(-grow|-shrink|-basis)?$|align-self|justify-self|place-self|order$|(min-|max-)?(inline-size|block-size|width|height)$)/;
 
+// What applies only on paper is not judged on the screen: a print view may keep type of its own.
+const printOnly = (media) => Boolean(media?.length) && [...media].every((m) => /^\s*(only\s+)?print\b/i.test(m));
+
 function checkTokens(root, add) {
   const seen = new Set();
   const report = (where, id, rule, message) => {
@@ -403,7 +408,8 @@ function checkTokens(root, add) {
   const walk = (rules, inDs, sheet) => {
     for (const rule of rules) {
       if (rule instanceof CSSLayerBlockRule) { walk(rule.cssRules, inDs || isDs(rule.name), sheet); continue; }
-      if (rule instanceof CSSImportRule) { try { if (rule.styleSheet) walk(rule.styleSheet.cssRules, inDs || isDs(rule.layerName), sheet); } catch {} continue; }
+      if (rule instanceof CSSImportRule) { try { if (rule.styleSheet && !printOnly(rule.media)) walk(rule.styleSheet.cssRules, inDs || isDs(rule.layerName), sheet); } catch {} continue; }
+      if (rule instanceof CSSMediaRule && printOnly(rule.media)) continue;
       if (rule instanceof CSSStyleRule) {
         if (!inDs) {
           const where = `${sheet} ${rule.selectorText}`;
@@ -430,6 +436,7 @@ function checkTokens(root, add) {
     }
   };
   for (const sheet of document.styleSheets) {
+    if (printOnly(sheet.media)) continue;
     const label = sheet.href ? new URL(sheet.href).pathname.split("/").pop() : "a style element";
     try { walk(sheet.cssRules, false, label); } catch { /* a stylesheet from another origin can't be read */ }
   }
@@ -769,6 +776,22 @@ function checkType(root, add) {
   document.body.append(probe);
   const caption = parseFloat(getComputedStyle(probe).fontSize) || 12;
   const measure = parseFloat(rootStyle.getPropertyValue("--ds-text-measure-max")) || 80;
+  // One property at a time: the font shorthand reads as empty when kerning or ligatures are set, as they always are
+  // here, and the probe would keep the caption size and count small characters.
+  const FONT = ["fontFamily", "fontSize", "fontWeight", "fontStyle", "fontStretch", "letterSpacing", "fontFeatureSettings", "fontVariantNumeric"];
+  // A character's width, measured once for each font. A restyled probe makes the browser lay the whole page out again
+  // at the next measurement, so measuring it for every paragraph took 11 s on the reference page's 6,000 elements
+  // on a busy machine, past the test's limit. Found during Mapmaker's first slice.
+  const widths = new Map();
+  const charWidth = (s) => {
+    const key = FONT.map((property) => s[property]).join("|");
+    if (!widths.has(key)) {
+      for (const property of FONT) probe.style[property] = s[property];
+      probe.textContent = "0".repeat(20);
+      widths.set(key, probe.getBoundingClientRect().width / 20);
+    }
+    return widths.get(key);
+  };
   for (const el of root.querySelectorAll("*")) {
     if (!ownText(el) || el.closest("svg") || skipped(el) || !shown(el) || !hasBox(el)) continue;
     const s = getComputedStyle(el);
@@ -780,11 +803,7 @@ function checkType(root, add) {
     // print, a caption or a field's error, which run as wide as their form when nothing holds them in. Found on
     // the third app, whose registration hint ran 140 characters wide.
     if (el.matches("p, li, dd, blockquote, small, figcaption, strong") && s.display !== "inline" && text.length > 160 && !el.closest(LITERAL_TEXT)) {
-      // One property at a time: the font shorthand reads as empty when kerning or ligatures are set, as they
-      // always are here, and the probe would keep the caption size and count small characters.
-      for (const property of ["fontFamily", "fontSize", "fontWeight", "fontStyle", "fontStretch", "letterSpacing", "fontFeatureSettings", "fontVariantNumeric"]) probe.style[property] = s[property];
-      probe.textContent = "0".repeat(20);
-      const ch = probe.getBoundingClientRect().width / 20;
+      const ch = charWidth(s);
       const width = el.getBoundingClientRect().width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
       if (ch > 0 && width / ch > measure + 2) add("type", "E3", "P8.6", el, `a line of prose is about ${Math.round(width / ch)} characters wide, the most is ${measure} (${Math.round(width)} px of text at ${ch.toFixed(2)} px a character, ${s.fontSize} type)`);
     }
@@ -848,6 +867,22 @@ function checkSpacing(root, add) {
       const heading = a.matches("h1, h2, h3, h4, h5, h6");
       add("spacing", heading ? "C4" : "C10", "P7.1", b, `${Math.round(space)} px below ${nameOf(a)}: nothing separates the two`);
     }
+  }
+  // A focus ring drawn inside a control keeps 4 px from what the control holds, or it reads as a line around
+  // the words rather than around the control. Found in Mapmaker, the first app in compact density, where a menu
+  // item's text sat 2 px from its ring.
+  // Controls only: a region that scrolls draws its ring inside too, and its content runs to its edge.
+  for (const el of root.querySelectorAll("button, a.button, summary, [role^='menuitem'], [role='option'], [role='tab']")) {
+    if (skipped(el) || !shown(el) || el.closest("[data-ds-off]")) continue;
+    const s = getComputedStyle(el);
+    const inset = -px(s.outlineOffset);
+    if (inset <= 0 || !el.innerText?.trim()) continue;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const content = range.getBoundingClientRect(), box = el.getBoundingClientRect();
+    if (!content.width) continue;
+    const room = Math.min(content.left - box.left, box.right - content.right) - inset;
+    if (room < 4 - 0.5) add("spacing", "C11", "P7.1", el, `${Math.max(0, Math.round(room))} px between its content and the focus ring drawn inside it, which needs 4 px`);
   }
 }
 

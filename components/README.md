@@ -60,7 +60,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 - **Write plain HTML** (P12.8). The element or the ARIA role says what a thing is, and the system styles it: a `button` is a Button, a `dialog` a Dialog, `role="menu"` a Menu, a `div` whose `label` has `for` a Field. A page written as plain HTML, from a template, from Markdown or by an htmx fragment, looks right without a class. See the [plain HTML screen](../docs/examples/plain.html).
 - **A class names only what HTML has no word for:** a variant (`primary`, `destructive`, `fit`), a layout container (`shell`, `panes`, `split`, `sheet`, `list`) or an icon (`icon`). The names are bare words, as Pico's are, and every one is reserved: [`dist/classes.json`](../dist/classes.json) lists them, written by the build. An app gives its own elements other names, and the audit reports an app rule that names a reserved one (H10), since the app's rule would win.
 - **A button that is something else looks like it.** The Button look is for `button` without a role, `a class="button"` and the input buttons. A `button` with `role="menuitem"`, `"option"` or `"tab"` takes that role's look, and a link that goes somewhere stays a link.
-- **Opting out.** `data-ds-off` on an element keeps it and everything inside it in the browser's own look: for a third-party widget, such as a date picker with styles of its own, or for a region not moved yet. The build adds the exclusion to every rule. The audit reports each opted-out region, so none is forgotten.
+- **Opting out.** `data-ds-off` on an element keeps it and everything inside it in the browser's own look: for a third-party widget, such as a date picker with styles of its own, or for a region not moved yet. The build adds the exclusion to every rule. The audit reports each opted-out region, so none is forgotten. It keeps the system's rules out, not what the page passes down: the region still inherits the body's font, size, line height, kerning, ligatures and word breaking. A region with a look of its own, such as a print view, sets these on its root. Found in Mapmaker, whose printed key ran a line further on each page.
 - **Cascade layers.** All rules sit in `ds.base` or `ds.components`. An app's own unlayered CSS always wins, without `!important`.
 - **State comes from native attributes,** never from state classes: `disabled`, `aria-disabled`, `aria-busy`, `aria-pressed`, `aria-current`, `aria-invalid`, `aria-selected`. The one exception is htmx's own `htmx-request` class.
 - **Colours and sizes come from tokens.** No component holds a colour value, because only token pairs are contrast-checked (P8.1).
@@ -949,7 +949,7 @@ The ARIA Authoring Practices menu button [aria-apg-2026]. A context menu is the 
 | Down, Up, Home, End | Move between items. The arrows wrap. |
 | A letter | Goes to the next item that starts with it |
 | Enter or Space on an item | Runs it and closes the menu |
-| Escape, Tab, a press outside | Close the menu. Focus returns to the button. |
+| Escape, Tab, a press outside | Close the menu. Focus returns to the button. A press outside does nothing else, as with the platform's own menus: what is under the pointer is not pressed too. A press on another menu's button opens that menu. |
 | Right-click or long press | Opens a context menu at the pointer |
 | The platform's context menu key | Opens a context menu at the focused element. The key is Shift+F10 or the menu key on Windows and Linux, and Ctrl+Enter on macOS 15 and later. |
 | Shift with a right-click | Leaves the browser's own menu |
@@ -963,7 +963,8 @@ The ARIA Authoring Practices menu button [aria-apg-2026]. A context menu is the 
 - **Checkable items:** a `menuitemcheckbox` flips and the menu stays open, so several can be flipped in one visit. A `menuitemradio` turns on, its siblings in the same `role="group"` turn off, and the menu closes. Both fire `ds:menu-check`.
 - **One menu can serve every row.** In an item's click handler, `menuContext(item)` gives the element the menu was opened for. It is null when a shortcut or the palette ran the command, which then acts on the selection.
 - **Icons only where they help find the command,** such as one the same command has in a toolbar (P9.4). Otherwise the label is enough.
-- **Items are pills, set 4 px in from the menu's edge** (P13.4). The focused item has the focus ring, inside the pill.
+- **Items are pills, set 4 px in from the menu's edge** (P13.4). The focused item has the focus ring, inside the pill, and the text keeps 6 px from the ring, so the pill's curve never comes near a letter. A menu opened by the pointer shows no ring until a key moves focus, as in the platform's own menus. Found in Mapmaker, where a right-click on the map lit the first item.
+- **An app that opens a menu itself,** at a point or under an element, calls `openMenu(menu, { trigger, context, at })` from `menu.js`, and `closeMenu()` to close it. A menu opened at a point `{ x, y }` was opened by the pointer. Pass `pointer: true` for one placed under an element by a press.
 - **No destructive colour in a menu.** A command that can't be undone opens a Confirm dialog, which carries the warning.
 - The menu opens in the top layer and is placed by the script: under its button, or above where there is no room, always inside the window. It follows the button when the page scrolls.
 - Without JavaScript the button still opens the menu, in the middle of the window, and its items still work.

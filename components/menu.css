@@ -64,8 +64,11 @@
     gap: var(--ds-gap-related);
     inline-size: 100%;
     min-block-size: var(--ds-control-height);
-    /* an item's text starts where the label of the button above it starts */
-    padding: var(--ds-space-2) calc(var(--ds-control-pad-inline) - var(--ds-space-4));
+    /* An item's text starts where the label of the button above it starts, and keeps clear of the focus ring
+       drawn inside the item, whose pill curves in towards the ends of the line: 6 px from the ring, which leaves
+       4 px where the curve comes closest. In compact density the second wins, and the text starts 4 px further
+       in than the button's label. Found in Mapmaker, the first app in compact density. */
+    padding: var(--ds-space-2) max(calc(var(--ds-control-pad-inline) - var(--ds-space-4)), calc(var(--ds-focus-ring-width) + var(--ds-space-6)));
     border: 0;
     border-radius: var(--ds-radius-control);
     background: none;
