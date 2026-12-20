@@ -147,5 +147,17 @@ The File and Edit menus, the context menu on the map and the New map confirmatio
 | Screen | Finding | Kind | Settled by |
 |---|---|---|---|
 | Corridor tool | A screen's setup could run before the store existed, and failed on an undefined value. | App decision | Each screen waits for the store to say it is ready |
-| Notice | The tip over a notice mark shows a frame after the pointer arrives, and the picture was sometimes taken first. | App decision | The screen waits for the tip |
+| Notice | The tip over a notice mark shows a frame after the pointer arrives, and the picture was sometimes taken first. Under load the map was still being fitted when the pointer arrived, and the mark moved away from it. | App decision | The screen waits for the page to settle, then for the tip |
 | Every screen with a text box focused | The caret blinks, so two runs can differ by it alone. | None | Said in `audit/compare.mjs` |
+
+### The proofs of slice 1
+
+| Proof | Result |
+|---|---|
+| The build | `npm run build` against the pinned commit, served by `vite preview`: the page, both stylesheets, a Fira Sans font and the script answer 200 with their types. The editor uses no icon from the sprite yet |
+| The deploy | A reading: the checkout now fetches the submodule, the upload is the app's own `dist`, and `npm test` leaves out `designsystem/`. The `github-pages` environment allows main only, so a run started by hand on the branch builds and tests and can't publish. That run is owed until the design system's commit is pushed |
+| Scripts off | The page says "Mapmaker needs JavaScript" as a page of one task, in the system's type. At first it was a bare line in the window's top corner, with a straight apostrophe. The shell's header joins it in slice 2. A map's title changed in the editor survives a reload |
+| Touch | The 820 px screens run as a touch screen. A long press on a room opens the context menu, with no focus ring and on whole pixels |
+| Keys | Real key presses: Mod+D duplicates once, Mod+Z undoes one step through the Edit menu, Mod+Shift+Z redoes, Delete and Backspace in an open menu delete nothing, Escape closes it, and Space on a focused button presses it without starting a pan |
+| What has not moved | The screens not moved match the pictures from before the wiring, but for a blinking caret. The printed pages match the old print pixel for pixel |
+
