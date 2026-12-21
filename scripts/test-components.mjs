@@ -159,6 +159,8 @@ function stop(code) {
   process.exit(code);
 }
 
+// However the script ends, Chrome ends with it: a closed pipe, as `| head` leaves, ends the script by an error.
+process.on("exit", () => chrome?.kill());
 process.on("SIGINT", () => stop(130));
 process.on("SIGTERM", () => stop(143));
 

@@ -18,6 +18,8 @@ Taken by the owner on 2026-12-20.
 | Confirmations | New map asks, in the system's confirm dialog, since it replaces the whole map. Delete level and a smaller die act at once, and the status line says what happened and that Undo brings it back |
 | Where the work lands | A branch, `design-system`. A push to main deploys |
 | Stays out | The map drawing, the print view and the exported file |
+| The options of a tool: the pen's size and colour, a new corridor's width, the background's upload and lock | In the inspector, headed by the tool's name, from when the tool is picked until something on the map is selected (owner, 2026-12-21) |
+| The palette of objects | In the inspector, a grid of pictures with their names (owner, 2026-12-21) |
 | This log | Names the app |
 | Levels (2026-12-21) | Tabs above the map, built as the system's Tabs, which the inspector's tabs use too |
 | Tools (2026-12-21) | A rail beside the map, each tool's icon above a one-word label at every width, with Tabler's icons |
@@ -263,3 +265,24 @@ Everything in the inspector is the system's now, and no fence is left in it. A r
 | The visual tests | 30 screens and 38 runs, every one enforced and clean, with no grid exception left. Room preview became room edit, the description opened, and the link picker's error is new. Every picture looked at |
 | The other apps | All four pass against this working copy |
 | Unit tests | 120, with mentions as links and the editor's own bullet |
+
+### Slice 5: what sat on the map
+
+Nothing floats over the map any more. The options of a tool and the palette of objects are panels in the inspector, the tips over marks are the system's tooltip, and the backdrop is drawn in tokens. The old stylesheet is gone, and with it the last fence and both of its exceptions in the visual tests.
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| The pen, Corridor and Image tools | Their options floated in a bar over the map, against P7.14 | Owner decision, 2026-12-21 | The inspector shows them under the tool's name, in the same fields as a scribble, a corridor and the Background tab have |
+| Every tool with options | A tool can be picked while something is selected, and the inspector has room for one of the two | App decision | The later one shows: picking a tool shows its options, selecting something shows its panel. The way back from a selected thing leads to the tool's options while such a tool is in use, and from there to the level |
+| Objects | The palette floated over the map's left side | Owner decision, 2026-12-21 | A grid of pictures in the inspector |
+| Objects | A choice of pictures was missing. Partyboi had noted it too | Gap | `fieldset class="pictures"` in `choice.css`: each choice is a label with its input, a picture and its name, in columns of one width. It keeps the radio button in the corner, has no box of its own at rest, and takes a chip's tint and edge when it is on. An example, waveforms, and five tests |
+| Objects | The Objects tool selects what it places, so the object's panel would have replaced the palette after every press on the map | App decision, to confirm | The palette stays, and the placed object's rotation and size come under it, headed “Selected: Door”. Before, both were in view as well, one over the map and one beside it. With the name alone as the heading, “Door” read as one more field label |
+| Objects | Each picture sat on a fixed beige, whatever paper the map had | Changed in the app | The picture draws the map's own paper under the object, so it looks as it will on the map |
+| Notice and adversary marks | Their tips were the app's own, placed by hand beside the mark | The app against a component | `data-ds-tooltip` on the mark: the system's tooltip works from a part of a drawing as from a button. A room's notices are one line now, “Room 11: missing title, missing description”, and the tip opens after the system's half second |
+| The map | Its backdrop had colours of its own | The app against a rule | The sunken grey with dots in a button's edge colour, from tokens, in `app.css`. The first try took a control's edge for the dots, and at 18% they ran together into a dark mesh that outweighed the map: seen in the pictures, not by any check |
+| Every screen | The audit took the map for a component of the system and its backdrop for a restyle (H10), on all 41 runs | Audit | The one rule of the system that reaches the map only sizes it: what isn't a toolbar fills a flush pane. The audit already set such rules aside when they reach every child, and now also when they leave some out. The faults page holds the clean case, which fails without the change |
+| Every test run | Chrome sometimes did not start or answer, and timing checks failed by chance | Tests | Browsers of earlier runs were still open: a script that dies, as when `head` closes its output, left its Chrome behind. The component tests and the audit's runner now close it however they end. Whether the leftovers caused every such failure is not known |
+
+**Proofs.** 41 visual runs with no finding, and every picture looked at. 26 new checks with real keys and presses: tool and selection taking turns in the inspector, the way back, the palette by arrow keys, two objects placed in a row, the tips under the pointer, the wheel over a mark, and no tip while an adversary is dragged. The earlier slices' key checks pass too. The 7 printed pages differ in no pixel.
+
+**Left open.** In a narrow window the inspector grows when an object is placed, since its fields come under the palette, so the map's pane loses about 60 px of its height at the bottom. The map itself stays where it is.

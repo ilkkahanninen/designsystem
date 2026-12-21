@@ -511,10 +511,11 @@ function splitSelector(text) {
 }
 // A rule for every child of something, such as "a panel's body keeps its children inside it", that only places
 // or sizes them. It doesn't make each child a part of the system: the page's own element in a panel is still
-// the page's own.
+// the page's own. The rule may leave some out, as "what isn't a toolbar fills the rest" does: its subject still
+// names nothing, only what it isn't.
 function onlyPlaces(selector, style) {
   const subject = selector.split(/\s*[>+~]\s*|\s+(?![^()]*\))/).pop();
-  if (!/^(\*|\*?:where\(:not\(\[data-ds-off\][^]*\)\))$/.test(subject)) return false;
+  if (!/^(\*|\*?(:where\(:not\(([^()]|\([^()]*\))*\)\))+)$/.test(subject)) return false;
   return [...style].every((p) => p === "box-sizing" || PLACEMENT.test(p));
 }
 // The classes the component rules use. They are reserved: dist/classes.json lists the same names for tools

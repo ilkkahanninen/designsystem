@@ -6,13 +6,15 @@
    </fieldset>
    <label><input type="checkbox" name="loop"> Loop the song</label>
    A few short options on one line are chips: <fieldset class="row">.
+   Things known by sight are pictures with a name: <fieldset class="pictures">, each label an input, then a
+   picture (img or svg), then the name in a span.
    A short single-choice list is a Radio group, never a select: options hidden in a select are chosen
    less often (P10.6). The whole row is the hit area (P5.3). */
 
 @layer ds.components {
   /* A group of choices: each is a control's height already, so they stand with no space between them.
      The hint and the error keep theirs. */
-  fieldset:not(.row):has(> label > input:is([type="checkbox"], [type="radio"])) { row-gap: 0; }
+  fieldset:not(.row, .pictures):has(> label > input:is([type="checkbox"], [type="radio"])) { row-gap: 0; }
   fieldset:not(.row):has(> label > input:is([type="checkbox"], [type="radio"])) > :is(small, strong) { margin-block-end: var(--ds-space-4); }
 
   :where(label:has(> input:is([type="checkbox"], [type="radio"]))) {
@@ -178,4 +180,62 @@
   @media (prefers-contrast: more) {
     fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))) { border-color: var(--ds-color-border-control); }
   }
+
+  /* A choice of pictures: things known by sight, such as the symbols of a map, each its picture over its name.
+     As many to a row as fit, all as wide, so the pictures line up both ways (P7.16). A picture has no box of its
+     own: a grid of bordered cells would outweigh the pictures (P13.14). The one that is on has the chip's tint
+     and its edge all the way round, and every one keeps its radio button or tick box, in the corner, so the
+     state doesn't rest on a tint and it shows whether one or several can be chosen (P8.3). */
+  fieldset.pictures {
+    --_picture: 3rem;
+    /* a picture with the room for its box on either side, so no box covers a picture */
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--_picture) + 2 * (var(--ds-icon-size) + var(--ds-space-4) + var(--ds-border-width-thin))), 1fr));
+    gap: var(--ds-target-gap);
+    justify-items: stretch;
+  }
+  fieldset.pictures > :is(small, strong) { grid-column: 1 / -1; }
+  fieldset.pictures > :where(label:has(> input:is([type="checkbox"], [type="radio"]))) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    gap: var(--ds-space-4);
+    box-sizing: border-box;
+    padding: var(--ds-space-4);
+    border: var(--ds-border-width-thin) solid transparent;
+    border-radius: var(--ds-radius-box);
+    font-size: var(--ds-text-size-caption);
+    line-height: var(--ds-text-line-caption);
+    text-align: center;
+    transition:
+      background-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard),
+      border-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard);
+  }
+  fieldset.pictures > :where(label) > :is(input[type="checkbox"], input[type="radio"]) {
+    position: absolute;
+    inset-block-start: var(--ds-space-4);
+    inset-inline-start: var(--ds-space-4);
+  }
+  fieldset.pictures > :where(label) > :is(img, svg:not(.icon)) {
+    flex: none;
+    inline-size: var(--_picture);
+    block-size: var(--_picture);
+    object-fit: contain;
+    border-radius: var(--ds-radius-sm);
+  }
+  @media (hover: hover) {
+    fieldset.pictures > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):hover { background-color: var(--ds-color-state-hover); }
+  }
+  fieldset.pictures > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:checked) {
+    border-color: var(--ds-color-selected-indicator);
+    background-color: var(--ds-color-selected-bg);
+  }
+  fieldset.pictures > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:disabled) { background-color: transparent; }
+  fieldset.pictures > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:disabled) > :is(img, svg:not(.icon)) { opacity: 0.4; }
+  /* The ring goes round the whole choice, as a chip's does. */
+  fieldset.pictures > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:focus-visible) {
+    outline: var(--ds-focus-ring-width) solid var(--ds-color-focus-ring);
+    outline-offset: var(--ds-focus-ring-offset);
+  }
+  fieldset.pictures > :where(label:has(> input:is([type="checkbox"], [type="radio"]))) > input:focus-visible { outline: none; }
 }

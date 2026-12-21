@@ -295,6 +295,17 @@ export async function runTests({ state, $ }) {
     check("chips are one height, a control high or more", off.getBoundingClientRect().height === on.getBoundingClientRect().height && off.getBoundingClientRect().height >= 24);
   }
   {
+    // A choice of pictures: a grid of equal columns, the box kept clear of the picture, the state in tint, edge and box
+    const set = $("c-waves"), all = [...set.querySelectorAll("label")], on = $("c-wave-saw").closest("label"), off = $("c-wave-sine").closest("label");
+    const r = (el) => el.getBoundingClientRect(), art = (label) => label.querySelector("svg"), cs = (el) => getComputedStyle(el), mark = (id) => getComputedStyle($(id), "::before").scale;
+    const row = all.filter((l) => r(l).top === r(all[0]).top);
+    check("pictures to choose from stand in columns of one width, across the row they are given", new Set(all.map((l) => Math.round(r(l).width))).size === 1 && Math.abs(r(row.at(-1)).right - r(set).right) <= Math.max(2, r(off).width * (row.length === all.length ? 9 : 0)), all.map((l) => Math.round(r(l).width)).join());
+    check("each picture is over its name, both centred", all.every((l) => r(art(l)).bottom <= r(l.querySelector("span")).top && Math.abs((r(art(l)).left + r(art(l)).right) / 2 - (r(l).left + r(l).right) / 2) <= 0.5));
+    check("its box is in the corner and covers no picture", all.every((l) => r(l.querySelector("input")).right <= r(art(l)).left && r(l.querySelector("input")).left - r(l).left <= 6), `${r(off.querySelector("input")).right} and ${r(art(off)).left}`);
+    check("the picture chosen has a tint, an edge all round and a filled box (P8.3)", cs(on).backgroundColor !== cs(off).backgroundColor && cs(on).borderTopColor !== cs(off).borderTopColor && cs(on).borderTopColor === cs(on).borderLeftColor && mark("c-wave-saw") === "1" && mark("c-wave-sine") === "0");
+    check("choosing another moves nothing", (() => { const at = all.map((l) => `${r(l).left},${r(l).top},${r(l).height}`).join("|"); $("c-wave-sine").click(); const same = at === all.map((l) => `${r(l).left},${r(l).top},${r(l).height}`).join("|") && $("c-wave-sine").checked; $("c-wave-saw").click(); return same; })());
+  }
+  {
     // Corners (P13.4): one line is a pill, several lines take half a control's height
     const probe = document.createElement("div"); probe.style.cssText = "block-size: var(--ds-control-height); inline-size: var(--ds-radius-box);"; document.body.append(probe);
     const control = probe.getBoundingClientRect().height, boxRadius = probe.getBoundingClientRect().width; probe.remove();

@@ -103,6 +103,8 @@ export async function startChrome(args = []) {
     chrome.kill();
     try { rmSync(profile, { recursive: true, force: true }); } catch {}
   };
+  // However the script that started it ends, Chrome ends with it: an error nobody catches, or a closed pipe.
+  process.once("exit", close);
   for (let i = 0; i < 100; i++) {
     await sleep(100);
     try {

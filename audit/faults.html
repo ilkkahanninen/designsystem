@@ -46,6 +46,8 @@
   .planted-own .spacer { color: var(--ds-color-fg-muted); }
   .planted-pad { padding: var(--ds-space-8); }
   .planted-widget { block-size: var(--ds-space-24); }
+  /* not a fault: the page's own drawing in a flush pane. The system only gives it its size. */
+  .planted-drawing { background-color: var(--ds-color-bg-sunken); block-size: var(--ds-space-64); touch-action: none; }
   /* targets: two small targets side by side */
   /* An open menu right on top of a small link: the link is covered, so the two don't share a press. */
   .planted-under { anchor-name: --planted-under; }
@@ -237,6 +239,11 @@
 <section data-expect="tokens F1 P12.5 style attribute">
   <h2>A colour in a style attribute</h2>
   <p><span style="color: #c1121f">Red by hand.</span></p>
+</section>
+
+<section data-expect="none">
+  <h2>A drawing of the page’s own in a flush pane</h2>
+  <div class="panes"><div><div class="flush"><div class="planted-drawing"></div></div></div></div>
 </section>
 
 <section data-expect="components M4">

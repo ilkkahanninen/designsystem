@@ -1307,6 +1307,19 @@ node scripts/build-tokens.mjs --check</code></pre>
   </fieldset>
 </div>
 <div class="example">
+  <p class="caption">Things known by sight are pictures with their names. The box in the corner stays, as in a chip.</p>
+  <fieldset class="pictures" id="c-waves">
+    <legend>Waveform</legend>
+    <label><input type="radio" name="c-wave" id="c-wave-sine" value="sine"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24C10 4 18 4 24 24S38 44 44 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Sine</span></label>
+    <label><input type="radio" name="c-wave" id="c-wave-triangle" value="triangle"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24L14 10L34 38L44 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Triangle</span></label>
+    <label><input type="radio" name="c-wave" id="c-wave-saw" value="saw" checked><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 36L24 12V36L44 12V36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Saw</span></label>
+    <label><input type="radio" name="c-wave" id="c-wave-square" value="square"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 36V12H24V36H44V12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Square</span></label>
+    <label><input type="radio" name="c-wave" id="c-wave-pulse" value="pulse"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 36V12H12V36H24V12H32V36H44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Narrow pulse</span></label>
+    <label><input type="radio" name="c-wave" id="c-wave-noise" value="noise"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24L8 14L12 34L16 20L20 40L24 10L28 30L32 18L36 36L40 22L44 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Noise</span></label>
+    <label><input type="radio" name="c-wave" id="c-wave-sample" value="sample" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24H10L14 16L18 34L22 8L26 40L30 18L34 28H44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>From a sample</span></label>
+  </fieldset>
+</div>
+<div class="example">
   <p class="caption">Several can be on at once, so these chips hold tick boxes.</p>
   <fieldset class="row">
     <legend>Tracks to export</legend>
@@ -1357,6 +1370,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong>Every group is a fieldset with a legend.</strong> The legend is the question.</li>
 <li><strong>Each option is a <code>label</code> holding its input,</strong> straight inside the fieldset.</li>
 <li><strong>Options stack.</strong> <code>class="row"</code> on the fieldset puts a few short ones on a line as chips: each option is a pill that holds its tick box or radio button. The box stays, so the state doesn’t rest on a tint and it shows whether one or several can be chosen (P8.3). A chip that is on has a tint and an edge in the accent all the way round.</li>
+<li><strong>Things known by sight are pictures:</strong> <code>class="pictures"</code> on the fieldset lays the options out in a grid, each a <code>label</code> with its input, a picture (<code>img</code> or <code>svg</code>) and its name in a <code>span</code>, such as the symbols of a map or the waveforms of an instrument. As many share a row as fit. The one that is on has a chip’s tint and edge, and each keeps its box in the corner (P8.3). The name says what the picture is, so the picture is decoration for a screen reader: <code>alt=""</code> or <code>aria-hidden="true"</code>. A colour in a picture is the picture’s own.</li>
 <li><strong>A choice that needs a word more</strong> says it in a <code>small</code> inside its words: <code>&lt;span&gt;General rules &lt;small&gt;Replaces the current rules&lt;/small&gt;&lt;/span&gt;</code>. It takes a line of its own in the hint’s colour, and the box stays level with the first line. Keep it to what the choice changes or why it can’t be chosen. Not in a chip row.</li>
 <li><strong>The whole row is the hit area</strong> (P5.3), at least as tall as a control.</li>
 <li><strong>Preselect an option only when it serves the user</strong> (P3.5). Never preselect an opt-in.</li>

@@ -70,7 +70,7 @@ Then a slice after the owner has looked at the moved app.
 - Moving between table cells with the arrow keys, for inline-saved times
 - A message after an action that can be dismissed
 - A dialog that previews media: an image, audio, a video
-- A grid of pictures to pick from
+- A grid of pictures to pick from. Built since, for [Mapmaker](mapmaker.md): `fieldset class="pictures"`
 - A file upload with its progress
 
 ### Traps found in the survey
