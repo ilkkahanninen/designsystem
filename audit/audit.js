@@ -43,7 +43,8 @@ export const CHECKS = {
 const MARKETING = /\b(supercharg\w*|unleash\w*|empower\w*|elevat(e|es|ed|ing)|streamlin\w*|seamless\w*|intuitive\w*|effortless\w*|cutting[- ]edge|next[- ]generation|game[- ]chang\w*)\b/gi;
 export const COPY_RULES = [
   [/—/g, "em dash: write two sentences, or use a comma or a colon (P9.15)"],
-  [/\s–\s/g, "spaced en dash used as a dash: write two sentences, or use a comma or a colon (P9.15)"],
+  // Between words. A dash alone, as a table shows for a missing value, is a mark, not a dash in a sentence.
+  [/(?<=\S)\s–\s(?=\S)/g, "spaced en dash used as a dash: write two sentences, or use a comma or a colon (P9.15)"],
   [/;/g, "semicolon: write two sentences (P9.15)"],
   [/·/g, "centre dot: separate items with layout, a comma or a line break (P9.15)"],
   // The legal marks © ® ™ count as pictographs in Unicode. They are text.

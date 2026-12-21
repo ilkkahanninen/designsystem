@@ -209,8 +209,11 @@
     .panes.flush:has(> aside) > aside {
       border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
     }
-    /* In a tool the two share the window's height, and each scrolls. */
-    .shell:where(.tool) .panes:has(> aside) > aside { flex: 0 1 auto; max-block-size: 50%; }
+    /* In a tool the two share the window's height, and each scrolls. The supporting pane takes what it needs,
+       up to half, on a whole pixel, and the content takes the rest. Were both to shrink in proportion to
+       what they hold, both would end on fractions of a pixel, and so would everything in them (P13.1). */
+    .shell:where(.tool) .panes:has(> aside) > aside { flex: 0 0 auto; max-block-size: round(down, 50%, 1px); }
+    .shell:where(.tool) .panes:has(> aside) > :where(:not([role="separator"], aside)) { flex: 1 1 0; min-block-size: 0; }
   }
 
   /* ---------- List-detail (P7.15) */

@@ -48,6 +48,20 @@
     color: inherit;
   }
 
+  /* An icon in place of a list item's bullet, for one kind of item in a list of others, such as what the players
+     notice first in a room. It hangs where the bullet would, centred on the item's first line, so the text keeps
+     the list's edge (P7.3). It is a class, not every icon that starts an item: an icon inside the text may
+     come first too. <li><svg class="icon bullet" aria-hidden="true">…</svg>Cold air and the smell of salt</li> */
+  li:has(> .icon.bullet) {
+    position: relative;
+    list-style: none;
+  }
+  li > .icon.bullet {
+    position: absolute;
+    inset-inline-start: calc(-1 * (var(--ds-icon-size) + var(--ds-gap-inline)));
+    inset-block-start: calc((1lh - var(--ds-icon-size)) / 2);
+  }
+
   /* A filled variant pasted inline. From the sprite, use the id "<name>-filled" instead. */
   .icon.filled {
     fill: currentColor;

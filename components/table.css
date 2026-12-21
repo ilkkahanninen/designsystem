@@ -364,6 +364,11 @@
        box, not an oval, when it wraps (P13.4). Found by the audit in Partyboi's schedule, on touch. */
     border-radius: var(--ds-radius-box);
   }
+  /* Its column takes the width the other columns leave, as a long name does in a table of longer text. The text
+     box has no width of its own to claim it with (above), so the columns would share the table by their headers,
+     and the value would wrap beside a column of short numbers twice as wide as they are. Not in a table as wide
+     as its columns, nor in one that shares its name column with the tables around it. */
+  table:not(.fit, .lead) tbody :is(td, th):has(> textarea[rows="1"]) { inline-size: 100%; }
   /* A time or a date is as wide as its format, which the browser lays out in the user's own language. Its
      picker's button shows with the box, under the pointer and with the focus. An empty one shows the browser's own
      mark for a missing value, such as --:--. */

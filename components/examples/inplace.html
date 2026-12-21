@@ -28,3 +28,26 @@
     </div>
   </form>
 </div>
+<div class="example">
+  <p class="caption">A page that saves and formats the text as it is typed: leaving the box shows the formatted text at once. After <kbd>[[</kbd> it offers the rooms it already holds.</p>
+  <form id="x-live" novalidate>
+    <div data-ds-inplace>
+      <label for="x-live-notes">Description</label>
+      <div class="prose" data-ds-inplace-view id="x-live-view"><p>Desks in rows. A door leads to <a href="#edit-in-place-and-completion">3: Cloister Garth</a>.</p></div>
+      <textarea id="x-live-notes" name="description" hidden
+                data-ds-complete="[[" data-ds-complete-list="x-live-rooms" data-ds-complete-label="Rooms">Desks in rows. A door leads to [[3]].</textarea>
+      <div>
+        <button type="button" data-ds-inplace-edit>Edit<span class="visually-hidden"> description</span></button>
+        <button type="button" id="x-live-mention">Mention a room</button>
+      </div>
+    </div>
+  </form>
+  <div id="x-live-rooms" hidden>
+    <span data-ds-insert="[[1]]">1: Sea Gate</span>
+    <span data-ds-insert="[[2]]">2: Gatehouse Guard Room</span>
+    <span data-ds-insert="[[3]]">3: Cloister Garth</span>
+    <span data-ds-insert="[[9]]">9: Abbot’s Lodging</span>
+    <span data-ds-insert="[[10]]">10: Ossuary Niches</span>
+    <span data-ds-insert="[[12]]">12: Scriptorium of the Tide-Monks</span>
+  </div>
+</div>

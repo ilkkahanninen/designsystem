@@ -10,6 +10,13 @@
 //
 //   <span data-ds-insert="[[Derelict]]"><svg class="icon" …></svg>Derelict</span>
 //
+// A list the page already holds, such as the rooms of a map, is named instead of a server. It is hidden,
+// and holds the same data-ds-insert elements. A choice matches when every word typed starts one of its
+// words: "1" finds 1 and 10 to 19, and "monk" finds "Tide-Monks".
+//
+//   <textarea data-ds-complete="[[" data-ds-complete-list="rooms" data-ds-complete-label="Rooms"></textarea>
+//   <div id="rooms" hidden><span data-ds-insert="[[12]]">12: Scriptorium of the Tide-Monks</span> …</div>
+//
 // Keys, as in a combobox (APG): Down and Up move, Enter or Tab chooses, Escape closes and leaves the
 // text as typed. Focus never leaves the text box.
 
@@ -77,8 +84,19 @@ function choose(option) {
   field.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-function render(field, start, html) {
-  const choices = [...new DOMParser().parseFromString(html, "text/html").querySelectorAll("[data-ds-insert]")];
+// The page's own choices that match what was typed, copied so the page's list stays as it is.
+// An apostrophe inside a word belongs to it: the s of Abbot’s is not a word of its own. It is then left out, so a
+// straight one typed finds a curly one in a name.
+const words = (text) =>
+  text.toLowerCase().split(/(?:[^\p{L}\p{N}'’]|(?<![\p{L}\p{N}])['’]|['’](?![\p{L}\p{N}]))+/u).filter(Boolean).map((word) => word.replace(/['’]/g, ""));
+function fromPage(list, typed) {
+  const wanted = words(typed);
+  return [...list.querySelectorAll("[data-ds-insert]")]
+    .filter((choice) => { const own = words(choice.textContent); return wanted.every((w) => own.some((o) => o.startsWith(w))); })
+    .map((choice) => choice.cloneNode(true));
+}
+
+function render(field, start, choices) {
   if (!choices.length) return void close();
   if (!open || open.field !== field) {
     close();
@@ -117,6 +135,11 @@ function ask(field) {
   request?.abort();
   const found = query(field);
   if (!found) return void close();
+  const own = field.getAttribute("data-ds-complete-list");
+  if (own) {
+    const list = document.getElementById(own);
+    return void (list ? render(field, found.start, fromPage(list, found.typed)) : close());
+  }
   const source = field.getAttribute("data-ds-complete-source");
   if (!source) return;
   timer = setTimeout(async () => {
@@ -128,7 +151,7 @@ function ask(field) {
       // Typed on since the question was asked: a newer answer is on its way.
       const now = query(field);
       if (!now || now.typed !== found.typed || document.activeElement !== field) return;
-      render(field, now.start, html);
+      render(field, now.start, [...new DOMParser().parseFromString(html, "text/html").querySelectorAll("[data-ds-insert]")]);
     } catch { /* stopped for a newer question, or the server can't be reached: the text is still as typed */ }
   }, WAIT);
 }
@@ -158,7 +181,9 @@ if (typeof document !== "undefined") {
   document.addEventListener("click", (event) => {
     const option = open && event.target instanceof Element && open.popup.contains(event.target) ? event.target.closest("[role=option]") : null;
     if (option) choose(option);
-    else if (open && event.target !== open.field) close();
+    // A press elsewhere closes the list, unless it left the focus in the text box, as a button of the field's own
+    // that starts a mention does.
+    else if (open && event.target !== open.field && document.activeElement !== open.field) close();
   });
   document.addEventListener("focusout", (event) => { if (open && event.target === open.field) close(); });
   window.addEventListener("resize", () => { if (open) place(); });

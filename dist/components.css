@@ -191,6 +191,20 @@
     color: inherit;
   }
 
+  /* An icon in place of a list item's bullet, for one kind of item in a list of others, such as what the players
+     notice first in a room. It hangs where the bullet would, centred on the item's first line, so the text keeps
+     the list's edge (P7.3). It is a class, not every icon that starts an item: an icon inside the text may
+     come first too. <li><svg class="icon bullet" aria-hidden="true">…</svg>Cold air and the smell of salt</li> */
+  li:has(> .icon.bullet):where(:not([data-ds-off], [data-ds-off] *)) {
+    position: relative;
+    list-style: none;
+  }
+  li > .icon.bullet:where(:not([data-ds-off], [data-ds-off] *)) {
+    position: absolute;
+    inset-inline-start: calc(-1 * (var(--ds-icon-size) + var(--ds-gap-inline)));
+    inset-block-start: calc((1lh - var(--ds-icon-size)) / 2);
+  }
+
   /* A filled variant pasted inline. From the sprite, use the id "<name>-filled" instead. */
   .icon.filled:where(:not([data-ds-off], [data-ds-off] *)) {
     fill: currentColor;
@@ -2391,8 +2405,11 @@
     .panes.flush:has(> aside) > aside:where(:not([data-ds-off], [data-ds-off] *)) {
       border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
     }
-    /* In a tool the two share the window's height, and each scrolls. */
-    .shell:where(.tool) .panes:has(> aside) > aside:where(:not([data-ds-off], [data-ds-off] *)) { flex: 0 1 auto; max-block-size: 50%; }
+    /* In a tool the two share the window's height, and each scrolls. The supporting pane takes what it needs,
+       up to half, on a whole pixel, and the content takes the rest. Were both to shrink in proportion to
+       what they hold, both would end on fractions of a pixel, and so would everything in them (P13.1). */
+    .shell:where(.tool) .panes:has(> aside) > aside:where(:not([data-ds-off], [data-ds-off] *)) { flex: 0 0 auto; max-block-size: round(down, 50%, 1px); }
+    .shell:where(.tool) .panes:has(> aside) > :where(:not([role="separator"], aside)):where(:not([data-ds-off], [data-ds-off] *)) { flex: 1 1 0; min-block-size: 0; }
   }
 
   /* ---------- List-detail (P7.15) */
@@ -2561,8 +2578,9 @@
     justify-items: start;
   }
   :is(details, :where(.panes > * > div) > section) > div > *:where(:not([data-ds-off], [data-ds-off] *)) { min-inline-size: 0; max-inline-size: 100%; }
-  /* A list fills the panel, so its rows' actions share one edge. */
-  :is(details, :where(.panes > * > div) > section) > div > .list:where(:not([data-ds-off], [data-ds-off] *)) { justify-self: stretch; }
+  /* A list fills the panel, so its rows' actions share one edge. A form fills it too, so a control that fills its
+     row (class full) reaches the panel's edge however short its value; the other fields keep their own widths. */
+  :is(details, :where(.panes > * > div) > section) > div > :is(.list, form):where(:not([data-ds-off], [data-ds-off] *)) { justify-self: stretch; }
 
   /* The heading of a panel that folds: the whole row is the target (P5.3). The arrow turns when it is open. */
   /* The arrow follows the heading, so a folding panel's heading starts at the same edge as every
@@ -3653,6 +3671,11 @@
        box, not an oval, when it wraps (P13.4). Found by the audit in Partyboi's schedule, on touch. */
     border-radius: var(--ds-radius-box);
   }
+  /* Its column takes the width the other columns leave, as a long name does in a table of longer text. The text
+     box has no width of its own to claim it with (above), so the columns would share the table by their headers,
+     and the value would wrap beside a column of short numbers twice as wide as they are. Not in a table as wide
+     as its columns, nor in one that shares its name column with the tables around it. */
+  table:not(.fit, .lead) tbody :is(td, th):has(> textarea[rows="1"]):where(:not([data-ds-off], [data-ds-off] *)) { inline-size: 100%; }
   /* A time or a date is as wide as its format, which the browser lays out in the user's own language. Its
      picker's button shows with the box, under the pointer and with the focus. An empty one shows the browser's own
      mark for a missing value, such as --:--. */

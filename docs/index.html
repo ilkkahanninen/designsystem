@@ -518,6 +518,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td>polygon</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#polygon"/></svg><code>polygon</code></span></td><td></td><td>mapmaker</td><td></td></tr>
 <tr><td>pen</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#scribble"/></svg><code>scribble</code></span></td><td></td><td>mapmaker</td><td></td></tr>
 <tr><td>stamp</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#rubber-stamp"/></svg><code>rubber-stamp</code></span></td><td></td><td>mapmaker</td><td></td></tr>
+<tr><td>bolt</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#bolt"/></svg><code>bolt</code></span></td><td>yes</td><td>mapmaker</td><td><code>zap</code></td></tr>
 </tbody></table></div>
 </section>
 <section class="ref-part" aria-labelledby="components">
@@ -642,6 +643,16 @@ node scripts/build-tokens.mjs --check</code></pre>
     <span id="x-icon-kind"><svg class="icon kind" aria-hidden="true"><use href="../dist/icons.svg#file-music"/></svg> <a href="#icon">Night drive</a></span>
   </div>
 </div>
+<div class="example">
+  <p class="caption">An icon in place of a bullet marks one kind of item. Here the bolt marks what the players notice first.</p>
+  <div class="prose">
+    <ul id="x-icon-bullets">
+      <li><svg class="icon bullet" aria-hidden="true"><use href="../dist/icons.svg#bolt-filled"/></svg>Cold air and the smell of salt</li>
+      <li>Desks in rows, each with a page still pinned under a shell</li>
+      <li>A door to the abbot’s lodging, locked from this side, which nobody has opened since the tide first came in</li>
+    </ul>
+  </div>
+</div>
 </div>
 <pre class="ref-code" data-language="html" tabindex="0"><code>&lt;svg class="icon" aria-hidden="true"&gt;&lt;use href="/dist/icons.svg#trash"/&gt;&lt;/svg&gt;</code></pre>
 <ul>
@@ -649,6 +660,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><code>class="icon large"</code> is for an icon that stands alone (24 px).</li>
 <li>A filled variant marks a state: use the sprite id <code>&lt;name&gt;-filled</code>.</li>
 <li><code>class="icon kind"</code> is for the icon that stands for a kind of record, beside the record’s name: a song, a person, a place. It sits on a small tile in the complement’s tint, which is painted round the icon and takes no room, so a row keeps its height. Every kind takes the app’s one complement, and the shape tells the kinds apart (P13.5, P8.3). The complement says what a thing is, and the accent what can be done with it, so a kind icon is never taken for a control (P7.4). Icons in buttons, menus and navigation stay in the text colour and have no tile.</li>
+<li><code>class="icon bullet"</code>, first in a list item, takes the place of its bullet, for one kind of item in a list of others, such as what the players notice first in a room. It hangs where the bullet would, so the text keeps the list’s edge. Say what the icon means where the list is introduced: it is <code>aria-hidden</code>, so its meaning is not read out (P8.3).</li>
 <li>An icon next to its label is <code>aria-hidden</code>. An icon without a label is an Icon button.</li>
 </ul>
 <h3 id="button">Button</h3>
@@ -864,6 +876,21 @@ node scripts/build-tokens.mjs --check</code></pre>
         <th scope="row"><textarea rows="1" aria-label="Name of the event at 20:15">Tracked music</textarea></th>
         <td><label><input type="checkbox"><span class="visually-hidden">Show Tracked music</span></label></td>
       </tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+<div class="example">
+  <p class="caption">A long value edited in place beside short ones: its column takes the width they leave, so it wraps only where it must.</p>
+  <div role="region" aria-label="Raffle prizes" tabindex="0">
+  <table class="wrap" id="f-prizes">
+    <thead>
+      <tr><th scope="col" class="num">Ticket</th><th scope="col">Prize</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="num">1</td><td><textarea rows="1" aria-label="Prize of ticket 1" id="f-prize-1">A tote bag of stickers from every group that showed a production this year</textarea></td></tr>
+      <tr><td class="num">2</td><td><textarea rows="1" aria-label="Prize of ticket 2">Two tickets to next year’s party</textarea></td></tr>
+      <tr><td class="num">3</td><td><textarea rows="1" aria-label="Prize of ticket 3" placeholder="–"></textarea></td></tr>
     </tbody>
   </table>
   </div>
@@ -1114,6 +1141,29 @@ node scripts/build-tokens.mjs --check</code></pre>
     </div>
   </form>
 </div>
+<div class="example">
+  <p class="caption">A page that saves and formats the text as it is typed: leaving the box shows the formatted text at once. After <kbd>[[</kbd> it offers the rooms it already holds.</p>
+  <form id="x-live" novalidate>
+    <div data-ds-inplace>
+      <label for="x-live-notes">Description</label>
+      <div class="prose" data-ds-inplace-view id="x-live-view"><p>Desks in rows. A door leads to <a href="#edit-in-place-and-completion">3: Cloister Garth</a>.</p></div>
+      <textarea id="x-live-notes" name="description" hidden
+                data-ds-complete="[[" data-ds-complete-list="x-live-rooms" data-ds-complete-label="Rooms">Desks in rows. A door leads to [[3]].</textarea>
+      <div>
+        <button type="button" data-ds-inplace-edit>Edit<span class="visually-hidden"> description</span></button>
+        <button type="button" id="x-live-mention">Mention a room</button>
+      </div>
+    </div>
+  </form>
+  <div id="x-live-rooms" hidden>
+    <span data-ds-insert="[[1]]">1: Sea Gate</span>
+    <span data-ds-insert="[[2]]">2: Gatehouse Guard Room</span>
+    <span data-ds-insert="[[3]]">3: Cloister Garth</span>
+    <span data-ds-insert="[[9]]">9: Abbot’s Lodging</span>
+    <span data-ds-insert="[[10]]">10: Ossuary Niches</span>
+    <span data-ds-insert="[[12]]">12: Scriptorium of the Tide-Monks</span>
+  </div>
+</div>
 </div>
 <pre class="ref-code" data-language="html" tabindex="0"><code>&lt;div data-ds-inplace&gt;
   &lt;label for="notes"&gt;Notes&lt;/label&gt;
@@ -1128,7 +1178,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <ul>
 <li><strong>The server renders one of two states.</strong> With text, the view and the Edit button show and the text box is hidden. Without text, the text box shows and the other two are hidden.</li>
 <li><strong>To edit,</strong> press Edit, or press the text itself. The button is the route for the keyboard and for a screen reader (P1.2). A link in the text stays a link.</li>
-<li><strong>To finish,</strong> leave the box. The view comes back when the app has put the newly formatted text in it, and at once if nothing changed. Text that could not be saved stays in its box (P2.9).</li>
+<li><strong>To finish,</strong> leave the box: the text box and its own buttons, so the focus may pass from one to the other on the way out. The view comes back when the app has put the newly formatted text in it, and at once if nothing changed. Text that could not be saved stays in its box (P2.9). An app that saves and formats as the text is typed has the view ready, so it comes back at once.</li>
 <li><strong>The app formats the text.</strong> It replaces the view’s content when its save answers. With htmx that is an out-of-band swap.</li>
 <li><strong>With scripting off</strong> the text box shows instead of the view.</li>
 <li><strong>Other buttons that work on the text,</strong> such as one that fills it, go in the <code>div</code> that holds Edit.</li>
@@ -1139,6 +1189,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong>The server answers with a fragment.</strong> Every element with <code>data-ds-insert</code> is one choice. Its content is what the list shows, and the attribute is the text written in place of the marker and what followed it: <code>&lt;span data-ds-insert="[[Derelict]]"&gt;Derelict&lt;/span&gt;</code>.</li>
 <li><strong>Keys are a combobox’s:</strong> Down and Up move, Enter or Tab chooses, Escape closes and leaves the text as typed. Focus stays in the text box.</li>
 <li><strong><code>data-ds-complete-label</code></strong> names the list for a screen reader.</li>
+<li><strong>A list the page already holds,</strong> such as the rooms of a map, is named with <strong><code>data-ds-complete-list</code></strong> instead of a source. It is a hidden element holding the same <code>data-ds-insert</code> elements a server would send. A choice matches when every word typed starts one of its words: “1” finds 1 and 10 to 19, and “monk” finds Tide-Monks. The list opens at once, since nothing is asked.</li>
 </ul>
 <h3 id="error-message-and-error-summary">Error message and Error summary</h3>
 <div class="ref-example" data-example="form">
@@ -2435,7 +2486,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 &lt;/div&gt;</code></pre>
 <ul>
 <li><strong>A row that belongs to the row above it</strong> is <code>tr class="child"</code>: its first cell starts one step in.</li>
-<li><strong>Editing in place:</strong> put an <code>input</code> with its own <code>aria-label</code> in the cell. A name that is edited stays the row’s name: its input goes in the row’s header cell, which takes the width a name has. A value that may be long, such as a name, is a <code>textarea rows="1"</code>: one line that wraps, so the whole value shows, and Enter sends it as in a text box. Its row grows with it, so put it in a table of longer text (<code>class="wrap"</code>). It fills the cell’s width and covers no other row (P7.10). Its box shows under the pointer and with the focus, and always on a touch screen, which has no hover (P9.2). A cell that may be empty takes <code>placeholder="–"</code>: it shows a dash, as a table shows a missing value. Saving is the app’s.</li>
+<li><strong>Editing in place:</strong> put an <code>input</code> with its own <code>aria-label</code> in the cell. A name that is edited stays the row’s name: its input goes in the row’s header cell, which takes the width a name has. A value that may be long, such as a name, is a <code>textarea rows="1"</code>: one line that wraps, so the whole value shows, and Enter sends it as in a text box. Its row grows with it, so put it in a table of longer text (<code>class="wrap"</code>). Its column takes the width the other columns leave, so short values beside it, such as a number, stay as narrow as they are. It fills the cell’s width and covers no other row (P7.10). Its box shows under the pointer and with the focus, and always on a touch screen, which has no hover (P9.2). A cell that may be empty takes <code>placeholder="–"</code>: it shows a dash, as a table shows a missing value. Saving is the app’s.</li>
 <li><strong>A control in a cell keeps the cell’s padding</strong> above and below it, so its edge never meets the rules between rows. A table with a control in any row has every row that tall, so its rows stay one height. A tick box or radio button adds none: only its small box shows, and it is clear of the rules by itself. In a table that wraps, whose cells align to the top, each row’s text comes down to the controls’ middle.</li>
 <li><strong>A column of tick boxes,</strong> each alone in its cell and named by <code>aria-label</code> or by hidden text, is as narrow as its header. The boxes and the header are centred in it, so a small box reads as under its header. Nothing else goes in such a cell: a Save button for when scripts are off goes with the row’s other actions.</li>
 <li><strong>A table is rows and rules, never a box:</strong> no outer border, no radius, no zebra stripes (P13.14).</li>
@@ -2611,6 +2662,17 @@ announce("The server can't be reached. Your changes are kept on this device.", {
             <p>night-drive.wav, 48 kB, 0.42 s</p>
           </div>
         </section>
+        <section aria-labelledby="x-p-tags">
+          <h4 id="x-p-tags">Tags</h4>
+          <div>
+            <form>
+              <div>
+                <label for="x-p-tag-list">Tags</label>
+                <input id="x-p-tag-list" name="tags" class="full" value="night">
+              </div>
+            </form>
+          </div>
+        </section>
         <details open data-ds-key="x-playback" id="x-panel-playback">
           <summary><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#chevron-right"/></svg><h4>Playback</h4></summary>
           <div>
@@ -2644,6 +2706,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <ul>
 <li><strong>Every panel has a visible heading</strong> (P7.2), at the level that fits the page’s outline (P1.9).</li>
 <li><strong>A panel is not a card</strong> (P13.14). It has no border, radius or background. A rule separates it from the panel above.</li>
+<li><strong>What it holds keeps its own width,</strong> except a list and a form, which fill the panel. A control in its form that fills its row (<code>class="full"</code>) reaches the panel’s edge.</li>
 <li><strong>One that folds is a native <code>details</code> element,</strong> which works without JavaScript. The whole heading row is the target (P5.3). The arrow follows the heading, so every panel’s heading starts at the same edge. It points down when the panel is closed and up when it is open.</li>
 <li><strong>Its state is remembered</strong> (P2.8) when it has <code>data-ds-key</code>. The <code>open</code> attribute in the markup is the default.</li>
 <li><strong>Panels keep their order and place</strong> (P6.4).</li>

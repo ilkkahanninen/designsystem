@@ -110,6 +110,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 - `class="icon large"` is for an icon that stands alone (24 px).
 - A filled variant marks a state: use the sprite id `<name>-filled`.
 - `class="icon kind"` is for the icon that stands for a kind of record, beside the record's name: a song, a person, a place. It sits on a small tile in the complement's tint, which is painted round the icon and takes no room, so a row keeps its height. Every kind takes the app's one complement, and the shape tells the kinds apart (P13.5, P8.3). The complement says what a thing is, and the accent what can be done with it, so a kind icon is never taken for a control (P7.4). Icons in buttons, menus and navigation stay in the text colour and have no tile.
+- `class="icon bullet"`, first in a list item, takes the place of its bullet, for one kind of item in a list of others, such as what the players notice first in a room. It hangs where the bullet would, so the text keeps the list's edge. Say what the icon means where the list is introduced: it is `aria-hidden`, so its meaning is not read out (P8.3).
 - An icon next to its label is `aria-hidden`. An icon without a label is an Icon button.
 
 ## Button
@@ -340,7 +341,7 @@ An app whose theme follows the device lets the user fix one in its settings, and
 
 - **The server renders one of two states.** With text, the view and the Edit button show and the text box is hidden. Without text, the text box shows and the other two are hidden.
 - **To edit,** press Edit, or press the text itself. The button is the route for the keyboard and for a screen reader (P1.2). A link in the text stays a link.
-- **To finish,** leave the box. The view comes back when the app has put the newly formatted text in it, and at once if nothing changed. Text that could not be saved stays in its box (P2.9).
+- **To finish,** leave the box: the text box and its own buttons, so the focus may pass from one to the other on the way out. The view comes back when the app has put the newly formatted text in it, and at once if nothing changed. Text that could not be saved stays in its box (P2.9). An app that saves and formats as the text is typed has the view ready, so it comes back at once.
 - **The app formats the text.** It replaces the view's content when its save answers. With htmx that is an out-of-band swap.
 - **With scripting off** the text box shows instead of the view.
 - **Other buttons that work on the text,** such as one that fills it, go in the `div` that holds Edit.
@@ -351,6 +352,7 @@ An app whose theme follows the device lets the user fix one in its settings, and
 - **The server answers with a fragment.** Every element with `data-ds-insert` is one choice. Its content is what the list shows, and the attribute is the text written in place of the marker and what followed it: `<span data-ds-insert="[[Derelict]]">Derelict</span>`.
 - **Keys are a combobox's:** Down and Up move, Enter or Tab chooses, Escape closes and leaves the text as typed. Focus stays in the text box.
 - **`data-ds-complete-label`** names the list for a screen reader.
+- **A list the page already holds,** such as the rooms of a map, is named with **`data-ds-complete-list`** instead of a source. It is a hidden element holding the same `data-ds-insert` elements a server would send. A choice matches when every word typed starts one of its words: "1" finds 1 and 10 to 19, and "monk" finds Tide-Monks. The list opens at once, since nothing is asked.
 
 ## Error message and Error summary
 
@@ -1308,7 +1310,7 @@ Designed around four tasks: find, compare, open or edit one row, and act on reco
 ```
 
 - **A row that belongs to the row above it** is `tr class="child"`: its first cell starts one step in.
-- **Editing in place:** put an `input` with its own `aria-label` in the cell. A name that is edited stays the row's name: its input goes in the row's header cell, which takes the width a name has. A value that may be long, such as a name, is a `textarea rows="1"`: one line that wraps, so the whole value shows, and Enter sends it as in a text box. Its row grows with it, so put it in a table of longer text (`class="wrap"`). It fills the cell's width and covers no other row (P7.10). Its box shows under the pointer and with the focus, and always on a touch screen, which has no hover (P9.2). A cell that may be empty takes `placeholder="–"`: it shows a dash, as a table shows a missing value. Saving is the app's.
+- **Editing in place:** put an `input` with its own `aria-label` in the cell. A name that is edited stays the row's name: its input goes in the row's header cell, which takes the width a name has. A value that may be long, such as a name, is a `textarea rows="1"`: one line that wraps, so the whole value shows, and Enter sends it as in a text box. Its row grows with it, so put it in a table of longer text (`class="wrap"`). Its column takes the width the other columns leave, so short values beside it, such as a number, stay as narrow as they are. It fills the cell's width and covers no other row (P7.10). Its box shows under the pointer and with the focus, and always on a touch screen, which has no hover (P9.2). A cell that may be empty takes `placeholder="–"`: it shows a dash, as a table shows a missing value. Saving is the app's.
 - **A control in a cell keeps the cell's padding** above and below it, so its edge never meets the rules between rows. A table with a control in any row has every row that tall, so its rows stay one height. A tick box or radio button adds none: only its small box shows, and it is clear of the rules by itself. In a table that wraps, whose cells align to the top, each row's text comes down to the controls' middle.
 - **A column of tick boxes,** each alone in its cell and named by `aria-label` or by hidden text, is as narrow as its header. The boxes and the header are centred in it, so a small box reads as under its header. Nothing else goes in such a cell: a Save button for when scripts are off goes with the row's other actions.
 - **A table is rows and rules, never a box:** no outer border, no radius, no zebra stripes (P13.14).
@@ -1411,6 +1413,7 @@ A named group of controls inside a pane, such as one part of a property inspecto
 
 - **Every panel has a visible heading** (P7.2), at the level that fits the page's outline (P1.9).
 - **A panel is not a card** (P13.14). It has no border, radius or background. A rule separates it from the panel above.
+- **What it holds keeps its own width,** except a list and a form, which fill the panel. A control in its form that fills its row (`class="full"`) reaches the panel's edge.
 - **One that folds is a native `details` element,** which works without JavaScript. The whole heading row is the target (P5.3). The arrow follows the heading, so every panel's heading starts at the same edge. It points down when the panel is closed and up when it is open.
 - **Its state is remembered** (P2.8) when it has `data-ds-key`. The `open` attribute in the markup is the default.
 - **Panels keep their order and place** (P6.4).

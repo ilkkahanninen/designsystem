@@ -16,7 +16,8 @@
 //   to finish  leave the text box. The view comes back once the app has put the new text in it. If
 //              nothing changed it comes back at once. Text that could not be saved stays in its box.
 //
-// The app formats the text: it replaces the view's content when its save answers.
+// The app formats the text: it replaces the view's content when its save answers. An app that saves and
+// formats as the text is typed has the view right by the time the user leaves, so the view comes back at once.
 
 const boxOf = (el) => (el instanceof Element ? el.closest("[data-ds-inplace]") : null);
 const parts = (box) => ({
@@ -26,6 +27,7 @@ const parts = (box) => ({
 });
 const before = new WeakMap(); // field → its text when editing began
 const watched = new WeakSet(); // views whose content is watched
+const formatted = new WeakSet(); // boxes whose view the app changed while the text was being typed
 
 function show(box, editing) {
   const { view, field, edit } = parts(box);
@@ -47,10 +49,14 @@ function begin(box) {
   const { view, field } = parts(box);
   if (!view || !field) return;
   before.set(field, field.value);
+  formatted.delete(box);
   // New text from the app brings the view back, unless the text box is in use again by then.
   if (!watched.has(view)) {
     watched.add(view);
-    new MutationObserver(() => settle(box)).observe(view, { childList: true, characterData: true, subtree: true });
+    new MutationObserver(() => {
+      if (box.contains(document.activeElement)) formatted.add(box);
+      settle(box);
+    }).observe(view, { childList: true, characterData: true, subtree: true });
   }
 }
 
@@ -83,10 +89,12 @@ if (typeof document !== "undefined") {
     const box = boxOf(event.target);
     if (!box) return;
     const { field } = parts(box);
-    if (event.target !== field) return;
-    if (event.relatedTarget instanceof Node && box.contains(event.relatedTarget)) return; // one of the field's own buttons
-    if (field.value === before.get(field)) settle(box);
-    // Changed text waits for the app to format it: the view's observer calls settle then.
+    if (!field || field.hidden) return;
+    // Between the text box and its own buttons the user is still editing. Leaving from either is leaving.
+    if (event.relatedTarget instanceof Node && box.contains(event.relatedTarget)) return;
+    if (field.value === before.get(field) || formatted.has(box)) settle(box);
+    // Changed text waits for the app to format it: the view's observer calls settle then. Text the app
+    // formatted while it was typed is ready now.
   });
 }
 

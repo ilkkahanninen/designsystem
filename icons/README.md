@@ -180,4 +180,5 @@ The "Lucide name before" column is for migrating a private game, retrotracker an
 | polygon | `polygon` |  | mapmaker |  |
 | pen | `scribble` |  | mapmaker |  |
 | stamp | `rubber-stamp` |  | mapmaker |  |
+| bolt | `bolt` | yes | mapmaker | `zap` |
 <!-- concepts:end -->

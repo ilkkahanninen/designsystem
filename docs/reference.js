@@ -248,6 +248,21 @@ document.getElementById("x-refresh-go")?.addEventListener("click", () => {
     return p;
   });
   notes?.addEventListener("change", () => setTimeout(() => view.replaceChildren(...format(notes.value)), 200));
+  // The second one saves and formats as it is typed, naming each room it mentions.
+  const live = document.getElementById("x-live-notes"), liveView = document.getElementById("x-live-view");
+  const rooms = Object.fromEntries([...document.querySelectorAll("#x-live-rooms [data-ds-insert]")].map((r) => [r.dataset.dsInsert, r.textContent]));
+  live?.addEventListener("input", () => liveView.replaceChildren(...format(live.value.replace(/\[\[\d+\]\]/g, (m) => (rooms[m] ? `[[${rooms[m]}]]` : m)))));
+  // A button of the field's own: it opens the text box if need be, and starts a mention at the caret.
+  document.getElementById("x-live-mention")?.addEventListener("click", () => {
+    if (live.hidden) live.closest("[data-ds-inplace]").querySelector("[data-ds-inplace-edit]").click();
+    live.focus();
+    // A mention starts a word.
+    const text = (live.selectionStart && !/\s/.test(live.value[live.selectionStart - 1]) ? " " : "") + "[[";
+    if (!document.execCommand("insertText", false, text)) {
+      live.setRangeText(text, live.selectionStart, live.selectionEnd, "end");
+      live.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  });
   const names = ["Silvia", "Orrin", "Maud", "Teodor"];
   document.getElementById("x-inplace-random")?.addEventListener("click", () => {
     const name = document.getElementById("x-inplace-name");

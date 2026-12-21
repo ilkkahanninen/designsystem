@@ -201,6 +201,10 @@ Its last slice, a page with a drawing of its own, added three more:
 - **Delete the old layout in the slice that moves the last page.** Nothing loads it from then on, and the list of excused files ends empty.
 - **Run the deploy as a dry run first.** A copy or an ignore file that leaves out every `dist` or `fonts` folder leaves out the design system's too. Name the app's own folder by its full path. This now belongs to the first slice (step 2).
 
+Mapmaker added one:
+
+- **Hide a component's own control; don't take it out.** A framework that takes a button out of the page as the focus leaves it does so before the event reaches the design system's scripts, and a button out of the page belongs to no component. Mapmaker's Lightning bullet, shown only while a text was edited, left its edit in place box open for good. Keep it in the page with `hidden`.
+
 ## An app with one screen
 
 This section began with two dry runs, in which an agent surveyed a desktop tool and an editor and wrote their plans. Both met the same thing: the steps above speak of pages, and such an app has one screen whose parts are always there. [Mapmaker](mapmaker.md), the first real one, corrected it in its first slice.
@@ -229,9 +233,9 @@ A short list to read before planning, so that nobody has to search every documen
 | A hint for a single choice in a list of choices | Tablekeeper |
 | A handle to drag on a drawing | The second app |
 | A status message with an action, such as Undo | The second app, Mapmaker |
-| Completion from a list the page already holds, not from a server | A dry run |
 | Submenus, a bottom sheet for compact windows, reordering and resizing table columns, moving between table cells with the arrow keys | `components/README.md` |
 | A menu bar, in which the pointer moves from one open menu to the next | Mapmaker |
+| Reordering for a page drawn by script: the move told to the app, which moves the items itself | Mapmaker's adversaries and event tables, which move with buttons |
 
 Suspected, and not yet confirmed on a device:
 

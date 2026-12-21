@@ -43,8 +43,9 @@
     justify-items: start;
   }
   :is(details, :where(.panes > * > div) > section) > div > * { min-inline-size: 0; max-inline-size: 100%; }
-  /* A list fills the panel, so its rows' actions share one edge. */
-  :is(details, :where(.panes > * > div) > section) > div > .list { justify-self: stretch; }
+  /* A list fills the panel, so its rows' actions share one edge. A form fills it too, so a control that fills its
+     row (class full) reaches the panel's edge however short its value; the other fields keep their own widths. */
+  :is(details, :where(.panes > * > div) > section) > div > :is(.list, form) { justify-self: stretch; }
 
   /* The heading of a panel that folds: the whole row is the target (P5.3). The arrow turns when it is open. */
   /* The arrow follows the heading, so a folding panel's heading starts at the same edge as every

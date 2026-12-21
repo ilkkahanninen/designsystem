@@ -648,6 +648,58 @@ export async function runTests({ state, $ }) {
     notes.blur();
     await wait(400);
 
+    // A page that saves and formats as the text is typed, with a list of rooms it holds
+    const live = document.getElementById("x-live-notes"), liveView = document.getElementById("x-live-view");
+    document.querySelector("#x-live [data-ds-inplace-edit]").click();
+    await wait(50);
+    const typeLive = async (text) => { live.focus(); live.value = text; live.setSelectionRange(text.length, text.length); live.dispatchEvent(new Event("input", { bubbles: true })); await wait(50); };
+    const shown = () => options().map((o) => o.textContent).join(" | ");
+    await typeLive("Desks in rows. A door leads to [[3]] and [[");
+    check("a list the page holds opens at once, with all its choices", options().length === 6 && notes.getAttribute("aria-expanded") !== "true" && live.getAttribute("aria-expanded") === "true", shown());
+    await typeLive("Desks in rows. A door leads to [[3]] and [[1");
+    check("a number finds the choices whose number starts with it", shown() === "1: Sea Gate | 10: Ossuary Niches | 12: Scriptorium of the Tide-Monks", shown());
+    await typeLive("Desks in rows. A door leads to [[3]] and [[monk");
+    check("a word finds the start of any word in a choice", shown() === "12: Scriptorium of the Tide-Monks", shown());
+    await typeLive("Desks in rows. A door leads to [[3]] and [[gate gu");
+    check("every word typed must find one", shown() === "2: Gatehouse Guard Room", shown());
+    await typeLive("Desks in rows. A door leads to [[3]] and [[s");
+    check("an apostrophe stays in its word: the s of Abbot’s is not a word", shown() === "1: Sea Gate | 12: Scriptorium of the Tide-Monks", shown());
+    await typeLive("Desks in rows. A door leads to [[3]] and [[abbot's");
+    check("a straight apostrophe typed finds a curly one", shown() === "9: Abbot’s Lodging", shown());
+    await typeLive("Desks in rows. A door leads to [[3]] and [[monk");
+    key(live, "Enter");
+    await wait(50);
+    check("choosing writes the choice's text in place", live.value === "Desks in rows. A door leads to [[3]] and [[12]]" && !popup(), live.value);
+    check("the page's own list stays as it was", document.querySelectorAll("#x-live-rooms [data-ds-insert]").length === 6 && document.querySelector("#x-live-rooms [data-ds-insert='[[12]]']")?.textContent === "12: Scriptorium of the Tide-Monks");
+    live.blur();
+    await wait(50);
+    check("text the page formatted as it was typed shows at once on leaving", live.hidden && !liveView.hidden && liveView.textContent.includes("12: Scriptorium of the Tide-Monks"), liveView.textContent);
+    const mention = document.getElementById("x-live-mention");
+    mention.click();
+    await wait(50);
+    check("a button of the field's own opens it, with the focus in the text", !live.hidden && document.activeElement === live && live.value.endsWith("[[") && live.getAttribute("aria-expanded") === "true", `${live.value.slice(-8)}, list ${live.getAttribute("aria-expanded")}`);
+    key(live, "Escape");
+    await typeLive(live.value.slice(0, -3) + " Damp.");
+    mention.focus();
+    await wait(50);
+    check("moving to the field's own button keeps the text box open", !live.hidden && liveView.hidden);
+    await typeLive(live.value + " [[");
+    document.querySelector("#x-live label").click();
+    check("a press on the field's label leaves the focus in the box and the list open", document.activeElement === live && live.getAttribute("aria-expanded") === "true");
+    // A real press elsewhere takes the focus first.
+    live.blur();
+    document.getElementById("x-live").closest(".example").querySelector(".caption").click();
+    check("a press elsewhere closes the list", live.getAttribute("aria-expanded") === "false" && !popup());
+    document.querySelector("#x-live [data-ds-inplace-edit]").click();
+    await wait(50);
+    await typeLive(live.value.slice(0, -3) + " Dry.");
+    mention.focus();
+    await wait(50);
+    check("the box is open again, with the focus on its own button", !live.hidden && liveView.hidden && document.activeElement === mention);
+    mention.blur();
+    await wait(50);
+    check("leaving the field from its own button shows the formatted text", live.hidden && !liveView.hidden && liveView.textContent.includes("Dry."), `${live.hidden} ${liveView.hidden}`);
+
     // The pieces beside them
     const beat = document.getElementById("x-inplace-beat"), kind = document.querySelector("#x-inplace select[name=kind]");
     check("one line that wraps starts as tall as a control", (() => { const old = beat.value; beat.value = "Short"; beat.dispatchEvent(new Event("input", { bubbles: true })); const h = beat.getBoundingClientRect().height; beat.value = old; beat.dispatchEvent(new Event("input", { bubbles: true })); return h === kind.getBoundingClientRect().height; })(), String(beat.getBoundingClientRect().height));
@@ -1210,6 +1262,23 @@ export async function runTests({ state, $ }) {
       check("at rest it reads as text, as the other cell editors do", !matchMedia("(hover: hover)").matches || getComputedStyle(longName).borderTopColor === getComputedStyle(cellTime).borderTopColor);
     }
 
+    // A form in a panel: a box that fills its row reaches the panel's edge, however short its value
+    const tagBox = $("x-p-tag-list");
+    if (tagBox) {
+      const body = tagBox.closest("section > div");
+      check("a box that fills its row in a panel's form reaches the panel's edge", Math.abs(tagBox.getBoundingClientRect().right - body.getBoundingClientRect().right) <= 1, `${Math.round(tagBox.getBoundingClientRect().right)} vs ${Math.round(body.getBoundingClientRect().right)}`);
+    }
+
+    // A long value beside short ones takes the width they leave
+    const prize = $("f-prize-1");
+    if (prize) {
+      const table = prize.closest("table"), number = table.tBodies[0].rows[0].cells[0], head = table.tHead.rows[0].cells[0];
+      const words = document.createRange(); words.selectNodeContents(head);
+      const tight = words.getBoundingClientRect().width + parseFloat(getComputedStyle(head).paddingLeft) + parseFloat(getComputedStyle(head).paddingRight) + 1;
+      check("a column of short values is as narrow as its widest, beside a long value", number.getBoundingClientRect().width <= tight, `${Math.round(number.getBoundingClientRect().width)} px for a header of ${Math.round(tight)}`);
+      check("and the long value's column takes the rest of the table", Math.abs(number.getBoundingClientRect().width + prize.closest("td").getBoundingClientRect().width - table.getBoundingClientRect().width) <= 1);
+    }
+
     // Countdown: ticks from the server's time, stands still when paused, stops at zero
     const count = $("x-countdown"), paused = $("x-countdown-paused");
     if (count) {
@@ -1367,6 +1436,14 @@ export async function runTests({ state, $ }) {
     const plain = document.querySelector("main button:not([role], [aria-label]) > .icon");
     check("it sits on a tile painted round it, which takes no room: the icon keeps its size (P13.1)", /\b4px\b/.test(getComputedStyle(accent).boxShadow) && getComputedStyle(accent).backgroundColor !== "rgba(0, 0, 0, 0)" &&
       accent.getBoundingClientRect().height === plain.getBoundingClientRect().height && accent.parentElement.getBoundingClientRect().height <= 24, getComputedStyle(accent).boxShadow);
+    const bullets = document.querySelectorAll("#x-icon-bullets > li"), boltItem = bullets[0], bolt = boltItem.querySelector(".icon.bullet");
+    const textStart = (li) => { const r = document.createRange(); r.selectNodeContents(li); r.setStartAfter(li.querySelector(".icon") ?? li.firstChild); return r.getClientRects()[0]?.left; };
+    const plainStart = (() => { const r = document.createRange(); r.selectNodeContents(bullets[1]); return r.getClientRects()[0]?.left; })();
+    check("an icon in place of a bullet takes the bullet's place: the item has none", getComputedStyle(boltItem).listStyleType === "none" && getComputedStyle(bullets[1]).listStyleType !== "none");
+    check("its text keeps the list's edge", Math.abs(textStart(boltItem) - plainStart) <= 0.5, `${textStart(boltItem)} ${plainStart}`);
+    const boltBox = bolt.getBoundingClientRect(), itemBox = boltItem.getBoundingClientRect(), line = parseFloat(getComputedStyle(boltItem).lineHeight);
+    check("the icon hangs before the text, clear of it", boltBox.right <= plainStart - 2 && boltBox.left >= boltItem.parentElement.getBoundingClientRect().left, `${boltBox.left}–${boltBox.right}, text ${plainStart}`);
+    check("and is centred on the first line, on whole pixels", Math.abs(boltBox.top + boltBox.height / 2 - (itemBox.top + line / 2)) <= 0.5 && Number.isInteger(boltBox.top * devicePixelRatio), `${boltBox.top} in ${itemBox.top}, line ${line}`);
     const header = document.querySelector(".ref-header"), lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (r + g + b) / 3; };
     check("the header is a band of ink in every theme, with light text (P13.15)", lum(getComputedStyle(header).backgroundColor) < 60 && lum(getComputedStyle(header).color) > 180, `${getComputedStyle(header).backgroundColor} ${getComputedStyle(header).color}`);
   }

@@ -415,6 +415,15 @@ async function runTests() {
         // Edge to edge it fills the width. Otherwise it keeps the fixed pane width, or the room there is.
         near(box(pane).width, pane.parentElement.classList.contains("flush") ? box(mainPane).width : Math.min(box(mainPane).width, parseFloat(getComputedStyle(pane).maxInlineSize))), `room ${Math.round(room)}, ${Math.round(box(pane).width)} wide`);
       check("and its splitter is gone", !shown(split));
+      if (document.documentElement.dataset.shell === "tool" || $(".shell.tool")) {
+        // Both panes full: the window's height is shared on whole pixels, the supporting pane taking at most half.
+        const filler = (el) => { const d = document.createElement("div"); d.className = "ref-filler"; d.style.blockSize = "1203.3px"; el.querySelector(":scope > div").append(d); return d; };
+        const fills = [filler(mainPane), filler(pane)];
+        const whole = (n) => Math.abs(n - Math.round(n)) < 0.01;
+        check("in a tool, two full panes share the height on whole pixels", whole(box(mainPane).height) && whole(box(pane).height) && whole(box(pane).top), `${box(mainPane).height} and ${box(pane).height}`);
+        check("the supporting pane takes at most half, and the content the rest", box(pane).height <= box(set).height / 2 && near(box(mainPane).height + box(pane).height, box(set).height), `${box(pane).height} of ${box(set).height}`);
+        fills.forEach((d) => d.remove());
+      }
     }
     const wide = box(mainPane).width, tall = box(mainPane).height;
     toggle.click();
