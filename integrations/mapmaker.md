@@ -296,7 +296,7 @@ Nothing floats over the map any more. The options of a tool and the palette of o
 | Visual tests | The suite ran only by hand | App decision, to confirm | `npm run check` runs the unit tests, the build and the visual tests, and a new workflow runs it on every push to any branch and keeps the report for 14 days. The plan put them in `npm test`, which the deploy runs too: a Chrome that doesn't start would then hold up a deploy, so they stand beside it |
 | README | Its usage section described the old controls: the number badge, tabs under the map, Write and Preview | Fault in the docs | Rewritten with slice 5 for the controls as they are now, with the design system, the submodule and the checks |
 
-**Proofs.** `npm run check` against the pinned commit: 119 unit tests, the production build, and 41 visual runs with no finding. The five slices' key checks, 128 in all, pass again on the finished app. The workflow has not run on GitHub yet, since that takes a push.
+**Proofs.** `npm run check` against the pinned commit: 119 unit tests, the production build, and 41 visual runs with no finding. The five slices' key checks, 128 in all, pass again on the finished app. After the push the workflow ran on GitHub, with the design system fetched at the pinned commit: the same tests and 41 clean visual runs in Chrome on Linux, in half a minute, with the report kept.
 
 ## What the design system gained
 
