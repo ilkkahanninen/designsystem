@@ -298,6 +298,8 @@ Nothing floats over the map any more. The options of a tool and the palette of o
 
 **Proofs.** `npm run check` against the pinned commit: 119 unit tests, the production build, and 41 visual runs with no finding. The five slices' key checks, 128 in all, pass again on the finished app. After the push the workflow ran on GitHub, with the design system fetched at the pinned commit: the same tests and 41 clean visual runs in Chrome on Linux, in half a minute, with the report kept.
 
+**Merged and deployed on 2026-12-21.** The deploy's checkout fetched the submodule, the first time from main. On the published page every file answers, a room can be drawn and named, and the map survives a reload.
+
 ## What the design system gained
 
 From the six slices, some 80 findings.

@@ -13,7 +13,7 @@ A coding agent follows it through the skill in [`skills/integrate-design-system/
 | Tablekeeper | Server-rendered forms and tables (Kotlin, Pebble, htmx) | [tablekeeper.md](tablekeeper.md) |
 | A private app that schedules lights | A single-page app with a bundler (Svelte, Vite) | [light-schedule.md](light-schedule.md) |
 | Partyboi, under way | A demoparty's public site and its organisers' admin, server-rendered (Kotlin, Ktor, kotlinx.html) | [partyboi.md](partyboi.md) |
-| Mapmaker, on its branch | A map editor of one screen, drawn by script (React, Vite) | [mapmaker.md](mapmaker.md) |
+| Mapmaker | A map editor of one screen, drawn by script (React, Vite) | [mapmaker.md](mapmaker.md) |
 
 ## What to expect
 
