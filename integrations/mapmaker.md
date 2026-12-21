@@ -194,5 +194,6 @@ The ink header with the app's name, the File and Edit menus and the shortcuts. U
 |---|---|
 | Keys | Real key presses, 27 checks. Outside the map's pane R picks no tool. A press on the map focuses it without a ring, and then R, V, +, −, F, G, PageUp and PageDown do their work. The arrows move the selection by 1 and with Shift by 10, Delete deletes it and Escape clears it, and Mod+D duplicates once. Space held gets ready to pan, and Space on a focused button presses it once. Escape in the title goes back to the map, and R in the inspector picks no tool. Right and Left on a level tab select the next and the previous level at once. A menu opened on a tab or on the map gives focus back to it on Escape. Mod+/ lists 15 of the map's keys. Delete level acts at once and says so. The slice 1 proof passes too |
 | Touch | A long press on a level's tab at 820 opens its menu and leaves the level as it was |
+| Scripts off | The page has the shell's ink header with the app's name above "Mapmaker needs JavaScript". A map's title changed in the editor survives a reload |
 | The print | The seven printed pages match the old print pixel for pixel |
 | The visual tests | 27 screens and 35 runs, every one enforced and clean. Every picture looked at |
