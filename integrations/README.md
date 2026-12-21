@@ -13,7 +13,7 @@ A coding agent follows it through the skill in [`skills/integrate-design-system/
 | Tablekeeper | Server-rendered forms and tables (Kotlin, Pebble, htmx) | [tablekeeper.md](tablekeeper.md) |
 | A private app that schedules lights | A single-page app with a bundler (Svelte, Vite) | [light-schedule.md](light-schedule.md) |
 | Partyboi, under way | A demoparty's public site and its organisers' admin, server-rendered (Kotlin, Ktor, kotlinx.html) | [partyboi.md](partyboi.md) |
-| Mapmaker, under way | A map editor of one screen, drawn by script (React, Vite) | [mapmaker.md](mapmaker.md) |
+| Mapmaker, on its branch | A map editor of one screen, drawn by script (React, Vite) | [mapmaker.md](mapmaker.md) |
 
 ## What to expect
 
@@ -85,6 +85,8 @@ Taking the screenshots has these traps:
 - A tap leaves `:active` on what was tapped for a moment in Chrome, so the press still shows when the audit reads the page: an icon button's drawing was off the pixel grid at 88 % of its size. `audit/runner.mjs` waits for it to clear after a tap. An app's own suite must wait too.
 - A setup that submits a form leaves the page. Wait for something only the next page has: a POST keeps the old page on screen until the answer comes.
 - Run the suite with reduced motion on, as the runner does, and measure only after a frame. The safety net turns every style change into a 0.01 ms transition, so a value set and read in the same task is the old one. The audit's own measuring probe read the caption size this way in Partyboi's suite, until it turned transitions off for itself.
+
+**When Chrome does not start, or timing checks fail by chance,** look for headless browsers left by earlier runs before looking for a fault: `ps -Ao pid,etime,command | grep headless`. A run that was killed outright still leaves one.
 
 ### 4. Choose the order of the slices
 
@@ -166,13 +168,15 @@ These came from looking at screenshots. Most are now checks. The kinds are worth
 | A menu item's text 2 px from the focus ring drawn inside it, in compact density | A check |
 | A tool of an icon above a word, pressed, drawn as an oval: a pill's radius on a shape of two lines | A check |
 | A focus ring on the first item of a menu opened by a right-click | A reference test. The browser guesses that a script's focus came from the keyboard after a press on a drawing |
+| The dots of a map's backdrop, zoomed out, run together into a dark mesh that outweighs the map | For the eye. Look at a drawing at its smallest zoom too |
+| A panel's heading of one word, "Door", over a field's label: it read as one more label | For the eye. The heading now says what it is: "Selected: Door" |
 | The old editor shrunk to the top half of the window, and a printed key grown from 7 pages to 15 | A comparison with the pictures from before the wiring, `audit/compare.mjs`, and a print screen. The audit allows the regions not moved, so it can't see them |
 
 ## What to check first next time
 
 Tablekeeper is forms and tables in server-rendered pages. It did not exercise:
 
-- **The tool components:** toolbar, data table with selection, panel, splitter, list-detail, the shortcut overlay. A desktop tool will find their gaps. Mapmaker, a tool, has begun on the menus.
+- **The tool components:** toolbar, data table with selection, panel, splitter, list-detail, the shortcut overlay. Mapmaker, an editor, has used the toolbar, panels, list-detail, the supporting pane, menus and the shortcut overlay. A data table with selection, the splitter and the command palette are still untried in a tool.
 - **Compact density** and **the dark theme.** Mapmaker is in compact density.
 - **A client-rendered app.** Everything here assumed the server writes the markup. The second app has begun to answer this: see below.
 - **Touch.** No screen was tried on a device.
@@ -221,6 +225,7 @@ This section began with two dry runs, in which an agent surveyed a desktop tool 
 - **Scripts off means something else.** An app drawn entirely from script shows nothing without it and has no plain post to fall back on. What remains to prove is that the page says so, in the system's type, and that work in progress survives a reload.
 - **Keys.** A tool has its own key handling: single keys, key-up, keys by position. Decide in the plan which dispatcher owns which keys, and that the app's stands down while a dialog of the system's is open.
 - **Pointer work on a drawing.** `audit/runner.mjs` has `page.point(selector)`, `page.contextAt(at)`, `page.hoverAt(at)` and `page.dragAt(from, to)`, with the mouse or, on a touch screen, a finger. A tool whose narrowest window is a tablet's sets `touchUpTo` to that width, so it is tried by touch.
+- **What floats over the drawing goes in the inspector.** Decide in the plan how a tool's options and the selection share it, since a tool can be picked while something is selected. In Mapmaker the later of the two shows, and the way back from a selected thing leads to the tool's options. A tool that selects what it places must not lose its own palette: the palette stays, with the placed thing's fields under it.
 - **A press on the drawing.** A press outside a menu only closes it, so the press that dismisses a context menu doesn't draw. A drawing can't take focus, so a menu the app opens at a point is opened with `openMenu(menu, { at: { x, y } })`, which knows the pointer opened it.
 
 ## What the system does not have yet

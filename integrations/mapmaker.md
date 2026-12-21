@@ -286,3 +286,36 @@ Nothing floats over the map any more. The options of a tool and the palette of o
 **Proofs.** 41 visual runs with no finding, and every picture looked at. 26 new checks with real keys and presses: tool and selection taking turns in the inspector, the way back, the palette by arrow keys, two objects placed in a row, the tips under the pointer, the wheel over a mark, and no tip while an adversary is dragged. The earlier slices' key checks pass too. The 7 printed pages differ in no pixel.
 
 **Left open.** In a narrow window the inspector grows when an object is placed, since its fields come under the palette, so the map's pane loses about 60 px of its height at the bottom. The map itself stays where it is.
+
+### Slice 6: the clean-up
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| The print | The app bundled its own Barlow Condensed, which only the names in the print's key still used, and the system's fonts declare the same family | Clean-up | The package is gone and the print takes the system's files. The seven pages still match the old print pixel for pixel |
+| Mentions | Three functions behind the old list of mentions had no caller left | Clean-up | Deleted, with their test. Five other functions nothing calls were like that before this work, and stay |
+| Visual tests | The suite ran only by hand | App decision, to confirm | `npm run check` runs the unit tests, the build and the visual tests, and a new workflow runs it on every push to any branch and keeps the report for 14 days. The plan put them in `npm test`, which the deploy runs too: a Chrome that doesn't start would then hold up a deploy, so they stand beside it |
+| README | Its usage section described the old controls: the number badge, tabs under the map, Write and Preview | Fault in the docs | Rewritten with slice 5 for the controls as they are now, with the design system, the submodule and the checks |
+
+**Proofs.** `npm run check` against the pinned commit: 119 unit tests, the production build, and 41 visual runs with no finding. The five slices' key checks, 128 in all, pass again on the finished app. The workflow has not run on GitHub yet, since that takes a push.
+
+## What the design system gained
+
+From the six slices, some 80 findings.
+
+- **New components:** Tabs, a tool rail (a vertical toolbar of icons above words), a pane body for a drawing that pans itself, a colour field, and a choice of pictures.
+- **Completion** from a list the page holds, with no server, and names with an apostrophe found whichever one is typed.
+- **Edit in place** for text the app formats as it is typed, and a way out through the field's own buttons.
+- **Menus:** a press outside only closes the menu, a menu opened by the pointer shows no focus ring until a key moves, it opens on whole pixels, and focus goes back to a drawing.
+- **Tables and panels:** the column of a long value takes the free width, a wrapped one-line text area is no oval, and a form fills its panel. Two stacked panes share a tool's height on whole pixels.
+- **Icons:** five for the tools of a drawing and a lightning bolt, and an icon in the place of a list item's bullet.
+- **Audit checks,** with planted faults: an oval (A4), and a menu item's text against its focus ring (C11).
+- **Audit faults fixed:** print-only rules, arrows taken for emoji, a dash alone in a cell, and a page's own drawing taken for a component.
+- **The test runner:** right-click and long press, hover and drag, touch at a tablet's width, print screens, `audit/compare.mjs` for before and after, and a browser that closes however a run ends.
+
+## Left open
+
+- **For the owner to confirm:** the single-key shortcuts work only while the focus is in the map's pane. Zoom in and out are icons without words, on touch too. The palette stays open after an object is placed. The checks run beside the deploy and don't hold it up.
+- **A tablet on its side, or a low window:** at 820 by 900 the tool rail scrolls, with its last tools cut off, and placing an object takes about 60 px from the map's pane.
+- **Missing from the system:** a status message with an Undo button, a menu bar, and reordering for a page drawn by script. Mapmaker has a sentence that names the key, two menus, and Move up and Move down in their place.
+- **Not tried on a device:** every touch check ran in Chrome's emulation. A long press on iOS is the one most in doubt.
+- **An intermittent failure:** Chrome sometimes does not start or answer in time. Leftover browsers are one likely cause, now fixed. Watch whether it returns.
