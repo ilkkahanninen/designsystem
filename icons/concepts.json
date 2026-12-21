@@ -671,7 +671,8 @@
     "route": {
       "icon": "route",
       "usedBy": [
-        "tablekeeper"
+        "tablekeeper",
+        "mapmaker"
       ],
       "lucide": "route"
     },
@@ -914,7 +915,8 @@
     "images": {
       "icon": "photo",
       "usedBy": [
-        "partyboi"
+        "partyboi",
+        "mapmaker"
       ]
     },
     "sync": {
@@ -945,6 +947,36 @@
       "icon": "qrcode",
       "usedBy": [
         "partyboi"
+      ]
+    },
+    "pointer": {
+      "icon": "pointer",
+      "usedBy": [
+        "mapmaker"
+      ]
+    },
+    "rectangle": {
+      "icon": "rectangle",
+      "usedBy": [
+        "mapmaker"
+      ]
+    },
+    "polygon": {
+      "icon": "polygon",
+      "usedBy": [
+        "mapmaker"
+      ]
+    },
+    "pen": {
+      "icon": "scribble",
+      "usedBy": [
+        "mapmaker"
+      ]
+    },
+    "stamp": {
+      "icon": "rubber-stamp",
+      "usedBy": [
+        "mapmaker"
       ]
     }
   }

@@ -92,10 +92,33 @@
     padding-inline-start: 0;
   }
   .panes.flush > :where(:not([role="separator"])) > header {
-    min-block-size: calc(var(--ds-control-height) + 2 * var(--ds-gap-related) + var(--ds-border-width-thin));
+    min-block-size: calc(var(--ds-control-height) + 2 * var(--ds-gap-related));
     padding: var(--ds-gap-related) var(--ds-pad-panel);
   }
+  /* In a tool the line under the header is part of its height, so the title stays on whole pixels. */
+  .shell:where(.tool) .panes.flush > :where(:not([role="separator"])) > header {
+    min-block-size: calc(var(--ds-control-height) + 2 * var(--ds-gap-related) + var(--ds-border-width-thin));
+  }
   .panes.flush > :where(:not([role="separator"])) > div { padding: var(--ds-pad-panel); }
+
+  /* A body that is one drawing, such as a map: it runs to the pane's edges and doesn't scroll, as the drawing
+     pans itself. Its parts sit side by side, such as a tool rail and the drawing, which takes the rest. */
+  .panes > :where(:not([role="separator"])) > div.flush {
+    display: flex;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .panes > :where(:not([role="separator"])) > div.flush > :where(:not([role="toolbar"])) { flex: 1 1 0; min-inline-size: 0; }
+  /* A tool rail at its edge: a line between it and the drawing, and the rail scrolls if the window is low. */
+  .panes > :where(:not([role="separator"])) > div.flush > [role="toolbar"][aria-orientation="vertical"] {
+    flex: none;
+    justify-content: start;
+    margin: 0;
+    padding: var(--ds-gap-related) var(--_ring);
+    overflow: hidden auto;
+    border-inline-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+  }
 
   /* ---------- Splitter: the ARIA window splitter (P7.14, P1.4), a focusable separator.
      It is the divider between two panes: a thin line with a wide hit area (P5.3). */

@@ -64,6 +64,7 @@
 <li><a href="#app-shell">App shell</a></li>
 <li><a href="#breadcrumb">Breadcrumb</a></li>
 <li><a href="#local-navigation">Local navigation</a></li>
+<li><a href="#tabs">Tabs</a></li>
 <li><a href="#sheet-and-terms">Sheet and Terms</a></li>
 <li><a href="#panes">Panes</a></li>
 <li><a href="#splitter">Splitter</a></li>
@@ -471,7 +472,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td>magic</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#wand"/></svg><code>wand</code></span></td><td>yes</td><td>retrotracker</td><td><code>wand-sparkles</code></td></tr>
 <tr><td>map-pin</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#map-pin"/></svg><code>map-pin</code></span></td><td>yes</td><td>tablekeeper</td><td><code>map-pin</code></td></tr>
 <tr><td>castle</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#building-castle"/></svg><code>building-castle</code></span></td><td>yes</td><td>tablekeeper</td><td><code>castle</code></td></tr>
-<tr><td>route</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#route"/></svg><code>route</code></span></td><td></td><td>tablekeeper</td><td><code>route</code></td></tr>
+<tr><td>route</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#route"/></svg><code>route</code></span></td><td></td><td>tablekeeper, mapmaker</td><td><code>route</code></td></tr>
 <tr><td>theatre</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#masks-theater"/></svg><code>masks-theater</code></span></td><td></td><td>tablekeeper</td><td><code>drama</code></td></tr>
 <tr><td>package</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#package"/></svg><code>package</code></span></td><td>yes</td><td>tablekeeper</td><td><code>package</code></td></tr>
 <tr><td>gem</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#diamond"/></svg><code>diamond</code></span></td><td>yes</td><td>tablekeeper</td><td><code>gem</code></td></tr>
@@ -496,22 +497,27 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td>gauge</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#gauge"/></svg><code>gauge</code></span></td><td>yes</td><td>a private game</td><td><code>gauge</code></td></tr>
 <tr><td>atom</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#atom"/></svg><code>atom</code></span></td><td></td><td>a private game</td><td><code>atom</code></td></tr>
 <tr><td>map</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#map"/></svg><code>map</code></span></td><td></td><td>tablekeeper</td><td><code>map</code></td></tr>
-<tr><td>remote-control</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#device-remote"/></svg><code>device-remote</code></span></td><td>yes</td><td>a private app</td><td><code>null</code></td></tr>
-<tr><td>sunrise</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#sunrise"/></svg><code>sunrise</code></span></td><td>yes</td><td>a private app</td><td><code>null</code></td></tr>
-<tr><td>sunset</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#sunset"/></svg><code>sunset</code></span></td><td>yes</td><td>a private app</td><td><code>null</code></td></tr>
-<tr><td>competition</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#trophy"/></svg><code>trophy</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
-<tr><td>results</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#list-numbers"/></svg><code>list-numbers</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
-<tr><td>entries</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#files"/></svg><code>files</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
-<tr><td>vote</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#checkbox"/></svg><code>checkbox</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
-<tr><td>vote-key</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#key"/></svg><code>key</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
-<tr><td>users</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#users"/></svg><code>users</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
-<tr><td>big-screen</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#device-tv"/></svg><code>device-tv</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
-<tr><td>images</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#photo"/></svg><code>photo</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
-<tr><td>sync</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#arrows-exchange"/></svg><code>arrows-exchange</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
-<tr><td>tasks</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#list-check"/></svg><code>list-check</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
-<tr><td>error-log</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#bug"/></svg><code>bug</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
-<tr><td>text</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#article"/></svg><code>article</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
-<tr><td>qr-code</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#qrcode"/></svg><code>qrcode</code></span></td><td></td><td>partyboi</td><td><code>undefined</code></td></tr>
+<tr><td>remote-control</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#device-remote"/></svg><code>device-remote</code></span></td><td>yes</td><td>a private app</td><td></td></tr>
+<tr><td>sunrise</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#sunrise"/></svg><code>sunrise</code></span></td><td>yes</td><td>a private app</td><td></td></tr>
+<tr><td>sunset</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#sunset"/></svg><code>sunset</code></span></td><td>yes</td><td>a private app</td><td></td></tr>
+<tr><td>competition</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#trophy"/></svg><code>trophy</code></span></td><td></td><td>partyboi</td><td></td></tr>
+<tr><td>results</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#list-numbers"/></svg><code>list-numbers</code></span></td><td></td><td>partyboi</td><td></td></tr>
+<tr><td>entries</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#files"/></svg><code>files</code></span></td><td></td><td>partyboi</td><td></td></tr>
+<tr><td>vote</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#checkbox"/></svg><code>checkbox</code></span></td><td></td><td>partyboi</td><td></td></tr>
+<tr><td>vote-key</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#key"/></svg><code>key</code></span></td><td></td><td>partyboi</td><td></td></tr>
+<tr><td>users</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#users"/></svg><code>users</code></span></td><td></td><td>partyboi</td><td></td></tr>
+<tr><td>big-screen</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#device-tv"/></svg><code>device-tv</code></span></td><td></td><td>partyboi</td><td></td></tr>
+<tr><td>images</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#photo"/></svg><code>photo</code></span></td><td></td><td>partyboi, mapmaker</td><td></td></tr>
+<tr><td>sync</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#arrows-exchange"/></svg><code>arrows-exchange</code></span></td><td></td><td>partyboi</td><td></td></tr>
+<tr><td>tasks</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#list-check"/></svg><code>list-check</code></span></td><td></td><td>partyboi</td><td></td></tr>
+<tr><td>error-log</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#bug"/></svg><code>bug</code></span></td><td></td><td>partyboi</td><td></td></tr>
+<tr><td>text</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#article"/></svg><code>article</code></span></td><td></td><td>partyboi</td><td></td></tr>
+<tr><td>qr-code</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#qrcode"/></svg><code>qrcode</code></span></td><td></td><td>partyboi</td><td></td></tr>
+<tr><td>pointer</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#pointer"/></svg><code>pointer</code></span></td><td></td><td>mapmaker</td><td></td></tr>
+<tr><td>rectangle</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#rectangle"/></svg><code>rectangle</code></span></td><td></td><td>mapmaker</td><td></td></tr>
+<tr><td>polygon</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#polygon"/></svg><code>polygon</code></span></td><td></td><td>mapmaker</td><td></td></tr>
+<tr><td>pen</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#scribble"/></svg><code>scribble</code></span></td><td></td><td>mapmaker</td><td></td></tr>
+<tr><td>stamp</td><td><span class="ref-icon-cell"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#rubber-stamp"/></svg><code>rubber-stamp</code></span></td><td></td><td>mapmaker</td><td></td></tr>
 </tbody></table></div>
 </section>
 <section class="ref-part" aria-labelledby="components">
@@ -537,6 +543,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td><a href="#app-shell">App shell</a></td><td><code>shell.css</code></td><td>P1.5, P7.7, P7.11, P7.13</td></tr>
 <tr><td><a href="#breadcrumb">Breadcrumb</a></td><td><code>breadcrumb.css</code></td><td>P7.7, P5.1</td></tr>
 <tr><td><a href="#local-navigation">Local navigation</a></td><td><code>localnav.css</code></td><td>P7.7, P8.3, P13.13</td></tr>
+<tr><td><a href="#tabs">Tabs</a></td><td><code>tabs.css</code>, <code>tabs.js</code></td><td>P1.4, P8.3, P13.13</td></tr>
 <tr><td><a href="#panes">Panes</a></td><td><code>panes.css</code></td><td>P7.2, P7.13, P7.14</td></tr>
 <tr><td><a href="#splitter">Splitter</a></td><td><code>panes.css</code>, <code>panes.js</code></td><td>P1.4, P2.8, P5.3, P7.14</td></tr>
 <tr><td><a href="#list-detail">List-detail</a></td><td><code>panes.css</code></td><td>P2.8, P7.15</td></tr>
@@ -545,7 +552,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td><a href="#note">Note</a></td><td><code>note.css</code></td><td>P8.3, P11.8, P11.9, P13.14</td></tr>
 <tr><td><a href="#shortcuts-and-the-shortcut-overlay">Shortcuts and the shortcut overlay</a></td><td><code>keys.js</code>, <code>dialog.css</code></td><td>P1.4, P6.1</td></tr>
 <tr><td><a href="#menu-and-context-menu">Menu and Context menu</a></td><td><code>menu.css</code>, <code>menu.js</code></td><td>P5.6, P6.1, P6.4, P6.6</td></tr>
-<tr><td><a href="#toolbar">Toolbar</a></td><td><code>toolbar.css</code>, <code>toolbar.js</code></td><td>P5.7, P6.4, P6.9</td></tr>
+<tr><td><a href="#toolbar">Toolbar</a> and <a href="#tool-rail">Tool rail</a></td><td><code>toolbar.css</code>, <code>toolbar.js</code></td><td>P5.7, P6.4, P6.9, P9.2</td></tr>
 <tr><td><a href="#dialog-and-confirm-dialog">Dialog and Confirm dialog</a></td><td><code>dialog.css</code>, <code>dialog.js</code></td><td>P2.5, P2.6, P11.1, P11.4</td></tr>
 <tr><td><a href="#preview">Preview</a></td><td><code>preview.css</code>, <code>preview.js</code></td><td>P4.10, P8.3, P11.4, P12.5</td></tr>
 <tr><td><a href="#command-palette">Command palette</a></td><td><code>palette.css</code>, <code>palette.js</code></td><td>P6.5, P6.6, P6.7</td></tr>
@@ -562,7 +569,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 &lt;script type="module" src="/components/all.js"&gt;&lt;/script&gt;</code></pre>
 <ul>
 <li><code>dist/components.css</code> is every stylesheet here in one file, built by <code>node scripts/build-components.mjs</code>.</li>
-<li><code>all.js</code> loads the nineteen behaviour scripts. Each also loads by itself: <code>tooltip.js</code>, <code>status.js</code>, <code>forms.js</code>, <code>autosave.js</code>, <code>refresh.js</code>, <code>theme.js</code>, <code>inplace.js</code>, <code>complete.js</code>, <code>combobox.js</code>, <code>panes.js</code>, <code>keys.js</code>, <code>menu.js</code>, <code>toolbar.js</code>, <code>dialog.js</code>, <code>preview.js</code>, <code>palette.js</code>, <code>table.js</code>, <code>reorder.js</code>, <code>panel.js</code>.</li>
+<li><code>all.js</code> loads the twenty-two behaviour scripts. Each also loads by itself: <code>status.js</code>, <code>tooltip.js</code>, <code>forms.js</code>, <code>autosave.js</code>, <code>refresh.js</code>, <code>theme.js</code>, <code>inplace.js</code>, <code>complete.js</code>, <code>combobox.js</code>, <code>panes.js</code>, <code>keys.js</code>, <code>menu.js</code>, <code>toolbar.js</code>, <code>tabs.js</code>, <code>dialog.js</code>, <code>preview.js</code>, <code>frame.js</code>, <code>countdown.js</code>, <code>palette.js</code>, <code>table.js</code>, <code>reorder.js</code>, <code>panel.js</code>.</li>
 <li>They are plain modules with no outside dependencies. A few import each other: <code>status.js</code> for announcements, <code>keys.js</code> for shortcuts, <code>forms.js</code> for field errors. Each watches the document, so content swapped in later needs little or no set-up.</li>
 <li>Without JavaScript, every control still works and keeps its accessible name, and forms validate on the server. Tooltips, announcements, live validation, the combobox’s type-ahead, pane resizing, shortcuts, the palette, arrow keys in menus and toolbars, and the table’s selection count are missing.</li>
 </ul>
@@ -1662,6 +1669,49 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong>Two to five views.</strong> More is a page of its own with a list of links.</li>
 <li><strong>Each view keeps its own address,</strong> so a link to it opens that view and the back button returns to the last one.</li>
 </ul>
+<h3 id="tabs">Tabs</h3>
+<div class="ref-example" data-example="tabs">
+<div class="example">
+  <p class="caption">One Tab stop. The arrow keys move along the tabs and select at once. The button after the list adds a tab and stays in view while the tabs scroll.</p>
+  <div>
+    <div role="tablist" aria-label="Levels" id="x-tabs">
+      <button type="button" role="tab" id="x-tab-ground" aria-selected="true" aria-controls="x-tabpanel">Ground floor <small>1–12</small></button>
+      <button type="button" role="tab" id="x-tab-cellar" aria-selected="false" aria-controls="x-tabpanel" tabindex="-1">Cellar <small>13–20</small></button>
+      <button type="button" role="tab" id="x-tab-tower" aria-selected="false" aria-controls="x-tabpanel" tabindex="-1">Tower <small>21–24</small></button>
+    </div>
+    <button type="button" data-announce="Add level: chosen."><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#plus"/></svg> Add level</button>
+  </div>
+  <div role="tabpanel" id="x-tabpanel" aria-labelledby="x-tab-ground"><p>The level’s map.</p></div>
+</div>
+</div>
+<pre class="ref-code" data-language="html" tabindex="0"><code>&lt;div&gt;
+  &lt;div role="tablist" aria-label="Levels"&gt;
+    &lt;button type="button" role="tab" id="tab-ground" aria-selected="true" aria-controls="level"&gt;Ground floor &lt;small&gt;1–12&lt;/small&gt;&lt;/button&gt;
+    &lt;button type="button" role="tab" id="tab-cellar" aria-selected="false" aria-controls="level" tabindex="-1"&gt;Cellar &lt;small&gt;13–20&lt;/small&gt;&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;button type="button"&gt;&lt;svg class="icon" aria-hidden="true"&gt;&lt;use href="/dist/icons.svg#plus"/&gt;&lt;/svg&gt; Add level&lt;/button&gt;
+&lt;/div&gt;
+&lt;div role="tabpanel" id="level" aria-labelledby="tab-ground"&gt;…&lt;/div&gt;</code></pre>
+<p>Panels within one page, one shown at a time, such as the levels of a map or the sections of an inspector. The ARIA Authoring Practices tabs [apg-tabs-menu-2026], with <code>tabs.js</code>:</p>
+<div role="region" tabindex="0" aria-label="Input, What it does"><table class="wrap flush">
+<thead><tr><th scope="col">Input</th><th scope="col">What it does</th></tr></thead>
+<tbody>
+<tr><td>Tab</td><td>Enters the list at the selected tab, and leaves it for the panel</td></tr>
+<tr><td>Left, Right</td><td>The previous and next tab, selected at once. They wrap.</td></tr>
+<tr><td>Home, End</td><td>The first and the last tab</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>Tabs, or a local navigation?</strong> Views at addresses of their own are a <a href="#local-navigation">local navigation</a>. Tabs show panels on one page, and their keys are the list’s.</li>
+<li><strong>The selected tab is a tint and a heavier label,</strong> as in the app’s navigation, with no line under it (P8.3, P13.13).</li>
+<li><strong>What a tab holds after its name,</strong> such as a range of numbers, is a <code>small</code>: quieter than the name.</li>
+<li><strong>Unselected tabs carry <code>tabindex="-1"</code>,</strong> so the list is one Tab stop.</li>
+<li><strong>The panel shows at once, so a key selects as it moves.</strong> Panels that load from the server put <code>data-ds-manual</code> on the list: the keys then only move, and Enter or Space selects [apg-tabs-menu-2026].</li>
+<li><strong>One panel for each tab, or one for all.</strong> A press shows the tab’s panel and hides the others’ panels. Where all the tabs control one panel whose content the page changes, the panel is labelled by the selected tab.</li>
+<li><strong>A page that draws the tabs itself,</strong> such as a React app, sets <code>aria-selected</code>, <code>tabindex</code> and the panel’s label from its own state. <code>tabs.js</code> sets the same on a press, after the page’s own handler. A handler that refuses the change calls <code>preventDefault</code>.</li>
+<li><strong>A button that acts on the tabs,</strong> such as Add level, follows the list, and a <code>div</code> holds the two. The tabs scroll when there are too many for the row, and the button stays in view.</li>
+<li><strong>In a pane</strong> the row goes between the header and the panel, which is the pane’s body. In a tool it has a line under it, as the header has.</li>
+<li>Without JavaScript each tab is a button and does what the page’s handler does.</li>
+</ul>
 <h3 id="sheet-and-terms">Sheet and Terms</h3>
 <div class="ref-example" data-example="sheet">
 <div class="example">
@@ -1744,6 +1794,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><strong>A pane is not a card</strong> (P13.14). It has no border, no corner radius and no background of its own. Space, a divider and its heading set it apart.</li>
 <li><strong>Panes are <code>--ds-layout-spacer</code> apart with a divider between them,</strong> and <code>--ds-layout-margin</code> around them. <code>class="panes flush"</code> runs them edge to edge, for compact apps and tools.</li>
 <li><strong><code>class="fixed"</code></strong> on a pane makes it <code>--ds-pane-width-fixed</code> wide, as an <code>aside</code> is. The pane beside it takes the rest.</li>
+<li><strong>A body that is one drawing,</strong> such as a map that pans itself, is <code>&lt;div class="flush"&gt;</code>: it runs to the pane’s edges and doesn’t scroll. Its parts sit side by side, such as a <a href="#tool-rail">tool rail</a> and the drawing, which takes the rest. <a href="#tabs">Tabs</a> above it go between the header and the body.</li>
 <li><strong>Two panes from the expanded width, three only from extra-large</strong> (P7.13).</li>
 <li>A pane is a container: what’s inside can lay itself out by the pane’s width with a container query. Write those widths in <code>rem</code>. An <code>em</code> there follows the pane’s text size, not the user’s default.</li>
 </ul>
@@ -1984,6 +2035,45 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <li><code>aria-orientation="vertical"</code> stacks it. Up and Down then move.</li>
 <li>Inside a text field the arrow keys keep their own meaning.</li>
 <li>Without JavaScript every control is its own Tab stop.</li>
+</ul>
+<h4 id="tool-rail">Tool rail</h4>
+<div class="ref-example" data-example="toolrail">
+<div class="example">
+  <p class="caption">The tools beside a drawing, each its icon above a word. The tool in use is a toggle that is on.</p>
+  <div class="panes flush ref-drawing">
+    <section aria-labelledby="x-toolrail-title">
+      <header><h3 id="x-toolrail-title">Map</h3></header>
+      <div class="flush" data-ds-shortcut-scope>
+        <div role="toolbar" aria-label="Tools" aria-orientation="vertical" id="x-toolrail">
+          <button type="button" aria-pressed="true" data-ds-tooltip="Select" data-ds-shortcut="V" data-demo="tool"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#pointer"/></svg>Select</button>
+          <button type="button" aria-pressed="false" data-ds-tooltip="Rectangle room" data-ds-shortcut="R" data-demo="tool"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#rectangle"/></svg>Rectangle</button>
+          <button type="button" aria-pressed="false" data-ds-tooltip="Polygon room" data-ds-shortcut="P" data-demo="tool"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#polygon"/></svg>Polygon</button>
+          <button type="button" aria-pressed="false" data-ds-tooltip="Corridor" data-ds-shortcut="C" data-demo="tool"><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#route"/></svg>Corridor</button>
+        </div>
+        <svg role="img" aria-label="An empty map"><rect class="ref-paper" width="100%" height="100%"/></svg>
+      </div>
+    </section>
+  </div>
+</div>
+</div>
+<pre class="ref-code" data-language="html" tabindex="0"><code>&lt;div class="flush"&gt;
+  &lt;div role="toolbar" aria-label="Tools" aria-orientation="vertical"&gt;
+    &lt;button type="button" aria-pressed="true" data-ds-tooltip="Select" data-ds-shortcut="V"&gt;
+      &lt;svg class="icon" aria-hidden="true"&gt;&lt;use href="/dist/icons.svg#pointer"/&gt;&lt;/svg&gt;Select
+    &lt;/button&gt;
+    &lt;button type="button" aria-pressed="false" data-ds-tooltip="Rectangle room" data-ds-shortcut="R"&gt;
+      &lt;svg class="icon" aria-hidden="true"&gt;&lt;use href="/dist/icons.svg#rectangle"/&gt;&lt;/svg&gt;Rectangle
+    &lt;/button&gt;
+  &lt;/div&gt;
+  &lt;svg class="map" …&gt;…&lt;/svg&gt;
+&lt;/div&gt;</code></pre>
+<p>The tools of a drawing, in a vertical toolbar beside it: each a toggle with its icon above a one-word label.</p>
+<ul>
+<li><strong>Icon and label at every width</strong> (P9.2). A rail of icons alone suits only a dense desktop tool, and never a touch screen (P6.9).</li>
+<li><strong>Quiet,</strong> like an Icon button, so the drawing stays the strongest thing on the screen. The tool in use is a toggle that is on: the tint and an edge all the way round.</li>
+<li><strong>One tool is in use at a time.</strong> Pressing one sets <code>aria-pressed="true"</code> on it and <code>false</code> on the others.</li>
+<li><strong>The tooltip gives the full name and the key,</strong> with <code>data-ds-tooltip</code> and <code>data-ds-shortcut</code>. A key without a modifier works only while focus is inside the nearest <code>data-ds-shortcut-scope</code>, such as the drawing’s pane (P1.4).</li>
+<li><strong>At the edge of a <a href="#panes">drawing’s body</a></strong> the rail has a line between it and the drawing, and scrolls if the window is too low for it.</li>
 </ul>
 <h3 id="dialog-and-confirm-dialog">Dialog and Confirm dialog</h3>
 <div class="ref-example" data-example="dialog">

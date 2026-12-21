@@ -164,6 +164,7 @@ These came from looking at screenshots. Most are now checks. The kinds are worth
 | A title box running across the whole page | A width in the component |
 | A group's name as close to the group above as to its own | For the eye |
 | A menu item's text 2 px from the focus ring drawn inside it, in compact density | A check |
+| A tool of an icon above a word, pressed, drawn as an oval: a pill's radius on a shape of two lines | A check |
 | A focus ring on the first item of a menu opened by a right-click | A reference test. The browser guesses that a script's focus came from the keyboard after a press on a drawing |
 | The old editor shrunk to the top half of the window, and a printed key grown from 7 pages to 15 | A comparison with the pictures from before the wiring, `audit/compare.mjs`, and a print screen. The audit allows the regions not moved, so it can't see them |
 
@@ -224,12 +225,11 @@ A short list to read before planning, so that nobody has to search every documen
 
 | Missing | Seen in |
 |---|---|
-| Tabs | Both dry runs |
 | A number field with steppers, and a rule for dates | Both apps |
 | A colour field | A dry run |
 | A hint for a single choice in a list of choices | Tablekeeper |
 | A handle to drag on a drawing | The second app |
-| A status message with an action, such as Undo | The second app |
+| A status message with an action, such as Undo | The second app, Mapmaker |
 | Completion from a list the page already holds, not from a server | A dry run |
 | Submenus, a bottom sheet for compact windows, reordering and resizing table columns, moving between table cells with the arrow keys | `components/README.md` |
 | A menu bar, in which the pointer moves from one open menu to the next | Mapmaker |

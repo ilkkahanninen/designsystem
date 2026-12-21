@@ -23,6 +23,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 | [App shell](#app-shell) | `shell.css` | P1.5, P7.7, P7.11, P7.13 |
 | [Breadcrumb](#breadcrumb) | `breadcrumb.css` | P7.7, P5.1 |
 | [Local navigation](#local-navigation) | `localnav.css` | P7.7, P8.3, P13.13 |
+| [Tabs](#tabs) | `tabs.css`, `tabs.js` | P1.4, P8.3, P13.13 |
 | [Panes](#panes) | `panes.css` | P7.2, P7.13, P7.14 |
 | [Splitter](#splitter) | `panes.css`, `panes.js` | P1.4, P2.8, P5.3, P7.14 |
 | [List-detail](#list-detail) | `panes.css` | P2.8, P7.15 |
@@ -31,7 +32,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 | [Note](#note) | `note.css` | P8.3, P11.8, P11.9, P13.14 |
 | [Shortcuts and the shortcut overlay](#shortcuts-and-the-shortcut-overlay) | `keys.js`, `dialog.css` | P1.4, P6.1 |
 | [Menu and Context menu](#menu-and-context-menu) | `menu.css`, `menu.js` | P5.6, P6.1, P6.4, P6.6 |
-| [Toolbar](#toolbar) | `toolbar.css`, `toolbar.js` | P5.7, P6.4, P6.9 |
+| [Toolbar](#toolbar) and [Tool rail](#tool-rail) | `toolbar.css`, `toolbar.js` | P5.7, P6.4, P6.9, P9.2 |
 | [Dialog and Confirm dialog](#dialog-and-confirm-dialog) | `dialog.css`, `dialog.js` | P2.5, P2.6, P11.1, P11.4 |
 | [Preview](#preview) | `preview.css`, `preview.js` | P4.10, P8.3, P11.4, P12.5 |
 | [Command palette](#command-palette) | `palette.css`, `palette.js` | P6.5, P6.6, P6.7 |
@@ -51,7 +52,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 ```
 
 - `dist/components.css` is every stylesheet here in one file, built by `node scripts/build-components.mjs`.
-- `all.js` loads the nineteen behaviour scripts. Each also loads by itself: `tooltip.js`, `status.js`, `forms.js`, `autosave.js`, `refresh.js`, `theme.js`, `inplace.js`, `complete.js`, `combobox.js`, `panes.js`, `keys.js`, `menu.js`, `toolbar.js`, `dialog.js`, `preview.js`, `palette.js`, `table.js`, `reorder.js`, `panel.js`.
+- `all.js` loads the twenty-two behaviour scripts. Each also loads by itself: `status.js`, `tooltip.js`, `forms.js`, `autosave.js`, `refresh.js`, `theme.js`, `inplace.js`, `complete.js`, `combobox.js`, `panes.js`, `keys.js`, `menu.js`, `toolbar.js`, `tabs.js`, `dialog.js`, `preview.js`, `frame.js`, `countdown.js`, `palette.js`, `table.js`, `reorder.js`, `panel.js`.
 - They are plain modules with no outside dependencies. A few import each other: `status.js` for announcements, `keys.js` for shortcuts, `forms.js` for field errors. Each watches the document, so content swapped in later needs little or no set-up.
 - Without JavaScript, every control still works and keeps its accessible name, and forms validate on the server. Tooltips, announcements, live validation, the combobox's type-ahead, pane resizing, shortcuts, the palette, arrow keys in menus and toolbars, and the table's selection count are missing.
 
@@ -727,6 +728,40 @@ Links between the views of one thing, each at its own address, such as a compo's
 - **Two to five views.** More is a page of its own with a list of links.
 - **Each view keeps its own address,** so a link to it opens that view and the back button returns to the last one.
 
+## Tabs
+
+<!-- example: tabs -->
+
+```html
+<div>
+  <div role="tablist" aria-label="Levels">
+    <button type="button" role="tab" id="tab-ground" aria-selected="true" aria-controls="level">Ground floor <small>1–12</small></button>
+    <button type="button" role="tab" id="tab-cellar" aria-selected="false" aria-controls="level" tabindex="-1">Cellar <small>13–20</small></button>
+  </div>
+  <button type="button"><svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#plus"/></svg> Add level</button>
+</div>
+<div role="tabpanel" id="level" aria-labelledby="tab-ground">…</div>
+```
+
+Panels within one page, one shown at a time, such as the levels of a map or the sections of an inspector. The ARIA Authoring Practices tabs [apg-tabs-menu-2026], with `tabs.js`:
+
+| Input | What it does |
+|---|---|
+| Tab | Enters the list at the selected tab, and leaves it for the panel |
+| Left, Right | The previous and next tab, selected at once. They wrap. |
+| Home, End | The first and the last tab |
+
+- **Tabs, or a local navigation?** Views at addresses of their own are a [local navigation](#local-navigation). Tabs show panels on one page, and their keys are the list's.
+- **The selected tab is a tint and a heavier label,** as in the app's navigation, with no line under it (P8.3, P13.13).
+- **What a tab holds after its name,** such as a range of numbers, is a `small`: quieter than the name.
+- **Unselected tabs carry `tabindex="-1"`,** so the list is one Tab stop.
+- **The panel shows at once, so a key selects as it moves.** Panels that load from the server put `data-ds-manual` on the list: the keys then only move, and Enter or Space selects [apg-tabs-menu-2026].
+- **One panel for each tab, or one for all.** A press shows the tab's panel and hides the others' panels. Where all the tabs control one panel whose content the page changes, the panel is labelled by the selected tab.
+- **A page that draws the tabs itself,** such as a React app, sets `aria-selected`, `tabindex` and the panel's label from its own state. `tabs.js` sets the same on a press, after the page's own handler. A handler that refuses the change calls `preventDefault`.
+- **A button that acts on the tabs,** such as Add level, follows the list, and a `div` holds the two. The tabs scroll when there are too many for the row, and the button stays in view.
+- **In a pane** the row goes between the header and the panel, which is the pane's body. In a tool it has a line under it, as the header has.
+- Without JavaScript each tab is a button and does what the page's handler does.
+
 ## Sheet and Terms
 
 <!-- example: sheet -->
@@ -780,6 +815,7 @@ All content is in a pane, and panes sit side by side (P7.14):
 - **A pane is not a card** (P13.14). It has no border, no corner radius and no background of its own. Space, a divider and its heading set it apart.
 - **Panes are `--ds-layout-spacer` apart with a divider between them,** and `--ds-layout-margin` around them. `class="panes flush"` runs them edge to edge, for compact apps and tools.
 - **`class="fixed"`** on a pane makes it `--ds-pane-width-fixed` wide, as an `aside` is. The pane beside it takes the rest.
+- **A body that is one drawing,** such as a map that pans itself, is `<div class="flush">`: it runs to the pane's edges and doesn't scroll. Its parts sit side by side, such as a [tool rail](#tool-rail) and the drawing, which takes the rest. [Tabs](#tabs) above it go between the header and the body.
 - **Two panes from the expanded width, three only from extra-large** (P7.13).
 - A pane is a container: what's inside can lay itself out by the pane's width with a container query. Write those widths in `rem`. An `em` there follows the pane's text size, not the user's default.
 
@@ -1001,6 +1037,32 @@ The ARIA Authoring Practices toolbar [aria-apg-2026]: one stop in the Tab order.
 - `aria-orientation="vertical"` stacks it. Up and Down then move.
 - Inside a text field the arrow keys keep their own meaning.
 - Without JavaScript every control is its own Tab stop.
+
+### Tool rail
+
+<!-- example: toolrail -->
+
+```html
+<div class="flush">
+  <div role="toolbar" aria-label="Tools" aria-orientation="vertical">
+    <button type="button" aria-pressed="true" data-ds-tooltip="Select" data-ds-shortcut="V">
+      <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#pointer"/></svg>Select
+    </button>
+    <button type="button" aria-pressed="false" data-ds-tooltip="Rectangle room" data-ds-shortcut="R">
+      <svg class="icon" aria-hidden="true"><use href="/dist/icons.svg#rectangle"/></svg>Rectangle
+    </button>
+  </div>
+  <svg class="map" …>…</svg>
+</div>
+```
+
+The tools of a drawing, in a vertical toolbar beside it: each a toggle with its icon above a one-word label.
+
+- **Icon and label at every width** (P9.2). A rail of icons alone suits only a dense desktop tool, and never a touch screen (P6.9).
+- **Quiet,** like an Icon button, so the drawing stays the strongest thing on the screen. The tool in use is a toggle that is on: the tint and an edge all the way round.
+- **One tool is in use at a time.** Pressing one sets `aria-pressed="true"` on it and `false` on the others.
+- **The tooltip gives the full name and the key,** with `data-ds-tooltip` and `data-ds-shortcut`. A key without a modifier works only while focus is inside the nearest `data-ds-shortcut-scope`, such as the drawing's pane (P1.4).
+- **At the edge of a [drawing's body](#panes)** the rail has a line between it and the drawing, and scrolls if the window is too low for it.
 
 ## Dialog and Confirm dialog
 

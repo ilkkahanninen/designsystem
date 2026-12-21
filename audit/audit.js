@@ -22,7 +22,7 @@
 export const CHECKS = {
   loaded: "the design system's tokens and stylesheet are on the page",
   grid: "every box sits on whole pixels down the page",
-  boxes: "no box inside a box, no row of identical boxes, no line on one edge of a rounded shape, no bar beside a selection",
+  boxes: "no box inside a box, no row of identical boxes, no line on one edge of a rounded shape, no bar beside a selection, no oval",
   copy: "no em dash, spaced en dash, semicolon, centre dot, emoji, marketing word or straight quote, and no \"invalid\" or \"please\" in an error message",
   contrast: "text reaches 4.5:1 against its background, and large text 3:1",
   tokens: "the page's own CSS takes colours, type, radii and spacing from tokens, and restyles no component",
@@ -289,6 +289,32 @@ function checkBoxes(root, add) {
   }
   for (const el of all) { const why = isFingernail(el); if (why) add("boxes", "A4", "P13.13", el, `a line on one edge of a rounded shape: ${why}`); }
   for (const el of all) { const why = el.matches(SELECTED) && !isFingernail(el) && hasSelectionBar(el); if (why) add("boxes", "A4", "P13.13", el, `a bar beside a selection: ${why}. A selected row or the current destination is marked with a tint, with no line on one edge`); }
+  for (const el of all) { const why = isOval(el); if (why) add("boxes", "A4", "P13.4", el, `an oval: ${why}. A pill is one line high: a shape of more takes the box radius`); }
+}
+
+// An oval: a shape more than a line high drawn with a pill's radius. A pill is a control of one line (P13.4).
+// Found on Mapmaker's tool rail, whose tool of an icon above a word took a button's pill radius. A circle is
+// not an oval, and neither is a pill of one line at the touch height.
+let lineOfControl = 0;
+function controlHeight() {
+  if (lineOfControl) return lineOfControl;
+  const probe = document.createElement("div");
+  probe.style.cssText = "position: absolute; visibility: hidden; block-size: var(--ds-control-height)";
+  document.body.append(probe);
+  lineOfControl = probe.getBoundingClientRect().height || 32;
+  probe.remove();
+  return lineOfControl;
+}
+function isOval(el) {
+  const s = getComputedStyle(el);
+  const radius = parseFloat(s.borderTopLeftRadius);
+  if (!radius || s.display === "none" || s.visibility === "hidden") return "";
+  const filled = !/rgba\(.*,\s*0\)|transparent/.test(s.backgroundColor);
+  if (!filled && !["Top", "Right", "Bottom", "Left"].every((side) => drawn(s, side))) return "";
+  const r = el.getBoundingClientRect();
+  const short = Math.min(r.width, r.height);
+  if (r.height <= 1.5 * controlHeight() || Math.abs(r.width - r.height) < 2 || radius < short / 2 - 1) return "";
+  return `${Math.round(r.width)} by ${Math.round(r.height)} px, with a radius of ${s.borderTopLeftRadius}`;
 }
 
 // An error message: a field's error, a line of an error summary, an alert.

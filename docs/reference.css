@@ -116,6 +116,9 @@ html { scroll-padding-block-start: calc(var(--ref-header-size, 4rem) + var(--ds-
 /* ---------- a live example: set apart by space, and by its caption */
 .ref-example { display: grid; gap: var(--ds-gap-group); padding-block: var(--ds-gap-related); }
 .ref-example > * { min-inline-size: 0; }
+/* A drawing's pane, at the height a tool's window would give it. The drawing is a plain surface. */
+.ref-drawing { block-size: 22rem; }
+.ref-paper { fill: var(--ds-color-bg-surface); }
 .example { display: grid; gap: var(--ds-gap-related); }
 .example > * { min-inline-size: 0; }
 .caption { max-inline-size: var(--ds-text-measure-max); color: var(--ds-color-fg-muted); font-size: var(--ds-text-size-caption); line-height: var(--ds-text-line-caption); font-weight: var(--ds-text-weight-caption); }

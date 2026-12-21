@@ -134,7 +134,7 @@ The "Lucide name before" column is for migrating a private game, retrotracker an
 | magic | `wand` | yes | retrotracker | `wand-sparkles` |
 | map-pin | `map-pin` | yes | tablekeeper | `map-pin` |
 | castle | `building-castle` | yes | tablekeeper | `castle` |
-| route | `route` |  | tablekeeper | `route` |
+| route | `route` |  | tablekeeper, mapmaker | `route` |
 | theatre | `masks-theater` |  | tablekeeper | `drama` |
 | package | `package` | yes | tablekeeper | `package` |
 | gem | `diamond` | yes | tablekeeper | `gem` |
@@ -159,20 +159,25 @@ The "Lucide name before" column is for migrating a private game, retrotracker an
 | gauge | `gauge` | yes | a private game | `gauge` |
 | atom | `atom` |  | a private game | `atom` |
 | map | `map` |  | tablekeeper | `map` |
-| remote-control | `device-remote` | yes | a private app | `null` |
-| sunrise | `sunrise` | yes | a private app | `null` |
-| sunset | `sunset` | yes | a private app | `null` |
-| competition | `trophy` |  | partyboi | `undefined` |
-| results | `list-numbers` |  | partyboi | `undefined` |
-| entries | `files` |  | partyboi | `undefined` |
-| vote | `checkbox` |  | partyboi | `undefined` |
-| vote-key | `key` |  | partyboi | `undefined` |
-| users | `users` |  | partyboi | `undefined` |
-| big-screen | `device-tv` |  | partyboi | `undefined` |
-| images | `photo` |  | partyboi | `undefined` |
-| sync | `arrows-exchange` |  | partyboi | `undefined` |
-| tasks | `list-check` |  | partyboi | `undefined` |
-| error-log | `bug` |  | partyboi | `undefined` |
-| text | `article` |  | partyboi | `undefined` |
-| qr-code | `qrcode` |  | partyboi | `undefined` |
+| remote-control | `device-remote` | yes | a private app |  |
+| sunrise | `sunrise` | yes | a private app |  |
+| sunset | `sunset` | yes | a private app |  |
+| competition | `trophy` |  | partyboi |  |
+| results | `list-numbers` |  | partyboi |  |
+| entries | `files` |  | partyboi |  |
+| vote | `checkbox` |  | partyboi |  |
+| vote-key | `key` |  | partyboi |  |
+| users | `users` |  | partyboi |  |
+| big-screen | `device-tv` |  | partyboi |  |
+| images | `photo` |  | partyboi, mapmaker |  |
+| sync | `arrows-exchange` |  | partyboi |  |
+| tasks | `list-check` |  | partyboi |  |
+| error-log | `bug` |  | partyboi |  |
+| text | `article` |  | partyboi |  |
+| qr-code | `qrcode` |  | partyboi |  |
+| pointer | `pointer` |  | mapmaker |  |
+| rectangle | `rectangle` |  | mapmaker |  |
+| polygon | `polygon` |  | mapmaker |  |
+| pen | `scribble` |  | mapmaker |  |
+| stamp | `rubber-stamp` |  | mapmaker |  |
 <!-- concepts:end -->

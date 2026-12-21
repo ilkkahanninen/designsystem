@@ -68,7 +68,7 @@ ${symbols.join("\n")}
 `;
 
 const rows = Object.entries(map.concepts).map(([concept, c]) =>
-  `| ${concept} | \`${c.icon}\` | ${filled.has(c.icon) ? "yes" : ""} | ${c.usedBy.join(", ")} | \`${c.lucide}\` |`);
+  `| ${concept} | \`${c.icon}\` | ${filled.has(c.icon) ? "yes" : ""} | ${c.usedBy.join(", ")} | ${c.lucide ? `\`${c.lucide}\`` : ""} |`);
 const table = ["| Concept | Icon | Filled variant | Used by | Lucide name before |", "|---|---|---|---|---|", ...rows].join("\n");
 const START = "<!-- concepts:start -->", END = "<!-- concepts:end -->";
 const readmePath = join(ICONS, "README.md");

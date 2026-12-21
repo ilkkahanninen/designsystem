@@ -55,4 +55,39 @@
   }
   /* Pushes what follows to the far end. */
   [role="toolbar"] > .spacer { flex: 1 1 auto; }
+
+  /* ---------- Tool rail: a vertical toolbar of tools beside a drawing, each its icon above a one-word label,
+     at every width (P9.2, P6.9). A tool is quiet, like an Icon button, so the drawing stays the strongest
+     thing on the screen. The tool in use is a toggle that is on: the tint and the edge all the way round.
+     Each weighs one class and one element, as a button's hooks do, so the pressed and unavailable states
+     still win. */
+  :where([role="toolbar"][aria-orientation="vertical"]) > button:where(:not([aria-label], [role])):has(> .icon) {
+    --_bg: transparent;
+    --_border: transparent;
+    --_sheen: none;
+    --_fg: var(--ds-color-fg-muted);
+    align-self: stretch;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    padding: var(--ds-space-4);
+    /* Two lines: a rounded shape, as the shell's navigation rail's item is. A pill would be an oval (P13.4). */
+    border-radius: var(--ds-radius-box);
+    box-shadow: none;
+    font-size: var(--ds-text-size-caption);
+    line-height: var(--ds-text-line-caption);
+  }
+  :where([role="toolbar"][aria-orientation="vertical"]) > button:where(:not([aria-label], [role])):has(> .icon) > .icon {
+    inline-size: var(--ds-icon-size-lg);
+    block-size: var(--ds-icon-size-lg);
+    margin: 0;
+    transition: scale var(--ds-motion-duration-settle) var(--ds-motion-easing-settle);
+  }
+  /* It has no surface to set down, so the drawing gives under the press, as an Icon button's does (P4.10). */
+  :where([role="toolbar"][aria-orientation="vertical"]) > button:where(:not([aria-label], [role])):has(> .icon):active {
+    translate: none;
+  }
+  :where([role="toolbar"][aria-orientation="vertical"]) > button:where(:not([aria-label], [role])):has(> .icon):active:not(:disabled, [aria-disabled="true"]) > .icon {
+    scale: 0.88;
+    transition-duration: calc(var(--ds-motion-duration-feedback) / 2);
+  }
 }

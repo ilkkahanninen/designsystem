@@ -24,6 +24,10 @@
   .planted-half { position: relative; top: 0.5px; }
   /* boxes: a line on one edge of a rounded shape */
   .planted-nail { padding: var(--ds-space-8); border-radius: var(--ds-radius-control); border-inline-start: var(--ds-border-width-thick) solid var(--ds-color-accent-solid); }
+  /* A tool of an icon above a word, drawn with the pill radius: an oval. The clean shapes: a box of two lines, a circle. */
+  .planted-oval { display: inline-block; inline-size: 5rem; padding: var(--ds-space-8); border-radius: var(--ds-radius-full); background: var(--ds-color-selected-bg); text-align: center; }
+  .planted-two-lines { display: inline-block; inline-size: 5rem; padding: var(--ds-space-8); border-radius: var(--ds-radius-box); background: var(--ds-color-selected-bg); text-align: center; }
+  .planted-circle { display: inline-block; inline-size: 4rem; block-size: 4rem; border-radius: var(--ds-radius-full); background: var(--ds-color-selected-bg); }
   /* boxes: a bar beside a selection, on a square shape */
   .planted-rows { margin: 0; padding: 0; list-style: none; }
   .planted-rows > li { padding: var(--ds-space-8); border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider); border-inline-start: var(--ds-border-width-thick) solid transparent; }
@@ -169,6 +173,16 @@
 <section data-expect="boxes A4 P13.13">
   <h2>A fingernail</h2>
   <p class="planted-nail">A line on one edge of a rounded shape.</p>
+</section>
+
+<section data-expect="boxes A4 P13.4 an oval">
+  <h2>An oval</h2>
+  <p><span class="planted-oval">Rectangle<br>R</span></p>
+</section>
+
+<section data-expect="none">
+  <h2>A rounded box of two lines, and a circle</h2>
+  <p><span class="planted-two-lines">Rectangle<br>R</span> <span class="planted-circle"></span></p>
 </section>
 
 <section data-expect="boxes A4 P13.13 bar beside a selection">

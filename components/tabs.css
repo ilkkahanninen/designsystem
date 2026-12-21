@@ -1,0 +1,105 @@
+/* Tabs: panels within one page, one shown at a time, such as the levels of a map or the sections of an
+   inspector [apg-tabs-menu-2026]. Views at addresses of their own are a local navigation, not tabs.
+   Behaviour is in tabs.js. Markup and rules: components/README.md.
+
+   <div role="tablist" aria-label="Levels">
+     <button type="button" role="tab" id="tab-ground" aria-selected="true" aria-controls="level">Ground floor <small>1–12</small></button>
+     <button type="button" role="tab" id="tab-cellar" aria-selected="false" aria-controls="level" tabindex="-1">Cellar</button>
+   </div>
+   <div role="tabpanel" id="level" aria-labelledby="tab-ground">…</div>
+
+   A button that acts on the tabs, such as Add a level, follows the list, and a div holds the two:
+   <div><div role="tablist" …>…</div><button type="button">…Add level</button></div>
+
+   The selected tab is a tint and a heavier label, as in the app's navigation, with no line under it
+   (P8.3, P13.13). Too many tabs for the row: the row scrolls, and the tabs keep their order and size (P6.4). */
+
+@layer ds.components {
+  [role="tablist"] {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--ds-space-4);
+    min-inline-size: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    /* Room for the focus ring inside the scrolling box, taken back by the margin (as in a toolbar). */
+    --_ring: calc(2 * var(--ds-focus-ring-width) + var(--ds-focus-ring-offset));
+    padding: var(--_ring);
+    margin: calc(-1 * var(--_ring));
+  }
+  [role="tablist"][aria-orientation="vertical"] { flex-direction: column; align-items: stretch; }
+
+  /* Each tab is a pill of a control's height, as a local navigation's link is (P13.4, P5.1). */
+  [role="tablist"] > [role="tab"] {
+    appearance: none;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-gap-related);
+    min-block-size: var(--ds-control-height);
+    padding-block: 0;
+    padding-inline: var(--ds-control-pad-inline);
+    border: 0;
+    border-radius: var(--ds-radius-control);
+    background: transparent;
+    color: var(--ds-color-fg-muted);
+    font: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-line-ui);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard),
+      color var(--ds-motion-duration-feedback) var(--ds-motion-easing-standard);
+  }
+  [role="tablist"] > [role="tab"] > .icon { margin-inline: calc(-1 * var(--ds-space-2)); } /* optical, as in a Button */
+  @media (hover: hover) {
+    [role="tablist"] > [role="tab"]:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
+  }
+  [role="tablist"] > [role="tab"]:active { background-image: linear-gradient(var(--ds-color-state-active), var(--ds-color-state-active)); }
+  /* The selected tab: a tint that differs from the page in lightness, and a darker, heavier label, so it
+     doesn't rest on hue. No line on one edge (P8.3, P13.13). */
+  [role="tablist"] > [role="tab"][aria-selected="true"] {
+    background-color: var(--ds-color-selected-bg);
+    color: var(--ds-color-fg-default);
+    font-weight: var(--ds-font-weight-semibold);
+  }
+  /* What a tab holds, after its name, such as a range of numbers: quieter than the name. */
+  [role="tablist"] > [role="tab"] > small {
+    color: var(--ds-color-fg-muted);
+    font-size: var(--ds-text-size-caption);
+    line-height: var(--ds-text-line-caption);
+    font-weight: var(--ds-font-weight-regular);
+    font-variant-numeric: tabular-nums;
+  }
+  [role="tablist"] > [role="tab"]:is(:disabled, [aria-disabled="true"]) { color: var(--ds-color-fg-disabled); cursor: not-allowed; }
+
+  /* The row: the tabs, then the buttons that act on them. The tabs scroll, the buttons stay in view. */
+  div:has(> [role="tablist"]) {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gap-related);
+    min-inline-size: 0;
+  }
+  div:has(> [role="tablist"]) > [role="tablist"] { flex: 0 1 auto; }
+  div:has(> [role="tablist"]) > :not([role="tablist"]) { flex: none; }
+
+  /* In a pane, the row sits under the header and above the panel, which is the pane's body. In a tool it
+     has a line under it, as the header has. */
+  .panes > :where(:not([role="separator"])) > :is([role="tablist"], div:has(> [role="tablist"])) {
+    flex: none;
+    display: flex;
+    min-block-size: 0;
+    margin: 0;
+    padding-block: 0;
+    overflow: visible;
+  }
+  .panes > :where(:not([role="separator"])) > [role="tablist"] { overflow-x: auto; padding: var(--_ring); }
+  .shell:where(.tool) .panes > :where(:not([role="separator"])) > :is([role="tablist"], div:has(> [role="tablist"])) {
+    padding-block: var(--ds-gap-related);
+    border-block-end: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+  }
+  .panes.flush > :where(:not([role="separator"])) > :is([role="tablist"], div:has(> [role="tablist"])) {
+    padding-inline: var(--ds-pad-panel);
+  }
+}

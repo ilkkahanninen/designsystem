@@ -42,7 +42,7 @@ In priority order, it must work for:
 | [`tokens/`](tokens/) | Design token sources (DTCG JSON) and how to use them |
 | [`dist/`](dist/) | Built tokens: `tokens.css`, one CSS file per accent in `accents/`, the list of accents in `accents.json`, and resolved values in `tokens.json`; the icon sprite `icons.svg`; the component stylesheet `components.css`. Generated: don't edit. |
 | [`fonts/`](fonts/) | Self-hosted Fira Sans and Barlow Condensed (OFL), declared in `fonts/fonts.css` |
-| [`components/`](components/) | The components: CSS, fifteen behaviour scripts, and their markup and rules |
+| [`components/`](components/) | The components: CSS, twenty-two behaviour scripts, and their markup and rules |
 | [`icons/`](icons/) | Self-hosted Tabler icons (MIT), one per concept, built into the sprite `dist/icons.svg` |
 | [`docs/index.html`](docs/index.html) | The reference: every token, icon and component with live examples, markup and rules, and switches for theme, density and accent. Generated from the three READMEs. It carries a self-test (`?test=1`). |
 | [`docs/examples/`](docs/examples/) | Two example screens built from the components, each with its self-test: the layout components as a small app, and the tool components as one screen of a tool |

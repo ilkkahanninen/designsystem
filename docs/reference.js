@@ -64,6 +64,7 @@ document.addEventListener("click", (e) => {
   if (b.getAttribute("aria-disabled") === "true") return void e.preventDefault();
   if (b.dataset.demo === "toggle") b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
   if (b.dataset.demo === "check") b.setAttribute("aria-checked", String(b.getAttribute("aria-checked") !== "true"));
+  if (b.dataset.demo === "tool") for (const t of b.parentElement.querySelectorAll("[data-demo=tool]")) t.setAttribute("aria-pressed", String(t === b));
   if (b.dataset.demo === "busy" && b.getAttribute("aria-busy") !== "true") {
     b.setAttribute("aria-busy", "true");
     setTimeout(() => { b.removeAttribute("aria-busy"); announce(`${b.textContent.trim()}: done.`, { tone: "success" }); }, 2500);

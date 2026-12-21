@@ -81,7 +81,9 @@ function place(menu, at) {
 export function openMenu(menu, { trigger = null, context = trigger, at = trigger, focus = "first", pointer = Boolean(at) && !(at instanceof Element) } = {}) {
   if (!supported || !menu) return;
   closeMenu({ restoreFocus: false });
-  const returnTo = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+  // Focus goes back where it was: a control, or a drawing that takes focus, such as an svg with a tabindex.
+  const focused = document.activeElement;
+  const returnTo = trigger ?? ((focused instanceof HTMLElement || focused instanceof SVGElement) && focused !== document.body ? focused : null);
   for (const item of menu.querySelectorAll(ITEMS)) item.tabIndex = -1;
   menu.showPopover();
   place(menu, at ?? { x: EDGE, y: EDGE });

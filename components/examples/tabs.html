@@ -1,0 +1,12 @@
+<div class="example">
+  <p class="caption">One Tab stop. The arrow keys move along the tabs and select at once. The button after the list adds a tab and stays in view while the tabs scroll.</p>
+  <div>
+    <div role="tablist" aria-label="Levels" id="x-tabs">
+      <button type="button" role="tab" id="x-tab-ground" aria-selected="true" aria-controls="x-tabpanel">Ground floor <small>1–12</small></button>
+      <button type="button" role="tab" id="x-tab-cellar" aria-selected="false" aria-controls="x-tabpanel" tabindex="-1">Cellar <small>13–20</small></button>
+      <button type="button" role="tab" id="x-tab-tower" aria-selected="false" aria-controls="x-tabpanel" tabindex="-1">Tower <small>21–24</small></button>
+    </div>
+    <button type="button" data-announce="Add level: chosen."><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#plus"/></svg> Add level</button>
+  </div>
+  <div role="tabpanel" id="x-tabpanel" aria-labelledby="x-tab-ground"><p>The level’s map.</p></div>
+</div>

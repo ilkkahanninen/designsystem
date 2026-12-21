@@ -19,6 +19,8 @@ Taken by the owner on 2026-12-20.
 | Where the work lands | A branch, `design-system`. A push to main deploys |
 | Stays out | The map drawing, the print view and the exported file |
 | This log | Names the app |
+| Levels (2026-12-21) | Tabs above the map, built as the system's Tabs, which the inspector's tabs use too |
+| Tools (2026-12-21) | A rail beside the map, each tool's icon above a one-word label at every width, with Tabler's icons |
 
 ## Plan
 
@@ -37,8 +39,10 @@ The app has one keydown listener on the window for every key. The system's `keys
 
 | Keys | Owner |
 |---|---|
-| Tools (V, R, P, C, D, S, B), Fit (F), Snap (G), zoom (+, −), Print (Mod+P), Undo and Redo, Duplicate | `data-ds-shortcut` on their controls, so the tooltips and the shortcut overlay show them. The single keys run anywhere in the shell outside a text field or a select, as today |
-| Space held to pan, the arrows to nudge, Delete, Escape, PageUp and PageDown, and Enter and Backspace while drawing a polygon | The app's listener, listed in the overlay with `registerShortcut` |
+| Tools (V, R, P, C, D, S, B), Fit (F), Snap (G), zoom (+, −), Print (Mod+P), Undo and Redo | `data-ds-shortcut` on their controls, so the tooltips and the shortcut overlay show them. The single keys run while focus is in the map's pane (P1.4): the plan said anywhere outside a text field, which `keys.js` doesn't do. Slice 2 |
+| Space held to pan, the arrows to nudge, Delete, Escape, and Enter and Backspace while drawing a polygon | `registerShortcut` with the map as the scope, so they run while the map has focus, and the overlay lists them. The map takes focus when pressed. Slice 2 |
+| PageUp and PageDown | `registerShortcut` with the map's pane as the scope |
+| Duplicate (Mod+D), the drawing order (Mod+arrows), Ctrl+Y, and Escape in a text field, which goes back to the map | The app's listener |
 
 The app's listener stands down when `keys.js` has handled the key, while a modal dialog is open, inside a menu and on a focused control: today Delete in a system menu would delete the selection too, and Space on a focused button pans instead of pressing it.
 
@@ -73,7 +77,7 @@ About 30 pictures. A context menu at a point, a long press, a hover and a drag n
 ### Slices
 
 1. **Wiring, the visual tests, the keys, and the menus.** The context menu and the File and Edit menus become the system's Menu and Context menu, with long press. New map asks in the system's confirm dialog.
-2. **The shell.** `shell tool`, the ink header with the app's name, the map's title, the menu buttons, a toolbar for zoom, Fit and Snap, and Print. The tool rail as a vertical toolbar of icon buttons. The status line, which takes the browser's alerts and the messages for Delete level and a smaller die. The level tabs.
+2. **The shell.** `shell tool`, the ink header with the app's name, the map's title, the menu buttons, a toolbar for zoom, Fit and Snap, and Print. The tool rail as a vertical toolbar, each tool's icon above a word (owner, 2026-12-21). The status line, which takes the browser's alerts and the messages for Delete level and a smaller die. The level tabs, above the map (owner, 2026-12-21).
 3. **The inspector and its simple panels:** the supporting pane, panels, the Corridor, Object and Scribble panels, the Background and Map tabs.
 4. **The busiest: the Room and Level panels.** Tabs, the description with Write and Preview, the lightning bullet and mentions, the number badges, adversaries, event tables, the room list and the links.
 5. **What sits on the map:** the tool options, the symbol palette, the tips over marks, and the map's backdrop in tokens.
@@ -161,3 +165,34 @@ The File and Edit menus, the context menu on the map and the New map confirmatio
 | Keys | Real key presses: Mod+D duplicates once, Mod+Z undoes one step through the Edit menu, Mod+Shift+Z redoes, Delete and Backspace in an open menu delete nothing, Escape closes it, and Space on a focused button presses it without starting a pan |
 | What has not moved | The screens not moved match the pictures from before the wiring, but for a blinking caret. The printed pages match the old print pixel for pixel |
 
+### Slice 2: the shell
+
+The ink header with the app's name, the File and Edit menus and the shortcuts. Under it, the map's pane: the map's title in place, a toolbar for zoom, Fit, Snap and Print, the level tabs, and a body of the tool rail and the map. The inspector is the supporting pane, still drawn by the old stylesheet inside it, and so are the map and the options floating over it. The status line takes the browser's confirms and alerts.
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| Level tabs | The system had no tabs. | Gap | `tabs.css` and `tabs.js`: the APG tabs [apg-tabs-menu-2026]. The selected tab is a tint and a heavier label, with no line. What a tab holds, such as a range of room numbers, is a `small` after its name. A row of tabs may end with a button, such as Add level, which stays in view while the tabs scroll. One panel for each tab, or one for all. A page that draws the tabs itself refuses a change with `preventDefault`. A README section, an example and 11 reference tests |
+| Tool rail | The system had no tools for a drawing. | Gap | `toolbar.css`: a vertical toolbar's buttons that have an icon and words stack the two. They are quiet, as an Icon button is, and the tool in use is a toggle that is on. A README section, an example and 8 reference tests |
+| Tool rail | The tool in use was an oval: the rail's button kept a button's pill radius, and with two lines a pill becomes an oval. | Fault | The rail's tools take the box radius, as the shell's navigation rail's items do. A new audit check (A4, P13.4): a shape more than 1.5 control heights high with the pill's radius. It has a planted fault, and a box of two lines and a circle as the shapes that must pass |
+| Map pane | A pane's body has padding and scrolls. The map pans itself and needs the whole body. | Gap | `panes.css`: a pane's body that is `div.flush` runs to the pane's edges, doesn't scroll, and sets its parts side by side, the drawing taking the rest. A tool rail at its edge gets a line between it and the drawing |
+| Reference page | A flush pane's header outside a tool counted a line it doesn't draw in its height, so its title sat on half a pixel. No flush pane outside a tool had been shown before. | Fault | The line counts only in a tool. Found by the grid check on the tool rail's new example |
+| Tool rail | The sprite had no icons for five of the seven tools. | Gap | Tabler's `pointer`, `rectangle`, `polygon`, `scribble` (Pen) and `rubber-stamp` (Objects), in the stored form. `route` and `photo` were there. The concept table wrote "undefined" for a concept with no Lucide name before it, as one from Partyboi already did: `build-icons.mjs` leaves the cell empty |
+| Keys | A press on the map left focus nowhere, so the tools' single keys, which run only inside their scope, did nothing after it. | App decision | The map takes focus when pressed, without a ring, and Tab reaches it. The map's pane is the scope of the tools, Fit, Snap and zoom. The map's own keys run while it has focus, and the shortcut overlay lists them in a group of their own. Escape in a text field goes back to the map. Outside the pane a letter does nothing. The plan said the letters would work anywhere outside a text field: see Keys above |
+| Context menu on the map | After the menu closed, focus went nowhere: `openMenu` remembered the focused element only if it was an HTML element, and the map is an svg. | Fault | `menu.js` returns focus to an svg too. A reference test that fails without the fix |
+| Inspector | `tabs.js` would have acted on the old inspector's tabs as well, inside `data-ds-off`. | Fault, found by reading | `tabs.js` leaves `[data-ds-off]` alone, as the other scripts do. A reference test |
+| Level tabs at 820, touch | A long press opens the level's menu. The press that opened it would also have selected the tab through `tabs.js`. | Fault, found by reading | The app's handler calls `preventDefault`, which `tabs.js` respects. The screen `context-level` runs it at 820 by touch, and the level stays |
+| Delete level, a smaller die | They asked in the browser's confirm, though Undo brings both back. Opening a file that isn't a map and a failed upload said so in the browser's alert. | Owner decision, 2026-12-20 | Both act at once, and the status line says what went and how to bring it back: "Deleted The Undercroft and its 8 rooms. Undo (⌘Z) brings it back." The two errors go to the status line's alert. A message with an Undo button of its own is still missing from the system |
+| 820 px | Below 840 px of room the inspector goes under the map, and the old inspector's text, on fractions of a pixel, sets the height of both panes. | Exception until slice 3 | The grid check is set aside on `#map-pane` and `#inspector` for "not on whole pixels", with that reason. It comes out when the inspector moves |
+| 820 by 900, touch | With a long room panel under the map, the map's pane keeps about 340 px, and the rail's seven tools need about 392 at the touch size: the rail scrolls, and its last tool is cut. | Left as it is | A rail scrolls when the window is too low, and the cut tool shows that it does. A tablet held upright is 1180 px high, and the tools fit |
+| Header toolbar at 820, touch | Zoom out and Zoom in are icon-only buttons, on a touch screen too, where P6.9 asks for labels. | App decision, to confirm | The minus and plus sit on either side of the zoom's percentage, which says what they do. Their tooltips have the names and the keys |
+| Reference page | The README said `all.js` loads nineteen scripts, and listed 19. It loaded 21. | Fault in the text | The list is written from `all.js`: 22 with `tabs.js` |
+| Partyboi's admin schedule at 500, touch | The new oval check failed five of Partyboi's screens: an event's long name, a one-line text area in a table cell, wraps onto three lines and kept a text box's pill radius. Its edge shows on touch, and under the pointer elsewhere. | Fault, found by the new check | `table.css` gives that text area the box radius, as a text area has anywhere else: a pill while it is one line, and a rounded box when it wraps. A reference test on the long name in the schedule example, which fails without the fix. The reference page runs under a mouse, where the box has no edge at rest, so the audit didn't see it there |
+
+### The proofs of slice 2
+
+| Proof | Result |
+|---|---|
+| Keys | Real key presses, 27 checks. Outside the map's pane R picks no tool. A press on the map focuses it without a ring, and then R, V, +, −, F, G, PageUp and PageDown do their work. The arrows move the selection by 1 and with Shift by 10, Delete deletes it and Escape clears it, and Mod+D duplicates once. Space held gets ready to pan, and Space on a focused button presses it once. Escape in the title goes back to the map, and R in the inspector picks no tool. Right and Left on a level tab select the next and the previous level at once. A menu opened on a tab or on the map gives focus back to it on Escape. Mod+/ lists 15 of the map's keys. Delete level acts at once and says so. The slice 1 proof passes too |
+| Touch | A long press on a level's tab at 820 opens its menu and leaves the level as it was |
+| The print | The seven printed pages match the old print pixel for pixel |
+| The visual tests | 27 screens and 35 runs, every one enforced and clean. Every picture looked at |

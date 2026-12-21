@@ -17,6 +17,7 @@ import "./panes.js";
 import "./keys.js";
 import "./menu.js";
 import "./toolbar.js";
+import "./tabs.js";
 import "./dialog.js";
 import "./preview.js";
 import "./frame.js";

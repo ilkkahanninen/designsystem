@@ -360,6 +360,9 @@
     display: block;
     padding-block: calc((var(--ds-control-height) - var(--ds-text-line-ui)) / 2 - var(--ds-border-width-thin));
     line-height: var(--ds-text-line-ui);
+    /* Half a control's height, as a text area's corner is anywhere: a pill while it is one line, and a rounded
+       box, not an oval, when it wraps (P13.4). Found by the audit in Partyboi's schedule, on touch. */
+    border-radius: var(--ds-radius-box);
   }
   /* A time or a date is as wide as its format, which the browser lays out in the user's own language. Its
      picker's button shows with the box, under the pointer and with the focus. An empty one shows the browser's own

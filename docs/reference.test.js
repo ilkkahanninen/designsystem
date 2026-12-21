@@ -4,6 +4,7 @@
 import { formatShortcut } from "../components/keys.js";
 import { announce } from "../components/status.js";
 import { registerCommands } from "../components/palette.js";
+import { openMenu } from "../components/menu.js";
 import { audit, report as auditReport, restraint, offGrid, describe as describeGrid } from "../audit/audit.js";
 
 export async function runTests({ state, $ }) {
@@ -147,6 +148,75 @@ export async function runTests({ state, $ }) {
     check("the current view is tinted and heavier, the others muted", cs.backgroundColor !== os.backgroundColor && cs.backgroundColor !== "rgba(0, 0, 0, 0)" && Number(cs.fontWeight) > Number(os.fontWeight) && cs.color !== os.color, `${cs.backgroundColor} ${os.backgroundColor} ${cs.fontWeight}/${os.fontWeight}`);
     check("no line marks the current view", ["Top", "Right", "Bottom", "Left"].every((side) => parseFloat(cs[`border${side}Width`]) === 0) && cs.boxShadow === "none" && cs.textDecorationLine === "none");
     check("each link is a pill of a control’s height", current.getBoundingClientRect().height >= px(document.querySelector("#x-localnav"), "fontSize") && Math.round(current.getBoundingClientRect().height) === Math.round(parseFloat(root.getPropertyValue("--ds-control-height")) * (root.getPropertyValue("--ds-control-height").trim().endsWith("rem") ? parseFloat(root.fontSize) : 1)) && parseFloat(cs.borderTopLeftRadius) >= current.getBoundingClientRect().height / 2 - 0.5, current.getBoundingClientRect().height);
+  }
+
+  // Tabs (P1.4, P8.3, P13.13)
+  {
+    const list = $("x-tabs"), tabs = [...list.querySelectorAll("[role=tab]")], panel = $("x-tabpanel");
+    const keyOn = (el, k) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+    const selected = () => tabs.filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.id).join();
+    const stops = () => tabs.filter((t) => t.tabIndex === 0).map((t) => t.id).join();
+    const cs = getComputedStyle(tabs[0]), os = getComputedStyle(tabs[1]);
+    check("the selected tab is tinted and heavier, the others muted", cs.backgroundColor !== os.backgroundColor && cs.backgroundColor !== "rgba(0, 0, 0, 0)" && Number(cs.fontWeight) > Number(os.fontWeight) && cs.color !== os.color, `${cs.backgroundColor} ${os.backgroundColor} ${cs.fontWeight}/${os.fontWeight}`);
+    check("no line marks the selected tab", ["Top", "Right", "Bottom", "Left"].every((side) => parseFloat(cs[`border${side}Width`]) === 0) && cs.boxShadow === "none" && cs.textDecorationLine === "none");
+    const h = tabs[0].getBoundingClientRect().height;
+    check("each tab is a pill of a control's height", Math.abs(h - $("t-undo").getBoundingClientRect().height) < 0.5 && parseFloat(cs.borderTopLeftRadius) >= h / 2 - 0.5, h);
+    check("the list is one Tab stop: the selected tab", stops() === "x-tab-ground");
+    tabs[0].focus();
+    keyOn(tabs[0], "ArrowRight");
+    check("Right moves to the next tab and selects it at once", document.activeElement === tabs[1] && selected() === "x-tab-cellar" && stops() === "x-tab-cellar" && panel.getAttribute("aria-labelledby") === "x-tab-cellar" && !panel.hidden, `${document.activeElement.id}, ${selected()}`);
+    keyOn(tabs[1], "End");
+    keyOn(tabs[2], "ArrowRight");
+    check("End goes to the last tab, and Right wraps to the first", document.activeElement === tabs[0] && selected() === "x-tab-ground", `${document.activeElement.id}, ${selected()}`);
+    keyOn(tabs[0], "ArrowLeft");
+    check("Left wraps to the last", selected() === "x-tab-tower", selected());
+    keyOn(tabs[2], "Home");
+    const refuse = (e) => e.preventDefault();
+    tabs[1].addEventListener("click", refuse);
+    tabs[1].click();
+    tabs[1].removeEventListener("click", refuse);
+    check("a press the page refuses leaves the tabs as they were", selected() === "x-tab-ground" && stops() === "x-tab-ground", selected());
+    list.setAttribute("data-ds-manual", "");
+    keyOn(tabs[0], "ArrowRight");
+    check("with data-ds-manual the keys only move, and Enter or Space selects", document.activeElement === tabs[1] && selected() === "x-tab-ground", `${document.activeElement.id}, ${selected()}`);
+    tabs[1].click();
+    check("a press selects the tab", selected() === "x-tab-cellar");
+    list.setAttribute("data-ds-off", "");
+    tabs[2].click();
+    keyOn(tabs[1], "ArrowLeft");
+    check("tabs inside data-ds-off are left to the page", selected() === "x-tab-cellar" && document.activeElement === tabs[1], selected());
+    list.removeAttribute("data-ds-off");
+    list.removeAttribute("data-ds-manual");
+    tabs[0].click();
+    const row = list.parentElement, add = row.querySelector(":scope > button");
+    row.style.inlineSize = "16rem";
+    const rr = row.getBoundingClientRect(), ar = add.getBoundingClientRect();
+    check("too many tabs for the row: the tabs scroll and the button after them stays in view", list.scrollWidth > list.clientWidth && ar.right <= rr.right + 0.5 && ar.width > 60, `${list.scrollWidth} > ${list.clientWidth}, button ends at ${Math.round(ar.right - rr.left)} of ${Math.round(rr.width)}`);
+    row.style.inlineSize = "";
+    tabs[0].blur();
+  }
+
+  // Tool rail (P9.2, P6.9, P13.4)
+  {
+    const rail = $("x-toolrail"), tools = [...rail.querySelectorAll("button")];
+    const words = (b) => { const r = document.createRange(); r.selectNodeContents(b); const t = [...b.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); r.selectNodeContents(t); return r.getBoundingClientRect(); };
+    const above = tools.every((b) => b.querySelector(".icon").getBoundingClientRect().bottom <= words(b).top + 0.5);
+    check("each tool's icon is above its label", above);
+    const widths = new Set(tools.map((b) => Math.round(b.getBoundingClientRect().width)));
+    check("the tools are as wide as each other", widths.size === 1, [...widths].join(", "));
+    const on = getComputedStyle(tools.find((b) => b.getAttribute("aria-pressed") === "true")), off = getComputedStyle(tools.find((b) => b.getAttribute("aria-pressed") === "false"));
+    check("a tool not in use is quiet: no fill, no edge, no shadow", off.backgroundColor === "rgba(0, 0, 0, 0)" && off.borderTopColor === "rgba(0, 0, 0, 0)" && off.boxShadow === "none", `${off.backgroundColor} ${off.borderTopColor} ${off.boxShadow}`);
+    check("the tool in use is tinted with an edge all the way round", on.backgroundColor !== "rgba(0, 0, 0, 0)" && ["Top", "Right", "Bottom", "Left"].every((side) => on[`border${side}Color`] === on.borderTopColor && parseFloat(on[`border${side}Width`]) > 0) && on.borderTopColor !== "rgba(0, 0, 0, 0)", `${on.backgroundColor} ${on.borderTopColor}`);
+    const onBox = tools.find((b) => b.getAttribute("aria-pressed") === "true").getBoundingClientRect();
+    check("a tool of two lines is a rounded shape, not a pill", parseFloat(on.borderTopLeftRadius) > 0 && parseFloat(on.borderTopLeftRadius) < Math.min(onBox.width, onBox.height) / 2 - 4, `${on.borderTopLeftRadius} on ${Math.round(onBox.width)} × ${Math.round(onBox.height)}`);
+    const drawing = rail.nextElementSibling;
+    check("the rail has a line between it and the drawing, which takes the rest of the body", parseFloat(getComputedStyle(rail).borderInlineEndWidth) > 0 && Math.abs(drawing.getBoundingClientRect().right - rail.parentElement.getBoundingClientRect().right) < 0.5 && parseFloat(getComputedStyle(rail.parentElement).paddingTop) === 0);
+    tools[1].focus();
+    tools[1].dispatchEvent(new KeyboardEvent("keydown", { key: "v", bubbles: true, cancelable: true }));
+    check("a tool's key works while focus is inside its scope", tools[0].getAttribute("aria-pressed") === "true" && tools[1].getAttribute("aria-pressed") === "false");
+    tools[1].blur();
+    tools[1].dispatchEvent(new KeyboardEvent("keydown", { key: "r", bubbles: true, cancelable: true }));
+    check("and not while focus is outside it (P1.4)", tools[0].getAttribute("aria-pressed") === "true");
   }
 
   // Status region (P1.5)
@@ -453,6 +523,22 @@ export async function runTests({ state, $ }) {
     await wait(50);
     const box = songMenu.getBoundingClientRect();
     check("a context menu opened between two pixels sits on whole pixels", menuShown() && Number.isInteger(box.top) && Number.isInteger(box.left), `${box.left},${box.top}`);
+  }
+  {
+    // A drawing that takes focus, such as a map drawn as an svg, gets it back when the menu opened on it
+    // closes, as a control does. Found in Mapmaker, whose keys work while the map has focus.
+    const drawing = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    for (const [k, v] of [["tabindex", "0"], ["aria-label", "Map"], ["width", "40"], ["height", "40"]]) drawing.setAttribute(k, v);
+    contextRow.after(drawing);
+    drawing.focus();
+    openMenu(songMenu, { at: { x: point.clientX, y: point.clientY } });
+    await wait(50);
+    document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await wait(50);
+    check("a menu opened at a point gives focus back to the drawing it was opened on", !menuShown() && document.activeElement === drawing, document.activeElement?.tagName);
+    drawing.remove();
+    contextRow.dispatchEvent(contextEvent({ button: 2, ...point })); // open again, as the tests below expect
+    await wait(50);
   }
   // A press outside only closes the menu, as the platform's own menus do: a map under a tool's
   // menu is not drawn on by the press that dismisses it. Found in Mapmaker.
@@ -1106,6 +1192,8 @@ export async function runTests({ state, $ }) {
       const lineMiddle = (el) => { const r = el.getBoundingClientRect(); return r.top + parseFloat(getComputedStyle(el).borderTopWidth) + parseFloat(getComputedStyle(el).paddingTop) + parseFloat(getComputedStyle(el).lineHeight) / 2; };
       const control = parseFloat(getComputedStyle(cellTime).minHeight);
       check("a long name in a cell wraps onto more lines, and shows whole", longName.getBoundingClientRect().height > control + 1 && longName.scrollHeight <= longName.clientHeight + 1, `${longName.getBoundingClientRect().height} px, scroll ${longName.scrollHeight} of ${longName.clientHeight}`);
+      const nameBox = longName.getBoundingClientRect();
+      check("a long name of more than one line is a rounded box, not an oval (P13.4)", parseFloat(getComputedStyle(longName).borderTopLeftRadius) < nameBox.height / 2 - 1, `${getComputedStyle(longName).borderTopLeftRadius} on ${Math.round(nameBox.height)} px`);
       check("its first line is level with the times beside it", Math.abs(lineMiddle(longName) - (cellTime.getBoundingClientRect().top + cellTime.getBoundingClientRect().height / 2)) <= 1, `${lineMiddle(longName)} and ${cellTime.getBoundingClientRect().top + cellTime.getBoundingClientRect().height / 2}`);
       check("at rest it reads as text, as the other cell editors do", !matchMedia("(hover: hover)").matches || getComputedStyle(longName).borderTopColor === getComputedStyle(cellTime).borderTopColor);
     }
