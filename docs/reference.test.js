@@ -1174,6 +1174,18 @@ export async function runTests({ state, $ }) {
       frame.setAttribute("data-ds-scaled", "");
     }
 
+    // A colour: the browser's own picker, from a swatch in a button's box
+    const paper = $("f-paper"), ink = $("f-ink");
+    if (paper) {
+      const box = paper.getBoundingClientRect(), cs = getComputedStyle(paper), control = parseFloat(getComputedStyle($("f-name")).minHeight);
+      check("a colour is a control high and two wide", Math.abs(box.height - control) < 0.5 && Math.abs(box.width - 2 * control) < 0.5, `${box.width} × ${box.height}, control ${control}`);
+      check("it is a button's box: an edge, a raised fill and a shadow", cs.borderTopStyle === "solid" && cs.borderTopColor !== "rgba(0, 0, 0, 0)" && cs.boxShadow !== "none" && cs.cursor === "pointer", `${cs.borderTopColor}, ${cs.boxShadow}`);
+      check("it is round at the ends, as a button is", parseFloat(cs.borderTopLeftRadius) >= box.height / 2 - 0.5, cs.borderTopLeftRadius);
+      check("the swatch sits inside it with a gap", parseFloat(cs.paddingTop) > 0 && parseFloat(cs.paddingLeft) > 0, cs.padding);
+      check("its label is above it, as in every field", $("f-paper").previousElementSibling?.getBoundingClientRect().bottom <= box.top + 0.5);
+      check("the two colours keep their values", paper.value === "#f7f3ea" && ink.value === "#1e2a5e", `${paper.value} ${ink.value}`);
+    }
+
     // Dates and times: the browser's own boxes, as wide as their format
     const timeBox = $("f-when-time"), dayBox = $("f-when-day"), cellTime = $("f-schedule-start");
     if (timeBox) {

@@ -226,7 +226,6 @@ A short list to read before planning, so that nobody has to search every documen
 | Missing | Seen in |
 |---|---|
 | A number field with steppers, and a rule for dates | Both apps |
-| A colour field | A dry run |
 | A hint for a single choice in a list of choices | Tablekeeper |
 | A handle to drag on a drawing | The second app |
 | A status message with an action, such as Undo | The second app, Mapmaker |

@@ -645,6 +645,45 @@
     input[type="file"]:where(:not([data-ds-off], [data-ds-off] *))::file-selector-button:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)), linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); }
   }
   input[type="file"]:disabled:where(:not([data-ds-off], [data-ds-off] *))::file-selector-button { background-image: none; box-shadow: none; }
+
+  /* A colour: the browser's own picker, opened from a button that shows the colour. The button is a secondary
+     button's box, a control high and two wide, and the colour sits inside it with a gap and an edge of its
+     own, so it shows on any colour, the button's included (P8.1). The device's picker is the editor: it has
+     the sliders, the eyedropper and a box for the code. */
+  input[type="color"]:where(:not([data-ds-off], [data-ds-off] *)) {
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: calc(2 * var(--ds-control-height));
+    block-size: var(--ds-control-height);
+    margin: 0;
+    padding: var(--ds-space-4);
+    border: var(--ds-border-width-thin) solid var(--ds-color-border-button);
+    border-radius: var(--ds-radius-control);
+    background-color: var(--ds-color-bg-raised);
+    background-image: linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom));
+    box-shadow: var(--ds-shadow-control);
+    cursor: pointer;
+  }
+  input[type="color"]:where(:not([data-ds-off], [data-ds-off] *))::-webkit-color-swatch-wrapper { padding: 0; }
+  input[type="color"]:where(:not([data-ds-off], [data-ds-off] *))::-webkit-color-swatch {
+    border: var(--ds-border-width-thin) solid var(--ds-color-border-control);
+    border-radius: var(--ds-radius-control);
+  }
+  input[type="color"]:where(:not([data-ds-off], [data-ds-off] *))::-moz-color-swatch {
+    border: var(--ds-border-width-thin) solid var(--ds-color-border-control);
+    border-radius: var(--ds-radius-control);
+  }
+  @media (hover: hover) {
+    input[type="color"]:hover:where(:not([data-ds-off], [data-ds-off] *)) { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)), linear-gradient(var(--ds-color-sheen-top), var(--ds-color-sheen-bottom)); }
+  }
+  /* Unavailable, as a button is: sunken and flat. The colour stays, since it is still the value. */
+  input[type="color"]:disabled:where(:not([data-ds-off], [data-ds-off] *)) {
+    border-color: var(--ds-color-border-divider);
+    background-color: var(--ds-color-bg-sunken);
+    background-image: none;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
   input[type="file"][aria-invalid="true"]:where(:not([data-ds-off], [data-ds-off] *))::file-selector-button { border-color: var(--ds-color-danger-border); }
 
   /* Select: the native control, with the set's own arrow drawn behind its text: no wrapper to forget.

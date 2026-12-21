@@ -819,6 +819,19 @@ node scripts/build-tokens.mjs --check</code></pre>
   </form>
 </div>
 <div class="example">
+  <p class="caption">A colour opens the device’s own picker from a swatch. The swatch has an edge of its own, so a colour as pale as the page still shows.</p>
+  <form>
+    <div>
+      <label for="f-paper">Paper</label>
+      <input type="color" id="f-paper" name="paper" value="#f7f3ea">
+    </div>
+    <div>
+      <label for="f-ink">Ink</label>
+      <input type="color" id="f-ink" name="ink" value="#1e2a5e">
+    </div>
+  </form>
+</div>
+<div class="example">
   <p class="caption">A day and a time that belong together are one question. In a schedule the times are edited in place.</p>
   <form>
     <fieldset class="row" id="f-when">
@@ -879,6 +892,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong>Width is an instruction</strong> (P10.4). A text box is 30 characters wide. HTML’s own <code>size</code> gives a shorter one: <code>size="2"</code>, <code>"3"</code>, <code>"4"</code>, <code>"5"</code>, <code>"10"</code> and <code>"20"</code> are matched, value by value. <code>class="full"</code> fills the row. <code>class="fit"</code> makes a select as wide as its longest option, for a short choice in a row of controls.</li>
 <li><strong>Required or optional is said in words</strong> (P10.5). Mark the smaller group: <code>&lt;small&gt;(optional)&lt;/small&gt;</code> in the label when most fields are required.</li>
 <li><strong>Numbers</strong> use <code>inputmode="numeric"</code> on a text box, not <code>type="number"</code>. In some browsers a number box changes its value when the user scrolls over it, and it reports nothing at all when the text isn’t a number.</li>
+<li><strong>A colour</strong> is the browser’s own <code>input type="color"</code>: a swatch in a button’s box, a control high and two wide, that opens the device’s picker. The picker has the sliders, the eyedropper and a box for the code. The swatch has an edge of its own, so a colour as pale as the page still shows (P8.1).</li>
 <li><strong>Dates and times</strong> use the browser’s own boxes, <code>type="date"</code> and <code>type="time"</code>. A phone opens its own calendar or wheel, the parts are typed from the keyboard, and the format is the user’s own: 14:30, or 2:30 PM. The box is as wide as its format. A date and a time that belong together, such as when an event starts, are one question: a <code>fieldset class="row"</code> with a legend, the day as a select when the choices are few, such as the days of a party, and the time beside it. In a table a time or a date is edited in place like text, and an empty one shows the browser’s own mark, such as --:--.</li>
 <li><strong>Give <code>autocomplete</code></strong> its real value on personal data (P10, WCAG 1.3.5), and <code>off</code> elsewhere.</li>
 <li><strong><code>novalidate</code> on the form.</strong> The browser’s own error bubbles disappear on their own and can’t be styled or listed.</li>

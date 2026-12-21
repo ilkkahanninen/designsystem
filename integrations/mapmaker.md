@@ -197,3 +197,29 @@ The ink header with the app's name, the File and Edit menus and the shortcuts. U
 | Scripts off | The page has the shell's ink header with the app's name above "Mapmaker needs JavaScript". A map's title changed in the editor survives a reload |
 | The print | The seven printed pages match the old print pixel for pixel |
 | The visual tests | 27 screens and 35 runs, every one enforced and clean. Every picture looked at |
+
+### Slice 3: the inspector and its simple panels
+
+The inspector is the system's supporting pane. Its header holds the way back to the level's panel, as a list-detail's back button, and the panel's heading. The Level and Room panels have the system's Tabs. The Corridor, Object and Scribble panels and the level's Background and Map tabs are the system's fields, sliders, radio groups and a preview. The number badges and the bodies of the Details, Rooms, Events, Adversaries and Links tabs stay in the old stylesheet until slice 4.
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| Scribble, Map tab | Paper, ink and a scribble's colour had no field in the system | Gap | A colour field in `field.css`: the browser's own `input type="color"`, a swatch in a secondary button's box, a control high and two wide. The device's picker is the editor. An example and six reference tests |
+| Colour example, dark | The ink swatch, dark blue on the dark button, had only the divider's faint edge and barely showed | Fault, caught by eye | The swatch's edge is a text box's edge, which shows on both themes. Not an audit check: the swatch is a part of the browser's control that a script can't measure |
+| Corridor | The doors, the stairs and the passage, and the map's first room number and print page, were selects of two or three options | The app against a rule | Radio groups (P10.6). The doors and the passage are chips on a line, and the stairs, whose options are longer, stack |
+| Corridor | The copy check called the ↔ in "Corridor 3 ↔ 5" an emoji | Fault in the audit | Unicode lists the arrows U+2190 to U+21FF, like ©, ® and ™, as pictographs, though they draw as text unless the emoji selector U+FE0F follows. The rule lets them through without it. Both cases planted on the faults page |
+| Corridor | The label's example was its placeholder, which disappears on typing | The app against a rule | A hint, "Such as Crawlway or Secret passage" (P9.5) |
+| Map tab | The number size was a number box, which changes on a scroll and reports nothing for text that isn't a number | The app against a rule | A text box with `inputmode="numeric"`, its range in a hint, and the system's live validation (`data-ds-validate`). A size out of range stays in the box with its error until it is put right, and the map keeps the last good one |
+| Background tab | The background's thumbnail was a plain picture with its own stylesheet | The app against a component | The system's Preview, `class="large"`: it opens the picture in the viewer |
+| Background tab | An upload that failed showed its error in the tab | The app against a component | The status line's alert, as the menu's upload does since slice 2 |
+| Every panel | The back link, "← The Drowned Abbey settings", was a link-styled button | The app against a component | The list-detail's back button: an arrow and the level's name, first in the header. Focus then goes to the level panel's heading, since the button it was on is gone |
+| Reference page | Chrome stopped answering for 15 s in three of about a dozen runs of the reference page, once after the tooltip tests at 800 × 600, and one run missed the status line's change. The seven runs after them, the whole suite among them, passed | Intermittent, not traced | Open. Seen first after the colour field came in, which the tests never open |
+| Inspector at 1300 and 820 | With the frame moved, 31 runs fail the grid check: the old number badge, still fenced in the new header, is 36.39 px high, and everything under it, and below 840 px the map's pane above it, is off whole pixels | Known, until slice 4 | The exception stays, its reason now names the badge |
+
+### The proofs of slice 3
+
+| Proof | Result |
+|---|---|
+| Keys | Real key presses, 26 checks. A press on an inspector tab leaves it selected and focused. Right, Left and End select at once and wrap, the panel is named by the selected tab, and R on a tab picks no tool. Tab goes from the tabs into the panel. An arrow in a radio group changes the map's setting at once, and Undo puts it back. A number size in range is saved as it is typed, and one out of range stays in the box with its error, described after the hint, while the map keeps the last good size. Typing a good size clears the error. Enter in a text box sends nothing. A corridor's door radio puts a door at that end, and Right moves on to a locked door. Escape in the corridor's label goes back to the map. The back button names the level and takes the focus to the level panel's heading. The slice 1 and slice 2 proofs pass too |
+| The print | The seven printed pages match the old print pixel for pixel |
+| The visual tests | 29 screens and 37 runs, every one enforced and clean, with two new screens: a number size out of range, and the Background tab of a level without a picture. Every picture looked at |

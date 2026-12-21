@@ -47,7 +47,9 @@ export const COPY_RULES = [
   [/;/g, "semicolon: write two sentences (P9.15)"],
   [/·/g, "centre dot: separate items with layout, a comma or a line break (P9.15)"],
   // The legal marks © ® ™ count as pictographs in Unicode. They are text.
-  [/(?![©®™])\p{Extended_Pictographic}/gu, "emoji: use an icon from the set, or nothing (P13.13)"],
+  // A pictograph is an emoji. ©, ®, ™ and the arrows (U+2190 to U+21FF, such as ↔ and ↩) are text characters that
+  // Unicode also lists as pictographs: they draw as text unless the emoji selector U+FE0F follows them.
+  [/(?![©®™\u2190-\u21ff](?!\ufe0f))\p{Extended_Pictographic}/gu, "emoji: use an icon from the set, or nothing (P13.13)"],
   [MARKETING, "marketing voice: say literally what the thing does (P9.13)"],
   [/['"]/g, "straight quote: use the real characters ’ “ ” (P13.6)"],
 ];
