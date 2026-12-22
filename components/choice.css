@@ -7,7 +7,7 @@
    <label><input type="checkbox" name="loop"> Loop the song</label>
    A few short options on one line are chips: <fieldset class="row">.
    Things known by sight are pictures with a name: <fieldset class="pictures">, each label an input, then a
-   picture (img or svg), then the name in a span.
+   picture (img or svg), then the name in a span. A radio button there is not drawn; a tick box is.
    A short single-choice list is a Radio group, never a select: options hidden in a select are chosen
    less often (P10.6). The whole row is the hit area (P5.3). */
 
@@ -142,8 +142,8 @@
   /* A few short options on one line are chips: each is a pill that holds its tick box or radio button, so
      what is on reads at a glance, and the box still says whether one or several can be chosen (P8.3, P13.4).
      A chip is pressed like a button, so it is lifted like one, with its sheen and shadow. One that is on is
-     set down, flat, with a tint and an edge in the accent all the way round, as a toggle button that is on
-     (P13.11). */
+     held down, as a toggle button that is on: a tint, an edge in the accent all the way round, and a small
+     shadow inside it in place of the one under it (P13.11, P13.13). */
   fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))) {
     box-sizing: border-box;
     padding-inline: var(--ds-space-8) var(--ds-control-pad-inline);
@@ -164,7 +164,7 @@
     border-color: var(--ds-color-selected-indicator);
     background-color: var(--ds-color-selected-bg);
     background-image: none;
-    box-shadow: none;
+    box-shadow: var(--ds-shadow-pressed);
   }
   fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:disabled) {
     background-image: none;
@@ -183,9 +183,12 @@
 
   /* A choice of pictures: things known by sight, such as the symbols of a map, each its picture over its name.
      As many to a row as fit, all as wide, so the pictures line up both ways (P7.16). A picture has no box of its
-     own: a grid of bordered cells would outweigh the pictures (P13.14). The one that is on has the chip's tint
-     and its edge all the way round, and every one keeps its radio button or tick box, in the corner, so the
-     state doesn't rest on a tint and it shows whether one or several can be chosen (P8.3). */
+     own: a grid of bordered cells would outweigh the pictures (P13.14). It never looked like a button, so the
+     one that is chosen is marked as a tool in use or a selected tab is: a tint that differs from the page in
+     lightness, and a heavier name, with no edge (P8.3, P13.13). A radio button beside a large picture reads as
+     a form's control on a palette of tools, so it is not drawn. It stays in the page, so the arrow keys, a
+     screen reader and the form still use it. A tick box is drawn, in the corner: where several can be chosen,
+     that is the one thing that says so, as in a list of photos. */
   fieldset.pictures {
     --_picture: 3rem;
     /* a picture with the room for its box on either side, so no box covers a picture */
@@ -202,7 +205,7 @@
     gap: var(--ds-space-4);
     box-sizing: border-box;
     padding: var(--ds-space-4);
-    border: var(--ds-border-width-thin) solid transparent;
+    border: var(--ds-border-width-thin) solid transparent; /* kept for forced colours, and so nothing moves */
     border-radius: var(--ds-radius-box);
     font-size: var(--ds-text-size-caption);
     line-height: var(--ds-text-line-caption);
@@ -216,6 +219,14 @@
     inset-block-start: var(--ds-space-4);
     inset-inline-start: var(--ds-space-4);
   }
+  /* Present for the keys and a screen reader, absent on screen, as .visually-hidden is (base.css). */
+  fieldset.pictures > :where(label) > input[type="radio"] {
+    inline-size: 1px;
+    block-size: 1px;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   fieldset.pictures > :where(label) > :is(img, svg:not(.icon)) {
     flex: none;
     inline-size: var(--_picture);
@@ -227,8 +238,10 @@
     fieldset.pictures > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):hover { background-color: var(--ds-color-state-hover); }
   }
   fieldset.pictures > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:checked) {
-    border-color: var(--ds-color-selected-indicator);
     background-color: var(--ds-color-selected-bg);
+  }
+  fieldset.pictures > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:checked) > span {
+    font-weight: var(--ds-font-weight-semibold);
   }
   fieldset.pictures > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:disabled) { background-color: transparent; }
   fieldset.pictures > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:disabled) > :is(img, svg:not(.icon)) { opacity: 0.4; }

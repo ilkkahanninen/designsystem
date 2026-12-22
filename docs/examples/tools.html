@@ -747,7 +747,7 @@ async function runTests() {
   key(input, "ArrowDown");
   check("the down arrow moves the active result, and focus stays in the text box", options()[1].getAttribute("aria-selected") === "true" && input.getAttribute("aria-activedescendant") === options()[1].id && document.activeElement === input);
   const act = options()[1];
-  check("the active result has a tint and an edge all the way round (P8.3, P13.13)", getComputedStyle(act).backgroundColor !== getComputedStyle(options()[0]).backgroundColor && ["Top", "Right", "Bottom", "Left"].every((e) => getComputedStyle(act)[`border${e}Color`] !== getComputedStyle(options()[0])[`border${e}Color`] && getComputedStyle(act)[`border${e}Width`] === "1px"));
+  check("the active result has the tint alone: a row never looked like a button, so no edge (P8.3, P13.13)", getComputedStyle(act).backgroundColor !== getComputedStyle(options()[0]).backgroundColor && ["Top", "Right", "Bottom", "Left"].every((e) => getComputedStyle(act)[`border${e}Color`] === getComputedStyle(options()[0])[`border${e}Color`]) && act.getBoundingClientRect().height === options()[0].getBoundingClientRect().height);
   type("zzzz");
   check("no match says so", options().length === 0 && $(":scope > div:last-child > p", palette).textContent === "No command matches “zzzz”");
   type("dupl");

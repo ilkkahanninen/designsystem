@@ -142,13 +142,21 @@
   }
 
   /* A toggle that is on: a tint and an accent edge all the way round, as thin as any other edge, so
-     the state doesn't rest on a tint alone (P8.3). It is set down, so it has no shadow. Never a line
-     on one edge: on a rounded corner that curls into a fingernail (P13.13). */
+     the state doesn't rest on a tint alone (P8.3). It is held down: its sheen and the shadow under it
+     go, and a small shadow inside it sets it into the page. Never a line on one edge: on a rounded
+     corner that curls into a fingernail (P13.13). */
   :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]))), a.button, input:where([type="submit"], [type="button"], [type="reset"]))[aria-pressed="true"] {
     --_bg: var(--ds-color-selected-bg);
     --_fg: var(--ds-color-fg-default);
     --_border: var(--ds-color-selected-indicator);
     --_sheen: none;
+    box-shadow: var(--ds-shadow-pressed);
+  }
+  /* Only what looks like a button before it is pressed gets the edge and the shadow (P13.13). An Icon
+     button is quiet, so one that is on has the tint alone, which differs from every page grey in
+     lightness. Its transparent edge stays for forced colours. */
+  :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]))), a.button):where([aria-label])[aria-pressed="true"] {
+    --_border: transparent;
     box-shadow: none;
   }
 

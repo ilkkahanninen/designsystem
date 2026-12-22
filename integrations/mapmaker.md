@@ -300,6 +300,22 @@ Nothing floats over the map any more. The options of a tool and the palette of o
 
 **Merged and deployed on 2026-12-21.** The deploy's checkout fetched the submodule, the first time from main. On the published page every file answers, a room can be drawn and named, and the map survives a reload.
 
+### After the integration: what is chosen
+
+The owner, trying the deployed editor on 2026-12-22, found the Objects palette odd and the marks of what is chosen uneven. The research behind the changes is in [forms-validation](../research/topics/forms-validation.md#marking-what-is-chosen).
+
+| Screen | Finding | Kind | Settled by |
+|---|---|---|---|
+| Objects | The radio button in each picture's corner looked strange beside a large picture, though fine in a chip | Owner decision, 2026-12-22 | `fieldset.pictures` draws no radio button for one choice. It stays in the page for the keys, a screen reader and the form. The chosen picture has the tint and a heavier name, as a tool in use or a tab. Pictures where several can be chosen keep their tick boxes, now with an example and tests |
+| Every screen | Some selected things had an edge and some not: the tool and the object did, the level tab didn't | Owner decision, 2026-12-22 | The owner's rule, now in P13.13: an edge only on what looks like a button before it is chosen. A toggle button and a chip that is on keep theirs. A tool in use, an Icon button that is on, a chosen picture and the active row of a combobox or the command palette have the tint alone |
+| Snap and every chip | A button that is on looked flat rather than pressed | Owner decision, 2026-12-22 | A new token, `shadow.pressed`: a small shadow inside a toggle button or chip that is on, a step stronger than a text box's, settled by eye in both themes. It only adds to the tint and edge: a pressed-in look alone was misread most of all in one study |
+| Tool rail | A heavier label on the tool in use widened the rail by a fifth of a pixel when the widest, Rectangle, was pressed, and the map moved | Eye and a new check | The tool's label darkens from muted grey and keeps its weight. A check presses every tool and measures the rail |
+| Every screen | In forced colours the tint vanishes, so nothing marked a tab, a tool or a picture as chosen. The first fix, the user's highlight colours, laid the browser's plate behind the words, and they vanished | Gap, found by eye | One rule in `base.css` gives every selected, current or pressed thing the highlight colours, unforced, with its words in the highlight's text colour |
+
+**Proofs.** On the reference page, 1,339 checks pass, with new ones for the tool rail, toggles, chips, both kinds of pictures and moving nothing. On Mapmaker against the working copy: all 18 objects chosen in turn with nothing moving, the arrow key moving the choice with the ring round the picture, Snap held down, and forced colours marking the tab, the tool and the object.
+
+**Left open.** On the inspector's grey, a picture under the pointer is only 0.03 lighter (OKLab) than the chosen one, so the two look alike apart from the heavier name. Tabs and navigation already had this. At 820 wide, a tool with options moves the map as its panel opens, as before this change.
+
 ## What the design system gained
 
 From the six slices, some 80 findings.

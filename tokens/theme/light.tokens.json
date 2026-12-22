@@ -348,6 +348,39 @@
       ],
       "$description": "Text boxes: a small inner shadow that says the box is a well to type into. It goes when the box is unavailable or read-only. The box keeps its outline, so nothing depends on the shadow (P13.11, owner decision 2026-12-12)."
     },
+    "pressed": {
+      "$value": [
+        {
+          "inset": true,
+          "color": {
+            "colorSpace": "oklch",
+            "components": [
+              0.2,
+              0,
+              0
+            ],
+            "alpha": 0.3
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 2,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 5,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Toggle buttons and chips that are on: a small inner shadow that says the control is held down, pressed into the page, where one that is off stands up from it. Only what looks like a button before it is chosen gets it: a quiet tool, a picture or a row that is chosen has only a tint (P13.13, owner decision 2026-12-22). The control keeps its edge, so nothing depends on the shadow (P13.11)."
+    },
     "raised": {
       "$value": [
         {

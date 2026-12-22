@@ -43,11 +43,11 @@
     border-radius: var(--ds-radius-control);
     cursor: pointer;
   }
-  /* The option the arrow keys are on: a tint and an edge all the way round, so it doesn't rest on a
-     tint alone (P8.3). */
+  /* The option the arrow keys are on: the selection's tint, which differs from the popup in lightness, so it
+     doesn't rest on hue (P8.3). A row never looked like a button, so it gets no edge (P13.13). Its
+     transparent edge stays, so nothing moves. */
   [popover]:has(> ul[role="listbox"]) > ul > li[role="option"][aria-selected="true"] {
     background-color: var(--ds-color-selected-bg);
-    border-color: var(--ds-color-selected-indicator);
   }
   @media (hover: hover) {
     [popover]:has(> ul[role="listbox"]) > ul > li[role="option"]:hover { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }

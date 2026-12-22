@@ -7805,5 +7805,161 @@
     "caveats": "A specification of semantics, not usability evidence.",
     "verified_via": "fetched-url",
     "verified_on": "2026-12-15"
+  },
+  {
+    "id": "giwa-2026",
+    "title": "Visual Signifiers and User Error: Quantifying Miscalibration and Ambiguity in Modern Minimalist UI Toggle Designs",
+    "authors": [
+      "Giwa, Osaruiyobo H.",
+      "Song, Jean Y.",
+      "Kim, Sunjun"
+    ],
+    "year": 2026,
+    "venue": "Human Factors: The Journal of the Human Factors and Ergonomics Society, online first",
+    "doi": "10.1177/00187208261504219",
+    "url": "https://doi.org/10.1177/00187208261504219",
+    "type": "peer-reviewed-experiment",
+    "level": "B",
+    "access": "abstract-only",
+    "topics": [
+      "forms-validation"
+    ],
+    "findings": "40 participants judged whether each of 394 real-world toggle buttons was on or off, in light and dark modes, and rated their confidence. Four kinds were compared: thumb and track, text, icon, and icon with text. Icon-only toggles were read least accurately (M = 0.63, against 0.98 for thumb and track and 0.93 for text), had the lowest agreement and confidence, and made up 59% of the cases where people were highly confident yet wrong (10 of 17). Designs with redundant cues, thumb and track or icon with text, had higher agreement and accuracy across conditions.",
+    "implication": "A state shown by one visual change is misread with confidence. Give every on, selected or current state two cues: the tint and a heavier or darker name, or the tint, an edge and a shadow inside. Never a change of icon alone.",
+    "caveats": "Abstract only: the definitions of accuracy and agreement, the per-type sample sizes and the light and dark split are not in it. The toggles were judged one at a time, out of context, where a choice in a group can be compared with its neighbours.",
+    "verified_via": "crossref",
+    "verified_on": "2026-12-22"
+  },
+  {
+    "id": "kuric-2022",
+    "title": "What Makes A Great Toggle Button? (Case Study, Part 2)",
+    "authors": [
+      "Kuric, Eduard"
+    ],
+    "year": 2022,
+    "venue": "Smashing Magazine",
+    "doi": null,
+    "url": "https://www.smashingmagazine.com/2022/08/toggle-button-case-study-part-2/",
+    "type": "practitioner-article",
+    "level": "C",
+    "access": "open",
+    "topics": [
+      "forms-validation"
+    ],
+    "findings": "Four unmoderated five-second and twenty-second tests on UXtweak's panel, 27 to 30 participants each after exclusions, showed 27 two-option toggles labelled with nonsense words and asked which option was on and how sure the participant was. Ranked over the four tests, the best cue was an inactive option that coincides with the background (0.9% errors), then a check mark (5% errors) and bold text (1.7% errors, Success-Confidence 0.86). A highlighted outline gave 8.8% errors. Inverted colour schemes were misread often (19 to 24%). The emboss pair, which the author expected to read as the pushed-in option being on, was misread 83.3% of the time with negative confidence, with or without a shadow: \"A toggle with more visual weight would be perceived as active.\" Its conclusion: embossing as the main cue \"proved to be unreliable\", and \"Even a simple border was more effective\"; for its looks, combine it \"with a primary visual cue, such as bold text or color fill\".",
+    "implication": "Supports marking a quiet item that is chosen with a tint while the others stay on the background, and a heavier name. A shadow inside a toggle that is on may only be added to a tint and an edge, never stand alone: on its own, a pressed-in look reads as off.",
+    "caveats": "Practitioner study with a stated method and no statistics. Each cue was tested alone on a two-option toggle, judged in a few seconds. The direction of the emboss errors is not stated; that most people picked the raised option is the author's expectation turned around.",
+    "verified_via": "fetched-url",
+    "verified_on": "2026-12-22"
+  },
+  {
+    "id": "carbon-tile-2026",
+    "title": "Tile",
+    "authors": [
+      "IBM Carbon Design System"
+    ],
+    "year": 2026,
+    "venue": "Carbon Design System, component usage page",
+    "doi": null,
+    "url": "https://carbondesignsystem.com/components/tile/usage/",
+    "type": "design-system-guidance",
+    "level": "D",
+    "access": "open",
+    "topics": [
+      "forms-validation"
+    ],
+    "findings": "Selectable tiles behind a feature flag for the next major version: \"Single-select tile icons have been changed from checkmark icons to radio button icons\", and multi-select ones to checkbox icons. \"These icons appear in the enabled state instead of only on hover before making a selection.\" A border was added to selectable tiles to show they are operable. The code page names the flag enable-v12-tile-radio-icons.",
+    "implication": "A form-like card chosen as an answer keeps a visible radio button or tick box, shown before anything is chosen. Our tick-box pictures do the same.",
+    "caveats": "Convention with no published research. Carbon's tiles hold text and more information, like a form's answers, not palettes of small pictures.",
+    "verified_via": "fetched-url",
+    "verified_on": "2026-12-22"
+  },
+  {
+    "id": "patternfly-card-2026",
+    "title": "Card: design guidelines",
+    "authors": [
+      "Red Hat PatternFly"
+    ],
+    "year": 2026,
+    "venue": "PatternFly design system, component page",
+    "doi": null,
+    "url": "https://www.patternfly.org/components/card/design-guidelines",
+    "type": "design-system-guidance",
+    "level": "D",
+    "access": "open",
+    "topics": [
+      "forms-validation"
+    ],
+    "findings": "\"Selectable cards have a checkbox or radio button to indicate that a card is selectable\": a radio button for single selection and a checkbox for several, each \"in the upper righthand corner\". Tiles, now made from cards, differ: \"Unlike selectable cards, tiles don't use radio buttons to indicate selection.\"",
+    "implication": "The same system draws a radio button on a card chosen like a form's answer and none on a tile. Our pictures are tiles: no radio button drawn.",
+    "caveats": "Convention with no published research. The page doesn't describe the selected tile's look in text.",
+    "verified_via": "fetched-url",
+    "verified_on": "2026-12-22"
+  },
+  {
+    "id": "salt-selectable-card-2026",
+    "title": "Selectable card",
+    "authors": [
+      "J.P. Morgan Salt Design System"
+    ],
+    "year": 2026,
+    "venue": "Salt design system, pattern page",
+    "doi": null,
+    "url": "https://www.saltdesignsystem.com/salt/patterns/selectable-card",
+    "type": "design-system-guidance",
+    "level": "D",
+    "access": "open",
+    "topics": [
+      "forms-validation"
+    ],
+    "findings": "\"Selectable cards must include a non-color selection indicator for selected vs. unselected states. Don't rely on border/stroke or color alone (e.g., in grayscale the selected card may be indistinguishable).\" Radio buttons for one choice, checkboxes for several, within the card.",
+    "implication": "The chosen picture's mark must survive greyscale. Ours is a tint that differs in lightness, which the build checks, and a heavier name: neither depends on hue.",
+    "caveats": "Convention with no published research. Its greyscale warning concerns cards that all have borders and differ only in border colour.",
+    "verified_via": "fetched-url",
+    "verified_on": "2026-12-22"
+  },
+  {
+    "id": "spectrum-card-2026",
+    "title": "Card",
+    "authors": [
+      "Adobe Spectrum Web Components"
+    ],
+    "year": 2026,
+    "venue": "Spectrum Web Components, component page",
+    "doi": null,
+    "url": "https://opensource.adobe.com/spectrum-web-components/components/card/",
+    "type": "design-system-guidance",
+    "level": "D",
+    "access": "open",
+    "topics": [
+      "forms-validation"
+    ],
+    "findings": "A card with the toggles attribute can be selected: \"A checkbox will be rendered on hover, focus within, and when the card is selected.\" The example is a quiet card, one with no box of its own.",
+    "implication": "A picture-like card may hide its selection control until it is needed. We hide the radio button for one choice entirely and keep the tick box for several.",
+    "caveats": "Convention with no published research. The design page on cards could not be read; this is the component's reference.",
+    "verified_via": "fetched-url",
+    "verified_on": "2026-12-22"
+  },
+  {
+    "id": "microsoft-selection-modes-2026",
+    "title": "Selection mode",
+    "authors": [
+      "Microsoft"
+    ],
+    "year": 2026,
+    "venue": "Microsoft Learn, Windows apps design guidance",
+    "doi": null,
+    "url": "https://learn.microsoft.com/windows/apps/design/controls/selection-modes",
+    "type": "platform-guideline",
+    "level": "D",
+    "access": "open",
+    "topics": [
+      "forms-validation"
+    ],
+    "findings": "Lists and grids offer single, multiple and extended selection. \"When selection mode is active, check boxes appear next to each list item\", entered by a context menu, Ctrl or Shift and a click, or a target on an item in a gallery. Single selection is shown in screenshots only.",
+    "implication": "Tick boxes belong to choosing several. A grid where one is chosen needs no box beside each item.",
+    "caveats": "Platform convention with no published research. The look of a single selected item is not described in text.",
+    "verified_via": "fetched-url",
+    "verified_on": "2026-12-22"
   }
 ]

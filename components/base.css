@@ -136,4 +136,34 @@
       scroll-behavior: auto !important;
     }
   }
+
+  /* Forced colours drop every tint and shadow, and with them the mark of what is selected, current or on.
+     The user's own highlight colours take their place, on every component, so this wins over each one's
+     fill (P8.3, P1.1). The browser is told not to force them, or it lays a plate of the page's colour
+     behind the text and the words vanish; everything inside takes the highlight's text colour. */
+  @media (forced-colors: active) {
+    :is(
+      [role="tab"][aria-selected="true"],
+      [role="option"][aria-selected="true"],
+      tr:is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
+      nav > ul > li > a[aria-current="page"],
+      :is(ul, ol).list > li > :first-child[aria-current]:not([aria-current="false"]),
+      [aria-pressed="true"],
+      fieldset:is(.row, .pictures) > label:has(> input:is([type="checkbox"], [type="radio"]):checked)
+    ) {
+      forced-color-adjust: none;
+      border-color: Highlight !important;
+      background-color: Highlight !important;
+      color: HighlightText !important;
+    }
+    :is(
+      [role="tab"][aria-selected="true"],
+      [role="option"][aria-selected="true"],
+      tr:is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
+      nav > ul > li > a[aria-current="page"],
+      :is(ul, ol).list > li > :first-child[aria-current]:not([aria-current="false"]),
+      [aria-pressed="true"],
+      fieldset:is(.row, .pictures) > label:has(> input:is([type="checkbox"], [type="radio"]):checked)
+    ) * { color: inherit !important; }
+  }
 }

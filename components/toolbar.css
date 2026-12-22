@@ -58,9 +58,11 @@
 
   /* ---------- Tool rail: a vertical toolbar of tools beside a drawing, each its icon above a one-word label,
      at every width (P9.2, P6.9). A tool is quiet, like an Icon button, so the drawing stays the strongest
-     thing on the screen. The tool in use is a toggle that is on: the tint and the edge all the way round.
-     Each weighs one class and one element, as a button's hooks do, so the pressed and unavailable states
-     still win. */
+     thing on the screen. The tool in use is a toggle that is on: the tint, and its label darkens from the
+     muted grey of the others. It never looked like a button, so it gets no edge and no shadow (P13.13,
+     P8.3). Its label keeps its weight: a heavier one is wider, and the widest would widen the rail and
+     move the drawing (P6.4). Each weighs one class and one element, as a button's hooks do, so the
+     pressed and unavailable states still win. */
   :where([role="toolbar"][aria-orientation="vertical"]) > button:where(:not([aria-label], [role])):has(> .icon) {
     --_bg: transparent;
     --_border: transparent;
@@ -81,6 +83,10 @@
     block-size: var(--ds-icon-size-lg);
     margin: 0;
     transition: scale var(--ds-motion-duration-settle) var(--ds-motion-easing-settle);
+  }
+  :where([role="toolbar"][aria-orientation="vertical"]) > button:where(:not([aria-label], [role])):has(> .icon)[aria-pressed="true"] {
+    --_border: transparent;
+    box-shadow: none;
   }
   /* It has no surface to set down, so the drawing gives under the press, as an Icon button's does (P4.10). */
   :where([role="toolbar"][aria-orientation="vertical"]) > button:where(:not([aria-label], [role])):has(> .icon):active {

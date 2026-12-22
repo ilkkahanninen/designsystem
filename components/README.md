@@ -80,7 +80,8 @@ See them in every state in the [reference page](../docs/index.html), through a l
   The new state shows from the first frame, nothing lasts over 200 ms, and leaving a state is at once. Menus, tooltips and dialogs open with no animation (P4.7). Under reduced motion nothing moves.
 - **Restraint.** A component has no animation, gradient or shadow without a job (P13.11), no eyebrow labels or emoji (P13.13), and no badge for a normal state (P13.12). Example copy follows P9.12–P9.15: `node scripts/check-copy.mjs` checks the reference page and the example screens.
 - **No boxes around content** (P13.14). A border on all four sides is for a control, a message that needs attention or a floating surface. Sections, panes and groups are set apart by space, a divider or a heading. [`audit/audit.js`](../audit/audit.js) checks rendered pages for boxes in boxes.
-- **No fingernails** (P13.13). Never draw an accent line on one edge of a rounded shape, by a one-sided border or an offset inset shadow. A selected row or destination takes a tint and no bar. Rounded controls that are on take an edge all the way round, and so does the active row of a menu or a list of options, which is a pill. The same script checks for it.
+- **No fingernails** (P13.13). Never draw an accent line on one edge of a rounded shape, by a one-sided border or an offset inset shadow. The same script checks for it.
+- **What is selected, current or on** takes the selection's tint, which differs from every page grey in lightness, and a heavier name where it has one (P8.3, P13.13). That covers a tab, a navigation item, a row, a tool in use (whose label darkens but keeps its weight, so the rail keeps its width), a chosen picture and the option the arrow keys are on. **An edge all the way round goes only on what looks like a button before it is chosen:** a toggle button or a chip that is on (owner decision 2026-12-22). That one is held down: its sheen and the shadow under it give way to a small shadow inside it (`--ds-shadow-pressed`). In forced colours the user's own highlight colours mark all of them.
 
 ## Base stylesheet
 
@@ -127,7 +128,7 @@ See them in every state in the [reference page](../docs/index.html), through a l
 - **A `button` is a Button,** and so are `a class="button"` and the input buttons. A link that goes somewhere stays an `a`, never `role="button"`, so it is announced as a link.
 - **Three variants** (owner decision):
   - Secondary is the default. It has a quiet edge (`--ds-color-border-button`): its label identifies it, so the edge needn't reach 3:1 (P8.1), and a toolbar of strong outlines competes with the content (P13.2). A text box keeps the strong outline, so the two don't look alike. Under `prefers-contrast: more` the button takes the strong outline too.
-  - Every button with a surface is lifted a little: the lightest fill, a very gentle sheen lit from above and a small shadow say it can be pressed. The sheen and the shadow go when the button is pressed, on or unavailable. An Icon button has no surface, so neither.
+  - Every button with a surface is lifted a little: the lightest fill, a very gentle sheen lit from above and a small shadow say it can be pressed. The sheen and the shadow go when the button is pressed or unavailable. One that is on is held down: a small shadow inside it takes their place. An Icon button has no surface, so none of these.
   - Primary is the one main action of a form or view. Keep the hierarchy for ordinary tasks. Give both choices equal weight where one benefits the service at the user's possible expense (P3.4).
   - Destructive is only for serious actions that can't be undone (P2.10). A delete that can be undone uses the ordinary styles.
 - **One size,** set by the app's density: 32 px comfortable, 24 px compact, 44 px under a coarse pointer (P5.1, P5.2). The label may wrap, and nothing has a fixed height (P1.6).
@@ -142,7 +143,7 @@ States:
 |---|---|---|
 | Unavailable | `disabled`, or `aria-disabled="true"` | Prefer leaving the button enabled and saying why the action can't run (P10.9). `aria-disabled` keeps the button focusable so the reason, linked with `aria-describedby`, can be read. Your code must then ignore the click. |
 | In flight | `aria-busy="true"`, or htmx's `htmx-request` | A spinner takes the icon's place after 500 ms, so a fast request never flashes one (P4.3). Also disable the button for the length of the request (`hx-disabled-elt="this"` in htmx), and change the label if the wait is long: "Saving…". |
-| Toggle | `aria-pressed="true"` or `"false"` | On shows a tint and an accent edge all the way round (P8.3, P13.13). Your code flips the attribute. |
+| Toggle | `aria-pressed="true"` or `"false"` | On is held down: a tint, an accent edge all the way round and a small shadow inside (P8.3, P13.13). An Icon button that is on has the tint alone. Your code flips the attribute. |
 
 ## Icon button
 
@@ -159,7 +160,7 @@ States:
 - **A button with words of its own takes no `aria-label`.** Where a screen reader needs more words, as in a row's Edit, they go in visually hidden text inside it: `<button>Edit<span class="visually-hidden"> notes</span></button>`. The audit reports a button with both (P12.8, WCAG 2.5.3).
 - **Add `data-ds-tooltip`,** so sighted users can read the name too.
 - The hit area is the whole control, 24 px or more, not the drawing (P5.3). Put `--ds-target-gap` between neighbours (P5.5).
-- It takes the same states as Button.
+- It takes the same states as Button, but it has no surface to hold down: one that is on (`aria-pressed="true"`) has the tint alone, with no edge or shadow (P13.13).
 
 ## Form and Field
 
@@ -433,8 +434,8 @@ The server validates every submit and renders the errors. This is the whole flow
 - **A short single-choice list is a radio group, never a select** (P10.6): options hidden in a select are chosen less often. Use the Combobox for long lists.
 - **Every group is a fieldset with a legend.** The legend is the question.
 - **Each option is a `label` holding its input,** straight inside the fieldset.
-- **Options stack.** `class="row"` on the fieldset puts a few short ones on a line as chips: each option is a pill that holds its tick box or radio button. The box stays, so the state doesn't rest on a tint and it shows whether one or several can be chosen (P8.3). A chip that is on has a tint and an edge in the accent all the way round.
-- **Things known by sight are pictures:** `class="pictures"` on the fieldset lays the options out in a grid, each a `label` with its input, a picture (`img` or `svg`) and its name in a `span`, such as the symbols of a map or the waveforms of an instrument. As many share a row as fit. The one that is on has a chip's tint and edge, and each keeps its box in the corner (P8.3). The name says what the picture is, so the picture is decoration for a screen reader: `alt=""` or `aria-hidden="true"`. A colour in a picture is the picture's own.
+- **Options stack.** `class="row"` on the fieldset puts a few short ones on a line as chips: each option is a pill that holds its tick box or radio button. The box stays, so the state doesn't rest on a tint and it shows whether one or several can be chosen (P8.3). A chip that is on is held down, as a toggle button is: a tint, an edge in the accent all the way round and a small shadow inside.
+- **Things known by sight are pictures:** `class="pictures"` on the fieldset lays the options out in a grid, each a `label` with its input, a picture (`img` or `svg`) and its name in a `span`, such as the symbols of a map or the waveforms of an instrument. As many share a row as fit. A picture never looked like a button, so the one chosen is marked as a tool in use is: the tint and a heavier name, with no edge (P8.3, P13.13). Its radio button is not drawn: beside a large picture it reads as a form's control on a palette of tools. It stays in the page, so the arrow keys, a screen reader and the form use it as always. Where several can be chosen, each picture keeps its tick box in the corner, the one thing that says so. The name says what the picture is, so the picture is decoration for a screen reader: `alt=""` or `aria-hidden="true"`. A colour in a picture is the picture's own.
 - **A choice that needs a word more** says it in a `small` inside its words: `<span>General rules <small>Replaces the current rules</small></span>`. It takes a line of its own in the hint's colour, and the box stays level with the first line. Keep it to what the choice changes or why it can't be chosen. Not in a chip row.
 - **The whole row is the hit area** (P5.3), at least as tall as a control.
 - **Preselect an option only when it serves the user** (P3.5). Never preselect an opt-in.
@@ -1063,7 +1064,7 @@ The ARIA Authoring Practices toolbar [aria-apg-2026]: one stop in the Tab order.
 The tools of a drawing, in a vertical toolbar beside it: each a toggle with its icon above a one-word label.
 
 - **Icon and label at every width** (P9.2). A rail of icons alone suits only a dense desktop tool, and never a touch screen (P6.9).
-- **Quiet,** like an Icon button, so the drawing stays the strongest thing on the screen. The tool in use is a toggle that is on: the tint and an edge all the way round.
+- **Quiet,** like an Icon button, so the drawing stays the strongest thing on the screen. The tool in use has the tint, and its label darkens from the others' muted grey. It has no edge, since a tool never looked like a button (P13.13), and its label keeps its weight, so the widest one can't widen the rail and move the drawing.
 - **One tool is in use at a time.** Pressing one sets `aria-pressed="true"` on it and `false` on the others.
 - **The tooltip gives the full name and the key,** with `data-ds-tooltip` and `data-ds-shortcut`. A key without a modifier works only while focus is inside the nearest `data-ds-shortcut-scope`, such as the drawing's pane (P1.4).
 - **At the edge of a [drawing's body](#panes)** the rail has a line between it and the drawing, and scrolls if the window is too low for it.

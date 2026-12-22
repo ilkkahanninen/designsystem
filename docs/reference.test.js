@@ -196,6 +196,13 @@ export async function runTests({ state, $ }) {
     tabs[0].blur();
   }
 
+  // Toggles: what looks like a button is held down when on, an Icon button only tinted (P13.13)
+  {
+    const bar = $("x-toolbar"), snap = [...bar.querySelectorAll("button")].find((b) => b.textContent.trim() === "Snap to grid"), loop = bar.querySelector('button[aria-label="Loop"]'), upload = bar.querySelector("button:not([aria-label])");
+    const on = getComputedStyle(snap), off = getComputedStyle(upload), icon = getComputedStyle(loop);
+    check("a toggle button that is on has a tint, an edge all the way round and a shadow inside it", on.backgroundColor !== off.backgroundColor && ["Top", "Right", "Bottom", "Left"].every((side) => on[`border${side}Color`] === on.borderTopColor) && on.borderTopColor !== off.borderTopColor && on.boxShadow.includes("inset"), `${on.backgroundColor} ${on.borderTopColor} ${on.boxShadow}`);
+    check("an Icon button that is on has the tint alone: no edge, no shadow", icon.backgroundColor !== "rgba(0, 0, 0, 0)" && icon.borderTopColor === "rgba(0, 0, 0, 0)" && icon.boxShadow === "none", `${icon.backgroundColor} ${icon.borderTopColor} ${icon.boxShadow}`);
+  }
   // Tool rail (P9.2, P6.9, P13.4)
   {
     const rail = $("x-toolrail"), tools = [...rail.querySelectorAll("button")];
@@ -206,7 +213,8 @@ export async function runTests({ state, $ }) {
     check("the tools are as wide as each other", widths.size === 1, [...widths].join(", "));
     const on = getComputedStyle(tools.find((b) => b.getAttribute("aria-pressed") === "true")), off = getComputedStyle(tools.find((b) => b.getAttribute("aria-pressed") === "false"));
     check("a tool not in use is quiet: no fill, no edge, no shadow", off.backgroundColor === "rgba(0, 0, 0, 0)" && off.borderTopColor === "rgba(0, 0, 0, 0)" && off.boxShadow === "none", `${off.backgroundColor} ${off.borderTopColor} ${off.boxShadow}`);
-    check("the tool in use is tinted with an edge all the way round", on.backgroundColor !== "rgba(0, 0, 0, 0)" && ["Top", "Right", "Bottom", "Left"].every((side) => on[`border${side}Color`] === on.borderTopColor && parseFloat(on[`border${side}Width`]) > 0) && on.borderTopColor !== "rgba(0, 0, 0, 0)", `${on.backgroundColor} ${on.borderTopColor}`);
+    check("the tool in use is tinted, with a darker label of the same weight and no edge or shadow (P13.13)", on.backgroundColor !== "rgba(0, 0, 0, 0)" && on.backgroundColor !== off.backgroundColor && on.color !== off.color && on.fontWeight === off.fontWeight && ["Top", "Right", "Bottom", "Left"].every((side) => on[`border${side}Color`] === "rgba(0, 0, 0, 0)") && on.boxShadow === "none", `${on.backgroundColor} ${on.color} ${on.fontWeight} ${on.borderTopColor} ${on.boxShadow}`);
+    check("pressing another tool moves nothing", (() => { const at = () => [rail, ...tools].map((b) => { const r = b.getBoundingClientRect(); return `${r.left},${r.top},${r.width},${r.height}`; }).join("|"); const before = at(), was = tools.find((b) => b.getAttribute("aria-pressed") === "true"); tools.forEach((b) => b.setAttribute("aria-pressed", String(b === tools.at(-1)))); const same = before === at(); tools.forEach((b) => b.setAttribute("aria-pressed", String(b === was))); return same; })());
     const onBox = tools.find((b) => b.getAttribute("aria-pressed") === "true").getBoundingClientRect();
     check("a tool of two lines is a rounded shape, not a pill", parseFloat(on.borderTopLeftRadius) > 0 && parseFloat(on.borderTopLeftRadius) < Math.min(onBox.width, onBox.height) / 2 - 4, `${on.borderTopLeftRadius} on ${Math.round(onBox.width)} × ${Math.round(onBox.height)}`);
     const drawing = rail.nextElementSibling;
@@ -290,20 +298,29 @@ export async function runTests({ state, $ }) {
     const off = $("c-loop-off").closest("label"), on = $("c-loop-pattern").closest("label");
     const cs = (el) => getComputedStyle(el);
     check("a choice in a row is a chip: a pill with an edge, lifted like a button", px(off, "borderTopLeftRadius") >= off.getBoundingClientRect().height / 2 && px(off, "borderTopWidth") === 1 && cs(off).boxShadow !== "none", `${cs(off).borderTopLeftRadius} ${cs(off).boxShadow}`);
-    check("a chip that is on has a tint and an edge all the way round, and is set down", cs(on).backgroundColor !== cs(off).backgroundColor && ["Top", "Right", "Bottom", "Left"].every((e) => cs(on)[`border${e}Color`] !== cs(off)[`border${e}Color`]) && cs(on).boxShadow === "none");
+    check("a chip that is on has a tint, an edge all the way round and a shadow inside it, held down", cs(on).backgroundColor !== cs(off).backgroundColor && ["Top", "Right", "Bottom", "Left"].every((e) => cs(on)[`border${e}Color`] !== cs(off)[`border${e}Color`]) && cs(on).boxShadow.includes("inset") && cs(on).backgroundImage === "none", cs(on).boxShadow);
     check("a chip keeps its radio button or tick box, so its state doesn't rest on a tint (P8.3)", px($("c-loop-off"), "width") === 16 && cs($("c-loop-off")).display !== "none" && mark("c-loop-pattern") === "1");
     check("chips are one height, a control high or more", off.getBoundingClientRect().height === on.getBoundingClientRect().height && off.getBoundingClientRect().height >= 24);
   }
   {
-    // A choice of pictures: a grid of equal columns, the box kept clear of the picture, the state in tint, edge and box
+    // A choice of pictures: a grid of equal columns, no radio button drawn, the state in a tint and a heavier name
     const set = $("c-waves"), all = [...set.querySelectorAll("label")], on = $("c-wave-saw").closest("label"), off = $("c-wave-sine").closest("label");
     const r = (el) => el.getBoundingClientRect(), art = (label) => label.querySelector("svg"), cs = (el) => getComputedStyle(el), mark = (id) => getComputedStyle($(id), "::before").scale;
     const row = all.filter((l) => r(l).top === r(all[0]).top);
     check("pictures to choose from stand in columns of one width, across the row they are given", new Set(all.map((l) => Math.round(r(l).width))).size === 1 && Math.abs(r(row.at(-1)).right - r(set).right) <= Math.max(2, r(off).width * (row.length === all.length ? 9 : 0)), all.map((l) => Math.round(r(l).width)).join());
     check("each picture is over its name, both centred", all.every((l) => r(art(l)).bottom <= r(l.querySelector("span")).top && Math.abs((r(art(l)).left + r(art(l)).right) / 2 - (r(l).left + r(l).right) / 2) <= 0.5));
-    check("its box is in the corner and covers no picture", all.every((l) => r(l.querySelector("input")).right <= r(art(l)).left && r(l.querySelector("input")).left - r(l).left <= 6), `${r(off.querySelector("input")).right} and ${r(art(off)).left}`);
-    check("the picture chosen has a tint, an edge all round and a filled box (P8.3)", cs(on).backgroundColor !== cs(off).backgroundColor && cs(on).borderTopColor !== cs(off).borderTopColor && cs(on).borderTopColor === cs(on).borderLeftColor && mark("c-wave-saw") === "1" && mark("c-wave-sine") === "0");
+    check("no radio button is drawn, yet it is in the page for the keys and a screen reader", all.every((l) => { const b = r(l.querySelector("input")); return b.width <= 1 && b.height <= 1 && cs(l.querySelector("input")).display !== "none" && cs(l.querySelector("input")).visibility !== "hidden"; }), `${r(off.querySelector("input")).width} × ${r(off.querySelector("input")).height}`);
+    check("a radio button there can take the focus, and a press on the picture chooses it", (() => { $("c-wave-sine").focus(); const focused = document.activeElement === $("c-wave-sine"); art(off).dispatchEvent(new MouseEvent("click", { bubbles: true })); const chosen = $("c-wave-sine").checked; $("c-wave-saw").click(); $("c-wave-saw").blur(); return focused && chosen; })());
+    check("the picture chosen has a tint and a heavier name, with no edge or shadow (P8.3, P13.13)", cs(on).backgroundColor !== cs(off).backgroundColor && Number(cs(on.querySelector("span")).fontWeight) > Number(cs(off.querySelector("span")).fontWeight) && cs(on).borderTopColor === cs(off).borderTopColor && cs(on).boxShadow === "none", `${cs(on).backgroundColor} ${cs(on.querySelector("span")).fontWeight} ${cs(on).borderTopColor}`);
     check("choosing another moves nothing", (() => { const at = all.map((l) => `${r(l).left},${r(l).top},${r(l).height}`).join("|"); $("c-wave-sine").click(); const same = at === all.map((l) => `${r(l).left},${r(l).top},${r(l).height}`).join("|") && $("c-wave-sine").checked; $("c-wave-saw").click(); return same; })());
+  }
+  {
+    // Pictures where several can be chosen keep their tick box in the corner
+    const all = [...$("c-filters").querySelectorAll("label")], on = $("c-filter-low").closest("label"), off = $("c-filter-high").closest("label");
+    const r = (el) => el.getBoundingClientRect(), art = (label) => label.querySelector("svg"), cs = (el) => getComputedStyle(el), mark = (id) => getComputedStyle($(id), "::before").scale;
+    check("a picture's tick box is drawn in the corner and covers no picture", all.every((l) => r(l.querySelector("input")).width === 16 && r(l.querySelector("input")).right <= r(art(l)).left && r(l.querySelector("input")).left - r(l).left <= 6), `${r(off.querySelector("input")).right} and ${r(art(off)).left}`);
+    check("a picture that is on has a filled tick box, a tint and a heavier name", mark("c-filter-low") === "1" && mark("c-filter-high") === "0" && cs(on).backgroundColor !== cs(off).backgroundColor && Number(cs(on.querySelector("span")).fontWeight) > Number(cs(off.querySelector("span")).fontWeight));
+    check("turning one on moves nothing", (() => { const at = () => all.map((l) => `${r(l).left},${r(l).top},${r(l).height}`).join("|"); const before = at(); $("c-filter-high").click(); const same = before === at() && $("c-filter-high").checked; $("c-filter-high").click(); return same; })());
   }
   {
     // Corners (P13.4): one line is a pill, several lines take half a control's height

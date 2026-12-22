@@ -163,7 +163,7 @@
 <tr><td>Change</td><td><code>color.highlight.bg</code></td><td>Fades out over <code>--ds-motion-duration-highlight</code> (P4.5).</td></tr>
 <tr><td>Status</td><td><code>color.{danger,warning,success,info}.fg</code>, <code>.bg</code>, <code>.border</code>, <code>.solid</code>, <code>.on-solid</code>, and also <code>color.danger.solid-hover</code> and <code>.solid-active</code> for destructive buttons</td><td><code>fg</code> is 4.5:1 or more on the page and on its own <code>bg</code>. The solids differ in lightness, not only in hue (P8.3).</td></tr>
 <tr><td>Overlay</td><td><code>color.scrim</code>, <code>shadow.raised</code>, <code>shadow.overlay</code></td><td>None.</td></tr>
-<tr><td>Pressable and typed in</td><td><code>shadow.control</code>, <code>shadow.well</code>, <code>color.sheen.top</code>, <code>.bottom</code></td><td>None. <code>shadow.control</code> is the small shadow under buttons, selects, checkboxes and radios. <code>shadow.well</code> is the small inner shadow of a text box. Each control keeps its edge, so nothing depends on the shadow (P13.11). The sheen is a very gentle gradient from <code>sheen.top</code> to <code>sheen.bottom</code> over the fill of a button, a chip, a file button and a select: one colour fading in, darker toward the bottom in light and lighter toward the top in dark, as if lit from above (owner decision 2026-12-14). Every label is checked on both ends of it.</td></tr>
+<tr><td>Pressable and typed in</td><td><code>shadow.control</code>, <code>shadow.well</code>, <code>shadow.pressed</code>, <code>color.sheen.top</code>, <code>.bottom</code></td><td>None. <code>shadow.control</code> is the small shadow under buttons, selects, checkboxes and radios. <code>shadow.well</code> is the small inner shadow of a text box. <code>shadow.pressed</code> is the inner shadow of a toggle button or a chip that is on, held down, a step stronger than the well so the two don’t look alike (owner decision 2026-12-22). Each control keeps its edge, so nothing depends on the shadow (P13.11). The sheen is a very gentle gradient from <code>sheen.top</code> to <code>sheen.bottom</code> over the fill of a button, a chip, a file button and a select: one colour fading in, darker toward the bottom in light and lighter toward the top in dark, as if lit from above (owner decision 2026-12-14). Every label is checked on both ends of it.</td></tr>
 </tbody></table></div>
 <h3 id="tokens-specimens">Specimens</h3>
 <p>The reference page draws the live values under each heading here. They follow its theme, density and accent switches.</p>
@@ -337,7 +337,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tr><td>Width classes, margins, spacer, fixed pane widths</td><td>Classes at 600, 840, 1200 and 1600 px. Margins 16 or 24 px. Spacer 24 px. Fixed panes 360 or 412 px.</td><td>Material Design 3 convention, not evidence (P7.13, P7.14). See <a href="../research/material3-layout.md">the review</a>.</td></tr>
 <tr><td>Change highlight duration</td><td>1 s fade</td><td>Test it: gap #20</td></tr>
 <tr><td>Filled controls in dark</td><td>Light step with dark text, the same pattern for accent and danger</td><td>Convention. It keeps <code>solid</code> at 3:1 or more against the dark page in every state.</td></tr>
-<tr><td>Radii and shadows</td><td>Pills for controls of one line, half a control’s height for those of several lines (16 px comfortable, 12 px compact), 20 px dialogs and messages, 4 px checkboxes, two soft shadows for floating surfaces, a small one for pressable controls and a small inner one for text boxes</td><td>Rounding is supported by evidence (P13.4). The exact values and the shadows are identity (P12.2). Apps may change them, but controls stay rounded.</td></tr>
+<tr><td>Radii and shadows</td><td>Pills for controls of one line, half a control’s height for those of several lines (16 px comfortable, 12 px compact), 20 px dialogs and messages, 4 px checkboxes, two soft shadows for floating surfaces, a small one for pressable controls, a small inner one for text boxes and a slightly stronger inner one for a toggle or chip that is on</td><td>Rounding is supported by evidence (P13.4). The exact values and the shadows are identity (P12.2). Apps may change them, but controls stay rounded.</td></tr>
 <tr><td>Palette character</td><td>Azure default (hue 243), slate neutrals with chroma up to 0.045, ramps fullest from step 400 to 600, hues that drift with lightness</td><td>Identity (P12.2), owner decision 2026-12-13, modelled on the Pico CSS palette. The drift (2026-12-14) follows how hand-tuned palettes such as Tailwind’s turn warm hues toward yellow in tints and toward red in shades. The sizes of the turns were judged by eye. Contrast is checked the same as before.</td></tr>
 <tr><td>Complement pairs</td><td>One per accent, in <code>palette.config.json</code></td><td>Owner decision 2026-12-14: a partner per accent for content marks, as near the opposite hue as the distance from danger and warning allows. The pairs were chosen by eye on a mock screen in both themes. On websites, colourfulness raised perceived variety without lowering unity, and variety raised appreciation two to three times as much as unity did [post-2017]. No source tests a second hue in work tools, so check it with users (P13.9).</td></tr>
 <tr><td>Selection tint</td><td>Accent step 200 in light and 900 in dark, at least 0.045 in OKLCH lightness from every page grey</td><td>Owner decision 2026-12-13: the tint is the mark, with no bar. The size of the step is a judgement made by eye, not evidence</td></tr>
@@ -599,7 +599,8 @@ node scripts/build-tokens.mjs --check</code></pre>
 <p>The new state shows from the first frame, nothing lasts over 200 ms, and leaving a state is at once. Menus, tooltips and dialogs open with no animation (P4.7). Under reduced motion nothing moves.</p></li>
 <li><strong>Restraint.</strong> A component has no animation, gradient or shadow without a job (P13.11), no eyebrow labels or emoji (P13.13), and no badge for a normal state (P13.12). Example copy follows P9.12–P9.15: <code>node scripts/check-copy.mjs</code> checks the reference page and the example screens.</li>
 <li><strong>No boxes around content</strong> (P13.14). A border on all four sides is for a control, a message that needs attention or a floating surface. Sections, panes and groups are set apart by space, a divider or a heading. <a href="../audit/audit.js"><code>audit/audit.js</code></a> checks rendered pages for boxes in boxes.</li>
-<li><strong>No fingernails</strong> (P13.13). Never draw an accent line on one edge of a rounded shape, by a one-sided border or an offset inset shadow. A selected row or destination takes a tint and no bar. Rounded controls that are on take an edge all the way round, and so does the active row of a menu or a list of options, which is a pill. The same script checks for it.</li>
+<li><strong>No fingernails</strong> (P13.13). Never draw an accent line on one edge of a rounded shape, by a one-sided border or an offset inset shadow. The same script checks for it.</li>
+<li><strong>What is selected, current or on</strong> takes the selection’s tint, which differs from every page grey in lightness, and a heavier name where it has one (P8.3, P13.13). That covers a tab, a navigation item, a row, a tool in use (whose label darkens but keeps its weight, so the rail keeps its width), a chosen picture and the option the arrow keys are on. <strong>An edge all the way round goes only on what looks like a button before it is chosen:</strong> a toggle button or a chip that is on (owner decision 2026-12-22). That one is held down: its sheen and the shadow under it give way to a small shadow inside it (<code>--ds-shadow-pressed</code>). In forced colours the user’s own highlight colours mark all of them.</li>
 </ul>
 <h3 id="base-stylesheet">Base stylesheet</h3>
 <div class="ref-example" data-example="base">
@@ -722,7 +723,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong>Three variants</strong> (owner decision):
 <ul>
 <li>Secondary is the default. It has a quiet edge (<code>--ds-color-border-button</code>): its label identifies it, so the edge needn’t reach 3:1 (P8.1), and a toolbar of strong outlines competes with the content (P13.2). A text box keeps the strong outline, so the two don’t look alike. Under <code>prefers-contrast: more</code> the button takes the strong outline too.</li>
-<li>Every button with a surface is lifted a little: the lightest fill, a very gentle sheen lit from above and a small shadow say it can be pressed. The sheen and the shadow go when the button is pressed, on or unavailable. An Icon button has no surface, so neither.</li>
+<li>Every button with a surface is lifted a little: the lightest fill, a very gentle sheen lit from above and a small shadow say it can be pressed. The sheen and the shadow go when the button is pressed or unavailable. One that is on is held down: a small shadow inside it takes their place. An Icon button has no surface, so none of these.</li>
 <li>Primary is the one main action of a form or view. Keep the hierarchy for ordinary tasks. Give both choices equal weight where one benefits the service at the user’s possible expense (P3.4).</li>
 <li>Destructive is only for serious actions that can’t be undone (P2.10). A delete that can be undone uses the ordinary styles.</li>
 </ul></li>
@@ -738,7 +739,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <tbody>
 <tr><td>Unavailable</td><td><code>disabled</code>, or <code>aria-disabled="true"</code></td><td>Prefer leaving the button enabled and saying why the action can’t run (P10.9). <code>aria-disabled</code> keeps the button focusable so the reason, linked with <code>aria-describedby</code>, can be read. Your code must then ignore the click.</td></tr>
 <tr><td>In flight</td><td><code>aria-busy="true"</code>, or htmx’s <code>htmx-request</code></td><td>A spinner takes the icon’s place after 500 ms, so a fast request never flashes one (P4.3). Also disable the button for the length of the request (<code>hx-disabled-elt="this"</code> in htmx), and change the label if the wait is long: “Saving…”.</td></tr>
-<tr><td>Toggle</td><td><code>aria-pressed="true"</code> or <code>"false"</code></td><td>On shows a tint and an accent edge all the way round (P8.3, P13.13). Your code flips the attribute.</td></tr>
+<tr><td>Toggle</td><td><code>aria-pressed="true"</code> or <code>"false"</code></td><td>On is held down: a tint, an accent edge all the way round and a small shadow inside (P8.3, P13.13). An Icon button that is on has the tint alone. Your code flips the attribute.</td></tr>
 </tbody></table></div>
 <h3 id="icon-button">Icon button</h3>
 <div class="ref-example" data-example="icon-button">
@@ -768,7 +769,7 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong>A button with words of its own takes no <code>aria-label</code>.</strong> Where a screen reader needs more words, as in a row’s Edit, they go in visually hidden text inside it: <code>&lt;button&gt;Edit&lt;span class="visually-hidden"&gt; notes&lt;/span&gt;&lt;/button&gt;</code>. The audit reports a button with both (P12.8, WCAG 2.5.3).</li>
 <li><strong>Add <code>data-ds-tooltip</code>,</strong> so sighted users can read the name too.</li>
 <li>The hit area is the whole control, 24 px or more, not the drawing (P5.3). Put <code>--ds-target-gap</code> between neighbours (P5.5).</li>
-<li>It takes the same states as Button.</li>
+<li>It takes the same states as Button, but it has no surface to hold down: one that is on (<code>aria-pressed="true"</code>) has the tint alone, with no edge or shadow (P13.13).</li>
 </ul>
 <h3 id="form-and-field">Form and Field</h3>
 <div class="ref-example" data-example="field">
@@ -1307,7 +1308,7 @@ node scripts/build-tokens.mjs --check</code></pre>
   </fieldset>
 </div>
 <div class="example">
-  <p class="caption">Things known by sight are pictures with their names. The box in the corner stays, as in a chip.</p>
+  <p class="caption">Things known by sight are pictures with their names. The one chosen is tinted and its name is heavier, as with a tool in use.</p>
   <fieldset class="pictures" id="c-waves">
     <legend>Waveform</legend>
     <label><input type="radio" name="c-wave" id="c-wave-sine" value="sine"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24C10 4 18 4 24 24S38 44 44 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Sine</span></label>
@@ -1317,6 +1318,16 @@ node scripts/build-tokens.mjs --check</code></pre>
     <label><input type="radio" name="c-wave" id="c-wave-pulse" value="pulse"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 36V12H12V36H24V12H32V36H44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Narrow pulse</span></label>
     <label><input type="radio" name="c-wave" id="c-wave-noise" value="noise"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24L8 14L12 34L16 20L20 40L24 10L28 30L32 18L36 36L40 22L44 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Noise</span></label>
     <label><input type="radio" name="c-wave" id="c-wave-sample" value="sample" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24H10L14 16L18 34L22 8L26 40L30 18L34 28H44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>From a sample</span></label>
+  </fieldset>
+</div>
+<div class="example">
+  <p class="caption">Where several can be chosen, each picture keeps its tick box in the corner.</p>
+  <fieldset class="pictures" id="c-filters">
+    <legend>Filters in the chain</legend>
+    <label><input type="checkbox" name="c-filter" id="c-filter-low" value="low" checked><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 16H26C32 16 34 22 38 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Low pass</span></label>
+    <label><input type="checkbox" name="c-filter" id="c-filter-high" value="high"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 40C14 22 16 16 22 16H44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>High pass</span></label>
+    <label><input type="checkbox" name="c-filter" id="c-filter-band" value="band" checked><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 40C14 40 16 14 24 14S34 40 44 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Band pass</span></label>
+    <label><input type="checkbox" name="c-filter" id="c-filter-notch" value="notch"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 14H16C20 14 22 40 24 40S28 14 32 14H44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Notch</span></label>
   </fieldset>
 </div>
 <div class="example">
@@ -1369,8 +1380,8 @@ node scripts/build-tokens.mjs --check</code></pre>
 <li><strong>A short single-choice list is a radio group, never a select</strong> (P10.6): options hidden in a select are chosen less often. Use the Combobox for long lists.</li>
 <li><strong>Every group is a fieldset with a legend.</strong> The legend is the question.</li>
 <li><strong>Each option is a <code>label</code> holding its input,</strong> straight inside the fieldset.</li>
-<li><strong>Options stack.</strong> <code>class="row"</code> on the fieldset puts a few short ones on a line as chips: each option is a pill that holds its tick box or radio button. The box stays, so the state doesn’t rest on a tint and it shows whether one or several can be chosen (P8.3). A chip that is on has a tint and an edge in the accent all the way round.</li>
-<li><strong>Things known by sight are pictures:</strong> <code>class="pictures"</code> on the fieldset lays the options out in a grid, each a <code>label</code> with its input, a picture (<code>img</code> or <code>svg</code>) and its name in a <code>span</code>, such as the symbols of a map or the waveforms of an instrument. As many share a row as fit. The one that is on has a chip’s tint and edge, and each keeps its box in the corner (P8.3). The name says what the picture is, so the picture is decoration for a screen reader: <code>alt=""</code> or <code>aria-hidden="true"</code>. A colour in a picture is the picture’s own.</li>
+<li><strong>Options stack.</strong> <code>class="row"</code> on the fieldset puts a few short ones on a line as chips: each option is a pill that holds its tick box or radio button. The box stays, so the state doesn’t rest on a tint and it shows whether one or several can be chosen (P8.3). A chip that is on is held down, as a toggle button is: a tint, an edge in the accent all the way round and a small shadow inside.</li>
+<li><strong>Things known by sight are pictures:</strong> <code>class="pictures"</code> on the fieldset lays the options out in a grid, each a <code>label</code> with its input, a picture (<code>img</code> or <code>svg</code>) and its name in a <code>span</code>, such as the symbols of a map or the waveforms of an instrument. As many share a row as fit. A picture never looked like a button, so the one chosen is marked as a tool in use is: the tint and a heavier name, with no edge (P8.3, P13.13). Its radio button is not drawn: beside a large picture it reads as a form’s control on a palette of tools. It stays in the page, so the arrow keys, a screen reader and the form use it as always. Where several can be chosen, each picture keeps its tick box in the corner, the one thing that says so. The name says what the picture is, so the picture is decoration for a screen reader: <code>alt=""</code> or <code>aria-hidden="true"</code>. A colour in a picture is the picture’s own.</li>
 <li><strong>A choice that needs a word more</strong> says it in a <code>small</code> inside its words: <code>&lt;span&gt;General rules &lt;small&gt;Replaces the current rules&lt;/small&gt;&lt;/span&gt;</code>. It takes a line of its own in the hint’s colour, and the box stays level with the first line. Keep it to what the choice changes or why it can’t be chosen. Not in a chip row.</li>
 <li><strong>The whole row is the hit area</strong> (P5.3), at least as tall as a control.</li>
 <li><strong>Preselect an option only when it serves the user</strong> (P3.5). Never preselect an opt-in.</li>
@@ -2085,6 +2096,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
     <button type="button" aria-label="Redo" data-ds-tooltip disabled><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#arrow-forward-up"/></svg></button>
     <span role="separator" aria-orientation="vertical"></span>
     <button type="button" aria-pressed="true" data-demo="toggle">Snap to grid</button>
+    <button type="button" aria-label="Loop" aria-pressed="true" data-demo="toggle" data-ds-tooltip><svg class="icon" aria-hidden="true"><use href="../dist/icons.svg#repeat"/></svg></button>
     <span class="spacer"></span>
     <button type="button" data-announce="Properties: chosen.">Properties</button>
   </div>
@@ -2149,7 +2161,7 @@ announce("The server can't be reached. Your changes are kept on this device.", {
 <p>The tools of a drawing, in a vertical toolbar beside it: each a toggle with its icon above a one-word label.</p>
 <ul>
 <li><strong>Icon and label at every width</strong> (P9.2). A rail of icons alone suits only a dense desktop tool, and never a touch screen (P6.9).</li>
-<li><strong>Quiet,</strong> like an Icon button, so the drawing stays the strongest thing on the screen. The tool in use is a toggle that is on: the tint and an edge all the way round.</li>
+<li><strong>Quiet,</strong> like an Icon button, so the drawing stays the strongest thing on the screen. The tool in use has the tint, and its label darkens from the others’ muted grey. It has no edge, since a tool never looked like a button (P13.13), and its label keeps its weight, so the widest one can’t widen the rail and move the drawing.</li>
 <li><strong>One tool is in use at a time.</strong> Pressing one sets <code>aria-pressed="true"</code> on it and <code>false</code> on the others.</li>
 <li><strong>The tooltip gives the full name and the key,</strong> with <code>data-ds-tooltip</code> and <code>data-ds-shortcut</code>. A key without a modifier works only while focus is inside the nearest <code>data-ds-shortcut-scope</code>, such as the drawing’s pane (P1.4).</li>
 <li><strong>At the edge of a <a href="#panes">drawing’s body</a></strong> the rail has a line between it and the drawing, and scrolls if the window is too low for it.</li>

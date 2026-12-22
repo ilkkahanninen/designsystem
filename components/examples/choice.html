@@ -18,7 +18,7 @@
   </fieldset>
 </div>
 <div class="example">
-  <p class="caption">Things known by sight are pictures with their names. The box in the corner stays, as in a chip.</p>
+  <p class="caption">Things known by sight are pictures with their names. The one chosen is tinted and its name is heavier, as with a tool in use.</p>
   <fieldset class="pictures" id="c-waves">
     <legend>Waveform</legend>
     <label><input type="radio" name="c-wave" id="c-wave-sine" value="sine"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24C10 4 18 4 24 24S38 44 44 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Sine</span></label>
@@ -28,6 +28,16 @@
     <label><input type="radio" name="c-wave" id="c-wave-pulse" value="pulse"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 36V12H12V36H24V12H32V36H44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Narrow pulse</span></label>
     <label><input type="radio" name="c-wave" id="c-wave-noise" value="noise"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24L8 14L12 34L16 20L20 40L24 10L28 30L32 18L36 36L40 22L44 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Noise</span></label>
     <label><input type="radio" name="c-wave" id="c-wave-sample" value="sample" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24H10L14 16L18 34L22 8L26 40L30 18L34 28H44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>From a sample</span></label>
+  </fieldset>
+</div>
+<div class="example">
+  <p class="caption">Where several can be chosen, each picture keeps its tick box in the corner.</p>
+  <fieldset class="pictures" id="c-filters">
+    <legend>Filters in the chain</legend>
+    <label><input type="checkbox" name="c-filter" id="c-filter-low" value="low" checked><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 16H26C32 16 34 22 38 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Low pass</span></label>
+    <label><input type="checkbox" name="c-filter" id="c-filter-high" value="high"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 40C14 22 16 16 22 16H44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>High pass</span></label>
+    <label><input type="checkbox" name="c-filter" id="c-filter-band" value="band" checked><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 40C14 40 16 14 24 14S34 40 44 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Band pass</span></label>
+    <label><input type="checkbox" name="c-filter" id="c-filter-notch" value="notch"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 14H16C20 14 22 40 24 40S28 14 32 14H44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Notch</span></label>
   </fieldset>
 </div>
 <div class="example">

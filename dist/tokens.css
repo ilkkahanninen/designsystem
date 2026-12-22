@@ -247,6 +247,7 @@
   --ds-color-scrim: rgb(22 22 22 / 0.4);
   --ds-shadow-control: 0px 1px 2px 0px rgb(22 22 22 / 0.1);
   --ds-shadow-well: inset 0px 1px 2px 0px rgb(22 22 22 / 0.14);
+  --ds-shadow-pressed: inset 0px 2px 5px 0px rgb(22 22 22 / 0.3);
   --ds-shadow-raised: 0px 1px 2px 0px rgb(22 22 22 / 0.08), 0px 4px 12px 0px rgb(22 22 22 / 0.12);
   --ds-shadow-overlay: 0px 2px 4px 0px rgb(22 22 22 / 0.08), 0px 12px 32px 0px rgb(22 22 22 / 0.16);
   --ds-text-size-caption: var(--ds-font-size-100);
@@ -321,6 +322,7 @@
   --ds-color-scrim: rgb(22 22 22 / 0.4);
   --ds-shadow-control: 0px 1px 2px 0px rgb(22 22 22 / 0.1);
   --ds-shadow-well: inset 0px 1px 2px 0px rgb(22 22 22 / 0.14);
+  --ds-shadow-pressed: inset 0px 2px 5px 0px rgb(22 22 22 / 0.3);
   --ds-shadow-raised: 0px 1px 2px 0px rgb(22 22 22 / 0.08), 0px 4px 12px 0px rgb(22 22 22 / 0.12);
   --ds-shadow-overlay: 0px 2px 4px 0px rgb(22 22 22 / 0.08), 0px 12px 32px 0px rgb(22 22 22 / 0.16);
   --ds-text-size-caption: var(--ds-font-size-100);
@@ -385,6 +387,7 @@
   --ds-color-scrim: rgb(0 0 0 / 0.6);
   --ds-shadow-control: 0px 1px 2px 0px rgb(0 0 0 / 0.5);
   --ds-shadow-well: inset 0px 1px 2px 0px rgb(0 0 0 / 0.5);
+  --ds-shadow-pressed: inset 0px 2px 5px 0px rgb(0 0 0 / 0.75);
   --ds-shadow-raised: 0px 1px 2px 0px rgb(0 0 0 / 0.4), 0px 4px 12px 0px rgb(0 0 0 / 0.5);
   --ds-shadow-overlay: 0px 2px 4px 0px rgb(0 0 0 / 0.5), 0px 12px 32px 0px rgb(0 0 0 / 0.6);
   --ds-text-size-caption: var(--ds-font-size-200);
@@ -448,6 +451,7 @@
   --ds-color-scrim: rgb(0 0 0 / 0.6);
   --ds-shadow-control: 0px 1px 2px 0px rgb(0 0 0 / 0.5);
   --ds-shadow-well: inset 0px 1px 2px 0px rgb(0 0 0 / 0.5);
+  --ds-shadow-pressed: inset 0px 2px 5px 0px rgb(0 0 0 / 0.75);
   --ds-shadow-raised: 0px 1px 2px 0px rgb(0 0 0 / 0.4), 0px 4px 12px 0px rgb(0 0 0 / 0.5);
   --ds-shadow-overlay: 0px 2px 4px 0px rgb(0 0 0 / 0.5), 0px 12px 32px 0px rgb(0 0 0 / 0.6);
   --ds-text-size-caption: var(--ds-font-size-200);
@@ -513,6 +517,7 @@
     --ds-color-scrim: rgb(0 0 0 / 0.6);
     --ds-shadow-control: 0px 1px 2px 0px rgb(0 0 0 / 0.5);
     --ds-shadow-well: inset 0px 1px 2px 0px rgb(0 0 0 / 0.5);
+    --ds-shadow-pressed: inset 0px 2px 5px 0px rgb(0 0 0 / 0.75);
     --ds-shadow-raised: 0px 1px 2px 0px rgb(0 0 0 / 0.4), 0px 4px 12px 0px rgb(0 0 0 / 0.5);
     --ds-shadow-overlay: 0px 2px 4px 0px rgb(0 0 0 / 0.5), 0px 12px 32px 0px rgb(0 0 0 / 0.6);
     --ds-text-size-caption: var(--ds-font-size-200);

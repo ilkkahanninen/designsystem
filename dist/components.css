@@ -139,6 +139,36 @@
       scroll-behavior: auto !important;
     }
   }
+
+  /* Forced colours drop every tint and shadow, and with them the mark of what is selected, current or on.
+     The user's own highlight colours take their place, on every component, so this wins over each one's
+     fill (P8.3, P1.1). The browser is told not to force them, or it lays a plate of the page's colour
+     behind the text and the words vanish; everything inside takes the highlight's text colour. */
+  @media (forced-colors: active) {
+    :is(
+      [role="tab"][aria-selected="true"],
+      [role="option"][aria-selected="true"],
+      tr:is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
+      nav > ul > li > a[aria-current="page"],
+      :is(ul, ol).list > li > :first-child[aria-current]:not([aria-current="false"]),
+      [aria-pressed="true"],
+      fieldset:is(.row, .pictures) > label:has(> input:is([type="checkbox"], [type="radio"]):checked)
+    ):where(:not([data-ds-off], [data-ds-off] *)) {
+      forced-color-adjust: none;
+      border-color: Highlight !important;
+      background-color: Highlight !important;
+      color: HighlightText !important;
+    }
+    :is(
+      [role="tab"][aria-selected="true"],
+      [role="option"][aria-selected="true"],
+      tr:is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
+      nav > ul > li > a[aria-current="page"],
+      :is(ul, ol).list > li > :first-child[aria-current]:not([aria-current="false"]),
+      [aria-pressed="true"],
+      fieldset:is(.row, .pictures) > label:has(> input:is([type="checkbox"], [type="radio"]):checked)
+    ) *:where(:not([data-ds-off], [data-ds-off] *)) { color: inherit !important; }
+  }
 }
 
 /* Icon. A Tabler icon from the sprite or pasted inline: see icons/README.md.
@@ -356,13 +386,21 @@
   }
 
   /* A toggle that is on: a tint and an accent edge all the way round, as thin as any other edge, so
-     the state doesn't rest on a tint alone (P8.3). It is set down, so it has no shadow. Never a line
-     on one edge: on a rounded corner that curls into a fingernail (P13.13). */
+     the state doesn't rest on a tint alone (P8.3). It is held down: its sheen and the shadow under it
+     go, and a small shadow inside it sets it into the page. Never a line on one edge: on a rounded
+     corner that curls into a fingernail (P13.13). */
   :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]))), a.button, input:where([type="submit"], [type="button"], [type="reset"]))[aria-pressed="true"]:where(:not([data-ds-off], [data-ds-off] *)) {
     --_bg: var(--ds-color-selected-bg);
     --_fg: var(--ds-color-fg-default);
     --_border: var(--ds-color-selected-indicator);
     --_sheen: none;
+    box-shadow: var(--ds-shadow-pressed);
+  }
+  /* Only what looks like a button before it is pressed gets the edge and the shadow (P13.13). An Icon
+     button is quiet, so one that is on has the tint alone, which differs from every page grey in
+     lightness. Its transparent edge stays for forced colours. */
+  :is(button:where(:not([role], .list > li > :first-child, thead th > :not([aria-label]))), a.button):where([aria-label])[aria-pressed="true"]:where(:not([data-ds-off], [data-ds-off] *)) {
+    --_border: transparent;
     box-shadow: none;
   }
 
@@ -854,7 +892,7 @@
    <label><input type="checkbox" name="loop"> Loop the song</label>
    A few short options on one line are chips: <fieldset class="row">.
    Things known by sight are pictures with a name: <fieldset class="pictures">, each label an input, then a
-   picture (img or svg), then the name in a span.
+   picture (img or svg), then the name in a span. A radio button there is not drawn; a tick box is.
    A short single-choice list is a Radio group, never a select: options hidden in a select are chosen
    less often (P10.6). The whole row is the hit area (P5.3). */
 
@@ -989,8 +1027,8 @@
   /* A few short options on one line are chips: each is a pill that holds its tick box or radio button, so
      what is on reads at a glance, and the box still says whether one or several can be chosen (P8.3, P13.4).
      A chip is pressed like a button, so it is lifted like one, with its sheen and shadow. One that is on is
-     set down, flat, with a tint and an edge in the accent all the way round, as a toggle button that is on
-     (P13.11). */
+     held down, as a toggle button that is on: a tint, an edge in the accent all the way round, and a small
+     shadow inside it in place of the one under it (P13.11, P13.13). */
   fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):where(:not([data-ds-off], [data-ds-off] *)) {
     box-sizing: border-box;
     padding-inline: var(--ds-space-8) var(--ds-control-pad-inline);
@@ -1011,7 +1049,7 @@
     border-color: var(--ds-color-selected-indicator);
     background-color: var(--ds-color-selected-bg);
     background-image: none;
-    box-shadow: none;
+    box-shadow: var(--ds-shadow-pressed);
   }
   fieldset.row > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:disabled):where(:not([data-ds-off], [data-ds-off] *)) {
     background-image: none;
@@ -1030,9 +1068,12 @@
 
   /* A choice of pictures: things known by sight, such as the symbols of a map, each its picture over its name.
      As many to a row as fit, all as wide, so the pictures line up both ways (P7.16). A picture has no box of its
-     own: a grid of bordered cells would outweigh the pictures (P13.14). The one that is on has the chip's tint
-     and its edge all the way round, and every one keeps its radio button or tick box, in the corner, so the
-     state doesn't rest on a tint and it shows whether one or several can be chosen (P8.3). */
+     own: a grid of bordered cells would outweigh the pictures (P13.14). It never looked like a button, so the
+     one that is chosen is marked as a tool in use or a selected tab is: a tint that differs from the page in
+     lightness, and a heavier name, with no edge (P8.3, P13.13). A radio button beside a large picture reads as
+     a form's control on a palette of tools, so it is not drawn. It stays in the page, so the arrow keys, a
+     screen reader and the form still use it. A tick box is drawn, in the corner: where several can be chosen,
+     that is the one thing that says so, as in a list of photos. */
   fieldset.pictures:where(:not([data-ds-off], [data-ds-off] *)) {
     --_picture: 3rem;
     /* a picture with the room for its box on either side, so no box covers a picture */
@@ -1049,7 +1090,7 @@
     gap: var(--ds-space-4);
     box-sizing: border-box;
     padding: var(--ds-space-4);
-    border: var(--ds-border-width-thin) solid transparent;
+    border: var(--ds-border-width-thin) solid transparent; /* kept for forced colours, and so nothing moves */
     border-radius: var(--ds-radius-box);
     font-size: var(--ds-text-size-caption);
     line-height: var(--ds-text-line-caption);
@@ -1063,6 +1104,14 @@
     inset-block-start: var(--ds-space-4);
     inset-inline-start: var(--ds-space-4);
   }
+  /* Present for the keys and a screen reader, absent on screen, as .visually-hidden is (base.css). */
+  fieldset.pictures > :where(label) > input[type="radio"]:where(:not([data-ds-off], [data-ds-off] *)) {
+    inline-size: 1px;
+    block-size: 1px;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   fieldset.pictures > :where(label) > :is(img, svg:not(.icon)):where(:not([data-ds-off], [data-ds-off] *)) {
     flex: none;
     inline-size: var(--_picture);
@@ -1074,8 +1123,10 @@
     fieldset.pictures > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):hover:where(:not([data-ds-off], [data-ds-off] *)) { background-color: var(--ds-color-state-hover); }
   }
   fieldset.pictures > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:checked):where(:not([data-ds-off], [data-ds-off] *)) {
-    border-color: var(--ds-color-selected-indicator);
     background-color: var(--ds-color-selected-bg);
+  }
+  fieldset.pictures > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:checked) > span:where(:not([data-ds-off], [data-ds-off] *)) {
+    font-weight: var(--ds-font-weight-semibold);
   }
   fieldset.pictures > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:disabled):where(:not([data-ds-off], [data-ds-off] *)) { background-color: transparent; }
   fieldset.pictures > :where(label:has(> input:is([type="checkbox"], [type="radio"]))):has(> input:disabled) > :is(img, svg:not(.icon)):where(:not([data-ds-off], [data-ds-off] *)) { opacity: 0.4; }
@@ -1188,11 +1239,11 @@
     border-radius: var(--ds-radius-control);
     cursor: pointer;
   }
-  /* The option the arrow keys are on: a tint and an edge all the way round, so it doesn't rest on a
-     tint alone (P8.3). */
+  /* The option the arrow keys are on: the selection's tint, which differs from the popup in lightness, so it
+     doesn't rest on hue (P8.3). A row never looked like a button, so it gets no edge (P13.13). Its
+     transparent edge stays, so nothing moves. */
   [popover]:has(> ul[role="listbox"]) > ul > li[role="option"][aria-selected="true"]:where(:not([data-ds-off], [data-ds-off] *)) {
     background-color: var(--ds-color-selected-bg);
-    border-color: var(--ds-color-selected-indicator);
   }
   @media (hover: hover) {
     [popover]:has(> ul[role="listbox"]) > ul > li[role="option"]:hover:where(:not([data-ds-off], [data-ds-off] *)) { background-image: linear-gradient(var(--ds-color-state-hover), var(--ds-color-state-hover)); }
@@ -2725,9 +2776,11 @@
 
   /* ---------- Tool rail: a vertical toolbar of tools beside a drawing, each its icon above a one-word label,
      at every width (P9.2, P6.9). A tool is quiet, like an Icon button, so the drawing stays the strongest
-     thing on the screen. The tool in use is a toggle that is on: the tint and the edge all the way round.
-     Each weighs one class and one element, as a button's hooks do, so the pressed and unavailable states
-     still win. */
+     thing on the screen. The tool in use is a toggle that is on: the tint, and its label darkens from the
+     muted grey of the others. It never looked like a button, so it gets no edge and no shadow (P13.13,
+     P8.3). Its label keeps its weight: a heavier one is wider, and the widest would widen the rail and
+     move the drawing (P6.4). Each weighs one class and one element, as a button's hooks do, so the
+     pressed and unavailable states still win. */
   :where([role="toolbar"][aria-orientation="vertical"]) > button:where(:not([aria-label], [role])):has(> .icon):where(:not([data-ds-off], [data-ds-off] *)) {
     --_bg: transparent;
     --_border: transparent;
@@ -2748,6 +2801,10 @@
     block-size: var(--ds-icon-size-lg);
     margin: 0;
     transition: scale var(--ds-motion-duration-settle) var(--ds-motion-easing-settle);
+  }
+  :where([role="toolbar"][aria-orientation="vertical"]) > button:where(:not([aria-label], [role])):has(> .icon)[aria-pressed="true"]:where(:not([data-ds-off], [data-ds-off] *)) {
+    --_border: transparent;
+    box-shadow: none;
   }
   /* It has no surface to set down, so the drawing gives under the press, as an Icon button's does (P4.10). */
   :where([role="toolbar"][aria-orientation="vertical"]) > button:where(:not([aria-label], [role])):has(> .icon):active:where(:not([data-ds-off], [data-ds-off] *)) {
@@ -3353,11 +3410,11 @@
     margin-inline-start: auto;
     padding-inline-start: var(--ds-space-16);
   }
-  /* The option the arrow keys are on: a tint and an edge all the way round, so it doesn't rest on a
-     tint alone (P8.3). */
+  /* The option the arrow keys are on: the selection's tint, which differs from the popup in lightness, so it
+     doesn't rest on hue (P8.3). A row never looked like a button, so it gets no edge (P13.13). Its
+     transparent edge stays, so nothing moves. */
   dialog[data-ds-palette] [role="option"][aria-selected="true"]:where(:not([data-ds-off], [data-ds-off] *)) {
     background-color: var(--ds-color-selected-bg);
-    border-color: var(--ds-color-selected-indicator);
   }
   dialog[data-ds-palette] > div:last-child > p:where(:not([data-ds-off], [data-ds-off] *)) {
     padding: var(--ds-space-8);

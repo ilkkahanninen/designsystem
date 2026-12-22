@@ -10,6 +10,7 @@
 - Use field width and nearby format hints as instructions. Size inputs to the expected answer with width tokens in character units, and put hints such as "MM YYYY" right at the field. Doing this raised correct formatting from 45% to 96% [christian-2007] (B), and WCAG requires instructions where input has rules [wcag22-2023] (Normative: 3.3.2).
 - Mark required or optional status at the field, using more than colour. A coloured field marking beat an asterisk [pauwels-2009] (B), but colour alone fails WCAG 1.4.1, so pair it with text.
 - For short single-choice lists, use RadioGroup rather than Select. Options hidden in a select are chosen less, and drop-downs produced more unanswered items [couper-2004] [healey-2007] (B). For long lists such as countries, use a type-ahead combobox.
+- Mark what is chosen with two cues, never one. A state shown by one change, such as an icon, is misread with confidence, and redundant cues are read best [giwa-2026] (B). Among single cues, an option that stays on the background while the chosen one is filled, and a bolder name, were read best, and a pushed-in look alone was misread most [kuric-2022] (C). So a quiet item that is chosen (a picture, a tool, a row) takes a tint and a heavier or darker name. A toggle button or chip, lifted before it is chosen, takes a tint, an edge and a shadow inside it, the shadow never alone. Design systems draw a radio button or tick box on cards chosen like a form's answer [carbon-tile-2026] [patternfly-card-2026] [salt-selectable-card-2026] and none on tiles and single-choice grids [patternfly-card-2026] [microsoft-selection-modes-2026] (D), so a grid of pictures for one choice draws none, and one for several keeps its tick boxes [spectrum-card-2026].
 - Don't make one-thing-per-page the default for mobile or expert flows. Scrolling forms were faster on mobile with no more breakoff, and breakoff depends on length and control complexity, not on paging [mavletova-2014] (B) [mavletova-2015] (A). Keep question pages for linear, branching, infrequent flows [govuk-form-structure-2016] (D).
 
 ## Sources
@@ -99,6 +100,57 @@
 - **For the design system:** Prefer radios to a native Select for short lists. Before relying on Select in dense desktop tools, check that a wheel scroll can't change its value unnoticed in the browsers we support.
 - **Caveats:** Browsers from 2007. Modern browsers mostly no longer change a closed select's value on wheel scroll, so the mechanism may be dated. The finding about unanswered items doesn't depend on it.
 
+### Marking what is chosen
+
+#### [giwa-2026] Visual Signifiers and User Error: Quantifying Miscalibration and Ambiguity in Modern Minimalist UI Toggle Designs
+- **Source:** Giwa, O. H., Song, J. Y., & Kim, S. (2026). *Human Factors*, online first. doi:[10.1177/00187208261504219](https://doi.org/10.1177/00187208261504219)
+- **Type / level:** peer reviewed experiment · **B** · abstract only
+- **Findings:** 40 participants judged whether each of 394 real-world toggle buttons was on or off, in light and dark modes, and rated their confidence. Four kinds were compared: thumb and track, text, icon, and icon with text. Icon-only toggles were read least accurately (M = 0.63, against 0.98 for thumb and track and 0.93 for text), had the lowest agreement and confidence, and made up 59% of the cases where people were highly confident yet wrong (10 of 17). Designs with redundant cues, thumb and track or icon with text, had higher agreement and accuracy across conditions.
+- **For the design system:** A state shown by one visual change is misread with confidence. Give every on, selected or current state two cues: the tint and a heavier or darker name, or the tint, an edge and a shadow inside. Never a change of icon alone.
+- **Caveats:** Abstract only: the definitions of accuracy and agreement, the per-type sample sizes and the light and dark split are not in it. The toggles were judged one at a time, out of context, where a choice in a group can be compared with its neighbours.
+
+#### [kuric-2022] What Makes A Great Toggle Button? (Case Study, Part 2)
+- **Source:** Kuric, E. (2022). *Smashing Magazine*, 29 August. [smashingmagazine.com](https://www.smashingmagazine.com/2022/08/toggle-button-case-study-part-2/)
+- **Type / level:** practitioner article · **C** · open access
+- **Findings:** Four unmoderated five-second and twenty-second tests on UXtweak's panel, 27 to 30 participants each after exclusions, showed 27 two-option toggles labelled with nonsense words and asked which option was on and how sure the participant was. Ranked over the four tests, the best cue was an inactive option that coincides with the background (0.9% errors), then a check mark (5% errors) and bold text (1.7% errors, Success-Confidence 0.86). A highlighted outline gave 8.8% errors. Inverted colour schemes were misread often (19 to 24%). The emboss pair, which the author expected to read as the pushed-in option being on, was misread 83.3% of the time with negative confidence, with or without a shadow: "A toggle with more visual weight would be perceived as active." Its conclusion: embossing as the main cue "proved to be unreliable", and "Even a simple border was more effective". For its looks, combine it "with a primary visual cue, such as bold text or color fill".
+- **For the design system:** Supports marking a quiet item that is chosen with a tint while the others stay on the background, and a heavier name. A shadow inside a toggle that is on may only be added to a tint and an edge, never stand alone: on its own, a pressed-in look reads as off.
+- **Caveats:** Practitioner study with a stated method and no statistics. Each cue was tested alone on a two-option toggle, judged in a few seconds. The direction of the emboss errors is not stated. That most people picked the raised option is the author's expectation turned around.
+
+#### [carbon-tile-2026] Tile
+- **Source:** IBM Carbon Design System (2026). [Tile, usage](https://carbondesignsystem.com/components/tile/usage/)
+- **Type / level:** design system guidance · **D** · open access
+- **Findings:** Selectable tiles behind a feature flag for the next major version: "Single-select tile icons have been changed from checkmark icons to radio button icons", and multi-select ones to checkbox icons. "These icons appear in the enabled state instead of only on hover before making a selection." A border was added to selectable tiles to show they are operable. The code page names the flag enable-v12-tile-radio-icons.
+- **For the design system:** A form-like card chosen as an answer keeps a visible radio button or tick box, shown before anything is chosen. Our tick-box pictures do the same.
+- **Caveats:** Convention with no published research. Carbon's tiles hold text and more information, like a form's answers, not palettes of small pictures.
+
+#### [patternfly-card-2026] Card: design guidelines
+- **Source:** Red Hat PatternFly (2026). [Card, design guidelines](https://www.patternfly.org/components/card/design-guidelines)
+- **Type / level:** design system guidance · **D** · open access
+- **Findings:** "Selectable cards have a checkbox or radio button to indicate that a card is selectable": a radio button for single selection and a checkbox for several, each "in the upper righthand corner". Tiles, now made from cards, differ: "Unlike selectable cards, tiles don't use radio buttons to indicate selection."
+- **For the design system:** The same system draws a radio button on a card chosen like a form's answer and none on a tile. Our pictures are tiles: no radio button drawn.
+- **Caveats:** Convention with no published research. The page doesn't describe the selected tile's look in text.
+
+#### [salt-selectable-card-2026] Selectable card
+- **Source:** J.P. Morgan Salt Design System (2026). [Selectable card](https://www.saltdesignsystem.com/salt/patterns/selectable-card)
+- **Type / level:** design system guidance · **D** · open access
+- **Findings:** "Selectable cards must include a non-color selection indicator for selected vs. unselected states. Don't rely on border/stroke or color alone (e.g., in grayscale the selected card may be indistinguishable)." Radio buttons for one choice, checkboxes for several, within the card.
+- **For the design system:** The chosen picture's mark must survive greyscale. Ours is a tint that differs in lightness, which the build checks, and a heavier name: neither depends on hue.
+- **Caveats:** Convention with no published research. Its greyscale warning concerns cards that all have borders and differ only in border colour.
+
+#### [spectrum-card-2026] Card
+- **Source:** Adobe Spectrum Web Components (2026). [Card](https://opensource.adobe.com/spectrum-web-components/components/card/)
+- **Type / level:** design system guidance · **D** · open access
+- **Findings:** A card with the toggles attribute can be selected: "A checkbox will be rendered on hover, focus within, and when the card is selected." The example is a quiet card, one with no box of its own.
+- **For the design system:** A picture-like card may hide its selection control until it is needed. We hide the radio button for one choice entirely and keep the tick box for several.
+- **Caveats:** Convention with no published research. The design page on cards could not be read, so this is the component's reference.
+
+#### [microsoft-selection-modes-2026] Selection mode
+- **Source:** Microsoft (2026). [Selection mode](https://learn.microsoft.com/windows/apps/design/controls/selection-modes), Windows apps
+- **Type / level:** platform guideline · **D** · open access
+- **Findings:** Lists and grids offer single, multiple and extended selection. "When selection mode is active, check boxes appear next to each list item", entered by a context menu, Ctrl or Shift and a click, or a target on an item in a gallery. Single selection is shown in screenshots only.
+- **For the design system:** Tick boxes belong to choosing several. A grid where one is chosen needs no box beside each item.
+- **Caveats:** Platform convention with no published research. The look of a single selected item is not described in text.
+
 ### Page structure and mobile
 
 #### [govuk-form-structure-2016] Structuring forms
@@ -138,4 +190,5 @@
 - **One thing per page.** The GOV.UK rationale [govuk-form-structure-2016] is reasoning without published data. Survey experiments find no breakoff advantage for paging [mavletova-2015], and a speed advantage for scrolling on mobile [mavletova-2014]. Neither tested transactional forms with validation.
 - **Marking required or optional.** Beyond colour versus asterisk [pauwels-2009], we found no head-to-head test of "mark required" against "mark optional" against "mark both". Current advice rests on convention.
 - **Disabling the submit button.** The Bargas-Avila et al. (2010) guideline set behind [seckler-2014] says to disable submit after the click to prevent double submissions. GOV.UK advises avoiding disabled buttons ([govuk-button-2026], in content-microcopy). A compromise is to disable only while the request is in flight (htmx `hx-disabled-elt`), but that compromise is untested.
+- **A tint and a heavier name in a grid of pictures.** Both toggle studies judged one toggle alone [giwa-2026] [kuric-2022]. None tested a grid where the chosen item is the only tinted one, nor whether people miss a radio button they don't see. Salt asks for a selection control on every selectable card [salt-selectable-card-2026], and PatternFly drops it on tiles [patternfly-card-2026]. The tint alone doesn't reach WCAG 1.4.11's 3:1 against the page, so the heavier name carries part of the state, as it does for tabs.
 - **Input masks, `inputmode` and mobile keyboards.** We found no peer-reviewed evidence on input masks or on choosing the mobile keyboard type. Current practice comes from platform convention and industry write-ups we couldn't verify.
