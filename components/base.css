@@ -86,6 +86,9 @@
     white-space: nowrap;
   }
 
+  /* What a link within the page leads to lands a little under the window's edge, not against it. */
+  :target { scroll-margin-block-start: var(--ds-space-16); }
+
   /* Hidden means hidden, in opted-out regions too. */
   [hidden]:not([hidden="until-found"]) { display: none !important; }
 

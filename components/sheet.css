@@ -14,7 +14,10 @@
    A sheet is rows under rules: each row's name in a narrow column, its content beside it, so the names
    make one edge to scan down and every content starts at another (P7.2, P13.1). The row's first child is
    its name, its last child the content. Terms is every description list: each term beside what it
-   describes. On a narrow page the name goes above its content. */
+   describes. On a narrow page the name goes above its content.
+
+   <div class="sheet stack"> keeps the name above its content at every width: for articles, whose names are
+   headlines of any length. In the narrow column a long one breaks over many short lines. */
 
 @layer ds.components {
   .sheet {
@@ -44,7 +47,7 @@
   }
   /* Beside each other when the sheet itself has the room, wherever it sits: a page, a pane, half a page. */
   @container (min-width: 37.5em) {
-    .sheet > section { grid-template-columns: 12rem minmax(0, 1fr); }
+    .sheet:not(.stack) > section { grid-template-columns: 12rem minmax(0, 1fr); }
   }
 
   dl {

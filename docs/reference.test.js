@@ -1453,6 +1453,18 @@ export async function runTests({ state, $ }) {
     } else {
       check("under the sheet the side column has no rule of its own", px(aside, "borderTopWidth") === 0 && top(aside) >= split.querySelector(".sheet").getBoundingClientRect().bottom);
     }
+    // Articles: the name above its content at every width, and the side column beside them from 1200 px.
+    {
+      const split = document.getElementById("x-sheet-stack"), [brief, whole] = split.querySelectorAll(":scope > aside"), stacked = [...split.querySelectorAll(".sheet > section")];
+      check("a stacked sheet's row has its name above its content at every width", stacked.every((r) => top(body(r)) >= label(r).getBoundingClientRect().bottom && Math.abs(left(body(r)) - left(label(r))) <= 1));
+      check("and its rows start with a rule", stacked.every((r) => px(r, "borderTopWidth") === 1));
+      if (innerWidth >= 1200) {
+        check("from 1200 px a split of text is side by side, without its brief", getComputedStyle(brief).display === "none" && left(whole) > left(stacked[0]) && Math.abs(top(whole) - top(stacked[0])) <= 1, `${top(whole)} ${top(stacked[0])}`);
+        check("and the headings of its columns are level", Math.abs(top(whole.querySelector("h3")) - top(label(stacked[0]))) <= 0.5, `${top(whole.querySelector("h3"))} ${top(label(stacked[0]))}`);
+      } else {
+        check("in one column the brief comes first and the whole last", brief.getBoundingClientRect().bottom <= top(stacked[0]) && top(whole) >= stacked.at(-1).getBoundingClientRect().bottom);
+      }
+    }
     const terms = [...sheet.querySelectorAll("dl > dt")];
     check("a term sits beside its description and is quieter", terms.every((dt) => left(dt.nextElementSibling) > left(dt) && Math.abs(top(dt) - top(dt.nextElementSibling)) <= 1 && getComputedStyle(dt).color !== getComputedStyle(dt.nextElementSibling).color));
     const accent = document.querySelector("#x-icon-kind .icon");

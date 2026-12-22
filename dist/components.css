@@ -89,6 +89,9 @@
     white-space: nowrap;
   }
 
+  /* What a link within the page leads to lands a little under the window's edge, not against it. */
+  :target:where(:not([data-ds-off], [data-ds-off] *)) { scroll-margin-block-start: var(--ds-space-16); }
+
   /* Hidden means hidden, in opted-out regions too. */
   [hidden]:not([hidden="until-found"]) { display: none !important; }
 
@@ -1774,7 +1777,9 @@
      In an extra-large window the main column keeps the wide content, and an aside of short lists sits beside it
      (P7.8). An aside before the main in the markup takes the top of the side column and one after it goes under
      that, so the reading order never depends on the window. Each column is its own stack: a short section
-     leaves no hole beside a long one. */
+     leaves no hole beside a long one.
+     <aside class="brief"> is a short version of what an aside after the main holds whole, with links to it: it shows
+     only while the split is one column, where the whole is at the end of the page. */
   .split:where(:not([data-ds-off], [data-ds-off] *)),
   .split > *:where(:not([data-ds-off], [data-ds-off] *)) {
     display: grid;
@@ -1796,18 +1801,20 @@
     }
     .split > :not(aside):where(:not([data-ds-off], [data-ds-off] *)) { grid-column: 1; grid-row: 1 / span 2; }
     .split > aside:where(:not([data-ds-off], [data-ds-off] *)) { grid-column: 2; }
+    /* Side by side the whole of it is in view, so its short version isn't needed. */
+    .split > aside.brief:where(:not([data-ds-off], [data-ds-off] *)) { display: none; }
     /* Beside a sheet the side column starts on the sheet's first line: the sheet's first rule runs on across the
        gap and over the side column, and the side column's first heading is level with the first row's name. The
        columns read as one grid, and the side column's heading keeps its level (P1.9, P7.16). The space above it is
        a sheet row's (sheet.css). A heading centred on its section's action sits lower in its header by half of
        what the action is taller, so that comes off the space. */
-    .split:has(> :not(aside) > .sheet:first-child) > aside:first-of-type:where(:not([data-ds-off], [data-ds-off] *)) {
+    .split:has(> :not(aside) > .sheet:first-child) > aside:nth-child(1 of aside:not(.brief)):where(:not([data-ds-off], [data-ds-off] *)) {
       margin-inline-start: calc(-1 * var(--_split-gap));
       padding-inline-start: var(--_split-gap);
       padding-block-start: var(--ds-space-16);
       border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
     }
-    .split:has(> :not(aside) > .sheet:first-child) > aside:first-of-type:has(> section:first-child > header:first-child > h2:first-child):where(:not([data-ds-off], [data-ds-off] *)) {
+    .split:has(> :not(aside) > .sheet:first-child) > aside:nth-child(1 of aside:not(.brief)):has(> section:first-child > header:first-child > h2:first-child):where(:not([data-ds-off], [data-ds-off] *)) {
       padding-block-start: calc(var(--ds-space-16) - max(0px, (var(--ds-control-height) - var(--ds-text-line-heading-2)) / 2));
     }
     /* Side by side the main column's sheet opens the page, wherever an aside sits in the markup. */
@@ -1818,13 +1825,13 @@
     /* When the sheet opens the page it has no first rule (above), so the side column has none either, and no space
        over its heading. A heading centred on its section's action still sits lower by half of what the action is
        taller, so the column moves up by that much. */
-    :where(.shell:not(.tool) > main, .page) > .split:not(:not(h1, header, [role="note"], script, template, style, [hidden]) ~ *):has(> :not(aside) > .sheet:first-child) > aside:first-of-type:where(:not([data-ds-off], [data-ds-off] *)) {
+    :where(.shell:not(.tool) > main, .page) > .split:not(:not(h1, header, [role="note"], script, template, style, [hidden]) ~ *):has(> :not(aside) > .sheet:first-child) > aside:nth-child(1 of aside:not(.brief)):where(:not([data-ds-off], [data-ds-off] *)) {
       margin-inline-start: 0;
       padding-inline-start: 0;
       padding-block-start: 0;
       border-block-start: 0;
     }
-    :where(.shell:not(.tool) > main, .page) > .split:not(:not(h1, header, [role="note"], script, template, style, [hidden]) ~ *):has(> :not(aside) > .sheet:first-child) > aside:first-of-type:has(> section:first-child > header:first-child > h2:first-child):where(:not([data-ds-off], [data-ds-off] *)) {
+    :where(.shell:not(.tool) > main, .page) > .split:not(:not(h1, header, [role="note"], script, template, style, [hidden]) ~ *):has(> :not(aside) > .sheet:first-child) > aside:nth-child(1 of aside:not(.brief)):has(> section:first-child > header:first-child > h2:first-child):where(:not([data-ds-off], [data-ds-off] *)) {
       padding-block-start: 0;
       margin-block-start: calc(-1 * max(0px, (var(--ds-control-height) - var(--ds-text-line-heading-2)) / 2));
     }
@@ -1845,6 +1852,46 @@
     /* A page of forms: the main column is as wide as a form's longest line, and the side column sits
        beside it. Across a wide window it would read as another page (P7.1). */
     .split.form:where(:not([data-ds-off], [data-ds-off] *)) { grid-template-columns: minmax(0, var(--ds-text-measure-max)) var(--ds-pane-width-fixed); }
+  }
+  /* A split whose main column is running text needs less room than one of tables, so it is side by side from the
+     large width class. The rules are the ones above: a media query can't be widened for one class. */
+  @media (min-width: 75em) {
+    .split.text:where(:not([data-ds-off], [data-ds-off] *)) {
+      --_split-gap: var(--ds-space-48);
+      grid-template-columns: minmax(0, 80rem) var(--ds-pane-width-fixed);
+      grid-template-rows: auto 1fr;
+      column-gap: var(--_split-gap);
+    }
+    .split.text > :not(aside):where(:not([data-ds-off], [data-ds-off] *)) { grid-column: 1; grid-row: 1 / span 2; }
+    .split.text > aside:where(:not([data-ds-off], [data-ds-off] *)) { grid-column: 2; }
+    .split.text > aside.brief:where(:not([data-ds-off], [data-ds-off] *)) { display: none; }
+    .split.text:has(> :not(aside) > .sheet:first-child) > aside:nth-child(1 of aside:not(.brief)):where(:not([data-ds-off], [data-ds-off] *)) {
+      margin-inline-start: calc(-1 * var(--_split-gap));
+      padding-inline-start: var(--_split-gap);
+      padding-block-start: var(--ds-space-16);
+      border-block-start: var(--ds-border-width-thin) solid var(--ds-color-border-divider);
+    }
+    .split.text:has(> :not(aside) > .sheet:first-child) > aside:nth-child(1 of aside:not(.brief)):has(> section:first-child > header:first-child > h2:first-child):where(:not([data-ds-off], [data-ds-off] *)) {
+      padding-block-start: calc(var(--ds-space-16) - max(0px, (var(--ds-control-height) - var(--ds-text-line-heading-2)) / 2));
+    }
+    :where(.shell:not(.tool) > main, .page) > .split.text:not(:not(h1, header, [role="note"], script, template, style, [hidden]) ~ *) > :not(aside) > .sheet:first-child > section:first-child:where(:not([data-ds-off], [data-ds-off] *)) {
+      padding-block-start: 0;
+      border-block-start: 0;
+    }
+    :where(.shell:not(.tool) > main, .page) > .split.text:not(:not(h1, header, [role="note"], script, template, style, [hidden]) ~ *):has(> :not(aside) > .sheet:first-child) > aside:nth-child(1 of aside:not(.brief)):where(:not([data-ds-off], [data-ds-off] *)) {
+      margin-inline-start: 0;
+      padding-inline-start: 0;
+      padding-block-start: 0;
+      border-block-start: 0;
+    }
+    :where(.shell:not(.tool) > main, .page) > .split.text:not(:not(h1, header, [role="note"], script, template, style, [hidden]) ~ *):has(> :not(aside) > .sheet:first-child) > aside:nth-child(1 of aside:not(.brief)):has(> section:first-child > header:first-child > h2:first-child):where(:not([data-ds-off], [data-ds-off] *)) {
+      padding-block-start: 0;
+      margin-block-start: calc(-1 * max(0px, (var(--ds-control-height) - var(--ds-text-line-heading-2)) / 2));
+    }
+    .split.text:has(> section > header:first-child > h2:first-child, > * > section:first-child > header:first-child > h2:first-child) > section > h2:first-child:where(:not([data-ds-off], [data-ds-off] *)),
+    .split.text:has(> section > header:first-child > h2:first-child, > * > section:first-child > header:first-child > h2:first-child) > * > section:first-child > h2:first-child:where(:not([data-ds-off], [data-ds-off] *)) {
+      margin-block: max(0px, (var(--ds-control-height) - var(--ds-text-line-heading-2)) / 2);
+    }
   }
   :where(.shell:not(.tool) > main, .page, .split, .split > *) > section > :is(p, ul, ol, dl):where(:not([data-ds-off], [data-ds-off] *)) { max-inline-size: var(--ds-text-measure-max); }
   .shell.tool > main:where(:not([data-ds-off], [data-ds-off] *)) {
@@ -2256,7 +2303,10 @@
    A sheet is rows under rules: each row's name in a narrow column, its content beside it, so the names
    make one edge to scan down and every content starts at another (P7.2, P13.1). The row's first child is
    its name, its last child the content. Terms is every description list: each term beside what it
-   describes. On a narrow page the name goes above its content. */
+   describes. On a narrow page the name goes above its content.
+
+   <div class="sheet stack"> keeps the name above its content at every width: for articles, whose names are
+   headlines of any length. In the narrow column a long one breaks over many short lines. */
 
 @layer ds.components {
   .sheet:where(:not([data-ds-off], [data-ds-off] *)) {
@@ -2286,7 +2336,7 @@
   }
   /* Beside each other when the sheet itself has the room, wherever it sits: a page, a pane, half a page. */
   @container (min-width: 37.5em) {
-    .sheet > section:where(:not([data-ds-off], [data-ds-off] *)) { grid-template-columns: 12rem minmax(0, 1fr); }
+    .sheet:not(.stack) > section:where(:not([data-ds-off], [data-ds-off] *)) { grid-template-columns: 12rem minmax(0, 1fr); }
   }
 
   dl:where(:not([data-ds-off], [data-ds-off] *)) {
